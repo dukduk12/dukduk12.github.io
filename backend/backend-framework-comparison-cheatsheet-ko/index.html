@@ -1,0 +1,1471 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[백엔드 프레임워크] Rust vs Spring Boot vs FastAPI vs Node.js 실전 비교 치트시트 - ChemDev.ai</title>
+<meta name="description" content="동일한 도서 API를 Axum, Spring Boot, FastAPI, Express로 구현하며 동시성, 타입, DB, 테스트, 운영과 폴리글랏 아키텍처의 선택 기준을 비교한다.">
+<link rel="canonical" href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[백엔드 프레임워크] Rust vs Spring Boot vs FastAPI vs Node.js 실전 비교 치트시트">
+<meta property="og:url" content="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet-ko/">
+<meta property="og:description" content="동일한 도서 API를 Axum, Spring Boot, FastAPI, Express로 구현하며 동시성, 타입, DB, 테스트, 운영과 폴리글랏 아키텍처의 선택 기준을 비교한다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[백엔드 프레임워크] Rust vs Spring Boot vs FastAPI vs Node.js 실전 비교 치트시트">
+    <meta itemprop="description" content="동일한 도서 API를 Axum, Spring Boot, FastAPI, Express로 구현하며 동시성, 타입, DB, 테스트, 운영과 폴리글랏 아키텍처의 선택 기준을 비교한다.">
+    <meta itemprop="datePublished" content="2026-09-15T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet-ko/" itemprop="url">[백엔드 프레임워크] Rust vs Spring Boot vs FastAPI vs Node.js 실전 비교 치트시트
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/backend-framework-comparison-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/backend-framework-comparison-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="framework-comparison" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-왜-이-네-가지-스택을-비교하는가">Part 0. 왜 이 네 가지 스택을 비교하는가?</a></li><li><a href="#part-1-30초-비교표">Part 1. 30초 비교표</a><ul><li><a href="#11-핵심-특성">1.1 핵심 특성</a></li><li><a href="#12-프로젝트별-적합성">1.2 프로젝트별 적합성</a></li><li><a href="#13-숨어-있는-비용">1.3 숨어 있는 비용</a></li></ul></li><li><a href="#part-2-요청-하나는-어떻게-실행되는가">Part 2. 요청 하나는 어떻게 실행되는가?</a><ul><li><a href="#21-rust와-axum">2.1 Rust와 Axum</a></li><li><a href="#22-java와-spring-boot">2.2 Java와 Spring Boot</a></li><li><a href="#23-python과-fastapi">2.3 Python과 FastAPI</a></li><li><a href="#24-nodejs와-express">2.4 Node.js와 Express</a></li></ul></li><li><a href="#part-3-같은-book-api를-네-번-구현하기">Part 3. 같은 Book API를 네 번 구현하기</a><ul><li><a href="#31-공통-계약">3.1 공통 계약</a></li><li><a href="#32-axum-core">3.2 Axum core</a></li><li><a href="#33-spring-boot-core">3.3 Spring Boot core</a></li><li><a href="#34-fastapi-core">3.4 FastAPI core</a></li><li><a href="#35-express-core">3.5 Express core</a></li></ul></li><li><a href="#part-4-데이터베이스와-트랜잭션-경계">Part 4. 데이터베이스와 트랜잭션 경계</a><ul><li><a href="#41-connection은-희소-자원이다">4.1 Connection은 희소 자원이다</a></li><li><a href="#42-데이터-접근-선택지">4.2 데이터 접근 선택지</a></li><li><a href="#43-transaction과-외부-효과">4.3 Transaction과 외부 효과</a></li><li><a href="#44-n1-함정">4.4 N+1 함정</a></li></ul></li><li><a href="#part-5-동시성-성능-확장">Part 5. 동시성, 성능, 확장</a><ul><li><a href="#51-io-bound와-cpu-bound는-다른-문제다">5.1 I/O-bound와 CPU-bound는 다른 문제다</a></li><li><a href="#52-네-가지-동시성-모델">5.2 네 가지 동시성 모델</a></li><li><a href="#53-multicore-배포">5.3 Multicore 배포</a></li><li><a href="#54-benchmark-원칙">5.4 Benchmark 원칙</a></li><li><a href="#55-cold-start-memory-tail-latency">5.5 Cold start, memory, tail latency</a></li></ul></li><li><a href="#part-6-타입-안정성과-실패-방식">Part 6. 타입 안정성과 실패 방식</a><ul><li><a href="#61-compile-time-보장">6.1 Compile-time 보장</a></li><li><a href="#62-fastapi와-runtime-경계">6.2 FastAPI와 runtime 경계</a></li><li><a href="#63-typescript가-보장하지-않는-것">6.3 TypeScript가 보장하지 않는 것</a></li><li><a href="#64-실패-어휘">6.4 실패 어휘</a></li></ul></li><li><a href="#part-7-테스트-관측성-운영">Part 7. 테스트, 관측성, 운영</a><ul><li><a href="#71-test-layer">7.1 Test layer</a></li><li><a href="#72-관측성">7.2 관측성</a></li><li><a href="#73-container와-배포-artifact">7.3 Container와 배포 artifact</a></li><li><a href="#74-health와-graceful-shutdown">7.4 Health와 graceful shutdown</a></li></ul></li><li><a href="#part-8-보안과-api-신뢰성">Part 8. 보안과 API 신뢰성</a><ul><li><a href="#81-인증과-인가">8.1 인증과 인가</a></li><li><a href="#82-typed-input도-신뢰할-수-없다">8.2 Typed input도 신뢰할 수 없다</a></li><li><a href="#83-timeout-retry-idempotency">8.3 Timeout, retry, idempotency</a></li><li><a href="#84-backpressure">8.4 Backpressure</a></li></ul></li><li><a href="#part-9-어떤-스택을-선택할까">Part 9. 어떤 스택을 선택할까?</a><ul><li><a href="#91-axum이-맞는-조건">9.1 Axum이 맞는 조건</a></li><li><a href="#92-spring-boot가-맞는-조건">9.2 Spring Boot가 맞는 조건</a></li><li><a href="#93-fastapi가-맞는-조건">9.3 FastAPI가 맞는 조건</a></li><li><a href="#94-express가-맞는-조건">9.4 Express가 맞는 조건</a></li><li><a href="#95-decision-tree">9.5 Decision tree</a></li></ul></li><li><a href="#part-10-현실적인-폴리글랏-아키텍처">Part 10. 현실적인 폴리글랏 아키텍처</a><ul><li><a href="#역할-배치표">역할 배치표</a></li><li><a href="#101-transaction-core의-spring-boot">10.1 Transaction core의 Spring Boot</a></li><li><a href="#102-model-facing-api의-fastapi">10.2 Model-facing API의 FastAPI</a></li><li><a href="#103-bff의-express">10.3 BFF의 Express</a></li><li><a href="#104-ingestion의-axum">10.4 Ingestion의 Axum</a></li><li><a href="#105-microservice로-나누지-말아야-할-때">10.5 Microservice로 나누지 말아야 할 때</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“스크린샷으로 자랑할 벤치마크보다, 운영팀이 감당할 수 있는 실패 방식으로 백엔드를 선택하라.”</em></p>
+</blockquote>
+
+<h1 id="part-0-왜-이-네-가지-스택을-비교하는가">Part 0. 왜 이 네 가지 스택을 비교하는가?</h1>
+
+<p>Rust, Java, Python, JavaScript는 모두 같은 HTTP endpoint를 만들 수 있다. 하지만 컴파일, DB 대기, 신뢰할 수 없는 JSON 검증, CPU core 활용, 새벽 장애 복구에서 치르는 비용은 서로 다르다.</p>
+
+<p>이 글은 <strong>Rust + Axum</strong>, <strong>Java + Spring Boot</strong>, <strong>Python + FastAPI</strong>, <strong>Node.js + Express</strong>를 비교한다. Rust는 언어이고 Node.js는 JavaScript runtime이다. 각각 Axum과 Express를 사용해야 Spring Boot, FastAPI와 HTTP application 계층에서 비교 단위가 맞는다.</p>
+
+<p>2026년 9월 기준선은 Axum 0.8, Spring Boot 4.1.1, FastAPI 0.141, Node.js 24 LTS와 Express 5다. 실제 프로젝트에서는 lockfile 또는 managed dependency로 정확한 버전을 고정한다. Spring Boot는 호환 의존성 집합을 관리하고, Node.js는 운영 환경에 LTS line 사용을 권장하며, Express 5는 Node 18 이상을 요구한다(<a href="https://spring.io/projects/spring-boot">Spring Boot</a>, <a href="https://nodejs.org/en/about/previous-releases">Node releases</a>, <a href="https://expressjs.com/en/guide/migrating-5/">Express 5 migration</a>).</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    HTTP[HTTP request] --&gt; Contract[Shared API contract]
+    Contract --&gt; AX[Axum on Tokio and Hyper]
+    Contract --&gt; SB[Spring Boot on JVM and Servlet]
+    Contract --&gt; FA[FastAPI on ASGI and Starlette]
+    Contract --&gt; EX[Express on Node.js]
+    AX --&gt; DB[(Database)]
+    SB --&gt; DB
+    FA --&gt; DB
+    EX --&gt; DB
+</code></pre>
+
+<h1 id="part-1-30초-비교표">Part 1. 30초 비교표</h1>
+
+<h2 id="11-핵심-특성">1.1 핵심 특성</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기준</th>
+      <th>Rust + Axum</th>
+      <th>Spring Boot</th>
+      <th>FastAPI</th>
+      <th>Node.js + Express</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>언어 모델</td>
+      <td>ownership, algebraic type</td>
+      <td>GC, nominal type, annotation</td>
+      <td>dynamic runtime, type hint</td>
+      <td>dynamic runtime, 보통 TypeScript</td>
+    </tr>
+    <tr>
+      <td>HTTP 추상화</td>
+      <td>extractor와 <code class="language-plaintext highlighter-rouge">tower::Service</code></td>
+      <td>controller, filter, DI bean</td>
+      <td>path operation과 dependency</td>
+      <td>순서가 있는 middleware와 router</td>
+    </tr>
+    <tr>
+      <td>일반적 동시성</td>
+      <td>worker thread 위의 Tokio task</td>
+      <td>요청별 platform 또는 virtual thread</td>
+      <td>ASGI coroutine과 thread pool</td>
+      <td>event loop, libuv, worker</td>
+    </tr>
+    <tr>
+      <td>검증</td>
+      <td>Serde와 validator crate</td>
+      <td>Bean Validation</td>
+      <td>Pydantic</td>
+      <td>별도 schema library 필요</td>
+    </tr>
+    <tr>
+      <td>데이터 접근</td>
+      <td>SQLx, Diesel, SeaORM</td>
+      <td>JDBC/JPA, jOOQ, R2DBC</td>
+      <td>SQLAlchemy, SQLModel</td>
+      <td><code class="language-plaintext highlighter-rouge">pg</code>, Prisma, Drizzle, Sequelize</td>
+    </tr>
+    <tr>
+      <td>시작과 메모리</td>
+      <td>대체로 작음</td>
+      <td>기본 사용량이 가장 큰 편</td>
+      <td>중간</td>
+      <td>작음에서 중간</td>
+    </tr>
+    <tr>
+      <td>개발 속도</td>
+      <td>초반은 느리나 refactoring이 강함</td>
+      <td>익숙한 업무 도메인에서 빠름</td>
+      <td>Python 팀에서 매우 빠름</td>
+      <td>JS/TS 제품 팀에서 빠름</td>
+    </tr>
+    <tr>
+      <td>운영 기본값</td>
+      <td>필요한 것을 명시적으로 조립</td>
+      <td>production 기능이 통합됨</td>
+      <td>API에 좋은 기본값</td>
+      <td>core는 작고 구성을 직접 선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 표는 경향이지 벤치마크 결과가 아니다. blocking driver를 사용하면 async stack도 나빠진다. 잘못 모델링한 Rust query보다 index가 맞는 Spring query가 빠를 수 있다. 실제 서비스에서는 framework overhead보다 DB와 architecture가 지배적인 경우가 많다.</p>
+
+<h2 id="12-프로젝트별-적합성">1.2 프로젝트별 적합성</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>업무 또는 조직</th>
+      <th>강한 기본 선택</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>핵심 트랜잭션 업무 시스템</td>
+      <td>Spring Boot</td>
+      <td>data, security, transaction, observability 생태계</td>
+    </tr>
+    <tr>
+      <td>ML inference 또는 data-science API</td>
+      <td>FastAPI</td>
+      <td>Python model과 array library를 바로 사용</td>
+    </tr>
+    <tr>
+      <td>저지연 proxy 또는 ingestion</td>
+      <td>Axum</td>
+      <td>예측 가능한 memory와 낮은 runtime overhead</td>
+    </tr>
+    <tr>
+      <td>BFF, webhook, frontend 인접 API</td>
+      <td>Express</td>
+      <td>TypeScript 역량 공유와 유연한 middleware</td>
+    </tr>
+    <tr>
+      <td>제품 가설을 검증하는 소규모 팀</td>
+      <td>FastAPI 또는 Express</td>
+      <td>짧은 feedback loop와 낮은 ceremony</td>
+    </tr>
+    <tr>
+      <td>오래 유지되는 module을 가진 대규모 팀</td>
+      <td>Spring Boot</td>
+      <td>강한 convention과 dependency boundary</td>
+    </tr>
+    <tr>
+      <td>자원이 제한된 대량 처리 서비스</td>
+      <td>Axum</td>
+      <td>GC가 없고 native 배포물이 작음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="13-숨어-있는-비용">1.3 숨어 있는 비용</h2>
+
+<p>Framework는 비용을 없애지 않고 지불 시점을 바꾼다.</p>
+
+<ul>
+  <li>Axum은 많은 오류를 compile time으로 옮기지만 ownership과 trait 학습 비용이 크다.</li>
+  <li>Spring Boot는 통합 boilerplate를 줄이지만 container와 proxy의 암묵적 동작을 이해해야 한다.</li>
+  <li>FastAPI는 typed endpoint가 간결하지만 Python type hint가 모든 내부 호출을 runtime에 검사하지는 않는다.</li>
+  <li>Express는 의도적으로 작다. validation, dependency boundary, OpenAPI, error policy는 application이 결정한다.</li>
+</ul>
+
+<h1 id="part-2-요청-하나는-어떻게-실행되는가">Part 2. 요청 하나는 어떻게 실행되는가?</h1>
+
+<h2 id="21-rust와-axum">2.1 Rust와 Axum</h2>
+
+<p>Axum은 request를 async handler로 routing하고 extractor로 typed value를 꺼낸다. 자체 middleware 규격을 만들지 않고 Tower 모델을 재사용한다. 현재 Axum은 runtime 독립을 목표로 하지 않고 Tokio와 Hyper 위에서 동작한다(<a href="https://docs.rs/axum/latest/axum/">Axum documentation</a>).</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">async</span> <span class="k">fn</span> <span class="nf">get_book</span><span class="p">(</span>
+    <span class="nf">State</span><span class="p">(</span><span class="n">state</span><span class="p">):</span> <span class="n">State</span><span class="o">&lt;</span><span class="n">AppState</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="nf">Path</span><span class="p">(</span><span class="n">id</span><span class="p">):</span> <span class="n">Path</span><span class="o">&lt;</span><span class="n">Uuid</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="n">Json</span><span class="o">&lt;</span><span class="n">BookResponse</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">AppError</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">book</span> <span class="o">=</span> <span class="n">state</span><span class="py">.books</span><span class="nf">.find</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="k">.await</span><span class="o">?</span><span class="nf">.ok_or</span><span class="p">(</span><span class="nn">AppError</span><span class="p">::</span><span class="n">NotFound</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="nf">Ok</span><span class="p">(</span><span class="nf">Json</span><span class="p">(</span><span class="n">book</span><span class="nf">.into</span><span class="p">()))</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>이 함수를 호출하면 <code class="language-plaintext highlighter-rouge">Future</code>가 만들어진다. Tokio는 ready가 될 때까지 future를 poll한다. <code class="language-plaintext highlighter-rouge">.await</code> 지점에서 task가 양보하면 worker는 다른 task를 poll할 수 있다. yield 사이에서 CPU 작업이나 blocking I/O를 오래 실행하면 같은 worker의 다른 future도 멈춘다. Tokio는 제한된 blocking 작업에 <code class="language-plaintext highlighter-rouge">spawn_blocking</code>, 큰 CPU 작업에는 Rayon 같은 별도 pool을 권한다(<a href="https://docs.rs/tokio/latest/tokio/">Tokio runtime</a>, <a href="https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html">spawn_blocking</a>).</p>
+
+<h2 id="22-java와-spring-boot">2.2 Java와 Spring Boot</h2>
+
+<p>Spring MVC request는 servlet container, filter, <code class="language-plaintext highlighter-rouge">DispatcherServlet</code>, interceptor, argument resolver, controller를 거쳐 보통 service와 repository bean에 도달한다. DI와 proxy는 business method 주변에 transaction, security, cache, observation 동작을 붙인다.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/{id}"</span><span class="o">)</span>
+<span class="nc">BookResponse</span> <span class="nf">get</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="no">UUID</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">service</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>전통적인 servlet 모델은 JDBC를 기다리는 동안 platform thread를 점유한다. Java 21 이상에서는 <code class="language-plaintext highlighter-rouge">spring.threads.virtual.enabled=true</code>로 virtual thread를 사용할 수 있다. blocking code를 reactive로 다시 쓰지 않고도 많은 대기 요청을 처리할 수 있지만 pinned virtual thread는 처리량을 낮출 수 있고 일반 thread-pool property도 적용되지 않는다(<a href="https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.virtual-threads">Spring Boot virtual threads</a>).</p>
+
+<h2 id="23-python과-fastapi">2.3 Python과 FastAPI</h2>
+
+<p>FastAPI는 Starlette와 ASGI 위에서 동작한다. Python annotation으로 request validation과 OpenAPI metadata를 구성한다. <code class="language-plaintext highlighter-rouge">async def</code> path operation은 coroutine으로 실행되고, 일반 <code class="language-plaintext highlighter-rouge">def</code> path operation은 event loop를 직접 막지 않도록 외부 thread pool에서 실행된다(<a href="https://fastapi.tiangolo.com/async/">FastAPI concurrency</a>).</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/books/{book_id}"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">BookResponse</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)):</span>
+    <span class="n">book</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">Book</span><span class="p">,</span> <span class="n">book_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">book</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s">"Book not found"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">book</span>
+</code></pre></div></div>
+
+<p>위험한 경우는 <code class="language-plaintext highlighter-rouge">async def</code> handler 안에서 synchronous DB 또는 ML 함수를 직접 부를 때다. 실행 중 <code class="language-plaintext highlighter-rouge">await</code>가 없어서 event loop가 다른 요청을 scheduling하지 못한다. async client를 사용하거나 blocking library를 호출하는 endpoint를 일반 <code class="language-plaintext highlighter-rouge">def</code>로 만들고, 필요하면 thread/process pool로 작업을 명시적으로 옮긴다.</p>
+
+<h2 id="24-nodejs와-express">2.4 Node.js와 Express</h2>
+
+<p>Express는 request를 순서가 있는 middleware와 route handler stack에 통과시킨다. JavaScript는 event-loop thread에서 실행된다. network와 filesystem 작업은 OS 기능 또는 libuv에 위임되고 callback과 Promise continuation이 event loop로 돌아온다.</p>
+
+<div class="language-typescript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">router</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="dl">"</span><span class="s2">/books/:id</span><span class="dl">"</span><span class="p">,</span> <span class="k">async</span> <span class="p">(</span><span class="nx">req</span><span class="p">,</span> <span class="nx">res</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">id</span> <span class="o">=</span> <span class="nx">BookId</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+  <span class="kd">const</span> <span class="nx">book</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">books</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">book</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nx">NotFoundError</span><span class="p">(</span><span class="dl">"</span><span class="s2">Book not found</span><span class="dl">"</span><span class="p">);</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">book</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p>Express 5는 async handler가 반환한 rejected Promise를 자동으로 error middleware에 전달한다. 반환하거나 <code class="language-plaintext highlighter-rouge">await</code>하지 않은 분리된 Promise는 그 흐름 밖에 남는다(<a href="https://expressjs.com/en/guide/error-handling.html">Express error handling</a>). CPU-heavy JavaScript는 process의 모든 요청을 막는다. worker thread는 CPU-intensive JavaScript에 적합하고 I/O는 Node의 비동기 기능이 더 적합하다(<a href="https://nodejs.org/api/worker_threads.html">Node worker threads</a>).</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    R[Request] --&gt; AX[Axum extractor then Future]
+    R --&gt; SB[Servlet filter then controller thread]
+    R --&gt; FA[ASGI middleware then coroutine]
+    R --&gt; EX[Express middleware then event loop]
+    AX --&gt; IO[Await database]
+    SB --&gt; IO
+    FA --&gt; IO
+    EX --&gt; IO
+    IO --&gt; RESP[HTTP response]
+</code></pre>
+
+<h1 id="part-3-같은-book-api를-네-번-구현하기">Part 3. 같은 Book API를 네 번 구현하기</h1>
+
+<h2 id="31-공통-계약">3.1 공통 계약</h2>
+
+<p>예제는 두 operation을 구현한다.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">POST /books
+Content-Type: application/json
+Idempotency-Key: 95da58a5-0452-4dc0-94f5-c92bf3e649d8
+
+{"title":"Domain-Driven Design","isbn":"9780321125217","price":48.00}
+</span></code></pre></div></div>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">GET /books/{id}
+</span></code></pre></div></div>
+
+<p>제목은 1–200자, ISBN은 unique, price는 양의 decimal이다. 생성은 <code class="language-plaintext highlighter-rouge">Location</code> header가 있는 <code class="language-plaintext highlighter-rouge">201 Created</code>, 없는 ID는 <code class="language-plaintext highlighter-rouge">404</code>, 중복 ISBN은 <code class="language-plaintext highlighter-rouge">409</code>를 반환한다. 오류는 RFC 9457의 <code class="language-plaintext highlighter-rouge">application/problem+json</code> 형식을 사용한다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://example.com/problems/duplicate-isbn"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Duplicate ISBN"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="mi">409</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A book with this ISBN already exists"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="32-axum-core">3.2 Axum core</h2>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">#[derive(Deserialize)]</span>
+<span class="k">struct</span> <span class="n">CreateBook</span> <span class="p">{</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">String</span><span class="p">,</span>
+    <span class="n">isbn</span><span class="p">:</span> <span class="nb">String</span><span class="p">,</span>
+    <span class="n">price</span><span class="p">:</span> <span class="n">Decimal</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">async</span> <span class="k">fn</span> <span class="nf">create_book</span><span class="p">(</span>
+    <span class="nf">State</span><span class="p">(</span><span class="n">state</span><span class="p">):</span> <span class="n">State</span><span class="o">&lt;</span><span class="n">AppState</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="n">headers</span><span class="p">:</span> <span class="n">HeaderMap</span><span class="p">,</span>
+    <span class="nf">Json</span><span class="p">(</span><span class="n">input</span><span class="p">):</span> <span class="n">Json</span><span class="o">&lt;</span><span class="n">CreateBook</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="p">(</span><span class="n">StatusCode</span><span class="p">,</span> <span class="p">[(</span><span class="n">HeaderName</span><span class="p">,</span> <span class="nb">String</span><span class="p">);</span> <span class="mi">1</span><span class="p">],</span> <span class="n">Json</span><span class="o">&lt;</span><span class="n">BookResponse</span><span class="o">&gt;</span><span class="p">),</span> <span class="n">AppError</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="nf">validate_create</span><span class="p">(</span><span class="o">&amp;</span><span class="n">input</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">key</span> <span class="o">=</span> <span class="nf">require_idempotency_key</span><span class="p">(</span><span class="o">&amp;</span><span class="n">headers</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">book</span> <span class="o">=</span> <span class="n">state</span><span class="py">.books</span><span class="nf">.create_once</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">input</span><span class="p">)</span><span class="k">.await</span><span class="o">?</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">location</span> <span class="o">=</span> <span class="nd">format!</span><span class="p">(</span><span class="s">"/books/{}"</span><span class="p">,</span> <span class="n">book</span><span class="py">.id</span><span class="p">);</span>
+    <span class="nf">Ok</span><span class="p">((</span><span class="nn">StatusCode</span><span class="p">::</span><span class="n">CREATED</span><span class="p">,</span> <span class="p">[(</span><span class="n">LOCATION</span><span class="p">,</span> <span class="n">location</span><span class="p">)],</span> <span class="nf">Json</span><span class="p">(</span><span class="n">book</span><span class="p">)))</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>하나의 <code class="language-plaintext highlighter-rouge">AppError</code> enum을 만들고 <code class="language-plaintext highlighter-rouge">IntoResponse</code>를 구현한다. unique-index violation을 <code class="language-plaintext highlighter-rouge">409</code>로 변환한다. insert 전에 중복을 조회했다고 이후 insert 경쟁 조건이 사라지는 것은 아니다.</p>
+
+<h2 id="33-spring-boot-core">3.3 Spring Boot core</h2>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">record</span> <span class="nf">CreateBookRequest</span><span class="o">(</span>
+    <span class="nd">@NotBlank</span> <span class="nd">@Size</span><span class="o">(</span><span class="n">max</span> <span class="o">=</span> <span class="mi">200</span><span class="o">)</span> <span class="nc">String</span> <span class="n">title</span><span class="o">,</span>
+    <span class="nd">@NotBlank</span> <span class="nc">String</span> <span class="n">isbn</span><span class="o">,</span>
+    <span class="nd">@NotNull</span> <span class="nd">@Positive</span> <span class="nc">BigDecimal</span> <span class="n">price</span>
+<span class="o">)</span> <span class="o">{}</span>
+
+<span class="nd">@PostMapping</span>
+<span class="nc">ResponseEntity</span><span class="o">&lt;</span><span class="nc">BookResponse</span><span class="o">&gt;</span> <span class="nf">create</span><span class="o">(</span>
+        <span class="nd">@RequestHeader</span><span class="o">(</span><span class="s">"Idempotency-Key"</span><span class="o">)</span> <span class="no">UUID</span> <span class="n">key</span><span class="o">,</span>
+        <span class="nd">@Valid</span> <span class="nd">@RequestBody</span> <span class="nc">CreateBookRequest</span> <span class="n">request</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">BookResponse</span> <span class="n">created</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="na">createOnce</span><span class="o">(</span><span class="n">key</span><span class="o">,</span> <span class="n">request</span><span class="o">);</span>
+    <span class="k">return</span> <span class="nc">ResponseEntity</span><span class="o">.</span><span class="na">created</span><span class="o">(</span><span class="no">URI</span><span class="o">.</span><span class="na">create</span><span class="o">(</span><span class="s">"/books/"</span> <span class="o">+</span> <span class="n">created</span><span class="o">.</span><span class="na">id</span><span class="o">())).</span><span class="na">body</span><span class="o">(</span><span class="n">created</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Transaction은 public service boundary에 두고 MySQL에도 uniqueness를 강제한다. <code class="language-plaintext highlighter-rouge">@ControllerAdvice</code>에서 domain exception과 constraint violation을 <code class="language-plaintext highlighter-rouge">ProblemDetail</code>로 바꾼다. <code class="language-plaintext highlighter-rouge">this.create()</code> 같은 self-call은 proxy advice를 우회한다.</p>
+
+<h2 id="34-fastapi-core">3.4 FastAPI core</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">CreateBook</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">200</span><span class="p">)]</span>
+    <span class="n">isbn</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">17</span><span class="p">)]</span>
+    <span class="n">price</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Decimal</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)]</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"/books"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">BookResponse</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">create_book</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">CreateBook</span><span class="p">,</span>
+    <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">,</span>
+    <span class="n">idempotency_key</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">UUID</span><span class="p">,</span> <span class="n">Header</span><span class="p">()],</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)],</span>
+<span class="p">):</span>
+    <span class="n">book</span> <span class="o">=</span> <span class="k">await</span> <span class="n">create_once</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">idempotency_key</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="n">response</span><span class="p">.</span><span class="n">headers</span><span class="p">[</span><span class="s">"Location"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"/books/</span><span class="si">{</span><span class="n">book</span><span class="p">.</span><span class="nb">id</span><span class="si">}</span><span class="s">"</span>
+    <span class="k">return</span> <span class="n">book</span>
+</code></pre></div></div>
+
+<p>Pydantic가 network boundary를 검증한다. DB rollback은 session/transaction dependency 안에서 처리하고 <code class="language-plaintext highlighter-rouge">IntegrityError</code>에서 SQL이나 credential을 노출하지 않는다.</p>
+
+<h2 id="35-express-core">3.5 Express core</h2>
+
+<div class="language-typescript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">CreateBook</span> <span class="o">=</span> <span class="nx">z</span><span class="p">.</span><span class="nx">object</span><span class="p">({</span>
+  <span class="na">title</span><span class="p">:</span> <span class="nx">z</span><span class="p">.</span><span class="kr">string</span><span class="p">().</span><span class="nx">trim</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="nx">max</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span>
+  <span class="na">isbn</span><span class="p">:</span> <span class="nx">z</span><span class="p">.</span><span class="kr">string</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mi">10</span><span class="p">).</span><span class="nx">max</span><span class="p">(</span><span class="mi">17</span><span class="p">),</span>
+  <span class="na">price</span><span class="p">:</span> <span class="nx">z</span><span class="p">.</span><span class="nx">coerce</span><span class="p">.</span><span class="kr">number</span><span class="p">().</span><span class="nx">positive</span><span class="p">(),</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="dl">"</span><span class="s2">/books</span><span class="dl">"</span><span class="p">,</span> <span class="k">async</span> <span class="p">(</span><span class="nx">req</span><span class="p">,</span> <span class="nx">res</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">input</span> <span class="o">=</span> <span class="nx">CreateBook</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">);</span>
+  <span class="kd">const</span> <span class="nx">key</span> <span class="o">=</span> <span class="nx">z</span><span class="p">.</span><span class="kr">string</span><span class="p">().</span><span class="nx">uuid</span><span class="p">().</span><span class="nx">parse</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="dl">"</span><span class="s2">Idempotency-Key</span><span class="dl">"</span><span class="p">));</span>
+  <span class="kd">const</span> <span class="nx">book</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">books</span><span class="p">.</span><span class="nx">createOnce</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span> <span class="nx">input</span><span class="p">);</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nx">location</span><span class="p">(</span><span class="s2">`/books/</span><span class="p">${</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span><span class="s2">`</span><span class="p">).</span><span class="nx">status</span><span class="p">(</span><span class="mi">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">book</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p>TypeScript type은 runtime에 사라진다. Zod, JSON Schema, Valibot 같은 validator로 신뢰할 수 없는 입력을 검사해야 한다. Error middleware는 마지막에 등록하고, response header를 이미 보냈다면 <code class="language-plaintext highlighter-rouge">res.headersSent</code>를 확인한 뒤 Express 기본 handler에 위임한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>관심사</th>
+      <th>Axum</th>
+      <th>Spring Boot</th>
+      <th>FastAPI</th>
+      <th>Express</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>boundary decoding</td>
+      <td>Serde extractor</td>
+      <td>Jackson converter</td>
+      <td>Pydantic</td>
+      <td><code class="language-plaintext highlighter-rouge">express.json()</code>과 schema library</td>
+    </tr>
+    <tr>
+      <td>검증 시점</td>
+      <td>typed result를 만드는 runtime</td>
+      <td>runtime annotation</td>
+      <td>runtime model 생성</td>
+      <td>명시적으로 추가한 경우만 runtime</td>
+    </tr>
+    <tr>
+      <td>오류 조합</td>
+      <td>enum과 <code class="language-plaintext highlighter-rouge">IntoResponse</code></td>
+      <td>exception과 advice</td>
+      <td>exception과 handler</td>
+      <td><code class="language-plaintext highlighter-rouge">next(error)</code>와 error middleware</td>
+    </tr>
+    <tr>
+      <td>OpenAPI</td>
+      <td>add-on crate</td>
+      <td>springdoc add-on</td>
+      <td>기본 제공</td>
+      <td>add-on 또는 schema-first tool</td>
+    </tr>
+    <tr>
+      <td>refactoring 압력</td>
+      <td>compiler가 가장 엄격</td>
+      <td>compiler와 container test</td>
+      <td>type checker와 test</td>
+      <td>TypeScript와 test</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-데이터베이스와-트랜잭션-경계">Part 4. 데이터베이스와 트랜잭션 경계</h1>
+
+<h2 id="41-connection은-희소-자원이다">4.1 Connection은 희소 자원이다</h2>
+
+<p>Async 함수가 DB 용량을 무한대로 만들지는 않는다. Pool에 connection이 20개라면 동시에 DB를 사용하는 작업도 최대 20개다. Transaction을 연 채 외부 service를 호출하면 pool capacity를 낭비하고 lock time을 늘린다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Requests[Concurrent requests] --&gt; Pool{Connection pool}
+    Pool --&gt; Tx[Short database transaction]
+    Tx --&gt; DB[(Database)]
+    Pool --&gt; Wait[Bounded wait queue]
+    Tx --&gt; Commit[Commit or rollback]
+    Commit --&gt; External[External call after commit]
+</code></pre>
+
+<h2 id="42-데이터-접근-선택지">4.2 데이터 접근 선택지</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stack</th>
+      <th>SQL-first</th>
+      <th>높은 추상화</th>
+      <th>주요 위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rust</td>
+      <td>SQLx</td>
+      <td>SeaORM 또는 Diesel</td>
+      <td>transaction scope를 지나는 ownership 복잡성</td>
+    </tr>
+    <tr>
+      <td>Spring</td>
+      <td>JDBC 또는 jOOQ</td>
+      <td>JPA/Hibernate</td>
+      <td>숨은 query와 persistence context 동작</td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>SQLAlchemy Core</td>
+      <td>SQLAlchemy ORM 또는 SQLModel</td>
+      <td>sync와 async session 혼합</td>
+    </tr>
+    <tr>
+      <td>Express</td>
+      <td><code class="language-plaintext highlighter-rouge">pg</code> 또는 Kysely</td>
+      <td>Prisma, Drizzle, Sequelize</td>
+      <td>client 누수 또는 transaction callback 오용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>명시적 SQL은 query 동작을 드러낸다. ORM은 aggregate persistence와 change tracking을 빠르게 만든다. 어느 쪽도 빠진 index, 잘못된 cardinality estimate, 과도한 result set을 방지하지 못한다.</p>
+
+<h2 id="43-transaction과-외부-효과">4.3 Transaction과 외부 효과</h2>
+
+<p>HTTP 호출을 하는 동안 DB transaction을 열어 두고 rollback이 원격 효과도 취소한다고 생각하면 안 된다. 같은 DB transaction에 outbox record를 저장하고 commit한 다음 worker가 발행하도록 한다. Retry request가 원래 결과를 돌려받도록 unique idempotency key를 사용한다.</p>
+
+<h2 id="44-n1-함정">4.4 N+1 함정</h2>
+
+<p>JPA lazy loading이 대표적이지만 모든 ORM은 relation을 loop 안에서 불러오면 반복 query를 만들 수 있다. 실제 SQL을 관찰한다. Fetch join/entity graph, eager loader option, 명시적 batch query는 row multiplication과 memory cost를 이해하고 사용한다.</p>
+
+<h1 id="part-5-동시성-성능-확장">Part 5. 동시성, 성능, 확장</h1>
+
+<h2 id="51-io-bound와-cpu-bound는-다른-문제다">5.1 I/O-bound와 CPU-bound는 다른 문제다</h2>
+
+<p>PostgreSQL을 기다리는 것은 concurrency 문제다. Video encoding, 큰 molecule file parsing, inference는 parallel compute 문제다. <code class="language-plaintext highlighter-rouge">async</code>는 대기 중 utilization을 높이지 CPU 작업을 공짜로 만들지 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stack</th>
+      <th>I/O 대기</th>
+      <th>CPU-heavy 작업</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Axum</td>
+      <td>Tokio Future가 yield</td>
+      <td>Rayon, 전용 worker, 제한된 <code class="language-plaintext highlighter-rouge">spawn_blocking</code></td>
+    </tr>
+    <tr>
+      <td>Spring Boot</td>
+      <td>platform 또는 virtual thread가 block</td>
+      <td>Executor, batch worker, 별도 service</td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>coroutine이 ASGI loop에 양보</td>
+      <td>process pool 또는 model-serving worker</td>
+    </tr>
+    <tr>
+      <td>Express</td>
+      <td>Promise가 event loop에 제어권 반환</td>
+      <td>worker-thread pool 또는 별도 process</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="52-네-가지-동시성-모델">5.2 네 가지 동시성 모델</h2>
+
+<p>모든 stack에 <code class="language-plaintext highlighter-rouge">async</code>, task, 가벼운 thread와 비슷한 표현이 있어 문법은 닮아 보인다. 하지만 scheduling 단위는 같지 않다.</p>
+
+<ul>
+  <li>Rust Future는 lazy하며 executor가 poll할 때 진행된다. 보통 Future를 drop해 취소하므로 resource cleanup이 cancellation-safe해야 한다.</li>
+  <li>Spring MVC request는 이해하기 쉬운 blocking code를 유지할 수 있다. Virtual thread가 대기 비용을 줄여도 DB pool과 downstream capacity는 유한하다.</li>
+  <li>Python coroutine은 <code class="language-plaintext highlighter-rouge">await</code>에서 협력적으로 양보한다. 여러 ASGI worker는 process 단위 parallelism과 isolation을 추가한다.</li>
+  <li>JavaScript Promise는 미래 완료를 표현하고 Node event loop가 continuation 실행 시점을 정한다. Promise를 만들었다고 CPU 작업이 다른 thread로 이동하지는 않는다.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart TD
+    Work{Work type} --&gt;|Async I/O| Await[Yield while waiting]
+    Work --&gt;|Short CPU| Inline[Run with strict budget]
+    Work --&gt;|Heavy CPU| Queue[Bounded job queue]
+    Queue --&gt; RustCPU[Rayon or worker]
+    Queue --&gt; JavaCPU[Executor or worker]
+    Queue --&gt; PyCPU[Process or model server]
+    Queue --&gt; NodeCPU[Worker thread or process]
+</code></pre>
+
+<h2 id="53-multicore-배포">5.3 Multicore 배포</h2>
+
+<p>Axum의 multithread Tokio runtime과 JVM은 한 process에서 여러 core를 사용한다. Python은 interpreter 제약과 failure isolation 때문에 여러 worker process를 두는 경우가 많다. Node process는 일반 JavaScript를 하나의 event-loop thread에서 실행하므로 한 core가 부족하면 여러 process/container를 배포한다.</p>
+
+<h2 id="54-benchmark-원칙">5.4 Benchmark 원칙</h2>
+
+<p>RPS만 쓰지 말고 workload와 environment를 공개한다. Response payload, validation, schema, pool size, index, TLS, logging, error rate를 같게 한다. JIT runtime은 warm-up하고 p50/p95/p99 latency, CPU, RSS memory, saturation 이후 동작을 함께 기록한다. Read, write transaction, 느린 downstream을 각각 시험한다.</p>
+
+<p>쓸모 있는 질문은 “hello world에서 누가 이기는가?”가 아니다. “이 service는 어디에서 포화되고, 포화 이후 예측 가능하게 실패하는가?”다.</p>
+
+<h2 id="55-cold-start-memory-tail-latency">5.5 Cold start, memory, tail latency</h2>
+
+<p>Native Axum process는 보통 빨리 시작하고 steady-state footprint가 작다. 작은 Node와 Python application도 빠르지만 큰 dependency graph나 ML model을 import하면 결과가 달라진다. JVM service는 일반적으로 더 많은 warm-up과 memory가 필요하고 layered container, class-data sharing, AOT, GraalVM native image로 trade-off를 바꿀 수 있다.</p>
+
+<p>Median만 최적화하지 않는다. GC pause, pool queue, event-loop stall, page fault, JIT compilation, cold model loading은 p99 latency에 나타난다. 실제 배포 artifact를 현실적인 memory와 CPU limit에서 측정한다.</p>
+
+<h1 id="part-6-타입-안정성과-실패-방식">Part 6. 타입 안정성과 실패 방식</h1>
+
+<h2 id="61-compile-time-보장">6.1 Compile-time 보장</h2>
+
+<p>Rust safe code는 data race를 막고 보통의 API에서 <code class="language-plaintext highlighter-rouge">Result</code> 처리를 명시하게 한다. Java는 강한 nominal type과 성숙한 static analysis를 제공한다. 그러나 어느 compiler도 들어오는 JSON이 DTO와 일치하거나 DB constraint가 runtime에 실패하지 않는다고 보장하지 않는다.</p>
+
+<h2 id="62-fastapi와-runtime-경계">6.2 FastAPI와 runtime 경계</h2>
+
+<p>Pydantic는 FastAPI boundary validation을 강하게 하지만 내부 Python object의 형태는 여전히 바뀔 수 있다. Type checker는 배포 전에 annotation 불일치를 찾지만 network나 schemaless store에서 들어온 값을 검증하지는 않는다.</p>
+
+<h2 id="63-typescript가-보장하지-않는-것">6.3 TypeScript가 보장하지 않는 것</h2>
+
+<p>TypeScript는 Express 개발 경험을 높이지만 생성된 JavaScript에는 TypeScript type이 없다. <code class="language-plaintext highlighter-rouge">req.body as CreateBook</code>은 compiler에 보내는 assertion이지 request에 대한 증거가 아니다. 값을 parse하고 validator가 만든 typed result를 이후 계층으로 전달한다. HTTP, queue, environment variable, DB JSON, third-party response를 모두 검증한다.</p>
+
+<h2 id="64-실패-어휘">6.4 실패 어휘</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>실패</th>
+      <th>올바른 처리</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>잘못된 JSON</td>
+      <td>안정적인 problem type과 400</td>
+    </tr>
+    <tr>
+      <td>형태는 맞지만 domain rule 위반</td>
+      <td>422 또는 문서화한 400</td>
+    </tr>
+    <tr>
+      <td>인증 identity 없음</td>
+      <td>401</td>
+    </tr>
+    <tr>
+      <td>인증됐으나 권한 없음</td>
+      <td>403</td>
+    </tr>
+    <tr>
+      <td>resource 없음</td>
+      <td>404</td>
+    </tr>
+    <tr>
+      <td>unique 또는 version 충돌</td>
+      <td>409</td>
+    </tr>
+    <tr>
+      <td>downstream timeout</td>
+      <td>보통 503 또는 gateway 경계의 504</td>
+    </tr>
+    <tr>
+      <td>programmer defect</td>
+      <td>correlation data를 기록하고 정제한 500</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Rust <code class="language-plaintext highlighter-rouge">panic!</code>, Java unchecked exception, Python exception, Node uncaught exception을 business control flow로 사용하지 않는다. 실패를 분류할 수 있는 boundary에서 잡아 한 번 기록하고 일관되게 변환한다.</p>
+
+<h1 id="part-7-테스트-관측성-운영">Part 7. 테스트, 관측성, 운영</h1>
+
+<h2 id="71-test-layer">7.1 Test layer</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Axum</th>
+      <th>Spring Boot</th>
+      <th>FastAPI</th>
+      <th>Express</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unit</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo test</code></td>
+      <td>JUnit + Mockito</td>
+      <td>pytest</td>
+      <td>Vitest 또는 Node test runner</td>
+    </tr>
+    <tr>
+      <td>Process 내부 HTTP</td>
+      <td>Tower <code class="language-plaintext highlighter-rouge">oneshot</code></td>
+      <td>MockMvc</td>
+      <td>TestClient 또는 HTTPX</td>
+      <td>Supertest</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>Testcontainers 또는 임시 DB</td>
+      <td>Testcontainers + Spring test</td>
+      <td>pytest fixture + container</td>
+      <td>Testcontainers for Node</td>
+    </tr>
+    <tr>
+      <td>Contract</td>
+      <td>OpenAPI validation</td>
+      <td>Spring Cloud Contract 또는 OpenAPI</td>
+      <td>생성된 OpenAPI 검사</td>
+      <td>OpenAPI 또는 consumer contract</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Mock은 의사결정을 확인하지 SQL semantics를 확인하지 못한다. Unit test는 빠르게 유지하고 repository test는 실제 DB engine에서 실행한다. 최소 한 full-path test는 HTTP decoding, authentication, transaction, constraint, response encoding을 모두 지나야 한다.</p>
+
+<h2 id="72-관측성">7.2 관측성</h2>
+
+<p>Structured log에는 <code class="language-plaintext highlighter-rouge">trace_id</code>, <code class="language-plaintext highlighter-rouge">request_id</code>, route template, status, duration, deployment version을 넣는다. ID가 들어간 raw URL을 metric label로 사용하면 cardinality가 무한히 늘 수 있다. OpenTelemetry로 네 stack의 trace를 통일할 수 있지만 background task와 queue의 context propagation은 따로 테스트한다.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant API as API service
+    participant DB as Database
+    participant Q as Queue worker
+    C-&gt;&gt;API: request with trace context
+    API-&gt;&gt;DB: query span
+    DB--&gt;&gt;API: rows
+    API-&gt;&gt;Q: message with trace context
+    API--&gt;&gt;C: response with request ID
+</code></pre>
+
+<h2 id="73-container와-배포-artifact">7.3 Container와 배포 artifact</h2>
+
+<ul>
+  <li>Axum은 대개 하나의 native binary와 certificate, configuration으로 배포한다.</li>
+  <li>Spring Boot는 layered JVM container 또는 GraalVM native image로 배포하는 경우가 많다.</li>
+  <li>FastAPI에는 application, Python environment, ASGI server와 명시적 worker 계획이 필요하다.</li>
+  <li>Express에는 Node, production dependency, signal 처리, 필요에 따라 여러 replica가 필요하다.</li>
+</ul>
+
+<p>통제된 pipeline에서 base image를 digest로 고정하고 non-root user로 실행하며 runtime image에서 build tool을 제거하고 SBOM을 만든다. Image가 작으면 전송과 cold start에는 유리하지만 장애 진단 도구까지 없앤 작은 image가 자동으로 더 안전하거나 빠른 것은 아니다.</p>
+
+<h2 id="74-health와-graceful-shutdown">7.4 Health와 graceful shutdown</h2>
+
+<p>종료할 때 새 traffic 수신을 멈추고 readiness를 실패 상태로 바꾼다. Deadline 안에서 in-flight request를 drain하고 consumer와 DB pool을 닫는다. 항상 200을 주는 health endpoint는 readiness check가 아니다.</p>
+
+<p>각 probe의 의미를 분리한다.</p>
+
+<ul>
+  <li><strong>Liveness</strong>는 process가 복구 불가능하게 멈춰 재시작이 필요한지 답한다.</li>
+  <li><strong>Readiness</strong>는 이 replica가 새 traffic을 받아도 되는지 답한다.</li>
+  <li><strong>Startup</strong>은 느린 초기화가 너무 이른 liveness failure로 이어지는 것을 막는다.</li>
+  <li><strong>Dependency status</strong>는 진단 정보지만 optional dependency 하나가 항상 liveness를 실패시켜서는 안 된다.</li>
+</ul>
+
+<h1 id="part-8-보안과-api-신뢰성">Part 8. 보안과 API 신뢰성</h1>
+
+<h2 id="81-인증과-인가">8.1 인증과 인가</h2>
+
+<p>인증은 transport boundary 가까이에서 수행하되 인가는 resource와 action을 가진 use case 안에서 결정한다. Middleware는 identity를 만들 수 있지만 모든 domain rule을 판단할 수 없다. Spring Security는 가장 넓은 통합 policy system을 제공한다. Axum layer, FastAPI dependency, Express middleware도 policy를 중앙화하고 테스트하면 충분히 강하다.</p>
+
+<h2 id="82-typed-input도-신뢰할-수-없다">8.2 Typed input도 신뢰할 수 없다</h2>
+
+<p>Parsing 전에 body size를 제한한다. 예상하지 않은 content type을 거부하고 identifier normalization을 의도적으로 수행하며 SQL parameter를 사용한다. 운영 환경에서 exception stack을 노출하지 않는다. Upload file은 확장자를 믿지 말고 내용을 검사한다.</p>
+
+<h2 id="83-timeout-retry-idempotency">8.3 Timeout, retry, idempotency</h2>
+
+<p>모든 outbound call에는 timeout이 필요하다. 일시적 실패만 retry하고 jitter와 최대 횟수를 적용하며 원래 deadline을 보존한다. Idempotency key 없이 non-idempotent write를 재시도하면 결제, 주문, message가 중복될 수 있다.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant A as API
+    participant D as Database
+    C-&gt;&gt;A: POST with idempotency key
+    A-&gt;&gt;D: insert key and result in one transaction
+    D--&gt;&gt;A: committed
+    A--xC: response lost
+    C-&gt;&gt;A: retry with same key
+    A-&gt;&gt;D: read stored result
+    D--&gt;&gt;A: original result
+    A--&gt;&gt;C: same response
+</code></pre>
+
+<h2 id="84-backpressure">8.4 Backpressure</h2>
+
+<p>Rate limit은 policy를, concurrency limit은 capacity를 보호한다. Queue와 pool wait는 bounded하게 만든다. Client가 정한 quota를 넘으면 <code class="language-plaintext highlighter-rouge">429</code>, service가 안전하게 일을 더 받을 수 없으면 <code class="language-plaintext highlighter-rouge">503</code>을 반환한다. Unbounded queue는 overload를 memory exhaustion과 극단적 tail latency로 바꿀 뿐이다.</p>
+
+<h1 id="part-9-어떤-스택을-선택할까">Part 9. 어떤 스택을 선택할까?</h1>
+
+<h2 id="91-axum이-맞는-조건">9.1 Axum이 맞는 조건</h2>
+
+<ul>
+  <li>Latency, memory, 예측 가능한 resource 사용량이 제품 요구사항이다.</li>
+  <li>팀이 Rust ownership, trait, async debugging에 투자할 수 있다.</li>
+  <li>경계가 좁고 native binary가 유리한 service다.</li>
+  <li>초반 개발 속도보다 compile-time refactoring 신뢰가 중요하다.</li>
+</ul>
+
+<h2 id="92-spring-boot가-맞는-조건">9.2 Spring Boot가 맞는 조건</h2>
+
+<ul>
+  <li>복잡한 transaction, authorization, integration, audit 요구가 있다.</li>
+  <li>많은 개발자가 여러 해 동안 공통 convention을 사용해야 한다.</li>
+  <li>Spring Data, Security, Batch, messaging, observability integration이 도움이 된다.</li>
+  <li>조직에 JVM 운영 지식과 Java 인력이 있다.</li>
+</ul>
+
+<h2 id="93-fastapi가-맞는-조건">9.3 FastAPI가 맞는 조건</h2>
+
+<ul>
+  <li>Python data, ML, scientific, automation code와 가까운 service다.</li>
+  <li>가장 작은 runtime footprint보다 빠른 schema 기반 API 개발이 중요하다.</li>
+  <li>팀이 async I/O와 blocking Python library의 경계를 이해한다.</li>
+  <li>격리와 CPU 활용을 위해 horizontal worker를 두어도 된다.</li>
+</ul>
+
+<h2 id="94-express가-맞는-조건">9.4 Express가 맞는 조건</h2>
+
+<ul>
+  <li>Frontend, BFF, backend가 TypeScript 역량을 공유한다.</li>
+  <li>내장 구조보다 middleware 유연성과 npm integration이 중요하다.</li>
+  <li>Application이 I/O-heavy이고 CPU 작업을 event loop 밖으로 옮길 수 있다.</li>
+  <li>팀이 validation, error format, dependency boundary, OpenAPI를 명시적으로 소유한다.</li>
+</ul>
+
+<h2 id="95-decision-tree">9.5 Decision tree</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    Start[New backend service] --&gt; ML{Tightly coupled to Python ML or data tools?}
+    ML --&gt;|Yes| FastAPI[FastAPI]
+    ML --&gt;|No| Domain{Complex enterprise domain and transactions?}
+    Domain --&gt;|Yes| Spring[Spring Boot]
+    Domain --&gt;|No| Perf{Strict latency or memory target?}
+    Perf --&gt;|Yes| Rust[Axum]
+    Perf --&gt;|No| TS{TypeScript team or frontend-adjacent BFF?}
+    TS --&gt;|Yes| Express[Express]
+    TS --&gt;|No| Skills[Choose the best-operated team skill set]
+</code></pre>
+
+<h1 id="part-10-현실적인-폴리글랏-아키텍처">Part 10. 현실적인 폴리글랏 아키텍처</h1>
+
+<p>네 stack을 쓴다는 말이 첫날부터 system을 네 service로 나누라는 뜻은 아니다. 팀이 가장 잘 운영하는 stack으로 modular monolith에서 시작한다. Independent scaling, failure isolation, deployment cadence, ownership, 전문 생태계가 network boundary 비용을 상쇄할 때만 service를 분리한다.</p>
+
+<h2 id="역할-배치표">역할 배치표</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>후보 stack</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>주문과 catalog core</td>
+      <td>Spring Boot</td>
+      <td>transaction, security, integration, 오래 유지되는 domain model</td>
+    </tr>
+    <tr>
+      <td>ML 추천 API</td>
+      <td>FastAPI</td>
+      <td>Python model과 feature ecosystem</td>
+    </tr>
+    <tr>
+      <td>Web BFF와 WebSocket gateway</td>
+      <td>Express</td>
+      <td>TypeScript 공유와 frontend 형태의 aggregation</td>
+    </tr>
+    <tr>
+      <td>대량 event ingestion</td>
+      <td>Axum</td>
+      <td>엄격한 resource 제어와 native throughput</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="101-transaction-core의-spring-boot">10.1 Transaction core의 Spring Boot</h2>
+
+<p>주문 상태, authorization 결정, audit record, aggregate 사이 transaction rule은 Spring Boot core에 둔다. 모든 service가 core table을 쓰게 하지 말고 outbox로 integration event를 발행한다.</p>
+
+<h2 id="102-model-facing-api의-fastapi">10.2 Model-facing API의 FastAPI</h2>
+
+<p>Model loading, feature transformation, inference를 Python 생태계 가까이에 둔다. Request feature와 model artifact를 독립적으로 versioning하고 비싼 inference 하나가 모든 worker를 점유하지 않도록 concurrency를 제한한다.</p>
+
+<h2 id="103-bff의-express">10.3 BFF의 Express</h2>
+
+<p>Express가 여러 response를 frontend 형태로 조합하고 browser-specific authentication flow와 WebSocket connection을 처리하게 한다. Core business invariant를 BFF에 복사하지 않는다.</p>
+
+<h2 id="104-ingestion의-axum">10.4 Ingestion의 Axum</h2>
+
+<p>작은 payload parsing, protocol adaptation, 통제된 memory, 많은 connection이 중요한 경계에 Axum을 사용한다. Event bus 전에 backpressure를 적용하고 producer의 idempotency identity를 보존한다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Web[Web and mobile clients] --&gt; BFF[Express BFF]
+    BFF --&gt; Core[Spring Boot domain core]
+    BFF --&gt; ML[FastAPI inference]
+    Devices[Events and uploads] --&gt; Ingest[Axum ingestion]
+    Ingest --&gt; Bus[(Event bus)]
+    Core --&gt; Bus
+    Bus --&gt; ML
+    Core --&gt; SQL[(Transactional database)]
+    ML --&gt; Models[(Model artifacts)]
+</code></pre>
+
+<h2 id="105-microservice로-나누지-말아야-할-때">10.5 Microservice로 나누지 말아야 할 때</h2>
+
+<p>다른 언어가 endpoint 하나를 더 빠르게 구현한다는 이유만으로 service를 추출하지 않는다. 변경마다 coordinated release가 필요하거나, 같은 팀이 모든 module을 소유하거나, load 특성이 비슷하거나, data consistency 때문에 distributed transaction이 필요해진다면 modular monolith를 유지한다.</p>
+
+<p>건강한 polyglot system을 위한 규칙은 다음과 같다.</p>
+
+<ol>
+  <li>Framework DTO class를 공유하지 말고 OpenAPI, AsyncAPI, protobuf로 계약을 정의한다.</li>
+  <li>모든 경계에서 identity, deadline, idempotency key, trace context를 전파한다.</li>
+  <li>네 ORM이 같은 table을 수정하지 않도록 service마다 data ownership을 둔다.</li>
+  <li>Log, metric, deployment metadata, health semantics, incident runbook을 표준화한다.</li>
+  <li>On-call 팀이 자신 있게 진단할 수 있는 수보다 stack 종류를 늘리지 않는다.</li>
+</ol>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Axum은 compile-time 보장과 resource control이 강하지만 팀이 Rust 학습 비용을 지불해야 한다.</li>
+  <li>Spring Boot는 오래 유지되는 transaction domain과 convention이 중요한 조직에 강한 기본 선택이다.</li>
+  <li>FastAPI는 Python data와 ML code를 검증된 API로 연결하는 가장 짧은 경로지만 blocking 작업을 격리해야 한다.</li>
+  <li>Express 5는 유연한 Node.js HTTP layer이지 완성된 architecture가 아니므로 runtime validation과 boundary를 추가해야 한다.</li>
+  <li>Async는 대기 시간의 utilization을 높인다. 모든 stack에서 CPU 작업에는 제한된 parallel worker가 필요하다.</li>
+  <li>Framework benchmark만 보고 결정하지 말고 end-to-end saturation, tail latency, memory, failure behavior를 측정한다.</li>
+  <li>Polyglot design은 각 service boundary가 추가 운영 비용을 상쇄할 때만 가치가 있다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#api" class="page__taxonomy-item p-category" rel="tag">api</a><span class="sep">, </span>
+    
+      <a href="/tags/#axum" class="page__taxonomy-item p-category" rel="tag">axum</a><span class="sep">, </span>
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#express" class="page__taxonomy-item p-category" rel="tag">express</a><span class="sep">, </span>
+    
+      <a href="/tags/#fastapi" class="page__taxonomy-item p-category" rel="tag">fastapi</a><span class="sep">, </span>
+    
+      <a href="/tags/#framework" class="page__taxonomy-item p-category" rel="tag">framework</a><span class="sep">, </span>
+    
+      <a href="/tags/#nodejs" class="page__taxonomy-item p-category" rel="tag">nodejs</a><span class="sep">, </span>
+    
+      <a href="/tags/#performance" class="page__taxonomy-item p-category" rel="tag">performance</a><span class="sep">, </span>
+    
+      <a href="/tags/#rust" class="page__taxonomy-item p-category" rel="tag">rust</a><span class="sep">, </span>
+    
+      <a href="/tags/#spring-boot" class="page__taxonomy-item p-category" rel="tag">spring-boot</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#framework-comparison" class="page__taxonomy-item p-category" rel="tag">framework-comparison</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-15T20:00:00+09:00">September 15, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

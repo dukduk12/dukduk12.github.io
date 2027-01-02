@@ -1,0 +1,1745 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Python] 파이썬 성능의 코어: CPython, GIL, Worker, Wheel, Cython, NumPy와 BLAS - ChemDev.ai</title>
+<meta name="description" content="CPython과 GIL의 작동 원리를 바탕으로 스레드, 프로세스, Cython, NumPy와 BLAS의 성능 특성을 비교합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/python/python-performance-core-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/python/python-performance-core/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/python/python-performance-core-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Python] 파이썬 성능의 코어: CPython, GIL, Worker, Wheel, Cython, NumPy와 BLAS">
+<meta property="og:url" content="https://dukduk12.github.io/python/python-performance-core-ko/">
+<meta property="og:description" content="CPython과 GIL의 작동 원리를 바탕으로 스레드, 프로세스, Cython, NumPy와 BLAS의 성능 특성을 비교합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Python] 파이썬 성능의 코어: CPython, GIL, Worker, Wheel, Cython, NumPy와 BLAS">
+    
+    <meta itemprop="datePublished" content="2026-08-02T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/python/python-performance-core-ko/" itemprop="url">[Python] 파이썬 성능의 코어: CPython, GIL, Worker, Wheel, Cython, NumPy와 BLAS
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/python/python-performance-core-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/python/python-performance-core/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="python" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#파이썬-성능의-코어">파이썬 성능의 코어</a></li><li><a href="#part-0-package-index에서-cpu-명령까지">Part 0. Package index에서 CPU 명령까지</a></li><li><a href="#part-1-python은-언어이고-cpython은-구현체다">Part 1. Python은 언어이고 CPython은 구현체다</a><ul><li><a href="#11-source에서-bytecode까지">1.1 Source에서 bytecode까지</a></li><li><a href="#12-pyc는-native-실행-파일이-아니다">1.2 .pyc는 native 실행 파일이 아니다</a></li><li><a href="#13-python-object의-비용">1.3 Python object의 비용</a></li></ul></li><li><a href="#part-2-cpython-메모리-관리와-gil">Part 2. CPython 메모리 관리와 GIL</a><ul><li><a href="#21-reference-counting과-cyclic-garbage-collector">2.1 Reference counting과 cyclic garbage collector</a></li><li><a href="#22-gil이-보호하는-범위">2.2 GIL이 보호하는 범위</a></li><li><a href="#23-cpu-bound와-io-bound-thread">2.3 CPU-bound와 I/O-bound thread</a></li><li><a href="#24-native-code는-gil을-해제할-수-있다">2.4 Native code는 GIL을 해제할 수 있다</a></li><li><a href="#25-free-threaded-cpython">2.5 Free-threaded CPython</a></li></ul></li><li><a href="#part-3-동시성-병렬성-비동기">Part 3. 동시성, 병렬성, 비동기</a></li><li><a href="#part-4-process와-multiprocessing">Part 4. Process와 multiprocessing</a><ul><li><a href="#41-process-isolation">4.1 Process isolation</a></li><li><a href="#42-spawn-fork-forkserver">4.2 spawn, fork, forkserver</a></li><li><a href="#43-pickle과-ipc도-알고리즘의-일부다">4.3 Pickle과 IPC도 알고리즘의 일부다</a></li></ul></li><li><a href="#part-5-concurrentfutures-같은-인터페이스-다른-실행기">Part 5. concurrent.futures: 같은 인터페이스, 다른 실행기</a><ul><li><a href="#51-세-종류의-executor">5.1 세 종류의 Executor</a></li><li><a href="#52-future는-작업-자체가-아니다">5.2 Future는 작업 자체가 아니다</a></li></ul></li><li><a href="#part-6-n_jobs와-pytorch-num_workers는-다른-설정이다">Part 6. n_jobs와 PyTorch num_workers는 다른 설정이다</a></li><li><a href="#part-7-pypi-pip-sdist와-wheel">Part 7. PyPI, pip, sdist와 wheel</a><ul><li><a href="#71-pypi는-index이고-pip는-installer다">7.1 PyPI는 index이고 pip는 installer다</a></li><li><a href="#72-source-distribution과-wheel">7.2 Source distribution과 wheel</a></li><li><a href="#73-numpy가-compiler-없이-설치되는-이유">7.3 NumPy가 compiler 없이 설치되는 이유</a></li><li><a href="#74-wheel은-자체-parallel-runtime을-포함할-수-있다">7.4 Wheel은 자체 parallel runtime을 포함할 수 있다</a></li></ul></li><li><a href="#part-8-cpython과-native-extension의-경계">Part 8. CPython과 native extension의 경계</a></li><li><a href="#part-9-cython-python과-c-사이의-다리">Part 9. Cython: Python과 C 사이의 다리</a><ul><li><a href="#91-build-pipeline">9.1 Build pipeline</a></li><li><a href="#92-def-cdef-cpdef">9.2 def, cdef, cpdef</a></li><li><a href="#93-nogil은-허가이지-가속-명령이-아니다">9.3 nogil은 허가이지 가속 명령이 아니다</a></li></ul></li><li><a href="#part-10-numpy가-python-loop보다-빠른-이유">Part 10. NumPy가 Python loop보다 빠른 이유</a><ul><li><a href="#101-ndarray의-metadata와-typed-buffer">10.1 ndarray의 metadata와 typed buffer</a></li><li><a href="#102-ufunc는-native-loop지만-항상-blas는-아니다">10.2 ufunc는 native loop지만 항상 BLAS는 아니다</a></li><li><a href="#103-temporary와-memory-bandwidth">10.3 Temporary와 memory bandwidth</a></li></ul></li><li><a href="#part-11-blas와-openmp는-python-아래에서-동작한다">Part 11. BLAS와 OpenMP는 Python 아래에서 동작한다</a></li><li><a href="#part-12-scikit-learn에는-여러-병렬화-계층이-있다">Part 12. scikit-learn에는 여러 병렬화 계층이 있다</a><ul><li><a href="#121-전체-cpu-topology">12.1 전체 CPU topology</a></li></ul></li><li><a href="#part-13-pytorch-dataloader-multiprocessing">Part 13. PyTorch DataLoader multiprocessing</a><ul><li><a href="#131-data-pipeline">13.1 Data pipeline</a></li><li><a href="#132-map-style과-iterable-style-dataset">13.2 Map-style과 iterable-style Dataset</a></li><li><a href="#133-prefetch-worker-유지와-pinned-memory">13.3 Prefetch, worker 유지와 pinned memory</a></li><li><a href="#134-windows의-spawn과-pickling">13.4 Windows의 spawn과 pickling</a></li><li><a href="#135-seed와-memory-증가">13.5 Seed와 memory 증가</a></li></ul></li><li><a href="#part-14-pytorch에는-dataloader-worker-외의-병렬-계층도-있다">Part 14. PyTorch에는 DataLoader worker 외의 병렬 계층도 있다</a><ul><li><a href="#141-cpu-operator-thread">14.1 CPU operator thread</a></li><li><a href="#142-training-process">14.2 Training process</a></li><li><a href="#143-torchmultiprocessing">14.3 torch.multiprocessing</a></li></ul></li><li><a href="#part-15-dataloader-worker를-늘렸는데-느려지는-이유">Part 15. DataLoader worker를 늘렸는데 느려지는 이유</a></li><li><a href="#part-16-numba-njit-runtime-native-compilation">Part 16. Numba @njit: Runtime native compilation</a><ul><li><a href="#161-njit-자체가-multithreading을-뜻하지는-않는다">16.1 @njit 자체가 multithreading을 뜻하지는 않는다</a></li><li><a href="#162-thread-수와-threading-layer">16.2 Thread 수와 threading layer</a></li><li><a href="#163-numba는-blas의-대체재가-아니다">16.3 Numba는 BLAS의 대체재가 아니다</a></li></ul></li><li><a href="#part-17-전체-실행-topology를-측정하라">Part 17. 전체 실행 topology를 측정하라</a><ul><li><a href="#171-현재-process가-사용할-수-있는-cpu-예산-확인">17.1 현재 process가 사용할 수 있는 CPU 예산 확인</a></li><li><a href="#172-컴퓨터-자원을-병렬화-예산으로-변환하기">17.2 컴퓨터 자원을 병렬화 예산으로 변환하기</a></li><li><a href="#173-pytorch-training과-dataloader-예산을-분리하기">17.3 PyTorch training과 DataLoader 예산을 분리하기</a></li><li><a href="#174-측정-전에-활성-runtime을-모두-확인하기">17.4 측정 전에 활성 runtime을 모두 확인하기</a></li><li><a href="#175-benchmark-harness">17.5 Benchmark harness</a></li><li><a href="#176-보편적인-승자보다-crossover를-찾는다">17.6 보편적인 승자보다 crossover를 찾는다</a></li></ul></li><li><a href="#마무리">마무리</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#참고-자료">참고 자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“성능은 worker, thread, process, native kernel이 각각 무엇인지 이름 붙이는 순간부터 이해할 수 있다.”</em></p>
+</blockquote>
+
+<h1 id="파이썬-성능의-코어">파이썬 성능의 코어</h1>
+
+<h1 id="part-0-package-index에서-cpu-명령까지">Part 0. Package index에서 CPU 명령까지</h1>
+
+<p>“Python은 느리다”는 설명이 아니다. 하나의 프로그램도 어떤 순간에는 CPython bytecode를 실행하고, 다음 순간에는 Cython extension에 들어가며, 그 아래에서 여러 BLAS thread를 가동할 수 있다. PyTorch 학습 중이라면 <code class="language-plaintext highlighter-rouge">DataLoader</code> process가 다음 batch를 건네주기를 기다리고 있을 수도 있다. 이 계층들은 서로 다른 동시성 규칙을 따른다.</p>
+
+<p>이 글은 PyPI에 올라간 package가 CPU 또는 GPU 명령으로 실행되기까지의 경로를 추적한다. 실행 코드와 계속 갱신되는 benchmark 결과는 <a href="https://github.com/dukduk12/python-performance-experiment">python-performance-experiment</a>에 정리한다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    P["PyPI: package index"] --&gt; Pip["pip: resolver and installer"]
+    Pip --&gt; W["wheel or source distribution"]
+    W --&gt; CP["CPython process"]
+    CP --&gt; BC["bytecode evaluation"]
+    CP --&gt; CE["C/Cython extension"]
+    CE --&gt; NP["NumPy / PyTorch native operator"]
+    NP --&gt; BLAS["BLAS / OpenMP / MKL threads"]
+    CP --&gt; DL["DataLoader worker processes"]
+    NP --&gt; GPU["CUDA kernels"]
+</code></pre>
+
+<h1 id="part-1-python은-언어이고-cpython은-구현체다">Part 1. Python은 언어이고 CPython은 구현체다</h1>
+
+<h2 id="11-source에서-bytecode까지">1.1 Source에서 bytecode까지</h2>
+
+<p>CPython은 source를 abstract syntax tree로 parsing하고, bytecode로 compile한 뒤 interpreter loop에서 평가한다. Bytecode는 source보다 낮은 단계의 명령이지만 CPU가 직접 실행하는 native machine code는 아니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">ast</span>
+<span class="kn">import</span> <span class="nn">dis</span>
+
+<span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">ast</span><span class="p">.</span><span class="n">dump</span><span class="p">(</span><span class="n">ast</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="s">"result = a + b"</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">dis</span><span class="p">.</span><span class="n">dis</span><span class="p">(</span><span class="n">add</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">add</span><span class="p">.</span><span class="n">__code__</span><span class="p">.</span><span class="n">co_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">BINARY_OP</code>가 실행되어도 <code class="language-plaintext highlighter-rouge">a</code>와 <code class="language-plaintext highlighter-rouge">b</code>는 Python object다. CPython은 type과 연산 구현을 찾고, 결과 object를 만들며, reference count를 관리해야 한다.</p>
+
+<h2 id="12-pyc는-native-실행-파일이-아니다">1.2 <code class="language-plaintext highlighter-rouge">.pyc</code>는 native 실행 파일이 아니다</h2>
+
+<p><code class="language-plaintext highlighter-rouge">__pycache__</code>는 변경되지 않은 module의 parsing과 bytecode compile을 건너뛰기 위한 version별 cache다. 주로 import 시작 비용을 줄이지, 뜨거운 숫자 loop 자체를 빠르게 만들지는 않는다. <code class="language-plaintext highlighter-rouge">.pyc</code>는 Cython 산출물이나 wheel, Numba machine code와 다르다.</p>
+
+<h2 id="13-python-object의-비용">1.3 Python object의 비용</h2>
+
+<p>Python 정수에는 값뿐 아니라 identity, type 정보, reference-count metadata가 있다. <code class="language-plaintext highlighter-rouge">list</code>는 object를 가리키는 pointer를 저장한다. 반면 NumPy <code class="language-plaintext highlighter-rouge">int64</code> array는 고정 폭 값을 연속적인 buffer에 저장할 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>표현</th>
+      <th style="text-align: right">원소</th>
+      <th>메모리 구조</th>
+      <th>연산 dispatch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Python <code class="language-plaintext highlighter-rouge">list[int]</code></td>
+      <td style="text-align: right">Python object</td>
+      <td>pointer 배열</td>
+      <td>원소마다 수행</td>
+    </tr>
+    <tr>
+      <td>NumPy <code class="language-plaintext highlighter-rouge">int64</code> array</td>
+      <td style="text-align: right">Native integer</td>
+      <td>typed buffer</td>
+      <td>inner loop당 수행</td>
+    </tr>
+    <tr>
+      <td>Cython typed memoryview</td>
+      <td style="text-align: right">Native value</td>
+      <td>buffer view</td>
+      <td>compiled indexing</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>문법보다 이 표현 차이가 Python loop와 NumPy/Cython loop 사이의 큰 격차를 만든다.</p>
+
+<h1 id="part-2-cpython-메모리-관리와-gil">Part 2. CPython 메모리 관리와 GIL</h1>
+
+<h2 id="21-reference-counting과-cyclic-garbage-collector">2.1 Reference counting과 cyclic garbage collector</h2>
+
+<p>CPython object는 보통 reference count가 0이 될 때 제거된다. 서로를 참조하는 도달 불가능한 cycle은 cyclic garbage collector가 보완한다. GIL은 interpreter 내부 상태 전이를 단순하게 하지만, application 연산 전체의 thread safety를 보장하지는 않는다.</p>
+
+<h2 id="22-gil이-보호하는-범위">2.2 GIL이 보호하는 범위</h2>
+
+<p>전통적인 CPython build에서 thread는 대부분의 Python object와 interpreter state에 접근하려면 Global Interpreter Lock을 보유해야 한다. 하나의 interpreter 안에서는 한 번에 하나의 thread만 GIL이 필요한 Python bytecode를 실행한다.</p>
+
+<p>하지만 다음 주장은 틀렸다.</p>
+
+<ul>
+  <li>Python process에는 OS thread가 하나뿐이다.</li>
+  <li>Native code는 여러 core를 사용할 수 없다.</li>
+  <li>Python 문장 하나는 application 수준의 원자적 transaction이다.</li>
+  <li>여러 process가 하나의 GIL을 공유한다.</li>
+</ul>
+
+<h2 id="23-cpu-bound와-io-bound-thread">2.3 CPU-bound와 I/O-bound thread</h2>
+
+<p>Thread는 I/O를 기다리거나 GIL을 해제하는 native code를 실행할 때 유용하다. 두 thread가 순수 Python 숫자 loop를 실행하면 보통 한 interpreter의 GIL을 두고 경쟁한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">concurrent.futures</span> <span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+
+<span class="k">def</span> <span class="nf">pure_python_work</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="nb">map</span><span class="p">(</span><span class="n">pure_python_work</span><span class="p">,</span> <span class="p">[</span><span class="mi">5_000_000</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Pool을 썼다는 이유로 빨라졌다고 가정하지 말고 sequential 실행과 측정해서 비교해야 한다.</p>
+
+<h2 id="24-native-code는-gil을-해제할-수-있다">2.4 Native code는 GIL을 해제할 수 있다</h2>
+
+<p>C extension은 CPython C API로 GIL을 해제할 수 있고, Cython은 <code class="language-plaintext highlighter-rouge">with nogil</code>, Numba는 <code class="language-plaintext highlighter-rouge">nogil=True</code>를 제공한다. NumPy의 numeric loop도 Python object를 다루지 않는 구간에서 GIL을 해제할 수 있다. 다만 구체적인 연산마다 확인해야 하며 <code class="language-plaintext highlighter-rouge">dtype=object</code>는 특히 다르게 동작할 수 있다.</p>
+
+<h2 id="25-free-threaded-cpython">2.5 Free-threaded CPython</h2>
+
+<p>현대 CPython에는 global lock을 비활성화한 free-threaded build도 있다. 이는 interpreter thread의 상한을 바꾸지만 synchronization 비용이나 memory bandwidth 한계를 없애지는 않는다. Extension도 이 mode를 지원해야 하며, 호환되지 않는 extension을 import하면 GIL이 다시 활성화될 수 있다.</p>
+
+<h1 id="part-3-동시성-병렬성-비동기">Part 3. 동시성, 병렬성, 비동기</h1>
+
+<p>Concurrency는 여러 작업의 진행을 다루는 성질이고, parallelism은 같은 순간에 실제로 여러 계산을 실행하는 성질이다. Asynchrony는 작업이 조정 thread를 막지 않고 중단·재개되는 제어 흐름이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>실행 단위</th>
+      <th>주소 공간</th>
+      <th>대표 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">asyncio</code></td>
+      <td>Coroutine</td>
+      <td>공유</td>
+      <td>많은 socket 대기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">threading</code></td>
+      <td>OS thread</td>
+      <td>공유</td>
+      <td>I/O, GIL 해제 native code</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">multiprocessing</code></td>
+      <td>OS process</td>
+      <td>격리</td>
+      <td>순수 Python CPU 작업</td>
+    </tr>
+    <tr>
+      <td>BLAS/OpenMP</td>
+      <td>Native thread</td>
+      <td>공유</td>
+      <td>Compiled numeric kernel</td>
+    </tr>
+    <tr>
+      <td>CUDA</td>
+      <td>GPU kernel</td>
+      <td>Device memory</td>
+      <td>대규모 tensor 병렬 계산</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">asyncio</code>가 CPU-bound Python을 자동으로 multi-core 계산으로 바꾸지는 않는다. <code class="language-plaintext highlighter-rouge">multiprocessing</code>은 가능하지만 process 생성, serialization, 통신과 상태 복제 비용을 지불한다.</p>
+
+<h1 id="part-4-process와-multiprocessing">Part 4. Process와 <code class="language-plaintext highlighter-rouge">multiprocessing</code></h1>
+
+<h2 id="41-process-isolation">4.1 Process isolation</h2>
+
+<p>각 worker process는 별도 interpreter와 주소 공간을 가진다. 순수 Python 코드도 여러 core에서 실행할 수 있지만 인자와 결과는 process 경계를 넘어야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">concurrent.futures</span> <span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
+
+<span class="k">def</span> <span class="nf">cpu_work</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="nb">map</span><span class="p">(</span><span class="n">cpu_work</span><span class="p">,</span> <span class="p">[</span><span class="mi">5_000_000</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">spawn</code>은 새 interpreter를 시작하고 main module을 import하므로 top-level 함수와 <code class="language-plaintext highlighter-rouge">__main__</code> guard가 중요하다.</p>
+
+<h2 id="42-spawn-fork-forkserver">4.2 <code class="language-plaintext highlighter-rouge">spawn</code>, <code class="language-plaintext highlighter-rouge">fork</code>, <code class="language-plaintext highlighter-rouge">forkserver</code></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>시작 방식</th>
+      <th>기본 동작</th>
+      <th>주요 주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">spawn</code></td>
+      <td>새 interpreter 시작</td>
+      <td>시작·serialization 비용</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fork</code></td>
+      <td>parent process 상태 복제</td>
+      <td>상속된 thread/runtime 상태</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">forkserver</code></td>
+      <td>깨끗한 server가 child 생성</td>
+      <td>Server와 platform 제약</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Windows는 spawn 방식으로 동작한다. Unix 계열은 다른 방식을 제공할 수 있다. Background thread나 accelerator runtime이 이미 실행 중이면 저렴해 보이는 <code class="language-plaintext highlighter-rouge">fork</code>가 오히려 위험하다.</p>
+
+<h2 id="43-pickle과-ipc도-알고리즘의-일부다">4.3 Pickle과 IPC도 알고리즘의 일부다</h2>
+
+<p>Process 성능은 계산 시간만으로 결정되지 않는다.</p>
+
+\[T_{total} = T_{start} + T_{serialize} + T_{transfer} + T_{compute} + T_{synchronize}\]
+
+<p>작은 계산을 위해 큰 array를 전송하면 local 실행보다 느릴 수 있다. Shared memory는 일부 copy를 피하지만 lifetime, synchronization, ownership 문제를 추가한다.</p>
+
+<h1 id="part-5-concurrentfutures-같은-인터페이스-다른-실행기">Part 5. <code class="language-plaintext highlighter-rouge">concurrent.futures</code>: 같은 인터페이스, 다른 실행기</h1>
+
+<p><code class="language-plaintext highlighter-rouge">Executor</code>는 callable을 받아 <code class="language-plaintext highlighter-rouge">Future</code>를 반환한다. 같은 interface를 사용한다는 사실이 실제 실행 단위를 결정하지는 않는다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    M["Main task"] --&gt;|submit| Q["Work queue"]
+    Q --&gt; W1["Worker 1"]
+    Q --&gt; W2["Worker 2"]
+    W1 --&gt; F["Future results"]
+    W2 --&gt; F
+    F --&gt; M
+</code></pre>
+
+<h2 id="51-세-종류의-executor">5.1 세 종류의 Executor</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Executor</th>
+      <th>Worker의 실체</th>
+      <th style="text-align: right">순수 Python multi-core</th>
+      <th>주요 경계 비용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ThreadPoolExecutor</code></td>
+      <td>Thread</td>
+      <td style="text-align: right">전통적 GIL에서는 보통 불가</td>
+      <td>Lock과 scheduling</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ProcessPoolExecutor</code></td>
+      <td>Process</td>
+      <td style="text-align: right">가능</td>
+      <td>Pickle과 IPC</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">InterpreterPoolExecutor</code></td>
+      <td>격리 interpreter를 가진 thread</td>
+      <td style="text-align: right">interpreter별 GIL로 가능</td>
+      <td>격리와 serialization</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Python 3.14에 추가된 <code class="language-plaintext highlighter-rouge">InterpreterPoolExecutor</code>는 여러 개의 격리된 interpreter를 사용한다. 일반적인 shared-state thread와 같지 않으며 mutable object를 아무 제약 없이 공유할 수 없다.</p>
+
+<h2 id="52-future는-작업-자체가-아니다">5.2 Future는 작업 자체가 아니다</h2>
+
+<p>Future는 나중에 준비될 값을 나타낸다. <code class="language-plaintext highlighter-rouge">submit()</code> 직후 매번 <code class="language-plaintext highlighter-rouge">result()</code>를 부르면 병렬 구조를 실수로 직렬화할 수 있다. 독립 작업들을 먼저 제출하고, 완료 순서가 상관없다면 <code class="language-plaintext highlighter-rouge">as_completed()</code>로 수집한다.</p>
+
+<h1 id="part-6-n_jobs와-pytorch-num_workers는-다른-설정이다">Part 6. <code class="language-plaintext highlighter-rouge">n_jobs</code>와 PyTorch <code class="language-plaintext highlighter-rouge">num_workers</code>는 다른 설정이다</h1>
+
+<p>Worker라는 단어는 어느 subsystem의 worker인지 정해야 의미가 생긴다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Library</th>
+      <th>일반적으로 제어하는 대상</th>
+      <th style="text-align: right">PyTorch 모델 학습 연산인가?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">n_jobs</code></td>
+      <td>scikit-learn/joblib</td>
+      <td>병렬 estimator 작업</td>
+      <td style="text-align: right">아니오</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">max_workers</code></td>
+      <td><code class="language-plaintext highlighter-rouge">concurrent.futures</code></td>
+      <td>Executor thread/process/interpreter</td>
+      <td style="text-align: right">사용자 코드에 따라 다름</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">num_workers</code></td>
+      <td>PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code></td>
+      <td>데이터 로딩 subprocess</td>
+      <td style="text-align: right">아니오</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">torch.set_num_threads()</code></td>
+      <td>PyTorch CPU backend</td>
+      <td>Intra-op CPU thread</td>
+      <td style="text-align: right">CPU operator를 가속할 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">numba.set_num_threads()</code></td>
+      <td>Numba parallel target</td>
+      <td>활성 Numba pool thread</td>
+      <td style="text-align: right">Compile된 parallel region을 가속할 수 있음</td>
+    </tr>
+    <tr>
+      <td>DDP world size</td>
+      <td>PyTorch distributed</td>
+      <td>학습 process</td>
+      <td style="text-align: right">예</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">DataLoader(num_workers=4)</code>는 <code class="language-plaintext highlighter-rouge">forward()</code>와 <code class="language-plaintext highlighter-rouge">backward()</code>를 네 process로 나누지 않는다. 네 subprocess가 데이터를 준비해 학습 process의 대기 시간을 줄인다.</p>
+
+<h1 id="part-7-pypi-pip-sdist와-wheel">Part 7. PyPI, pip, sdist와 wheel</h1>
+
+<h2 id="71-pypi는-index이고-pip는-installer다">7.1 PyPI는 index이고 pip는 installer다</h2>
+
+<p>PyPI는 project metadata와 distribution file을 제공한다. pip는 dependency를 해석하고 compatible artifact를 선택해 설치하며, 필요하면 build한다. PyPI와 pip 어느 쪽도 CPython runtime 자체는 아니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["pip install numpy"] --&gt; I["Query package index"]
+    I --&gt; C{"Compatible wheel?"}
+    C --&gt;|yes| W["Download and unpack wheel"]
+    C --&gt;|no| S["Download sdist"]
+    S --&gt; B["Create isolated build environment"]
+    B --&gt; X["Compile/build a wheel"]
+    X --&gt; W
+    W --&gt; SP["Install into site-packages"]
+</code></pre>
+
+<h2 id="72-source-distribution과-wheel">7.2 Source distribution과 wheel</h2>
+
+<p>sdist는 build할 source archive다. Wheel은 build가 끝난 distribution이자 설치 형식이다. Pure Python wheel은 폭넓게 사용할 수 있지만 compiled extension은 interpreter, ABI, 운영체제, CPU architecture tag가 맞아야 한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>distribution-version-python_tag-abi_tag-platform_tag.whl
+example-1.0.0-cp314-cp314-win_amd64.whl
+example-1.0.0-cp39-abi3-win_amd64.whl
+example-1.0.0-py3-none-any.whl
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cp314</code>는 CPython 3.14를 뜻한다. <code class="language-plaintext highlighter-rouge">abi3</code>는 지원 범위에서 CPython Stable ABI를 사용한다는 뜻이다. <code class="language-plaintext highlighter-rouge">py3-none-any</code>는 특정 platform ABI가 필요 없는 pure Python wheel이다.</p>
+
+<h2 id="73-numpy가-compiler-없이-설치되는-이유">7.3 NumPy가 compiler 없이 설치되는 이유</h2>
+
+<p>Project가 compiled extension과 native library를 포함한 platform wheel을 미리 배포하기 때문이다. Compatible wheel이 없으면 source build로 넘어갈 수 있고, 그때 wheel이 가리고 있던 compiler, header, build dependency와 platform toolchain 문제가 드러난다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">debug</span><span class="w"> </span><span class="nt">--verbose</span><span class="w">
+</span><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">show</span><span class="w"> </span><span class="nx">numpy</span><span class="w">
+</span><span class="n">python</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="s2">"import numpy; print(numpy.__file__)"</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="74-wheel은-자체-parallel-runtime을-포함할-수-있다">7.4 Wheel은 자체 parallel runtime을 포함할 수 있다</h2>
+
+<p>중요한 packaging 특성은 NumPy나 scikit-learn에 compiled code가 있다는 사실만이 아니다. Platform wheel은 OpenBLAS나 OpenMP runtime 같은 shared library까지 vendoring할 수 있다. 그 결과 하나의 Python process가 여러 native runtime과 thread pool을 동시에 load할 수 있다.</p>
+
+<figure>
+  <img src="/assets/images/python-performance-core/pypi-parallelism-landscape.jpg" alt="NumPy, SciPy, scikit-learn PyPI wheel이 OpenBLAS와 OpenMP runtime을 포함하고 joblib과 threadpoolctl이 병렬화를 제어하는 구조" style="max-width:100%; height:auto;" />
+  <figcaption>Thomas J. Fan의 design document에 제시된 PyPI 수치 계산 library 병렬화 구조. 이 그림은 해당 문서 작성 시점의 구조와 제안을 표현하며, 현재 모든 wheel의 영구적인 구성을 보장하는 도표는 아니다. 출처: <a href="https://thomasjpfan.github.io/parallelism-python-libraries-design/">Parallelism in Numerical Python Libraries</a>.</figcaption>
+</figure>
+
+<p>이 그림은 흔히 하나로 뭉뚱그리는 세 가지를 분리한다.</p>
+
+<ul>
+  <li><strong>Vendored runtime:</strong> wheel이 OpenBLAS 또는 OpenMP 구현체를 함께 담을 수 있다.</li>
+  <li><strong>Task scheduler:</strong> joblib은 상위 수준 작업을 thread나 process에 배치할 수 있다.</li>
+  <li><strong>Runtime controller:</strong> <code class="language-plaintext highlighter-rouge">threadpoolctl</code>은 process에 load된 지원 대상 BLAS/OpenMP pool을 발견하고 제한한다.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">n_jobs</code>는 OpenBLAS나 OpenMP thread 수를 직접 설정하지 않는다. 반대로 BLAS를 한 thread로 제한해도 joblib worker가 하나로 줄어들지는 않는다. 실제 bundle library는 release, platform, installer에 따라 바뀔 수 있으므로 그림을 lock file처럼 해석하지 말고 실행 환경을 조사해야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">importlib.metadata</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_info</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"NumPy:"</span><span class="p">,</span> <span class="n">importlib</span><span class="p">.</span><span class="n">metadata</span><span class="p">.</span><span class="n">version</span><span class="p">(</span><span class="s">"numpy"</span><span class="p">))</span>
+<span class="n">np</span><span class="p">.</span><span class="n">show_config</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">pool</span> <span class="ow">in</span> <span class="n">threadpool_info</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"user_api"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"internal_api"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"prefix"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"num_threads"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"filepath"</span><span class="p">),</span>
+    <span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="part-8-cpython과-native-extension의-경계">Part 8. CPython과 native extension의 경계</h1>
+
+<p>Compiled extension은 CPython module initialization protocol을 노출하는 dynamic library다. Linux와 macOS에서는 주로 <code class="language-plaintext highlighter-rouge">.so</code>, Windows에서는 DLL과 호환되는 <code class="language-plaintext highlighter-rouge">.pyd</code>를 사용한다.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant P as Python code
+    participant I as import machinery
+    participant L as OS dynamic loader
+    participant E as Extension module
+    participant N as Native library
+    P-&gt;&gt;I: import module
+    I-&gt;&gt;L: load .so/.pyd
+    L-&gt;&gt;E: initialize CPython module
+    P-&gt;&gt;E: call function
+    E-&gt;&gt;N: call C/C++/Fortran kernel
+    N--&gt;&gt;P: convert/return result
+</code></pre>
+
+<p>경계를 넘을 때도 argument validation, dtype 변환, buffer 획득, error 변환, 결과 allocation 비용이 든다. 한 번 경계를 넘은 뒤 충분히 많은 일을 할 때 native code의 이점이 커진다.</p>
+
+<h1 id="part-9-cython-python과-c-사이의-다리">Part 9. Cython: Python과 C 사이의 다리</h1>
+
+<h2 id="91-build-pipeline">9.1 Build pipeline</h2>
+
+<p>Cython은 CPython 자체도, 주로 runtime에 작동하는 JIT도 아니다. <code class="language-plaintext highlighter-rouge">.pyx</code> 또는 호환되는 <code class="language-plaintext highlighter-rouge">.py</code>를 C/C++로 변환하고 system compiler가 import 가능한 extension을 만든다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kernel.pyx → Cython → kernel.c → C compiler/linker → kernel.pyd or kernel.so
+</code></pre></div></div>
+
+<div class="language-cython highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># kernel.pyx
+</span><span class="kn">import</span> <span class="nn">cython</span>
+
+<span class="o">@</span><span class="n">cython</span><span class="p">.</span><span class="nf">boundscheck</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="o">@</span><span class="n">cython</span><span class="p">.</span><span class="nf">wraparound</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="k">cpdef</span> <span class="kt">double</span> <span class="nf">sum_squares</span><span class="p">(</span><span class="kt">double</span><span class="p">[::</span><span class="mi">1</span><span class="p">]</span> <span class="n">values</span><span class="p">):</span>
+    <span class="k">cdef</span> <span class="kt">Py_ssize_t</span> <span class="n">i</span>
+    <span class="k">cdef</span> <span class="kt">double</span> <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">values</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">total</span>
+</code></pre></div></div>
+
+<p>Typed memoryview를 사용하면 연속 <code class="language-plaintext highlighter-rouge">double</code> buffer를 compiled indexing으로 순회할 수 있다. Bounds check는 indexing 정확성을 검증한 뒤에만 끄는 것이 안전하다.</p>
+
+<h2 id="92-def-cdef-cpdef">9.2 <code class="language-plaintext highlighter-rouge">def</code>, <code class="language-plaintext highlighter-rouge">cdef</code>, <code class="language-plaintext highlighter-rouge">cpdef</code></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>선언</th>
+      <th style="text-align: right">Python에서 호출</th>
+      <th style="text-align: right">Cython C-level 호출</th>
+      <th>대표 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">def</code></td>
+      <td style="text-align: right">가능</td>
+      <td style="text-align: right">Python interface 경유</td>
+      <td>Public Python API</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cdef</code></td>
+      <td style="text-align: right">불가</td>
+      <td style="text-align: right">가능</td>
+      <td>내부 native helper</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cpdef</code></td>
+      <td style="text-align: right">가능</td>
+      <td style="text-align: right">가능</td>
+      <td>공개 API와 성능의 절충</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="93-nogil은-허가이지-가속-명령이-아니다">9.3 <code class="language-plaintext highlighter-rouge">nogil</code>은 허가이지 가속 명령이 아니다</h2>
+
+<p><code class="language-plaintext highlighter-rouge">nogil</code>은 해당 구간이 Python object와 상호작용하지 않고 실행될 수 있음을 나타낸다. GIL을 해제하면 다른 thread가 실행될 수 있지만, 그것만으로 단일 thread 산술 연산이 빨라지지는 않는다.</p>
+
+<div class="language-cython highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">cython.parallel</span> <span class="kn">cimport</span> <span class="n">prange</span>
+
+<span class="k">cdef</span> <span class="kt">void</span> <span class="nf">scale</span><span class="p">(</span><span class="kt">double</span><span class="p">[::</span><span class="mi">1</span><span class="p">]</span> <span class="n">x</span><span class="p">,</span> <span class="kt">double</span> <span class="n">factor</span><span class="p">)</span> <span class="n">noexcept</span> <span class="k">nogil</span><span class="p">:</span>
+    <span class="k">cdef</span> <span class="kt">Py_ssize_t</span> <span class="n">i</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">prange</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">schedule</span><span class="o">=</span><span class="s">"static"</span><span class="p">):</span>
+        <span class="kt">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*=</span> <span class="n">factor</span>
+</code></pre></div></div>
+
+<p>사용자가 local compile 없이 설치하려면 이런 extension을 platform wheel로 build해 배포해야 한다.</p>
+
+<h1 id="part-10-numpy가-python-loop보다-빠른-이유">Part 10. NumPy가 Python loop보다 빠른 이유</h1>
+
+<h2 id="101-ndarray의-metadata와-typed-buffer">10.1 <code class="language-plaintext highlighter-rouge">ndarray</code>의 metadata와 typed buffer</h2>
+
+<p>Array는 dtype, shape, stride로 buffer를 해석한다. 기본 slicing은 metadata만 바꾼 view를 만들 수 있지만 advanced indexing은 흔히 copy를 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">view</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">copy</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">strides</span><span class="p">,</span> <span class="n">view</span><span class="p">.</span><span class="n">strides</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">view</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">copy</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h2 id="102-ufunc는-native-loop지만-항상-blas는-아니다">10.2 ufunc는 native loop지만 항상 BLAS는 아니다</h2>
+
+<p><code class="language-plaintext highlighter-rouge">np.add(a, b)</code>에서 NumPy는 dtype과 broadcasting을 결정한 뒤 특화된 inner loop를 실행한다. Matrix multiplication은 BLAS로 dispatch할 수 있지만 elementwise addition은 보통 그렇지 않다. 따라서 vectorization은 명시적인 Python loop가 native code로 내려갔다는 뜻이지, BLAS나 multithreading 사용을 자동으로 증명하지 않는다.</p>
+
+<h2 id="103-temporary와-memory-bandwidth">10.3 Temporary와 memory bandwidth</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">result</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span>          <span class="c1"># a * b temporary가 생길 수 있다
+</span><span class="n">np</span><span class="p">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">tmp</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">tmp</span><span class="p">)</span>     <span class="c1"># 명시적인 재사용 buffer
+</span></code></pre></div></div>
+
+<p>산술이 저렴해지면 array 읽기, 쓰기, allocation이 병목이 된다. In-place 코드는 aliasing과 의미도 바꾸므로 correctness test가 필요하다.</p>
+
+<h1 id="part-11-blas와-openmp는-python-아래에서-동작한다">Part 11. BLAS와 OpenMP는 Python 아래에서 동작한다</h1>
+
+<p>BLAS는 dense linear algebra kernel을 표준화한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>핵심 형태</th>
+      <th>예</th>
+      <th>Data 재사용 가능성</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Vector–vector</td>
+      <td>dot/axpy</td>
+      <td>낮음</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Matrix–vector</td>
+      <td>gemv</td>
+      <td>중간</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Matrix–matrix</td>
+      <td>gemm</td>
+      <td>높음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Level 3 kernel은 cache tile과 SIMD register를 효과적으로 재사용한다. OpenBLAS, MKL, BLIS 같은 구현체는 native thread team을 만들 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">np</span><span class="p">.</span><span class="n">show_config</span><span class="p">()</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">random</span><span class="p">((</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">1024</span><span class="p">))</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">random</span><span class="p">((</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">1024</span><span class="p">))</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span>
+<span class="k">print</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">threadpoolctl</code>로 실제 로드된 thread pool을 확인할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pprint</span> <span class="kn">import</span> <span class="n">pprint</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_info</span><span class="p">,</span> <span class="n">threadpool_limits</span>
+
+<span class="n">pprint</span><span class="p">(</span><span class="n">threadpool_info</span><span class="p">())</span>
+<span class="k">with</span> <span class="n">threadpool_limits</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">user_api</span><span class="o">=</span><span class="s">"blas"</span><span class="p">):</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span>
+</code></pre></div></div>
+
+<p>작은 matrix에서는 thread 시작과 synchronization 비용이 더 클 수 있다. 최적 thread 수는 workload와 machine마다 다르다.</p>
+
+<h1 id="part-12-scikit-learn에는-여러-병렬화-계층이-있다">Part 12. scikit-learn에는 여러 병렬화 계층이 있다</h1>
+
+<p>하나의 scikit-learn 호출에도 다음 계층이 겹칠 수 있다.</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">n_jobs</code>가 제어하는 joblib task parallelism</li>
+  <li>Compiled Cython 코드 내부의 OpenMP thread</li>
+  <li>Linear algebra routine 내부의 BLAS/LAPACK thread</li>
+</ol>
+
+<pre><code class="language-mermaid">flowchart TB
+    E["Estimator fit"] --&gt; J1["joblib worker 1"]
+    E --&gt; J2["joblib worker 2"]
+    J1 --&gt; O1["OpenMP threads"]
+    J2 --&gt; O2["OpenMP threads"]
+    J1 --&gt; B1["BLAS threads"]
+    J2 --&gt; B2["BLAS threads"]
+</code></pre>
+
+<p>두 joblib process가 각각 8개 BLAS thread를 만들면 8-core machine에 계산 thread만 16개가 생길 수 있다. <code class="language-plaintext highlighter-rouge">n_jobs=-1</code>은 가능한 job worker를 사용하라는 뜻이지 최적 성능의 증명이 아니다.</p>
+
+<p>다만 중요한 완화 장치가 있다. 현대 joblib의 기본 <code class="language-plaintext highlighter-rouge">loky</code> process backend는 각 child process의 native thread 수를 대략 <code class="language-plaintext highlighter-rouge">n_cpus // n_jobs</code>로 제한한다. scikit-learn도 OpenMP estimator 주위에서 <code class="language-plaintext highlighter-rouge">threadpoolctl</code>을 사용해 중첩된 OpenMP/BLAS oversubscription을 줄인다. 이 보호가 항상 적용되는 것은 아니다. 사용자가 지정한 <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code>, <code class="language-plaintext highlighter-rouge">MKL_NUM_THREADS</code>, <code class="language-plaintext highlighter-rouge">OPENBLAS_NUM_THREADS</code>는 joblib의 제한보다 우선하며, joblib <code class="language-plaintext highlighter-rouge">threading</code> backend에는 같은 child-process 제한을 적용할 수 없다. 따라서 위 곱셈은 기본 scikit-learn이 항상 만드는 구조가 아니라 실제 환경에서 확인해야 할 가능한 topology다.</p>
+
+<p>PCA solver, tree ensemble, nearest-neighbor search, linear model은 서로 같은 native 경로를 따르지 않는다. Package 이름으로 추측하지 말고 estimator 문서와 runtime thread pool을 확인해야 한다.</p>
+
+<h2 id="121-전체-cpu-topology">12.1 전체 CPU topology</h2>
+
+<p>Process pool, library thread pool, Numba pool은 서로 독립적인 축이다. 실제 프로그램에는 모두 함께 존재할 수 있다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    U["User Python process"] --&gt; JL["joblib / concurrent.futures"]
+    JL --&gt; P1["worker process 1"]
+    JL --&gt; P2["worker process 2"]
+    P1 --&gt; SK1["scikit-learn Cython/OpenMP"]
+    P1 --&gt; NB1["Numba threading layer"]
+    P1 --&gt; LA1["NumPy/SciPy BLAS"]
+    P2 --&gt; SK2["scikit-learn Cython/OpenMP"]
+    P2 --&gt; NB2["Numba threading layer"]
+    P2 --&gt; LA2["NumPy/SciPy BLAS"]
+    SK1 --&gt; C["CPU cores"]
+    NB1 --&gt; C
+    LA1 --&gt; C
+    SK2 --&gt; C
+    NB2 --&gt; C
+    LA2 --&gt; C
+    TC["threadpoolctl"] -. "limits supported BLAS/OpenMP pools" .-&gt; SK1
+    TC -.-&gt; LA1
+    TC -.-&gt; SK2
+    TC -.-&gt; LA2
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">threadpoolctl</code>은 지원하는 BLAS와 OpenMP runtime을 제어하지만 joblib, PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code>, Numba를 모두 제어하는 범용 controller는 아니다. Numba에는 별도의 configuration API와 threading layer가 있다.</p>
+
+<h1 id="part-13-pytorch-dataloader-multiprocessing">Part 13. PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code> multiprocessing</h1>
+
+<h2 id="131-data-pipeline">13.1 Data pipeline</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    S["Storage"] --&gt; W1["DataLoader worker 1"]
+    S --&gt; W2["DataLoader worker 2"]
+    W1 --&gt;|"Dataset + transform + collate"| Q["Batch queue"]
+    W2 --&gt;|"Dataset + transform + collate"| Q
+    Q --&gt; PM["Pinned host memory"]
+    PM --&gt;|"non-blocking copy"| G["GPU training process"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">num_workers=0</code>이면 data fetch, transform, collation을 main process에서 실행한다. 양수이면 그 수만큼 loader subprocess를 생성한다. 이 process들은 batch를 준비할 뿐 모델의 forward와 backward를 실행하지 않는다.</p>
+
+<h2 id="132-map-style과-iterable-style-dataset">13.2 Map-style과 iterable-style Dataset</h2>
+
+<p>Map-style Dataset에서는 main process의 sampler가 index를 결정해 worker로 보낸다. <code class="language-plaintext highlighter-rouge">IterableDataset</code>은 각 worker가 Dataset replica를 받으므로 직접 shard하지 않으면 중복 data를 생성할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">torch.utils.data</span> <span class="kn">import</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">get_worker_info</span>
+
+<span class="k">class</span> <span class="nc">WorkerProbe</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">8</span>
+
+    <span class="k">def</span> <span class="nf">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">get_worker_info</span><span class="p">()</span>
+        <span class="n">worker_id</span> <span class="o">=</span> <span class="bp">None</span> <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="bp">None</span> <span class="k">else</span> <span class="n">info</span><span class="p">.</span><span class="nb">id</span>
+        <span class="k">return</span> <span class="n">index</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">getpid</span><span class="p">(),</span> <span class="n">worker_id</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="n">loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">WorkerProbe</span><span class="p">(),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">loader</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="133-prefetch-worker-유지와-pinned-memory">13.3 Prefetch, worker 유지와 pinned memory</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>설정</th>
+      <th>목적</th>
+      <th>Trade-off</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">prefetch_factor</code></td>
+      <td>Worker마다 batch를 미리 queue에 준비</td>
+      <td>더 많은 memory와 선행 작업</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">persistent_workers</code></td>
+      <td>Epoch 사이에도 worker 유지</td>
+      <td>Process와 Dataset 상태 유지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pin_memory</code></td>
+      <td>Page-locked host tensor 준비</td>
+      <td>Pinned host memory 소비</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Pinned memory는 host-to-CUDA 전송을 빠르게 할 수 있다. Loader worker가 CUDA tensor를 직접 반환하는 방식은 CUDA multiprocessing과 ownership이 복잡하므로 일반적으로 권장되지 않는다.</p>
+
+<h2 id="134-windows의-spawn과-pickling">13.4 Windows의 spawn과 pickling</h2>
+
+<p>Spawn 방식에서는 worker가 module을 import하고 serialized dataset과 callable reference를 받는다. 실행 setup은 <code class="language-plaintext highlighter-rouge">if __name__ == "__main__"</code> 아래 두고, Dataset, <code class="language-plaintext highlighter-rouge">collate_fn</code>, <code class="language-plaintext highlighter-rouge">worker_init_fn</code> 정의는 module top level에 둔다. Lambda와 local function은 worker entry로 부적합하다.</p>
+
+<h2 id="135-seed와-memory-증가">13.5 Seed와 memory 증가</h2>
+
+<p>PyTorch는 worker별 seed를 만들지만 Dataset 안에서 사용하는 다른 library는 <code class="language-plaintext highlighter-rouge">worker_init_fn</code>에서 별도 seed 설정이 필요할 수 있다. Worker가 접근하는 Python object는 parent와 비슷한 memory footprint로 늘어날 수도 있다. 거대한 filename list가 worker 수만큼 불어나면 throughput 이점이 사라진다.</p>
+
+<h1 id="part-14-pytorch에는-dataloader-worker-외의-병렬-계층도-있다">Part 14. PyTorch에는 DataLoader worker 외의 병렬 계층도 있다</h1>
+
+<h2 id="141-cpu-operator-thread">14.1 CPU operator thread</h2>
+
+<p><code class="language-plaintext highlighter-rouge">torch.set_num_threads(n)</code>은 intra-op CPU parallelism을 제어하고 <code class="language-plaintext highlighter-rouge">torch.set_num_interop_threads(n)</code>은 inter-op parallelism을 제어한다. MKL과 OpenMP 환경 변수는 그 아래 native library에 영향을 준다. 이 수들은 <code class="language-plaintext highlighter-rouge">DataLoader.num_workers</code>와 독립적이다.</p>
+
+<h2 id="142-training-process">14.2 Training process</h2>
+
+<p>DistributedDataParallel은 보통 device마다 하나의 training process를 사용한다. 각 training process가 소유한 DataLoader worker와는 다른 process 집단이다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    L["Launcher"] --&gt; R0["DDP rank 0 / GPU 0"]
+    L --&gt; R1["DDP rank 1 / GPU 1"]
+    R0 --&gt; D00["loader worker"]
+    R0 --&gt; D01["loader worker"]
+    R1 --&gt; D10["loader worker"]
+    R1 --&gt; D11["loader worker"]
+    R0 --&gt; T0["CPU OpenMP/MKL threads"]
+    R1 --&gt; T1["CPU OpenMP/MKL threads"]
+</code></pre>
+
+<p>8개 rank가 각각 loader worker 8개를 만들면 training process와 native thread pool을 세기 전부터 loader process가 64개다.</p>
+
+<h2 id="143-torchmultiprocessing">14.3 <code class="language-plaintext highlighter-rouge">torch.multiprocessing</code></h2>
+
+<p>PyTorch는 Python multiprocessing을 확장해 Tensor storage를 shared memory로 이동하고 handle을 전달할 수 있게 한다. 그렇다고 process ownership 비용이 사라지지는 않는다. Queue, file descriptor, shared-memory limit, 비정상 worker 종료도 계속 관리해야 한다.</p>
+
+<h1 id="part-15-dataloader-worker를-늘렸는데-느려지는-이유">Part 15. DataLoader worker를 늘렸는데 느려지는 이유</h1>
+
+<p>Worker 증가는 데이터 준비가 병목이고 그 작업이 scale될 때만 도움이 된다.</p>
+
+<ul>
+  <li>이미 memory에 있고 indexing이 단순한 Dataset은 main process 처리가 더 저렴할 수 있다.</li>
+  <li>작은 sample은 준비 시간보다 serialization과 queue 비용이 클 수 있다.</li>
+  <li>Disk나 network storage가 이미 포화했을 수 있다.</li>
+  <li>Image decoding은 CPU core 또는 memory bandwidth가 찰 때까지만 확장된다.</li>
+  <li>큰 Python Dataset 상태가 worker마다 복제될 수 있다.</li>
+  <li>Worker 내부 NumPy, OpenCV, PyTorch 연산이 또 thread를 만들 수 있다.</li>
+  <li>Container의 shared memory가 부족할 수 있다.</li>
+</ul>
+
+<p>CUDA에는 poison fork 위험도 있다. Accelerator runtime 초기화 이후 fork하면 child process의 runtime 상태가 잘못될 수 있다. CUDA subprocess가 필요하면 지원되는 <code class="language-plaintext highlighter-rouge">spawn</code> 또는 <code class="language-plaintext highlighter-rouge">forkserver</code> 방식을 사용한다.</p>
+
+<p>추측보다 실제 pipeline을 측정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+<span class="kn">from</span> <span class="nn">torch.utils.data</span> <span class="kn">import</span> <span class="n">DataLoader</span>
+
+<span class="k">def</span> <span class="nf">consume</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">batches</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span>
+        <span class="n">dataset</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+        <span class="n">num_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
+        <span class="n">persistent_workers</span><span class="o">=</span><span class="n">workers</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">pin_memory</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">batch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">loader</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&gt;=</span> <span class="n">batches</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+
+<span class="c1"># __main__ 아래에서 실제 Dataset으로 0, 1, 2, 4, 8을 측정한다.
+</span></code></pre></div></div>
+
+<h1 id="part-16-numba-njit-runtime-native-compilation">Part 16. Numba <code class="language-plaintext highlighter-rouge">@njit</code>: Runtime native compilation</h1>
+
+<p>Numba는 지원하는 Python 함수를 실제 입력 type에 맞게 specialize하고 intermediate representation과 LLVM을 거쳐 machine code를 만든다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    P["Python function"] --&gt; T["Type inference"]
+    T --&gt; N["Numba IR"]
+    N --&gt; L["LLVM IR"]
+    L --&gt; M["Machine code specialization"]
+</code></pre>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numba</span> <span class="k">as</span> <span class="n">nb</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="o">@</span><span class="n">nb</span><span class="p">.</span><span class="n">njit</span><span class="p">(</span><span class="n">cache</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">nogil</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">recurrence</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="n">state</span> <span class="o">+</span> <span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div></div>
+
+<p>첫 호출에는 compilation이 포함된다. Steady-state 호출을 따로 측정해야 한다. <code class="language-plaintext highlighter-rouge">parallel=True</code>와 <code class="language-plaintext highlighter-rouge">prange</code>는 Numba parallel transformation을 요청한다. <code class="language-plaintext highlighter-rouge">fastmath=True</code>는 floating-point 재결합을 허용해 숫자 결과가 달라질 수 있다.</p>
+
+<h2 id="161-njit-자체가-multithreading을-뜻하지는-않는다">16.1 <code class="language-plaintext highlighter-rouge">@njit</code> 자체가 multithreading을 뜻하지는 않는다</h2>
+
+<p>일반 <code class="language-plaintext highlighter-rouge">@njit</code>은 지원 연산을 compile하지만 보통 하나의 실행 thread로 동작한다. Numba CPU parallel target에 병렬 실행을 요청하려면 <code class="language-plaintext highlighter-rouge">parallel=True</code>와 자동 변환 가능한 연산을 사용하거나 <code class="language-plaintext highlighter-rouge">prange</code>로 loop를 명시해야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">numba</span> <span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">,</span> <span class="n">njit</span><span class="p">,</span> <span class="n">prange</span><span class="p">,</span> <span class="n">set_num_threads</span>
+
+<span class="o">@</span><span class="n">njit</span><span class="p">(</span><span class="n">parallel</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">row_energy</span><span class="p">(</span><span class="n">matrix</span><span class="p">):</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">empty</span><span class="p">(</span><span class="n">matrix</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="n">matrix</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">matrix</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">matrix</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">output</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">total</span>
+    <span class="k">return</span> <span class="n">output</span>
+
+<span class="n">set_num_threads</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">config</span><span class="p">.</span><span class="n">NUMBA_NUM_THREADS</span><span class="p">))</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">random</span><span class="p">((</span><span class="mi">20_000</span><span class="p">,</span> <span class="mi">256</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">row_energy</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># compilation, pool initialization, then execution
+</span><span class="k">print</span><span class="p">(</span><span class="s">"active Numba threads:"</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">())</span>
+<span class="n">row_energy</span><span class="p">.</span><span class="n">parallel_diagnostics</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">prange</code>는 parallel compilation이 활성화되지 않으면 <code class="language-plaintext highlighter-rouge">range</code>처럼 동작한다. 병렬 실행에는 서로 독립적인 iteration 또는 지원하는 reduction도 필요하다. 공유 list를 변경하거나 겹치는 array 위치에 쓰면 race가 생기며, Numba가 의도한 lock을 대신 추론해 주지는 않는다.</p>
+
+<h2 id="162-thread-수와-threading-layer">16.2 Thread 수와 threading layer</h2>
+
+<p>Numba CPU parallel target은 platform과 설치 상태에 따라 TBB, OpenMP 또는 내장 workqueue 같은 threading layer를 선택한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">numba</span> <span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">,</span> <span class="n">threading_layer</span>
+
+<span class="c1"># Parallel 함수가 runtime을 초기화한 뒤 호출한다.
+</span><span class="k">print</span><span class="p">(</span><span class="s">"layer:"</span><span class="p">,</span> <span class="n">threading_layer</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"active threads:"</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"maximum launched pool size:"</span><span class="p">,</span> <span class="n">config</span><span class="p">.</span><span class="n">NUMBA_NUM_THREADS</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">NUMBA_NUM_THREADS</code>는 초기화 시 읽는 최대 pool 크기를 정한다. <code class="language-plaintext highlighter-rouge">set_num_threads(n)</code>은 이미 만들어진 pool에서 활성 thread를 <code class="language-plaintext highlighter-rouge">n</code>개로 masking하며 그 최대값보다 늘릴 수 없다. 선택된 Numba backend 이름이 <code class="language-plaintext highlighter-rouge">omp</code>이더라도 이 값은 <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code>, <code class="language-plaintext highlighter-rouge">MKL_NUM_THREADS</code>와 독립적인 설정이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>설정</th>
+      <th>제어 대상</th>
+      <th>설정 시점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NUMBA_NUM_THREADS</code></td>
+      <td>Numba pool 최대 크기</td>
+      <td>Numba parallel 실행 초기화 전</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">numba.set_num_threads(n)</code></td>
+      <td>최대값 이하의 활성 thread</td>
+      <td>측정할 region 실행 전</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NUMBA_THREADING_LAYER</code></td>
+      <td>TBB/OpenMP/workqueue 선택</td>
+      <td>Parallel-target compile 전</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code></td>
+      <td>이를 따르는 OpenMP runtime</td>
+      <td>Numba thread mask를 대체하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MKL_NUM_THREADS</code></td>
+      <td>MKL 연산</td>
+      <td>독립적으로 중첩될 수 있는 pool</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Process pool에서 <code class="language-plaintext highlighter-rouge">@njit(parallel=True)</code> 함수를 호출하면 각 process가 자체 Numba pool을 초기화할 수 있다. Process 4개가 각각 Numba thread 8개를 활성화하면 실행 가능한 native thread가 32개가 된다. 바깥 executor에 맞는 fork-safe/thread-safe threading layer를 선택하고 결합된 topology 전체를 측정해야 한다.</p>
+
+<h2 id="163-numba는-blas의-대체재가-아니다">16.3 Numba는 BLAS의 대체재가 아니다</h2>
+
+<p>Numba는 NumPy ufunc로 표현하기 어려운 custom scalar loop, recurrence, branch, fused operation에 특히 유리하다. 잘 최적화된 dense matrix multiplication은 보통 BLAS에 맡기는 것이 맞다. <code class="language-plaintext highlighter-rouge">a @ b</code>를 <code class="language-plaintext highlighter-rouge">@njit</code>으로 감싸도 더 빠른 GEMM이 새로 생기지는 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Workload</th>
+      <th>첫 번째 후보</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dense matrix multiplication</td>
+      <td>BLAS 기반 NumPy/PyTorch</td>
+    </tr>
+    <tr>
+      <td>단순 elementwise 연산</td>
+      <td>NumPy ufunc</td>
+    </tr>
+    <tr>
+      <td>Fused custom numeric loop</td>
+      <td>Numba 또는 Cython</td>
+    </tr>
+    <tr>
+      <td>재사용할 binary extension</td>
+      <td>Cython/C/C++와 wheel</td>
+    </tr>
+    <tr>
+      <td>독립적인 순수 Python CPU 작업</td>
+      <td>Process/interpreter executor</td>
+    </tr>
+    <tr>
+      <td>PyTorch input 병목</td>
+      <td><code class="language-plaintext highlighter-rouge">DataLoader</code>, storage, transform 조정</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-17-전체-실행-topology를-측정하라">Part 17. 전체 실행 topology를 측정하라</h1>
+
+<h2 id="171-현재-process가-사용할-수-있는-cpu-예산-확인">17.1 현재 process가 사용할 수 있는 CPU 예산 확인</h2>
+
+<p>처음부터 <code class="language-plaintext highlighter-rouge">n_jobs=-1</code>이나 임의의 worker 수를 넣지 않는다. Machine의 physical core, logical CPU, 현재 process가 실제 사용할 수 있는 CPU를 먼저 구분한다. SMT sibling은 유용하지만 한 physical core의 logical CPU 두 개가 physical core 두 개와 같은 처리량을 내지는 않는다. Container, CPU affinity, cluster scheduler 때문에 host보다 적은 CPU만 허용될 수도 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"host logical CPUs:"</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">())</span>
+
+<span class="c1"># Python 3.13+: 지원되는 환경에서 현재 process가 쓸 수 있는 CPU를 반영한다.
+</span><span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s">"process_cpu_count"</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"process-usable CPUs:"</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">process_cpu_count</span><span class="p">())</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span> <span class="nn">psutil</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"physical cores:"</span><span class="p">,</span> <span class="n">psutil</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">(</span><span class="n">logical</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"logical CPUs:"</span><span class="p">,</span> <span class="n">psutil</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">(</span><span class="n">logical</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"CPU affinity:"</span><span class="p">,</span> <span class="n">psutil</span><span class="p">.</span><span class="n">Process</span><span class="p">().</span><span class="n">cpu_affinity</span><span class="p">())</span>
+<span class="k">except</span> <span class="p">(</span><span class="nb">ImportError</span><span class="p">,</span> <span class="nb">AttributeError</span><span class="p">,</span> <span class="nb">NotImplementedError</span><span class="p">):</span>
+    <span class="k">pass</span>
+</code></pre></div></div>
+
+<p>Process-visible CPU 수를 affinity를 반영한 초기 상한으로 사용하되, 이 값이 완전히 반영하지 못할 수 있는 container cgroup quota와 scheduler allocation도 비교한다. CPU-bound 실험은 physical core 수 근처에서 시작하고 공유 machine에서는 운영체제, monitoring, data input과 다른 service가 사용할 여유도 남긴다.</p>
+
+<h2 id="172-컴퓨터-자원을-병렬화-예산으로-변환하기">17.2 컴퓨터 자원을 병렬화 예산으로 변환하기</h2>
+
+<p>다음 기호를 사용하자.</p>
+
+<ul>
+  <li>$C$: 프로그램에 허용된 CPU 수</li>
+  <li>$P$: Python worker 또는 training process 수</li>
+  <li>$T$: 각 process 안에서 활성화할 계산 thread 수</li>
+  <li>$W$: 각 training process가 소유한 DataLoader worker 수</li>
+</ul>
+
+<p>BLAS, OpenMP, PyTorch CPU operator 또는 Numba parallel region을 호출하는 CPU-bound process pool이라면 다음 값을 안전한 시작점으로 사용할 수 있다.</p>
+
+\[T = \max\left(1, \left\lfloor\frac{C - R}{P}\right\rfloor\right)\]
+
+<p>$R$은 운영체제와 coordination을 위해 남겨 두는 작은 예산이다. 일차적인 계산 수요 $P \times T$가 $C-R$ 근처 또는 그 아래에 있도록 한다. 이는 실험의 시작점이지 보편적인 성능 법칙은 아니다.</p>
+
+<p>$P &gt; C-R$이면 식의 thread 수는 1에서 멈추지만 process 수 자체가 이미 oversubscription 상태다. Worker가 대부분 I/O를 기다리는 경우가 아니라면 $P$부터 줄인다.</p>
+
+<p>현재 process가 CPU 16개를 사용할 수 있고 2개를 남긴 채 process worker 4개를 실행한다고 하자.</p>
+
+\[T = \left\lfloor\frac{16-2}{4}\right\rfloor = 3\]
+
+<p>각 worker가 16개 thread를 모두 만드는 대신 native 계산 thread 3개부터 시작한다. 이후 <code class="language-plaintext highlighter-rouge">(P=2, T=7)</code>, <code class="language-plaintext highlighter-rouge">(P=4, T=3)</code>, <code class="language-plaintext highlighter-rouge">(P=7, T=2)</code> 같은 인접 조합을 측정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_limits</span>
+
+<span class="n">available</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">os</span><span class="p">.</span><span class="n">process_cpu_count</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s">"process_cpu_count"</span><span class="p">)</span>
+    <span class="k">else</span> <span class="n">os</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">()</span>
+<span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span>
+<span class="n">processes</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">reserve</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">available</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">threads_per_process</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="n">available</span> <span class="o">-</span> <span class="n">reserve</span><span class="p">)</span> <span class="o">//</span> <span class="n">processes</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">worker</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
+    <span class="c1"># 이 worker process 안의 BLAS/OpenMP pool을 제한한다.
+</span>    <span class="k">with</span> <span class="n">threadpool_limits</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">threads_per_process</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">compute</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>실제로 사용하는 runtime에는 같은 예산을 의도적으로 적용한다. Process pool이라면 각 worker가 첫 parallel 연산을 실행하기 전에 worker 내부에서 이 제한을 초기화한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numba</span>
+<span class="kn">import</span> <span class="nn">torch</span>
+
+<span class="n">numba</span><span class="p">.</span><span class="n">set_num_threads</span><span class="p">(</span>
+    <span class="nb">min</span><span class="p">(</span><span class="n">threads_per_process</span><span class="p">,</span> <span class="n">numba</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">NUMBA_NUM_THREADS</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">torch</span><span class="p">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="n">threads_per_process</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Library가 설치돼 있다는 이유만으로 모두 설정하지 않는다. Hot path가 어느 backend를 호출하는지 먼저 확인한다.</p>
+
+<h2 id="173-pytorch-training과-dataloader-예산을-분리하기">17.3 PyTorch training과 DataLoader 예산을 분리하기</h2>
+
+<p>PyTorch에서는 training rank와 loader worker를 구분해야 한다. DDP training process가 $G$개이고 rank마다 loader worker가 $W$개이면 Python process 수는 대략 다음과 같다.</p>
+
+\[P_{Python} \approx G \times (1 + W)\]
+
+<p>여기에는 각 training process와 loader process 내부의 OpenMP/MKL/PyTorch native thread가 포함되지 않는다. 따라서 다음 식이 실질적인 capacity 점검에 더 가깝다.</p>
+
+\[G \times T_{train} + G \times W \times T_{loader} \lesssim C - R\]
+
+<p>Data transform이 NumPy, OpenCV, PyTorch CPU kernel을 호출한다면 loader의 $T_{loader}$를 작게 두는 것부터 시작한다. 그렇지 않으면 각 loader process가 자체 native thread team을 만들 수 있다.</p>
+
+<p>사용 가능한 CPU가 32개이고 GPU가 4개인 host를 생각해 보자. DDP rank 4개가 각각 DataLoader worker 4개를 만들면 Python process만 20개다. 모든 rank와 loader worker가 각각 native thread 32개를 시작하면 심각한 oversubscription이 발생한다. 다음 설정을 초기 실험점으로 삼을 수 있다.</p>
+
+<ul>
+  <li>$G=4$ training rank</li>
+  <li>Rank마다 $W=2$ loader worker로 시작하고 <code class="language-plaintext highlighter-rouge">0, 1, 2, 4</code> 비교</li>
+  <li>Process별 native thread 수를 작게 제한</li>
+  <li>CUDA 학습에서는 측정 결과가 뒷받침할 때 <code class="language-plaintext highlighter-rouge">pin_memory=True</code></li>
+  <li>통신과 운영체제에 사용할 CPU 여유 확보</li>
+</ul>
+
+<p>Loading이 storage-bound라면 식을 억지로 맞추지 않는다. 하나의 SSD, network filesystem, decompressor 또는 Python transform이 이미 포화했다면 worker 증가는 contention만 키운다. Batch wait time, GPU utilization, CPU utilization, memory와 storage throughput을 함께 측정한다.</p>
+
+<h2 id="174-측정-전에-활성-runtime을-모두-확인하기">17.4 측정 전에 활성 runtime을 모두 확인하기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">torch</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_info</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"process CPUs:"</span><span class="p">,</span>
+      <span class="n">os</span><span class="p">.</span><span class="n">process_cpu_count</span><span class="p">()</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s">"process_cpu_count"</span><span class="p">)</span> <span class="k">else</span> <span class="n">os</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"PyTorch intra-op:"</span><span class="p">,</span> <span class="n">torch</span><span class="p">.</span><span class="n">get_num_threads</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"PyTorch inter-op:"</span><span class="p">,</span> <span class="n">torch</span><span class="p">.</span><span class="n">get_num_interop_threads</span><span class="p">())</span>
+
+<span class="k">for</span> <span class="n">pool</span> <span class="ow">in</span> <span class="n">threadpool_info</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">pool</span><span class="p">[</span><span class="s">"user_api"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s">"internal_api"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s">"num_threads"</span><span class="p">])</span>
+
+<span class="c1"># Numba parallel 함수가 runtime을 초기화한 다음 확인한다.
+# print(numba.threading_layer(), numba.get_num_threads())
+</span></code></pre></div></div>
+
+<p>Linux에서는 affinity와 cgroup 제한도 비교한다. Container 안에서는 host CPU count만 보면 실제 할당량과 다를 수 있다. Windows에서는 작업 관리자의 logical processor 수를 확인하되 spawn worker의 시작 비용이 더 크다는 점을 고려한다. 관리형 cluster에서는 host가 더 많은 CPU를 보고하더라도 scheduler allocation이 실제 예산이다.</p>
+
+<h2 id="175-benchmark-harness">17.5 Benchmark harness</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">statistics</span> <span class="kn">import</span> <span class="n">median</span>
+<span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+
+<span class="k">def</span> <span class="nf">benchmark</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">warmups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">repeats</span><span class="o">=</span><span class="mi">7</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">warmups</span><span class="p">):</span>
+        <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+
+    <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">repeats</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+        <span class="n">samples</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="p">{</span><span class="s">"min"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="s">"median"</span><span class="p">:</span> <span class="n">median</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="s">"raw"</span><span class="p">:</span> <span class="n">samples</span><span class="p">}</span>
+</code></pre></div></div>
+
+<p>적어도 다음 정보는 함께 저장한다.</p>
+
+<ul>
+  <li>Python 구현체, version, free-threaded 여부</li>
+  <li>운영체제, CPU model, physical/logical core와 memory</li>
+  <li>Package version과 설치된 wheel tag</li>
+  <li>NumPy/PyTorch build configuration과 BLAS backend</li>
+  <li>Executor/process 수, DataLoader worker 수, DDP world size</li>
+  <li>OpenMP, MKL, BLAS, PyTorch, Numba thread 수</li>
+  <li>Array shape, dtype, stride, batch size, storage, transform</li>
+  <li>Warm-up 정책, raw sample, 결과 correctness 검증</li>
+</ul>
+
+<h2 id="176-보편적인-승자보다-crossover를-찾는다">17.6 보편적인 승자보다 crossover를 찾는다</h2>
+
+<p>작은 작업에서는 낮은 overhead가 유리하다. 크고 규칙적인 linear algebra에는 최적화된 native kernel이 유리하다. 불규칙한 compiled loop에는 Cython이나 Numba가 맞는다. 충분히 무거운 독립 Python 작업은 process 비용을 상쇄할 수 있다. 좋은 그래프는 workload 크기와 throughput을 함께 그리고 실행 모델이 역전되는 지점을 보여준다.</p>
+
+<p><a href="https://github.com/dukduk12/python-performance-experiment">python-performance-experiment</a>에는 raw CSV/JSON 결과, 환경 snapshot과 실행 script를 둔다. Blog는 동작 원리를 설명하고 repository는 재현성을 보존하는 역할로 나누는 것이 좋다.</p>
+
+<h1 id="마무리">마무리</h1>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Python은 언어이고 CPython은 고유한 object model과 GIL 동작을 가진 runtime이다.</li>
+  <li>Worker 수는 계층을 밝히지 않으면 의미가 없다. Executor worker, joblib job, DataLoader process, DDP rank, native thread는 서로 다르다.</li>
+  <li><code class="language-plaintext highlighter-rouge">DataLoader.num_workers</code>는 데이터 준비를 병렬화하며 model forward/backward를 분산하지 않는다.</li>
+  <li>Process는 한 interpreter의 GIL을 우회하지만 시작, serialization, IPC와 memory 비용이 있다.</li>
+  <li>PyPI는 distribution을 색인하고 pip가 설치하며 wheel은 복잡한 native build 과정을 감춘다.</li>
+  <li>Cython은 import 가능한 extension을 build하고 Numba는 지원 함수의 runtime specialization을 만든다.</li>
+  <li>NumPy ufunc는 native loop지만 모든 연산이 BLAS를 사용하는 것은 아니다.</li>
+  <li>scikit-learn과 PyTorch는 Python process 위에 OpenMP, MKL, BLAS thread를 중첩해 oversubscription을 일으킬 수 있다.</li>
+  <li>최적화는 실행 topology를 그리고 진짜 병목을 측정하는 데서 시작한다.</li>
+</ul>
+
+<h2 id="참고-자료">참고 자료</h2>
+
+<ul>
+  <li><a href="https://docs.python.org/3/library/concurrent.futures.html">Python <code class="language-plaintext highlighter-rouge">concurrent.futures</code> 문서</a></li>
+  <li><a href="https://packaging.python.org/en/latest/flow/">Python Packaging User Guide: packaging flow</a></li>
+  <li><a href="https://packaging.python.org/en/latest/specifications/binary-distribution-format/">Python Packaging User Guide: binary distribution format</a></li>
+  <li><a href="https://cython.readthedocs.io/en/stable/src/userguide/source_files_and_compilation.html">Cython source와 compilation</a></li>
+  <li><a href="https://cython.readthedocs.io/en/stable/src/userguide/nogil.html">Cython과 GIL</a></li>
+  <li><a href="https://thomasjpfan.github.io/parallelism-python-libraries-design/">Thomas J. Fan: Parallelism in Numerical Python Libraries</a></li>
+  <li><a href="https://numba.readthedocs.io/en/stable/user/threading-layer.html">Numba threading layer</a></li>
+  <li><a href="https://numba.readthedocs.io/en/stable/user/parallel.html">Numba automatic parallelization</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/data.html">PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code> 문서</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/notes/multiprocessing.html">PyTorch multiprocessing 권장 사항</a></li>
+  <li><a href="https://numpy.org/doc/stable/reference/simd/">NumPy CPU/SIMD 최적화 문서</a></li>
+  <li><a href="https://scikit-learn.org/stable/computing/parallelism.html">scikit-learn 병렬화 문서</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#blas" class="page__taxonomy-item p-category" rel="tag">blas</a><span class="sep">, </span>
+    
+      <a href="/tags/#concurrency" class="page__taxonomy-item p-category" rel="tag">concurrency</a><span class="sep">, </span>
+    
+      <a href="/tags/#cpython" class="page__taxonomy-item p-category" rel="tag">cpython</a><span class="sep">, </span>
+    
+      <a href="/tags/#cython" class="page__taxonomy-item p-category" rel="tag">cython</a><span class="sep">, </span>
+    
+      <a href="/tags/#gil" class="page__taxonomy-item p-category" rel="tag">gil</a><span class="sep">, </span>
+    
+      <a href="/tags/#numba" class="page__taxonomy-item p-category" rel="tag">numba</a><span class="sep">, </span>
+    
+      <a href="/tags/#numpy" class="page__taxonomy-item p-category" rel="tag">numpy</a><span class="sep">, </span>
+    
+      <a href="/tags/#python" class="page__taxonomy-item p-category" rel="tag">python</a><span class="sep">, </span>
+    
+      <a href="/tags/#pytorch" class="page__taxonomy-item p-category" rel="tag">pytorch</a><span class="sep">, </span>
+    
+      <a href="/tags/#wheel" class="page__taxonomy-item p-category" rel="tag">wheel</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-02T20:00:00+09:00">August 2, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

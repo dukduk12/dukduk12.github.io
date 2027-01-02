@@ -1,0 +1,837 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] Figma Dev Mode 실무 가이드: 디자인을 개발로 전달하기 - ChemDev.ai</title>
+<meta name="description" content="Figma Dev Mode에서 화면과 Component를 검사하고 Variable·Asset·변경 이력을 코드와 연결하는 인수인계 실습입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] Figma Dev Mode 실무 가이드: 디자인을 개발로 전달하기">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide-ko/">
+<meta property="og:description" content="Figma Dev Mode에서 화면과 Component를 검사하고 Variable·Asset·변경 이력을 코드와 연결하는 인수인계 실습입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[UI/UX] Figma Dev Mode 실무 가이드: 디자인을 개발로 전달하기">
+    <meta itemprop="description" content="Figma Dev Mode에서 화면과 Component를 검사하고 Variable·Asset·변경 이력을 코드와 연결하는 인수인계 실습입니다.">
+    <meta itemprop="datePublished" content="2026-12-22T11:10:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide-ko/" itemprop="url">[UI/UX] Figma Dev Mode 실무 가이드: 디자인을 개발로 전달하기
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figma-dev-mode-handoff-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figma-dev-mode-handoff-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-dev-mode가-답해-주는-질문">1. Dev Mode가 답해 주는 질문</a></li><li><a href="#2-전달할-설계-준비하기">2. 전달할 설계 준비하기</a></li><li><a href="#3-dev-mode를-열고-대상-frame-찾기">3. Dev Mode를 열고 대상 Frame 찾기</a></li><li><a href="#4-componentlayout코드-검사하기">4. Component·Layout·코드 검사하기</a></li><li><a href="#5-variable-추적과-asset-내보내기">5. Variable 추적과 Asset 내보내기</a></li><li><a href="#6-가능하다면-component를-코드와-연결하기">6. 가능하다면 Component를 코드와 연결하기</a></li><li><a href="#7-변경-비교와-구현-결과-검증">7. 변경 비교와 구현 결과 검증</a></li><li><a href="#8-인수인계-점검표와-한계">8. 인수인계 점검표와 한계</a><ul><li><a href="#핵심-정리">핵심 정리</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“좋은 인수인계는 스크린샷만으로 알 수 없는 설계 판단까지 설명한다.”</em></p>
+</blockquote>
+
+<p>Figma Dev Mode는 개발자가 설계의 속성, Component, Interaction, Asset, 변경 사항을 검사하는 작업 공간이다. 디자인을 코드로 옮기는 데 도움을 주지만 자동 생성 코드가 완성된 앱은 아니다. 이 글은 <code class="language-plaintext highlighter-rouge">Notification / error</code> Component 하나를 개발에 전달하고 브라우저에서 확인하는 흐름을 따른다. 삽입한 실제 UI 캡처는 사용자의 비공개 파일이 아니라 <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma의 Dev Mode 가이드</a>에서 가져왔다. 현재 플랜·좌석별 접근 조건도 그 문서를 기준으로 확인하자.</p>
+
+<p>Frame·Component·Variable의 기본 개념은 <a href="/frontend/figma-ui-ux-structured-design-guide-ko/">Figma 구조 가이드</a>에, 화면 이동 검증은 <a href="/frontend/figma-prototyping-guide-ko/">Prototype 실습</a>에 정리했다.</p>
+
+<h1 id="1-dev-mode가-답해-주는-질문">1. Dev Mode가 답해 주는 질문</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>개발자의 질문</th>
+      <th>확인할 위치</th>
+      <th>결과물</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>어떤 화면이 준비됐나?</td>
+      <td>개발 준비 상태와 파일 탐색</td>
+      <td>이름 붙은 Frame과 버전</td>
+    </tr>
+    <tr>
+      <td>어떤 Component인가?</td>
+      <td>Inspect의 Component 정보</td>
+      <td>대응하는 코드 Component와 prop</td>
+    </tr>
+    <tr>
+      <td>어떤 값을 재사용해야 하나?</td>
+      <td>Variable 이름·Mode·Alias</td>
+      <td>Token 대응표</td>
+    </tr>
+    <tr>
+      <td>어떤 이미지나 Icon이 필요한가?</td>
+      <td>Assets와 Export</td>
+      <td>내려받은 Asset과 사용 위치</td>
+    </tr>
+    <tr>
+      <td>이 컨트롤은 무엇을 하나?</td>
+      <td>Interaction과 주석</td>
+      <td>동작 명세</td>
+    </tr>
+    <tr>
+      <td>지난 검토 후 무엇이 바뀌었나?</td>
+      <td>Compare changes와 버전 이력</td>
+      <td>검토한 변경점</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>각 패널은 <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">공식 Dev Mode 개요</a>에 설명돼 있다. 디자이너는 의도한 버전을 표시하고 정적 화면에서 드러나지 않는 행동을 남긴다. 개발자는 그 정보와 코드베이스를 대조한 뒤 구현한다.</p>
+
+<h1 id="2-전달할-설계-준비하기">2. 전달할 설계 준비하기</h1>
+
+<p>결제 제출이 실패했을 때 나타나는 알림을 예로 들자. 설계 파일에서 화면 Frame을 <code class="language-plaintext highlighter-rouge">Checkout / payment-error / desktop</code>, Instance를 <code class="language-plaintext highlighter-rouge">Notification / error</code>로 이름 짓는다. 오류 문구, Icon, 닫기 버튼과 좁은 화면에서의 상태를 포함한다. 이 알림이 작업을 막는지, 사용자가 닫을 수 있는지도 적는다. 빨간색만 보고 동작을 추측하게 해서는 안 된다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[이름 붙은 Frame과 상태] --&gt; B[Component와 Property]
+  B --&gt; C[Variable과 Asset]
+  C --&gt; D[Interaction 설명]
+  D --&gt; E[개발 준비 상태]
+  E --&gt; F[코드와 브라우저 검토]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>설계 판단</th>
+      <th>적어둘 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Trigger</td>
+      <td>결제 API가 복구 가능한 오류를 반환하면 표시</td>
+    </tr>
+    <tr>
+      <td>Content</td>
+      <td>API 메시지를 안전한 사용자용 문구로 바꾼 뒤 표시</td>
+    </tr>
+    <tr>
+      <td>배치</td>
+      <td>Form Action 위, 좁은 폭에서는 재배치</td>
+    </tr>
+    <tr>
+      <td>닫기</td>
+      <td>닫기 버튼으로 숨기고 다음 실패 때 다시 표시</td>
+    </tr>
+    <tr>
+      <td>접근성</td>
+      <td>메시지를 알리고 닫기 버튼을 키보드로 접근 가능하게 함</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="3-dev-mode를-열고-대상-frame-찾기">3. Dev Mode를 열고 대상 Frame 찾기</h1>
+
+<p>Figma Design 파일을 열어 Mode 전환으로 <strong>Dev Mode</strong>를 선택하거나 <strong>Shift+D</strong>를 누른다. 경로·상태가 포함된 이름으로 Frame을 찾고 팀의 개발 준비 상태와 주석을 확인한다. 먼저 Frame, 다음에 알림 Instance를 선택한다. 디자이너에게 링크를 받았다면 구현 전에 파일·Page·Node·버전이 맞는지 확인하자. 부모 Canvas 링크보다 실제 대상 Frame 링크가 정확하다.</p>
+
+<p>인수인계 후 화면이 바뀌었다면 <strong>Compare changes</strong> 또는 버전 이력으로 무엇이 달라졌는지 살핀다. 눈에 보이는 색·간격뿐 아니라 Interaction과 Asset 변경도 확인한다. 현재 탐색과 비교 방법은 <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma Dev Mode 가이드</a>를 따른다.</p>
+
+<h1 id="4-componentlayout코드-검사하기">4. Component·Layout·코드 검사하기</h1>
+
+<p><code class="language-plaintext highlighter-rouge">Notification / error</code>를 선택한 상태에서 레이어 유형과 Component/Instance 정보를 읽는다. 새로 만들기 전에 Variant와 Property 값을 확인한다. 다음으로 Layout 도식에서 너비, Padding, Gap, Border, Typography를 본다. 다른 화면 폭에서는 어떤 값이 유지되고 무엇이 재배치되는지도 확인한다. Instance가 Main Component와 다르면 Library의 기본값을 그대로 적용하지 말고 그 차이를 검토한다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-dev-mode-inspect-panel.png" alt="Component 정보, 간격, Interaction, Asset이 표시된 실제 Figma Dev Mode Inspect 패널" /></p>
+
+<p><em>실제 Figma 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma Learn — Guide to Dev Mode</a>. 왼쪽은 Component 정보, 가운데는 Layout과 코드, 오른쪽은 Interaction과 Asset이다.</em></p>
+
+<p>자동 생성 코드는 값을 찾는 단서가 된다. 그대로 붙여 넣으면 이미 있는 Component를 중복 구현하거나 반응형 구조를 한 폭의 스냅샷으로 고정할 수 있다. 먼저 프로젝트의 기존 Component와 Token을 찾는다. Figma 화면은 시각적 기준이고 레이어 구조는 행동의 근거다. 모든 Layer를 그대로 DOM Node로 만들라는 명령은 아니다.</p>
+
+<h1 id="5-variable-추적과-asset-내보내기">5. Variable 추적과 Asset 내보내기</h1>
+
+<p>보이는 색상은 원시 브랜드 색이 아니라 Alias일 수 있다. Inspect에서 Variable 상세 정보를 열어 Collection, 현재 Mode, Alias 연결을 확인하고 코드베이스의 의미 Token과 대응시킨다. 제품이 사용하는 라이트·다크 같은 Mode를 각각 본다. <a href="https://help.figma.com/hc/en-us/articles/27882809912471-Variables-in-Dev-Mode">Dev Mode의 Variable 안내</a>에 값과 Mode를 확인하는 방법이 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Figma 값</th>
+      <th>코드에서 확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Feedback/Error/Background</code></td>
+      <td>복사한 Hex 값이 아닌 오류 Surface Token</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Space/400</code></td>
+      <td>기존 Component에서 쓰는 간격 Token</td>
+    </tr>
+    <tr>
+      <td>Text Style</td>
+      <td>Font, Weight, Line Height, 줄바꿈 동작</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Assets/Export</strong>에서는 Icon이 기존 코드 Icon인지, 내보낼 Vector인지, 이미지 일부인지 구분한다. 구현에 필요한 것만 내려받고 크기를 유지한다. API가 실행 중 공급하는 이미지는 동적 데이터로 남겨야 한다. 디자인의 임시 이미지를 코드에 고정하지 않는다. 선택한 모든 Layer를 PNG로 내보내기 전에 형식과 배율을 개발자와 확인한다.</p>
+
+<h1 id="6-가능하다면-component를-코드와-연결하기">6. 가능하다면 Component를 코드와 연결하기</h1>
+
+<p>팀에서 Code Connect를 사용한다면 배포된 Figma Component에 대응하는 실제 코드 Component를 찾는다. 디자인 Property와 코드 prop을 비교하고 유지보수 중인 구현을 우선 사용한다. Code Connect는 팀의 연동 도구이지 Dev Mode 사용의 필수 조건은 아니다. 연결이 없으면 짧은 대응표를 만든다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>디자인</th>
+      <th>코드</th>
+      <th>확인할 대응 관계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Notification / error</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Notification</code></td>
+      <td><code class="language-plaintext highlighter-rouge">tone="error"</code>, Icon, Title, 닫기 Action</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Button / danger</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Button</code></td>
+      <td><code class="language-plaintext highlighter-rouge">variant="danger"</code>, Disabled 동작</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>위 prop 이름은 설명용 예시다. 실제 프로젝트 저장소와 Component API를 확인해야 한다.</p>
+
+<h1 id="7-변경-비교와-구현-결과-검증">7. 변경 비교와 구현 결과 검증</h1>
+
+<p>같은 화면 폭과 같은 콘텐츠로 실행 중인 페이지와 Figma Frame을 비교한다. 전체 화면을 먼저 보고 Component의 크기·글자 줄바꿈·Color Token·Icon·상태·상호작용 순서로 내려간다. 모양은 같아도 지정한 오류에서 알림이 나타나지 않으면 구현되지 않은 것이다. API 처리가 맞더라도 Variant가 틀리거나 좁은 폭에서 읽기 어렵다면 설계 목표에 미치지 못한다.</p>
+
+<p>검토 기록은 <strong>디자인 Node → 기대 결과 → 실제 결과 → 담당자</strong>로 남긴다. 크기가 다르면 브라우저 스크린샷을, 동작이 다르면 재현 순서를 붙인다. 설계가 변경됐다면 코드 오류로 등록하기 전에 검토 대상인 준비 완료 버전부터 확인한다.</p>
+
+<h1 id="8-인수인계-점검표와-한계">8. 인수인계 점검표와 한계</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>점검</th>
+      <th>통과 기준</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>대상</td>
+      <td>정확한 Frame·상태·버전 확인</td>
+    </tr>
+    <tr>
+      <td>Component</td>
+      <td>기존 코드 Component와 prop 검토</td>
+    </tr>
+    <tr>
+      <td>Variable</td>
+      <td>의미 Token·Mode·Alias 대응</td>
+    </tr>
+    <tr>
+      <td>Asset</td>
+      <td>필요한 원본 또는 내보낸 파일이 로컬에 있음</td>
+    </tr>
+    <tr>
+      <td>동작</td>
+      <td>Trigger·닫기·Error·Empty·Loading 설명</td>
+    </tr>
+    <tr>
+      <td>반응형</td>
+      <td>좁은 폭과 중간 폭 검토</td>
+    </tr>
+    <tr>
+      <td>구현 확인</td>
+      <td>브라우저에서 외형과 동작 비교</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Dev Mode가 제품 의사결정, 접근성 테스트, 실행 중인 앱 검토를 대신하지는 않는다. 설계 근거를 쉽게 찾고 논의하도록 돕는다. 다른 사람이 스크린샷만 보고 추측하지 않고 구현·검증할 수 있을 때 인수인계가 끝난다.</p>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>정확한 이름과 개발 준비 버전이 있는 Frame에서 시작한다.</li>
+  <li>생성 코드를 복사하기 전에 Component Property와 Layout을 검사한다.</li>
+  <li>Variable의 Mode와 Alias를 코드 Token까지 추적한다.</li>
+  <li>구현에 실제로 필요한 Asset만 내보낸다.</li>
+  <li>정적 화면에 없는 Interaction과 오류 동작을 설명한다.</li>
+  <li>같은 콘텐츠·화면 폭에서 실행된 UI를 비교하고 차이를 구체적으로 기록한다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#design-handoff" class="page__taxonomy-item p-category" rel="tag">design-handoff</a><span class="sep">, </span>
+    
+      <a href="/tags/#dev-mode" class="page__taxonomy-item p-category" rel="tag">dev-mode</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-22T11:10:00+09:00">December 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

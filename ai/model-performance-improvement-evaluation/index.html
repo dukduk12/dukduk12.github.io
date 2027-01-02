@@ -1,0 +1,1702 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Machine Learning] Improving and Evaluating Model Performance - ChemDev.ai</title>
+<meta name="description" content="A practical guide to underfitting, overfitting, regularization, validation design, task-specific metrics, model selection, and hyperparameter tuning.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Machine Learning] Improving and Evaluating Model Performance">
+<meta property="og:url" content="https://dukduk12.github.io/ai/model-performance-improvement-evaluation/">
+<meta property="og:description" content="A practical guide to underfitting, overfitting, regularization, validation design, task-specific metrics, model selection, and hyperparameter tuning.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Machine Learning] Improving and Evaluating Model Performance">
+    <meta itemprop="description" content="A practical guide to underfitting, overfitting, regularization, validation design, task-specific metrics, model selection, and hyperparameter tuning.">
+    <meta itemprop="datePublished" content="2026-08-25T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation/" itemprop="url">[Machine Learning] Improving and Evaluating Model Performance
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          18 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/model-performance-improvement-evaluation-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/model-performance-improvement-evaluation/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-performance-is-a-system-not-one-score">Part 0. Performance Is a System, Not One Score</a></li><li><a href="#part-1-underfitting-good-fit-and-overfitting">Part 1. Underfitting, Good Fit, and Overfitting</a><ul><li><a href="#11-bias-and-variance">1.1 Bias and variance</a></li><li><a href="#12-complexity-curves">1.2 Complexity curves</a></li><li><a href="#13-learning-curves">1.3 Learning curves</a></li><li><a href="#14-improvement-must-follow-diagnosis">1.4 Improvement must follow diagnosis</a></li></ul></li><li><a href="#part-2-regularization-and-stable-learning">Part 2. Regularization and Stable Learning</a><ul><li><a href="#21-penalized-empirical-risk">2.1 Penalized empirical risk</a></li><li><a href="#22-l1-regularization">2.2 L1 regularization</a></li><li><a href="#23-l2-regularization">2.3 L2 regularization</a></li><li><a href="#24-elastic-net">2.4 Elastic Net</a></li><li><a href="#25-dropout">2.5 Dropout</a></li><li><a href="#26-batch-normalization">2.6 Batch normalization</a></li></ul></li><li><a href="#part-3-generalization-is-a-validation-design">Part 3. Generalization Is a Validation Design</a><ul><li><a href="#31-define-the-unit-of-generalization-first">3.1 Define the unit of generalization first</a></li><li><a href="#32-train-validation-and-test-have-different-jobs">3.2 Train, validation, and test have different jobs</a></li><li><a href="#33-cross-validation-must-preserve-the-data-generating-structure">3.3 Cross-validation must preserve the data-generating structure</a></li><li><a href="#34-nested-cross-validation-separates-selection-from-estimation">3.4 Nested cross-validation separates selection from estimation</a></li><li><a href="#35-report-uncertainty-and-failure-slices">3.5 Report uncertainty and failure slices</a></li><li><a href="#36-improvement-is-a-registered-loop-not-score-chasing">3.6 Improvement is a registered loop, not score chasing</a></li><li><a href="#37-deployment-begins-a-new-validation-phase">3.7 Deployment begins a new validation phase</a></li></ul></li><li><a href="#part-4-metrics-by-task">Part 4. Metrics by Task</a><ul><li><a href="#41-regression">4.1 Regression</a></li><li><a href="#42-classification">4.2 Classification</a></li><li><a href="#43-clustering">4.3 Clustering</a></li><li><a href="#44-recommender-systems">4.4 Recommender systems</a></li><li><a href="#45-natural-language-processing">4.5 Natural language processing</a></li><li><a href="#46-audio-and-speech">4.6 Audio and speech</a></li><li><a href="#47-computer-vision">4.7 Computer vision</a></li><li><a href="#48-choose-metrics-from-error-costs">4.8 Choose metrics from error costs</a></li></ul></li><li><a href="#part-5-model-selection">Part 5. Model Selection</a><ul><li><a href="#51-begin-with-a-strong-baseline">5.1 Begin with a strong baseline</a></li><li><a href="#52-performance-is-multidimensional">5.2 Performance is multidimensional</a></li><li><a href="#53-compare-procedures-fairly">5.3 Compare procedures fairly</a></li><li><a href="#54-use-a-pareto-frontier">5.4 Use a Pareto frontier</a></li></ul></li><li><a href="#part-6-hyperparameter-tuning">Part 6. Hyperparameter Tuning</a><ul><li><a href="#61-parameters-versus-hyperparameters">6.1 Parameters versus hyperparameters</a></li><li><a href="#62-search-methods-at-a-glance">6.2 Search methods at a glance</a></li><li><a href="#63-a-defensible-tuning-protocol">6.3 A defensible tuning protocol</a></li></ul></li><li><a href="#part-7-reproducible-evaluation-example">Part 7. Reproducible Evaluation Example</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A model is useful not when it remembers the training set, but when it remains trustworthy on the next case.”</em></p>
+</blockquote>
+
+<p>A high training score is evidence that an optimizer fit the observed data—not that the model learned a reusable rule. Reliable machine learning requires a validation design that represents deployment, a metric tied to the cost of mistakes, and a repeatable process for improving the weakest behavior.</p>
+
+<h1 id="part-0-performance-is-a-system-not-one-score">Part 0. Performance Is a System, Not One Score</h1>
+
+<p>Model development is a controlled feedback loop. The test set is not another dashboard to watch during development; it is an audit used after choices have been made.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  P["Problem and error cost"] --&gt; S["Leakage-safe split"]
+  S --&gt; B["Baseline"]
+  B --&gt; E["Error analysis"]
+  E --&gt; H["Improvement hypothesis"]
+  H --&gt; V["Cross-validated experiment"]
+  V --&gt; D{"Better and stable?"}
+  D -- No --&gt; E
+  D -- Yes --&gt; T["One final test audit"]
+  T --&gt; M["Deploy and monitor"]
+  M --&gt; P
+</code></pre>
+
+<p>Keep four quantities separate:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Quantity</th>
+      <th>Question</th>
+      <th>Typical evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Optimization</td>
+      <td>Did training minimize its objective?</td>
+      <td>loss curve, gradient diagnostics</td>
+    </tr>
+    <tr>
+      <td>Generalization</td>
+      <td>Does performance transfer to unseen cases?</td>
+      <td>validation/CV distribution</td>
+    </tr>
+    <tr>
+      <td>Decision value</td>
+      <td>Does the metric reflect real error costs?</td>
+      <td>threshold and utility analysis</td>
+    </tr>
+    <tr>
+      <td>Operational reliability</td>
+      <td>Does performance survive drift and constraints?</td>
+      <td>monitoring, latency, subgroup metrics</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-underfitting-good-fit-and-overfitting">Part 1. Underfitting, Good Fit, and Overfitting</h1>
+
+<h2 id="11-bias-and-variance">1.1 Bias and variance</h2>
+
+<p><strong>Underfitting</strong> occurs when the representation, model capacity, features, or optimization cannot capture the signal. Training and validation error are both high. <strong>Overfitting</strong> occurs when a model fits sample-specific noise or shortcuts: training error becomes low while validation error remains high. Between them is a region where useful structure is learned without excessive sensitivity.</p>
+
+<p>For squared error, the expected prediction error is commonly decomposed as</p>
+
+\[\mathbb{E}[(y-\hat f(x))^2]
+=\operatorname{Bias}[\hat f(x)]^2
++\operatorname{Var}[\hat f(x)]
++\sigma^2.\]
+
+<p>The irreducible term $\sigma^2$ cannot be removed merely by changing the model. More capacity often reduces bias but can increase variance because the fitted function becomes more responsive to which examples happened to be sampled.</p>
+
+<figure>
+  <img src="/assets/images/ai/model-evaluation/underfitting-overfitting.png" alt="Polynomial models of degree 1, 4, and 15 illustrating underfitting, appropriate fit, and overfitting" />
+  <figcaption>Degree 1 misses the curved signal, degree 4 follows the underlying function, and degree 15 bends toward sample noise. Validation MSE—not visual closeness to training points—reveals which model transfers best. Source: <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html">scikit-learn, Underfitting vs. Overfitting</a>, BSD-3-Clause.</figcaption>
+</figure>
+
+<h2 id="12-complexity-curves">1.2 Complexity curves</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>error
+  ^ validation                 /
+  |              ____________/
+  |       ______/
+  |      /             training
+  |     /________________________
+  +--------------------------------&gt; model complexity
+       underfit     useful     overfit
+</code></pre></div></div>
+
+<p>This graph is diagnostic, not a universal law. Double-descent behavior, strong implicit regularization, and data augmentation can change its shape. Always inspect measured curves rather than assuming where a model lies.</p>
+
+<h2 id="13-learning-curves">1.3 Learning curves</h2>
+
+<p>A learning curve is a <strong>diagnostic</strong>, not a regularization method. It plots training and validation performance against training-set size or epoch and shows whether reducing effective model complexity, collecting data, or improving optimization is the more plausible next action.</p>
+
+<figure>
+  <img src="/assets/images/ai/model-evaluation/learning-curves.png" alt="Learning curves for Gaussian Naive Bayes and an RBF support vector classifier" />
+  <figcaption>The shaded bands show cross-validation variability. On the left, training and validation scores converge at a lower plateau, suggesting limited capacity or features. On the right, the persistent gap narrows as data grows, indicating that additional representative samples can still improve generalization. Source: <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_learning_curve.html">scikit-learn, Plotting Learning Curves</a>, BSD-3-Clause.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Likely diagnosis</th>
+      <th>Useful response</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Both errors high and close</td>
+      <td>high bias or optimization failure</td>
+      <td>better features, more capacity, longer/better optimization</td>
+    </tr>
+    <tr>
+      <td>Training low, validation high</td>
+      <td>high variance or leakage-free overfit</td>
+      <td>more representative data, regularization, simpler model</td>
+    </tr>
+    <tr>
+      <td>Validation improves with more samples</td>
+      <td>variance is data-limited</td>
+      <td>collect or augment data</td>
+    </tr>
+    <tr>
+      <td>Validation degrades after an epoch</td>
+      <td>temporal overfit</td>
+      <td>early stopping on validation metric</td>
+    </tr>
+    <tr>
+      <td>Every score is implausibly high</td>
+      <td>possible leakage or duplicates</td>
+      <td>audit identifiers, timestamps, preprocessing and labels</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="14-improvement-must-follow-diagnosis">1.4 Improvement must follow diagnosis</h2>
+
+<p>Adding regularization to an underfit model makes it worse. Adding capacity to a leakage-driven benchmark makes the false result more convincing. Start with a simple baseline, inspect errors by cohort, and change one hypothesis at a time.</p>
+
+<h1 id="part-2-regularization-and-stable-learning">Part 2. Regularization and Stable Learning</h1>
+
+<h2 id="21-penalized-empirical-risk">2.1 Penalized empirical risk</h2>
+
+<p><strong>Regularization constrains a model’s effective complexity to prevent overfitting and improve generalization.</strong> It changes the training preference, not just the final score. A useful model can remain large in parameter count while behaving more smoothly or robustly, so “reduced complexity” means reduced freedom of the learned function rather than necessarily fewer layers or parameters.</p>
+
+\[J(\mathbf w)=\frac{1}{n}\sum_{i=1}^{n}\ell(y_i,f(x_i;\mathbf w))
++\lambda\,\Omega(\mathbf w).\]
+
+<p>$\lambda$ controls the trade-off. Too little penalty leaves a flexible model unstable; too much forces useful coefficients toward an overly simple solution. Features should usually be scaled before comparing coefficient penalties.</p>
+
+<h2 id="22-l1-regularization">2.2 L1 regularization</h2>
+
+\[\Omega_1(\mathbf w)=\lVert\mathbf w\rVert_1=\sum_j |w_j|.\]
+
+<p>L1 has a constant-magnitude subgradient away from zero and a corner at zero. Under common convex objectives, that geometry makes exact zero coefficients likely, producing a sparse model. It <strong>encourages</strong>, but does not guarantee, feature removal; the result depends on $\lambda$, feature scale, correlation, and optimizer.</p>
+
+<p>With strongly correlated predictors, L1 may keep one and discard another somewhat arbitrarily. Sparse does not automatically mean causally important or stable.</p>
+
+<h2 id="23-l2-regularization">2.3 L2 regularization</h2>
+
+\[\Omega_2(\mathbf w)=\lVert\mathbf w\rVert_2^2=\sum_j w_j^2,
+\qquad
+\frac{\partial}{\partial w_j}\lambda w_j^2=2\lambda w_j.\]
+
+<p>The penalty grows quadratically, so large weights receive larger corrective gradients. L2 usually shrinks coefficients smoothly instead of setting them exactly to zero. This reduces sensitivity to small input changes and often distributes weight across correlated predictors.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>L1 / Lasso</th>
+      <th>L2 / Ridge</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Penalty</td>
+      <td><code class="language-plaintext highlighter-rouge">lambda * sum(abs(w_j))</code></td>
+      <td><code class="language-plaintext highlighter-rouge">lambda * sum(w_j^2)</code></td>
+    </tr>
+    <tr>
+      <td>Typical effect</td>
+      <td>sparse coefficients</td>
+      <td>broadly smaller coefficients</td>
+    </tr>
+    <tr>
+      <td>Correlated features</td>
+      <td>may select one</td>
+      <td>tends to share weight</td>
+    </tr>
+    <tr>
+      <td>Main use</td>
+      <td>compact model, feature selection aid</td>
+      <td>stability, multicollinearity control</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="24-elastic-net">2.4 Elastic Net</h2>
+
+<p>Elastic Net combines both behaviors:</p>
+
+\[J=\mathcal L+\lambda\left(\alpha\lVert\mathbf w\rVert_1
++(1-\alpha)\lVert\mathbf w\rVert_2^2\right).\]
+
+<p>It is useful when sparsity is desirable but predictors arrive in correlated groups.</p>
+
+<h2 id="25-dropout">2.5 Dropout</h2>
+
+<p>Dropout is a regularization technique used mainly in deep neural networks. During training, it samples a Bernoulli mask:</p>
+
+\[\tilde h_j=\frac{m_j}{1-p}h_j,\qquad m_j\sim\operatorname{Bernoulli}(1-p).\]
+
+<p>Inverted scaling preserves the expected activation, so inference can use the full network without random masking. Each mini-batch therefore trains a different thinned subnetwork. Sharing weights across many such subnetworks produces an approximate ensemble-like effect rather than the cost of training many independent DNNs. This discourages brittle co-adaptation, makes representations more robust to missing internal units, and can improve generalization. The analogy is not an exact conventional ensemble, and excessive dropout causes underfitting. It must be disabled during ordinary inference (<code class="language-plaintext highlighter-rouge">model.eval()</code> in PyTorch).</p>
+
+<h2 id="26-batch-normalization">2.6 Batch normalization</h2>
+
+<p>For a mini-batch $B$,</p>
+
+\[\hat x_i=\frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},
+\qquad y_i=\gamma\hat x_i+\beta.\]
+
+<p>Batch normalization normalizes each layer’s activations and then restores representational freedom with learnable scale $\gamma$ and shift $\beta$. It often permits larger learning rates, accelerates optimization, and makes training more stable. The original paper described this as mitigating <strong>internal covariate shift</strong>: the distribution of a layer’s inputs changes while earlier layers are updated, forcing downstream layers to keep adapting and potentially destabilizing learning. Later work questions whether reducing that shift is the complete mechanism, so it is best treated as the historical motivation rather than the sole explanation.</p>
+
+<p>BatchNorm is not a weight penalty like L1 or L2. Training uses batch statistics; inference uses accumulated running statistics. Tiny or non-representative batches and distribution shift can make those statistics unreliable.</p>
+
+<h1 id="part-3-generalization-is-a-validation-design">Part 3. Generalization Is a Validation Design</h1>
+
+<h2 id="31-define-the-unit-of-generalization-first">3.1 Define the unit of generalization first</h2>
+
+<p>Before splitting, write one sentence: <strong>“After deployment, the model must predict ____ that was not available during training.”</strong> The blank may be a new row, user, patient, hospital, molecule scaffold, device, location, or future time window. That unit determines the split.</p>
+
+<p>A random row split estimates performance only when observations are close to independent and identically distributed. If ten rows belong to one patient, placing eight in training and two in validation lets the model recognize the patient rather than generalize to a new patient.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Deployment question</th>
+      <th>Appropriate split</th>
+      <th>What must not cross folds</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>New IID records</td>
+      <td>shuffled K-Fold</td>
+      <td>duplicates and derived copies</td>
+    </tr>
+    <tr>
+      <td>Same prevalence, imbalanced classes</td>
+      <td>Stratified K-Fold</td>
+      <td>label proportions only; groups still matter</td>
+    </tr>
+    <tr>
+      <td>New users, patients, wells or devices</td>
+      <td>Group K-Fold</td>
+      <td>group identifier</td>
+    </tr>
+    <tr>
+      <td>New molecular series</td>
+      <td>scaffold/group split</td>
+      <td>shared scaffold or near-duplicate chemistry</td>
+    </tr>
+    <tr>
+      <td>Future events</td>
+      <td>chronological / walk-forward</td>
+      <td>future features, labels and fitted statistics</td>
+    </tr>
+    <tr>
+      <td>New sites or regions</td>
+      <td>leave-one-site-out or spatial blocks</td>
+      <td>neighboring/site-correlated samples</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-train-validation-and-test-have-different-jobs">3.2 Train, validation, and test have different jobs</h2>
+
+<ul>
+  <li><strong>Training set:</strong> estimates model parameters.</li>
+  <li><strong>Validation set or inner CV:</strong> selects features, architecture, hyperparameters, thresholds, and stopping time.</li>
+  <li><strong>Test set:</strong> estimates the performance of the entire frozen procedure once.</li>
+</ul>
+
+<p>Every time a result changes a design decision, that data has acted as validation data. Repeatedly checking the test score and choosing the best attempt silently overfits the test set.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  ALL["All eligible data"] --&gt; AUDIT["Lock final test set"]
+  ALL --&gt; DEV["Development data"]
+  DEV --&gt; OUTER["Outer folds: performance estimation"]
+  OUTER --&gt; INNER["Inner folds: preprocessing and tuning"]
+  INNER --&gt; PICK["Choose procedure"]
+  PICK --&gt; SCORE["Score outer holdout"]
+  SCORE --&gt; REPORT["Distribution across outer folds"]
+  REPORT --&gt; FREEZE["Freeze pipeline and threshold"]
+  FREEZE --&gt; AUDIT
+</code></pre>
+
+<h2 id="33-cross-validation-must-preserve-the-data-generating-structure">3.3 Cross-validation must preserve the data-generating structure</h2>
+
+<p>In $K$-fold CV, each fold is validated once and the other $K-1$ folds train the model. The mean alone is insufficient; report fold scores and dispersion. Five or ten folds are common, but the right design matters more than the exact $K$.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Split mechanism</th>
+      <th>Best used when</th>
+      <th>Main caution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Holdout</td>
+      <td>one train/validation split</td>
+      <td>very large IID data, fast iteration</td>
+      <td>sensitive to one random split</td>
+    </tr>
+    <tr>
+      <td>K-Fold</td>
+      <td>rotate each of $K$ folds as validation</td>
+      <td>moderate IID regression/general tasks</td>
+      <td>shuffling can leak related entities</td>
+    </tr>
+    <tr>
+      <td>Stratified K-Fold</td>
+      <td>preserve class ratios per fold</td>
+      <td>imbalanced classification</td>
+      <td>does not prevent group leakage</td>
+    </tr>
+    <tr>
+      <td>Repeated K-Fold</td>
+      <td>repeat K-Fold with new partitions</td>
+      <td>estimate split sensitivity</td>
+      <td>more computation; repeats are correlated</td>
+    </tr>
+    <tr>
+      <td>ShuffleSplit</td>
+      <td>repeated random train/test subsets</td>
+      <td>flexible sample counts and repetitions</td>
+      <td>a sample may be tested multiple or zero times</td>
+    </tr>
+    <tr>
+      <td>Group K-Fold</td>
+      <td>keep each group in one fold</td>
+      <td>users, patients, devices, wells</td>
+      <td>too few/unequal groups cause unstable folds</td>
+    </tr>
+    <tr>
+      <td>Stratified Group K-Fold</td>
+      <td>balance classes while preserving groups</td>
+      <td>grouped, imbalanced classification</td>
+      <td>both constraints may be impossible to satisfy perfectly</td>
+    </tr>
+    <tr>
+      <td>Leave-One-Out</td>
+      <td>validate one observation at a time</td>
+      <td>extremely small IID datasets</td>
+      <td>expensive and often high-variance error estimate</td>
+    </tr>
+    <tr>
+      <td>TimeSeriesSplit</td>
+      <td>expanding past predicts later windows</td>
+      <td>forecasting and ordered events</td>
+      <td>use a gap for rolling-window overlap</td>
+    </tr>
+    <tr>
+      <td>Blocked / spatial CV</td>
+      <td>hold out time or spatial blocks</td>
+      <td>autocorrelated data, new regions</td>
+      <td>block size must match dependence range</td>
+    </tr>
+    <tr>
+      <td>Nested CV</td>
+      <td>inner selection, outer estimation</td>
+      <td>fair tuning/model-family comparison</td>
+      <td>computationally expensive</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Stratification</strong> stabilizes class ratios; it does not prevent entity leakage. <strong>Group K-Fold</strong> keeps an entity in one fold. <strong>Walk-forward validation</strong> trains on the past and validates on a later interval. A gap or embargo may be necessary when features use rolling windows or nearby events share information.</p>
+
+<p>Preprocessing belongs inside each fold. Imputation, scaling, feature selection, oversampling, PCA, and target encoding fitted before CV have already seen validation data.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">sklearn.compose</span> <span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span> <span class="nn">sklearn.impute</span> <span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">GroupKFold</span><span class="p">,</span> <span class="n">cross_validate</span>
+<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+
+<span class="n">random</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">patient_id</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"age"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">patient_id</span><span class="p">)),</span>
+    <span class="s">"measurement"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">patient_id</span><span class="p">)),</span>
+    <span class="s">"site"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="n">choice</span><span class="p">([</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">patient_id</span><span class="p">)),</span>
+<span class="p">})</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">((</span><span class="mf">0.04</span> <span class="o">*</span> <span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="s">"age"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">50</span><span class="p">)</span> <span class="o">+</span> <span class="n">X</span><span class="p">[</span><span class="s">"measurement"</span><span class="p">]</span>
+      <span class="o">+</span> <span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)))</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="n">numeric</span> <span class="o">=</span> <span class="p">[</span><span class="s">"age"</span><span class="p">,</span> <span class="s">"measurement"</span><span class="p">]</span>
+<span class="n">categorical</span> <span class="o">=</span> <span class="p">[</span><span class="s">"site"</span><span class="p">]</span>
+
+<span class="n">preprocess</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"num"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(),</span> <span class="n">StandardScaler</span><span class="p">()),</span> <span class="n">numeric</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"cat"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span>
+        <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"most_frequent"</span><span class="p">),</span>
+        <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s">"ignore"</span><span class="p">)</span>
+    <span class="p">),</span> <span class="n">categorical</span><span class="p">),</span>
+<span class="p">])</span>
+
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="n">preprocess</span><span class="p">,</span>
+    <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s">"balanced"</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">GroupKFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">cross_validate</span><span class="p">(</span>
+    <span class="n">pipeline</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="n">patient_id</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="p">{</span><span class="s">"roc_auc"</span><span class="p">:</span> <span class="s">"roc_auc"</span><span class="p">,</span> <span class="s">"average_precision"</span><span class="p">:</span> <span class="s">"average_precision"</span><span class="p">},</span>
+    <span class="n">return_train_score</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="34-nested-cross-validation-separates-selection-from-estimation">3.4 Nested cross-validation separates selection from estimation</h2>
+
+<p>If hyperparameters are chosen using the same folds used to report performance, the reported maximum benefits from multiple comparisons. Nested CV uses an <strong>inner loop</strong> to choose settings and an <strong>outer loop</strong> to estimate the chosen procedure. The unit being evaluated is not one fitted model but the complete algorithm: preprocessing, tuning rule, threshold rule, and estimator.</p>
+
+<p>For a single deployment, a locked test set plus inner CV is often sufficient. Nested CV is especially useful when data are limited and an unbiased comparison among model families matters.</p>
+
+<h2 id="35-report-uncertainty-and-failure-slices">3.5 Report uncertainty and failure slices</h2>
+
+<p>A score such as <code class="language-plaintext highlighter-rouge">0.84</code> hides variation. Report the resampling design, fold-level values, mean or median, dispersion or a confidence interval, and important subgroup results. Folds are not always independent, so a naive standard error can be optimistic; bootstrap the final prediction unit or use repeated grouped/temporal evaluation when justified.</p>
+
+<p>Always inspect errors:</p>
+
+<ul>
+  <li>false positives and false negatives by costly cohort;</li>
+  <li>calibration and threshold behavior;</li>
+  <li>missingness, rare categories, low-quality inputs, and out-of-distribution cases;</li>
+  <li>performance versus a dummy and a simple domain baseline.</li>
+</ul>
+
+<h2 id="36-improvement-is-a-registered-loop-not-score-chasing">3.6 Improvement is a registered loop, not score chasing</h2>
+
+<p>Use a compact experiment ledger: hypothesis, data snapshot, split manifest, code/model version, seed, metric, budget, and outcome. Change one major factor at a time when possible. Multiple experiments against one validation set gradually overfit it; periodically refresh a shadow validation set or use a governance review, but never rewrite history by moving difficult examples out.</p>
+
+<h2 id="37-deployment-begins-a-new-validation-phase">3.7 Deployment begins a new validation phase</h2>
+
+<p>Offline generalization assumes the validation distribution represents production. Monitor input drift, missingness, calibration, performance where delayed labels arrive, latency, and business utility. Retraining should be triggered by an agreed rule—not merely a calendar—and a new model should pass the same frozen evaluation contract plus safety checks before promotion.</p>
+
+<h1 id="part-4-metrics-by-task">Part 4. Metrics by Task</h1>
+
+<p>No metric is universally best. Choose a primary metric that represents the decision, then add diagnostic and guardrail metrics.</p>
+
+<h2 id="41-regression">4.1 Regression</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>What it measures</th>
+      <th>Watch out for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MAE</td>
+      <td>mean absolute error</td>
+      <td>treats all deviations linearly</td>
+    </tr>
+    <tr>
+      <td>MSE / RMSE</td>
+      <td>squared error / its original-unit root</td>
+      <td>large errors dominate</td>
+    </tr>
+    <tr>
+      <td>RMSLE</td>
+      <td>squared log-scale error</td>
+      <td>domain and zero handling</td>
+    </tr>
+    <tr>
+      <td>MAPE</td>
+      <td>relative percentage error</td>
+      <td>unstable near zero</td>
+    </tr>
+    <tr>
+      <td>$R^2$</td>
+      <td>improvement over predicting the mean</td>
+      <td>can be negative; not an error unit</td>
+    </tr>
+    <tr>
+      <td>Adjusted $R^2$</td>
+      <td>$R^2$ penalized by predictor count</td>
+      <td>mainly explanatory linear settings</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="42-classification">4.2 Classification</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Best used for</th>
+      <th>Watch out for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Accuracy</td>
+      <td>balanced classes and similar costs</td>
+      <td>majority-class illusion</td>
+    </tr>
+    <tr>
+      <td>Precision</td>
+      <td>costly false positives</td>
+      <td>depends on threshold/prevalence</td>
+    </tr>
+    <tr>
+      <td>Recall / sensitivity</td>
+      <td>costly false negatives</td>
+      <td>may sacrifice precision</td>
+    </tr>
+    <tr>
+      <td>Specificity</td>
+      <td>control false-positive rate</td>
+      <td>incomplete alone</td>
+    </tr>
+    <tr>
+      <td>F1</td>
+      <td>balance precision and recall</td>
+      <td>ignores true negatives</td>
+    </tr>
+    <tr>
+      <td>ROC-AUC</td>
+      <td>ranking across thresholds</td>
+      <td>can look strong under extreme imbalance</td>
+    </tr>
+    <tr>
+      <td>PR-AUC / AP</td>
+      <td>rare positive ranking</td>
+      <td>baseline equals prevalence</td>
+    </tr>
+    <tr>
+      <td>Log loss</td>
+      <td>probabilistic quality</td>
+      <td>punishes confident errors</td>
+    </tr>
+    <tr>
+      <td>MCC</td>
+      <td>balanced summary of confusion matrix</td>
+      <td>less intuitive to stakeholders</td>
+    </tr>
+    <tr>
+      <td>Brier / calibration error</td>
+      <td>probability reliability</td>
+      <td>binning affects ECE</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="43-clustering">4.3 Clustering</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Label requirement</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Silhouette</td>
+      <td>none</td>
+      <td>cohesion versus nearest-cluster separation</td>
+    </tr>
+    <tr>
+      <td>Davies–Bouldin</td>
+      <td>none</td>
+      <td>average similarity of each cluster to its closest rival; lower is better</td>
+    </tr>
+    <tr>
+      <td>Calinski–Harabasz</td>
+      <td>none</td>
+      <td>between-cluster versus within-cluster dispersion</td>
+    </tr>
+    <tr>
+      <td>ARI</td>
+      <td>reference labels</td>
+      <td>chance-adjusted pair agreement</td>
+    </tr>
+    <tr>
+      <td>NMI</td>
+      <td>reference labels</td>
+      <td>normalized shared information</td>
+    </tr>
+    <tr>
+      <td>Purity</td>
+      <td>reference labels</td>
+      <td>dominant-label fraction; favors many clusters</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Internal metrics inherit their geometry. A silhouette score can reject meaningful non-convex or density-based clusters.</p>
+
+<h2 id="44-recommender-systems">4.4 Recommender systems</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Precision@K</td>
+      <td>fraction of top-$K$ items that are relevant</td>
+    </tr>
+    <tr>
+      <td>Recall@K</td>
+      <td>fraction of relevant items retrieved in top $K$</td>
+    </tr>
+    <tr>
+      <td>Hit Rate@K</td>
+      <td>whether at least one relevant item appears</td>
+    </tr>
+    <tr>
+      <td>MAP</td>
+      <td>mean precision at relevant ranks</td>
+    </tr>
+    <tr>
+      <td>MRR</td>
+      <td>reciprocal rank of the first relevant result</td>
+    </tr>
+    <tr>
+      <td>NDCG@K</td>
+      <td>rank-discounted graded relevance</td>
+    </tr>
+    <tr>
+      <td>Coverage / diversity / novelty</td>
+      <td>catalog reach and non-redundancy</td>
+    </tr>
+    <tr>
+      <td>CTR / conversion / retention</td>
+      <td>online behavioral outcome, requiring experiment design</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Random negative sampling can make offline recommendation unrealistically easy. Use time-aware evaluation and distinguish exposure from preference.</p>
+
+<h2 id="45-natural-language-processing">4.5 Natural language processing</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Common metrics</th>
+      <th>Limitation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Language modeling</td>
+      <td>perplexity, cross-entropy</td>
+      <td>lower likelihood loss need not mean better usefulness</td>
+    </tr>
+    <tr>
+      <td>Translation</td>
+      <td>BLEU, COMET, human evaluation</td>
+      <td>reference and language dependence</td>
+    </tr>
+    <tr>
+      <td>Summarization</td>
+      <td>ROUGE, BERTScore, factuality review</td>
+      <td>overlap misses hallucination</td>
+    </tr>
+    <tr>
+      <td>Extraction / QA</td>
+      <td>exact match, token F1</td>
+      <td>multiple valid phrasings</td>
+    </tr>
+    <tr>
+      <td>Generation</td>
+      <td>task success, factuality, safety, preference</td>
+      <td>requires explicit rubric and sampling</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="46-audio-and-speech">4.6 Audio and speech</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Metrics</th>
+      <th>Interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Speech recognition</td>
+      <td>WER, CER</td>
+      <td>edit errors per word or character</td>
+    </tr>
+    <tr>
+      <td>Source separation</td>
+      <td>SDR, SI-SDR</td>
+      <td>signal reconstruction/separation quality</td>
+    </tr>
+    <tr>
+      <td>Speech quality</td>
+      <td>PESQ, MOS</td>
+      <td>perceptual or human-rated quality</td>
+    </tr>
+    <tr>
+      <td>Intelligibility</td>
+      <td>STOI</td>
+      <td>estimated intelligibility</td>
+    </tr>
+    <tr>
+      <td>Audio event detection</td>
+      <td>mAP, event F1</td>
+      <td>ranked or thresholded event detection</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="47-computer-vision">4.7 Computer vision</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Metrics</th>
+      <th>Interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Classification</td>
+      <td>top-1, top-$k$, macro F1</td>
+      <td>class prediction</td>
+    </tr>
+    <tr>
+      <td>Object detection</td>
+      <td>mAP across IoU thresholds</td>
+      <td>class ranking plus localization</td>
+    </tr>
+    <tr>
+      <td>Segmentation</td>
+      <td>IoU/Jaccard, Dice, pixel accuracy</td>
+      <td>region overlap; pixel accuracy hides small classes</td>
+    </tr>
+    <tr>
+      <td>Image restoration</td>
+      <td>PSNR, SSIM, LPIPS</td>
+      <td>pixel fidelity, structure, perceptual distance</td>
+    </tr>
+    <tr>
+      <td>Keypoints</td>
+      <td>PCK, OKS</td>
+      <td>distance-normalized keypoint correctness</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="48-choose-metrics-from-error-costs">4.8 Choose metrics from error costs</h2>
+
+<p>Metrics evaluate predictions; thresholds turn probabilities into actions. Select a threshold on validation data using an explicit cost or constraint, then freeze it before the test audit. Report confidence intervals and subgroup metrics rather than treating a third decimal place as certainty.</p>
+
+<h1 id="part-5-model-selection">Part 5. Model Selection</h1>
+
+<h2 id="51-begin-with-a-strong-baseline">5.1 Begin with a strong baseline</h2>
+
+<p>Use a dummy predictor, a simple statistical model, and a domain heuristic. A complex model that barely beats them may not justify its operational cost.</p>
+
+<h2 id="52-performance-is-multidimensional">5.2 Performance is multidimensional</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Example question</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Predictive quality</td>
+      <td>Does it improve the primary metric consistently?</td>
+    </tr>
+    <tr>
+      <td>Calibration</td>
+      <td>Can probabilities support decisions?</td>
+    </tr>
+    <tr>
+      <td>Latency and throughput</td>
+      <td>Does it meet the serving budget?</td>
+    </tr>
+    <tr>
+      <td>Memory and energy</td>
+      <td>Can it run on the target hardware?</td>
+    </tr>
+    <tr>
+      <td>Robustness</td>
+      <td>Does it survive missing or shifted inputs?</td>
+    </tr>
+    <tr>
+      <td>Interpretability and fairness</td>
+      <td>Can decisions be examined and audited?</td>
+    </tr>
+    <tr>
+      <td>Maintainability</td>
+      <td>Can the team retrain and monitor it reliably?</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="53-compare-procedures-fairly">5.3 Compare procedures fairly</h2>
+
+<p>Model comparison is fair only when candidates receive the same information and budget. Use identical outer splits, preprocessing rules, search budget, metric implementation, and stopping policy. Compare the <strong>entire procedure</strong>, not a heavily tuned model against an untuned baseline.</p>
+
+<p>For each outer fold, compute the paired difference $d_k=s_{A,k}-s_{B,k}$. The distribution of $d_k$ removes much of the variation caused by different fold difficulty and shows whether one procedure wins consistently. Report effect size and uncertainty, not only whether a statistical test crosses a threshold. When many models and metrics are inspected, the best observed score receives a “winner’s curse”; confirm small gains on nested CV or the locked test set.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>Fair comparison</th>
+      <th>Unfair comparison</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data</td>
+      <td>identical outer folds</td>
+      <td>different lucky splits</td>
+    </tr>
+    <tr>
+      <td>Tuning</td>
+      <td>comparable budget</td>
+      <td>tune only the preferred model</td>
+    </tr>
+    <tr>
+      <td>Features</td>
+      <td>same information cutoff</td>
+      <td>one model sees future-derived features</td>
+    </tr>
+    <tr>
+      <td>Reporting</td>
+      <td>paired fold differences and uncertainty</td>
+      <td>compare only best means</td>
+    </tr>
+    <tr>
+      <td>Cost</td>
+      <td>include latency, memory, training cost</td>
+      <td>ignore deployment constraints</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="54-use-a-pareto-frontier">5.4 Use a Pareto frontier</h2>
+
+<p>When one model is more accurate and another is faster, there is no universal winner. A candidate is <strong>dominated</strong> when another candidate is at least as good on every objective and strictly better on one. Remove dominated candidates; the remaining models form the Pareto frontier.</p>
+
+<p>Suppose A has AP <code class="language-plaintext highlighter-rouge">0.84</code> at <code class="language-plaintext highlighter-rouge">12 ms</code>, B has AP <code class="language-plaintext highlighter-rouge">0.86</code> at <code class="language-plaintext highlighter-rouge">40 ms</code>, and C has AP <code class="language-plaintext highlighter-rouge">0.83</code> at <code class="language-plaintext highlighter-rouge">30 ms</code>. C is dominated by A. A and B remain: choose A if the latency service-level objective is <code class="language-plaintext highlighter-rouge">20 ms</code>, or B if the extra accuracy creates enough value and <code class="language-plaintext highlighter-rouge">40 ms</code> is acceptable. The frontier does not make the business decision; it exposes the real trade-off so product constraints can make it explicitly.</p>
+
+<h1 id="part-6-hyperparameter-tuning">Part 6. Hyperparameter Tuning</h1>
+
+<h2 id="61-parameters-versus-hyperparameters">6.1 Parameters versus hyperparameters</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Learned where</th>
+      <th>Examples</th>
+      <th>Evaluated with</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Parameter</td>
+      <td>inside <code class="language-plaintext highlighter-rouge">fit</code> from training data</td>
+      <td>weights, bias, tree split thresholds</td>
+      <td>training objective and validation behavior</td>
+    </tr>
+    <tr>
+      <td>Hyperparameter</td>
+      <td>selected outside <code class="language-plaintext highlighter-rouge">fit</code></td>
+      <td>regularization, depth, learning rate, batch size</td>
+      <td>validation set or inner CV</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="62-search-methods-at-a-glance">6.2 Search methods at a glance</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>How it chooses the next trial</th>
+      <th>Strength</th>
+      <th>Weakness</th>
+      <th>Best fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Manual</td>
+      <td>researcher reads curves and chooses</td>
+      <td>fast diagnosis, domain constraints</td>
+      <td>subjective, hard to reproduce</td>
+      <td>early debugging and range finding</td>
+    </tr>
+    <tr>
+      <td>Grid</td>
+      <td>enumerates a Cartesian product</td>
+      <td>transparent, easy to parallelize</td>
+      <td>$m^d$ combinations; wastes trials on unimportant dimensions</td>
+      <td>a few discrete dimensions or local refinement</td>
+    </tr>
+    <tr>
+      <td>Random</td>
+      <td>samples from predefined distributions</td>
+      <td>strong anytime baseline, broad coverage</td>
+      <td>does not learn from previous trials</td>
+      <td>broad spaces and parallel compute</td>
+    </tr>
+    <tr>
+      <td>Bayesian</td>
+      <td>surrogate model plus acquisition rule</td>
+      <td>focuses expensive trials on promising regions</td>
+      <td>added machinery; noise and massive parallelism reduce benefit</td>
+      <td>costly training runs</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hyperparameter shape</th>
+      <th>Recommended search scale</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>positive value spanning orders of magnitude</td>
+      <td>log-uniform</td>
+      <td>learning rate, L1/L2 strength</td>
+    </tr>
+    <tr>
+      <td>bounded fraction</td>
+      <td>uniform or beta</td>
+      <td>dropout probability, subsampling ratio</td>
+    </tr>
+    <tr>
+      <td>small integer</td>
+      <td>discrete integer or categorical</td>
+      <td>tree depth, number of layers</td>
+    </tr>
+    <tr>
+      <td>conditional choice</td>
+      <td>conditional/tree-structured space</td>
+      <td>optimizer-specific momentum</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Bayesian optimization commonly uses Gaussian processes or tree-structured Parzen estimators as surrogate strategies. Regardless of method, record every trial and never use the final test set as search feedback.</p>
+
+<h2 id="63-a-defensible-tuning-protocol">6.3 A defensible tuning protocol</h2>
+
+<ol>
+  <li>Lock the split and primary metric before searching.</li>
+  <li>Put all learned preprocessing inside the pipeline.</li>
+  <li>Define distributions and a compute budget.</li>
+  <li>Tune only on training/validation or inner folds.</li>
+  <li>Inspect stability, cost, and secondary guardrails—not only <code class="language-plaintext highlighter-rouge">best_score_</code>.</li>
+  <li>Refit the chosen procedure on development data.</li>
+  <li>Evaluate once on the untouched test set.</li>
+</ol>
+
+<p>Early stopping is itself a selection rule. Its monitored metric, patience, and maximum budget belong inside validation.</p>
+
+<h1 id="part-7-reproducible-evaluation-example">Part 7. Reproducible Evaluation Example</h1>
+
+<p>The following compact classification example keeps preprocessing in the pipeline, compares multiple metrics, and selects by average precision.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">scipy.stats</span> <span class="kn">import</span> <span class="n">loguniform</span>
+<span class="kn">from</span> <span class="nn">sklearn.datasets</span> <span class="kn">import</span> <span class="n">make_classification</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">RandomizedSearchCV</span><span class="p">,</span> <span class="n">StratifiedKFold</span><span class="p">,</span> <span class="n">train_test_split</span>
+<span class="p">)</span>
+<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">classification_report</span><span class="p">,</span> <span class="n">average_precision_score</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">make_classification</span><span class="p">(</span>
+    <span class="n">n_samples</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">n_features</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+    <span class="n">class_sep</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+<span class="n">X_dev</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_dev</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="n">StandardScaler</span><span class="p">(),</span>
+    <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s">"balanced"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">search</span> <span class="o">=</span> <span class="n">RandomizedSearchCV</span><span class="p">(</span>
+    <span class="n">pipeline</span><span class="p">,</span>
+    <span class="n">param_distributions</span><span class="o">=</span><span class="p">{</span><span class="s">"logisticregression__C"</span><span class="p">:</span> <span class="n">loguniform</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">,</span> <span class="mf">1e3</span><span class="p">)},</span>
+    <span class="n">n_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="p">{</span><span class="s">"ap"</span><span class="p">:</span> <span class="s">"average_precision"</span><span class="p">,</span> <span class="s">"roc_auc"</span><span class="p">:</span> <span class="s">"roc_auc"</span><span class="p">},</span>
+    <span class="n">refit</span><span class="o">=</span><span class="s">"ap"</span><span class="p">,</span>
+    <span class="n">cv</span><span class="o">=</span><span class="n">StratifiedKFold</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">),</span>
+    <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">search</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_dev</span><span class="p">,</span> <span class="n">y_dev</span><span class="p">)</span>
+
+<span class="n">test_probability</span> <span class="o">=</span> <span class="n">search</span><span class="p">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">test_prediction</span> <span class="o">=</span> <span class="n">search</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"best params:"</span><span class="p">,</span> <span class="n">search</span><span class="p">.</span><span class="n">best_params_</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"test AP:"</span><span class="p">,</span> <span class="n">average_precision_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">test_probability</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">test_prediction</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>A useful evaluation report records the data snapshot, eligibility rules, split unit and dates, baseline, primary and guardrail metrics, uncertainty, subgroup failures, selected threshold, compute cost, and known limitations.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>A widening training–validation gap suggests variance; high error on both sets suggests bias or optimization failure.</li>
+  <li>L1 encourages exact zeros, while L2 increasingly penalizes large weights; neither replaces a correct validation design.</li>
+  <li>Define whether the unseen unit is a row, entity, site, scaffold, or future time before choosing a splitter.</li>
+  <li>Fit every learned transformation inside each training fold and reserve the test set for one frozen audit.</li>
+  <li>Select metrics from error costs and report uncertainty, calibration, and subgroup behavior alongside the headline score.</li>
+  <li>Grid, random, Bayesian, and manual search are tools with different budgets; all can overfit validation feedback.</li>
+  <li>Deployment continues evaluation through drift monitoring, delayed labels, and controlled retraining.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn: Cross-validation</a></li>
+  <li><a href="https://scikit-learn.org/stable/modules/model_evaluation.html">scikit-learn: Metrics and scoring</a></li>
+  <li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html">scikit-learn: GridSearchCV</a></li>
+  <li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.RandomizedSearchCV.html">scikit-learn: RandomizedSearchCV</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout.html">PyTorch: Dropout</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.BatchNorm1d.html">PyTorch: BatchNorm1d</a></li>
+  <li><a href="https://jmlr.org/papers/v15/srivastava14a.html">Srivastava et al., Dropout</a></li>
+  <li><a href="https://proceedings.mlr.press/v37/ioffe15.html">Ioffe and Szegedy, Batch Normalization</a></li>
+  <li><a href="https://jmlr.org/papers/v13/bergstra12a.html">Bergstra and Bengio, Random Search for Hyper-Parameter Optimization</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cross-validation" class="page__taxonomy-item p-category" rel="tag">cross-validation</a><span class="sep">, </span>
+    
+      <a href="/tags/#hyperparameter-tuning" class="page__taxonomy-item p-category" rel="tag">hyperparameter-tuning</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#model-evaluation" class="page__taxonomy-item p-category" rel="tag">model-evaluation</a><span class="sep">, </span>
+    
+      <a href="/tags/#regularization" class="page__taxonomy-item p-category" rel="tag">regularization</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-25T20:00:00+09:00">August 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

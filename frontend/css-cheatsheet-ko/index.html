@@ -1,0 +1,2077 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[프론트엔드] CSS 치트시트: 선택자·레이아웃·상태·반응형 디자인 - ChemDev.ai</title>
+<meta name="description" content="CSS 선택자와 우선순위, Flexbox·Grid, 상태 스타일과 반응형 레이아웃을 실무 예제로 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/css-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/css-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/css-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[프론트엔드] CSS 치트시트: 선택자·레이아웃·상태·반응형 디자인">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/css-cheatsheet-ko/">
+<meta property="og:description" content="CSS 선택자와 우선순위, Flexbox·Grid, 상태 스타일과 반응형 레이아웃을 실무 예제로 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[프론트엔드] CSS 치트시트: 선택자·레이아웃·상태·반응형 디자인">
+    
+    <meta itemprop="datePublished" content="2026-07-25T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/css-cheatsheet-ko/" itemprop="url">[프론트엔드] CSS 치트시트: 선택자·레이아웃·상태·반응형 디자인
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/css-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/css-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="frontend" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#css-치트시트">CSS 치트시트</a><ul><li><a href="#레이아웃-도구-빠른-선택">레이아웃 도구 빠른 선택</a></li></ul></li><li><a href="#0-css를-이해하는-핵심-개념">0. CSS를 이해하는 핵심 개념</a></li><li><a href="#1-css-작성과-적용-방법">1. CSS 작성과 적용 방법</a></li><li><a href="#2-cascade-상속-우선순위">2. Cascade, 상속, 우선순위</a></li><li><a href="#3-css-selector">3. CSS Selector</a></li><li><a href="#4-상태-선택자와-사용자-인터랙션">4. 상태 선택자와 사용자 인터랙션</a></li><li><a href="#5-css-값-단위-함수">5. CSS 값, 단위, 함수</a></li><li><a href="#6-색상과-custom-properties">6. 색상과 Custom Properties</a></li><li><a href="#7-box-model">7. Box Model</a></li><li><a href="#8-display와-normal-flow">8. Display와 Normal Flow</a></li><li><a href="#9-크기와-간격">9. 크기와 간격</a></li><li><a href="#10-레이아웃-선택-가이드">10. 레이아웃 선택 가이드</a></li><li><a href="#11-flexbox">11. Flexbox</a></li><li><a href="#12-css-grid">12. CSS Grid</a></li><li><a href="#13-position과-쌓임-순서">13. Position과 쌓임 순서</a></li><li><a href="#14-텍스트와-타이포그래피">14. 텍스트와 타이포그래피</a></li><li><a href="#15-배경-테두리-그림자와-도형">15. 배경, 테두리, 그림자와 도형</a></li><li><a href="#16-링크와-버튼-스타일">16. 링크와 버튼 스타일</a></li><li><a href="#17-폼-컨트롤-스타일">17. 폼 컨트롤 스타일</a></li><li><a href="#18-transform-transition-animation과-렌더링-힌트">18. Transform, Transition, Animation과 렌더링 힌트</a></li><li><a href="#19-반응형-디자인과-모바일-안전-영역">19. 반응형 디자인과 모바일 안전 영역</a></li><li><a href="#20-container-query와-컴포넌트-반응형">20. Container Query와 컴포넌트 반응형</a></li><li><a href="#21-css-접근성">21. CSS 접근성</a></li><li><a href="#22-css-네이밍과-파일-구조">22. CSS 네이밍과 파일 구조</a></li><li><a href="#23-css-nesting">23. CSS Nesting</a></li><li><a href="#24-multi-column-layout">24. Multi-column Layout</a></li><li><a href="#25-css-counter와-자동-번호-매기기">25. CSS Counter와 자동 번호 매기기</a></li><li><a href="#26-스크롤과-스크롤-컨테이너">26. 스크롤과 스크롤 컨테이너</a></li><li><a href="#27-브라우저-호환성과-점진적-향상">27. 브라우저 호환성과 점진적 향상</a></li><li><a href="#28-css-성능과-유지보수">28. CSS 성능과 유지보수</a></li><li><a href="#29-자주-발생하는-css-문제">29. 자주 발생하는 CSS 문제</a></li><li><a href="#30-css-구성-예제">30. CSS 구성 예제</a></li><li><a href="#31-css-최종-체크리스트">31. CSS 최종 체크리스트</a></li><li><a href="#32-모던-ui-레시피-글래스모피즘bento모션">32. 모던 UI 레시피: 글래스모피즘·Bento·모션</a><ul><li><a href="#글래스모피즘">글래스모피즘</a></li><li><a href="#bento-grid와-gradient-border">Bento Grid와 gradient border</a></li><li><a href="#scroll-driven-reveal과-fallback">Scroll-driven reveal과 fallback</a></li></ul></li><li><a href="#33-프레임워크컴포넌트시작-템플릿">33. 프레임워크·컴포넌트·시작 템플릿</a></li><li><a href="#34-css-빠른-참조표와-공식-문서">34. CSS 빠른 참조표와 공식 문서</a></li><li><a href="#마무리">마무리</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“CSS를 잘 쓴다는 것은 속성을 많이 외우는 것이 아니라, Cascade와 레이아웃 제약을 예측하는 것입니다.”</em></p>
+</blockquote>
+
+<h1 id="css-치트시트">CSS 치트시트</h1>
+
+<nav class="series-path" aria-label="HTML/CSS">
+  <p class="series-path__eyebrow">HTML/CSS</p>
+  <ol>
+    <li><a href="/frontend/html-cheatsheet-ko/"><span class="series-path__number">01</span><span class="series-path__copy"><strong>HTML</strong><small>구조와 의미</small></span></a></li>
+    <li class="is-current" aria-current="step"><a href="/frontend/css-cheatsheet-ko/"><span class="series-path__number">02</span><span class="series-path__copy"><strong>CSS</strong><small>표현과 레이아웃</small></span></a></li>
+  </ol>
+</nav>
+
+<p>CSS(Cascading Style Sheets)는 HTML/XML 문서가 화면, 인쇄물과 다양한 사용자 환경에서 어떻게 표현되는지를 정의합니다. CSS는 하나의 “버전”으로 움직이지 않고 Selector, Grid, Color, Containment 같은 모듈이 각자 발전합니다. 이 글에서는 기본 문법부터 반응형·접근성·성능 관련 기능까지 항목별로 정리합니다.</p>
+
+<h2 id="레이아웃-도구-빠른-선택">레이아웃 도구 빠른 선택</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>먼저 고려할 도구</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>문서가 위에서 아래로 흐름</td>
+      <td>Normal Flow</td>
+    </tr>
+    <tr>
+      <td>한 축의 정렬과 배분</td>
+      <td>Flexbox</td>
+    </tr>
+    <tr>
+      <td>행과 열을 함께 설계</td>
+      <td>Grid</td>
+    </tr>
+    <tr>
+      <td>신문식 연속 단</td>
+      <td>Multi-column</td>
+    </tr>
+    <tr>
+      <td>기준 요소에 겹쳐 배치</td>
+      <td>Position</td>
+    </tr>
+    <tr>
+      <td>이미지 윤곽 주위로 글 흐름</td>
+      <td>Float + <code class="language-plaintext highlighter-rouge">shape-outside</code></td>
+    </tr>
+    <tr>
+      <td>viewport가 아닌 컴포넌트 폭에 반응</td>
+      <td>Container Query</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="0-css를-이해하는-핵심-개념">0. CSS를 이해하는 핵심 개념</h1>
+
+<p>CSS rule은 selector와 declaration block으로 구성됩니다. 브라우저는 각 요소에 매치되는 선언을 모은 뒤 Cascade, 상속, 값 계산, layout, paint, compositing 단계를 거칩니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* selector { property: value; } */</span>
+<span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#172033</span><span class="p">;</span>
+  <span class="nl">background-color</span><span class="p">:</span> <span class="m">#ffffff</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTML + CSS
+→ selector matching
+→ cascade와 inheritance
+→ computed values
+→ layout
+→ paint
+→ compositing
+</code></pre></div></div>
+
+<p>속성이 먹지 않을 때는 오타만 찾지 말고 selector match, cascade 승자, 상속, box 크기, formatting context를 차례로 확인합니다.</p>
+
+<h1 id="1-css-작성과-적용-방법">1. CSS 작성과 적용 방법</h1>
+
+<p>External stylesheet가 cache와 유지보수에 가장 유리합니다. Internal style은 한 문서 전용, inline style은 동적으로 한 값만 주입하는 제한된 상황에 적합합니다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;link</span> <span class="na">rel=</span><span class="s">"stylesheet"</span> <span class="na">href=</span><span class="s">"/assets/css/main.css"</span><span class="nt">&gt;</span>
+
+<span class="nt">&lt;style&gt;</span>
+  <span class="nc">.preview</span> <span class="p">{</span> <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#cbd5e1</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">&lt;/style&gt;</span>
+
+<span class="nt">&lt;p</span> <span class="na">style=</span><span class="s">"--progress: 72%"</span><span class="nt">&gt;</span>진행률 72%<span class="nt">&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* 작은 예시 reset */</span>
+<span class="o">*,</span> <span class="o">*</span><span class="nd">::before</span><span class="o">,</span> <span class="o">*</span><span class="nd">::after</span> <span class="p">{</span> <span class="nl">box-sizing</span><span class="p">:</span> <span class="n">border-box</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">body</span> <span class="p">{</span> <span class="nl">margin</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">img</span><span class="o">,</span> <span class="nt">svg</span><span class="o">,</span> <span class="nt">video</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="nb">block</span><span class="p">;</span> <span class="nl">max-width</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>브라우저는 이해하지 못하는 선언 하나를 무시하고 다음 선언을 계속 읽습니다. 기능 지원에 따라 스타일을 나눠야 할 때는 결과를 추측하기보다 <code class="language-plaintext highlighter-rouge">@supports</code>로 조건을 명시합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.cards</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span> <span class="nl">flex-wrap</span><span class="p">:</span> <span class="n">wrap</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">@supports</span> <span class="p">(</span><span class="n">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.cards</span> <span class="p">{</span>
+    <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+    <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="n">auto-fit</span><span class="p">,</span> <span class="n">minmax</span><span class="p">(</span><span class="m">15rem</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">));</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="2-cascade-상속-우선순위">2. Cascade, 상속, 우선순위</h1>
+
+<p>Cascade는 대략 origin/importance, cascade layer, specificity, scope proximity, 작성 순서를 비교해 승자를 정합니다. 일반적인 author style specificity는 ID <code class="language-plaintext highlighter-rouge">(1,0,0)</code>, class·attribute·pseudo-class <code class="language-plaintext highlighter-rouge">(0,1,0)</code>, type·pseudo-element <code class="language-plaintext highlighter-rouge">(0,0,1)</code>처럼 비교합니다. 점수 합산으로 단순화하면 예외를 놓치기 쉬우므로 tuple을 왼쪽부터 비교합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@layer</span> <span class="n">reset</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">components</span><span class="p">,</span> <span class="n">utilities</span><span class="p">;</span>
+
+<span class="k">@layer</span> <span class="n">base</span> <span class="p">{</span>
+  <span class="nt">a</span> <span class="p">{</span> <span class="nl">color</span><span class="p">:</span> <span class="m">#075985</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@layer</span> <span class="n">components</span> <span class="p">{</span>
+  <span class="nc">.button</span> <span class="p">{</span> <span class="nl">color</span><span class="p">:</span> <span class="no">white</span><span class="p">;</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#0369a1</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@layer</span> <span class="n">utilities</span> <span class="p">{</span>
+  <span class="nc">.text-danger</span> <span class="p">{</span> <span class="nl">color</span><span class="p">:</span> <span class="m">#b91c1c</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">!important</code>는 같은 origin에서 layer 순서까지 뒤집어 관리 비용을 키웁니다. 외부 widget override 같은 경계를 제외하면 layer와 낮은 specificity로 해결합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="nb">inherit</span><span class="p">;</span>
+  <span class="nl">border-color</span><span class="p">:</span> <span class="n">currentColor</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.demo</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="n">initial</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="n">unset</span><span class="p">;</span>
+  <span class="nl">all</span><span class="p">:</span> <span class="n">revert</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">inherit</code>는 부모 computed value, <code class="language-plaintext highlighter-rouge">initial</code>은 property의 명세 초기값, <code class="language-plaintext highlighter-rouge">unset</code>은 상속 property면 inherit/아니면 initial, <code class="language-plaintext highlighter-rouge">revert</code>는 이전 origin이나 layer의 결과로 되돌립니다.</p>
+
+<h1 id="3-css-selector">3. CSS Selector</h1>
+
+<p>Selector는 짧고 구성 가능하게 유지합니다. DOM 구조를 길게 복사한 selector는 markup 변화에 취약합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">*</span> <span class="p">{</span> <span class="nl">box-sizing</span><span class="p">:</span> <span class="n">border-box</span><span class="p">;</span> <span class="p">}</span>                 <span class="c">/* universal */</span>
+<span class="nt">p</span> <span class="p">{</span> <span class="nl">line-height</span><span class="p">:</span> <span class="m">1.7</span><span class="p">;</span> <span class="p">}</span>                      <span class="c">/* type */</span>
+<span class="nc">.card</span> <span class="p">{</span> <span class="nl">padding</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span> <span class="p">}</span>                     <span class="c">/* class */</span>
+<span class="nf">#site-header</span> <span class="p">{</span> <span class="nl">position</span><span class="p">:</span> <span class="n">sticky</span><span class="p">;</span> <span class="p">}</span>            <span class="c">/* id */</span>
+<span class="nt">input</span><span class="o">[</span><span class="nt">type</span><span class="o">=</span><span class="s1">"email"</span><span class="o">]</span> <span class="p">{</span> <span class="py">inline-size</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span> <span class="p">}</span>    <span class="c">/* attribute */</span>
+<span class="nc">.card</span> <span class="o">&gt;</span> <span class="nt">h2</span> <span class="p">{</span> <span class="py">margin-block-start</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>         <span class="c">/* child */</span>
+<span class="nc">.article</span> <span class="nt">p</span> <span class="p">{</span> <span class="py">max-inline-size</span><span class="p">:</span> <span class="m">70ch</span><span class="p">;</span> <span class="p">}</span>         <span class="c">/* descendant */</span>
+<span class="nt">h2</span> <span class="o">+</span> <span class="nt">p</span> <span class="p">{</span> <span class="py">margin-block-start</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>             <span class="c">/* adjacent sibling */</span>
+<span class="nt">h2</span> <span class="o">~</span> <span class="nt">figure</span> <span class="p">{</span> <span class="py">margin-block</span><span class="p">:</span> <span class="m">2rem</span><span class="p">;</span> <span class="p">}</span>           <span class="c">/* general sibling */</span>
+</code></pre></div></div>
+
+<p>Selectors Level 4의 functional pseudo-class는 중복을 줄이고 관계를 표현합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">:is</span><span class="o">(</span><span class="nt">h1</span><span class="o">,</span> <span class="nt">h2</span><span class="o">,</span> <span class="nt">h3</span><span class="o">)</span> <span class="p">{</span> <span class="nl">text-wrap</span><span class="p">:</span> <span class="n">balance</span><span class="p">;</span> <span class="p">}</span>
+<span class="nd">:where</span><span class="o">(</span><span class="nt">article</span><span class="o">,</span> <span class="nt">section</span><span class="o">)</span> <span class="o">&gt;</span> <span class="nd">:first-child</span> <span class="p">{</span> <span class="py">margin-block-start</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.field</span><span class="nd">:not</span><span class="o">([</span><span class="nt">hidden</span><span class="o">])</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.field</span><span class="nd">:has</span><span class="o">(</span><span class="nt">input</span><span class="nd">:invalid</span><span class="o">)</span> <span class="p">{</span> <span class="nl">border-color</span><span class="p">:</span> <span class="m">#dc2626</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">li</span><span class="nd">:nth-child</span><span class="o">(</span><span class="nt">odd</span><span class="o">)</span> <span class="p">{</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#f8fafc</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="nc">.tag</span><span class="nd">::before</span> <span class="p">{</span> <span class="nl">content</span><span class="p">:</span> <span class="s1">"#"</span><span class="p">;</span> <span class="p">}</span>
+<span class="nd">::selection</span> <span class="p">{</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#fde68a</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">:where()</code>의 specificity는 0이고 <code class="language-plaintext highlighter-rouge">:is()</code>, <code class="language-plaintext highlighter-rouge">:not()</code>, <code class="language-plaintext highlighter-rouge">:has()</code>는 인자 중 가장 높은 specificity가 계산에 반영됩니다.</p>
+
+<h1 id="4-상태-선택자와-사용자-인터랙션">4. 상태 선택자와 사용자 인터랙션</h1>
+
+<p>hover만으로 정보나 기능을 제공하면 keyboard와 touch 사용자가 놓칩니다. hover, keyboard focus, pressed, disabled 상태를 함께 설계합니다. 링크 상태는 보통 <code class="language-plaintext highlighter-rouge">:link</code>, <code class="language-plaintext highlighter-rouge">:visited</code>, <code class="language-plaintext highlighter-rouge">:hover</code>, <code class="language-plaintext highlighter-rouge">:focus-visible</code>, <code class="language-plaintext highlighter-rouge">:active</code> 순서로 충돌을 확인합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.button</span> <span class="p">{</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">0.75rem</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.button</span><span class="nd">:hover</span> <span class="p">{</span> <span class="nl">filter</span><span class="p">:</span> <span class="n">brightness</span><span class="p">(</span><span class="m">0.95</span><span class="p">);</span> <span class="p">}</span>
+<span class="nc">.button</span><span class="nd">:focus-visible</span> <span class="p">{</span> <span class="nl">outline</span><span class="p">:</span> <span class="m">3px</span> <span class="nb">solid</span> <span class="m">#f59e0b</span><span class="p">;</span> <span class="nl">outline-offset</span><span class="p">:</span> <span class="m">3px</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.button</span><span class="nd">:active</span> <span class="p">{</span> <span class="nl">transform</span><span class="p">:</span> <span class="n">translateY</span><span class="p">(</span><span class="m">1px</span><span class="p">);</span> <span class="p">}</span>
+<span class="nc">.button</span><span class="nd">:disabled</span> <span class="p">{</span> <span class="nl">cursor</span><span class="p">:</span> <span class="n">not-allowed</span><span class="p">;</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">0.55</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="nc">.field</span><span class="nd">:focus-within</span> <span class="p">{</span> <span class="nl">border-color</span><span class="p">:</span> <span class="m">#2563eb</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">input</span><span class="nd">:user-invalid</span> <span class="p">{</span> <span class="nl">border-color</span><span class="p">:</span> <span class="m">#dc2626</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">input</span><span class="nd">:checked</span> <span class="o">+</span> <span class="nt">label</span> <span class="p">{</span> <span class="nl">font-weight</span><span class="p">:</span> <span class="m">700</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>터치 환경에서만 hover가 “고정”되는 문제를 피하려면 입력 장치 조건을 사용할 수 있습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@media</span> <span class="p">(</span><span class="n">hover</span><span class="p">:</span> <span class="n">hover</span><span class="p">)</span> <span class="n">and</span> <span class="p">(</span><span class="nb">pointer</span><span class="p">:</span> <span class="n">fine</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.card</span><span class="nd">:hover</span> <span class="p">{</span> <span class="py">translate</span><span class="p">:</span> <span class="m">0</span> <span class="m">-0.25rem</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="버튼 상태 출력">
+  <div class="cheatsheet-output__label">Output · States</div>
+  <div class="cheatsheet-output__body"><button type="button" class="cheatsheet-demo-button" style="margin-right:.5rem">기본 / hover / focus</button><button type="button" class="cheatsheet-demo-button" disabled="" style="opacity:.5">disabled</button></div>
+</div>
+
+<h1 id="5-css-값-단위-함수">5. CSS 값, 단위, 함수</h1>
+
+<p><code class="language-plaintext highlighter-rouge">px</code>는 CSS pixel, <code class="language-plaintext highlighter-rouge">rem</code>은 root font size, <code class="language-plaintext highlighter-rouge">em</code>은 해당 요소의 font size(단 <code class="language-plaintext highlighter-rouge">font-size</code>에서는 부모 기준), <code class="language-plaintext highlighter-rouge">%</code>는 property별 containing block을 기준으로 합니다. <code class="language-plaintext highlighter-rouge">vh</code>만 사용하면 mobile browser UI 때문에 문제가 생길 수 있어 <code class="language-plaintext highlighter-rouge">svh</code>, <code class="language-plaintext highlighter-rouge">lvh</code>, <code class="language-plaintext highlighter-rouge">dvh</code>를 목적에 맞게 선택합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">:root</span> <span class="p">{</span> <span class="nl">font-size</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="nc">.page</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="n">min</span><span class="p">(</span><span class="m">100%</span> <span class="n">-</span> <span class="m">2rem</span><span class="p">,</span> <span class="m">72rem</span><span class="p">);</span>
+  <span class="py">margin-inline</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="py">min-block-size</span><span class="p">:</span> <span class="m">100</span><span class="n">dvh</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">h1</span> <span class="p">{</span> <span class="nl">font-size</span><span class="p">:</span> <span class="n">clamp</span><span class="p">(</span><span class="m">2rem</span><span class="p">,</span> <span class="m">1.2rem</span> <span class="err">+</span> <span class="m">4vw</span><span class="p">,</span> <span class="m">4.5rem</span><span class="p">);</span> <span class="p">}</span>
+<span class="nc">.sidebar</span> <span class="p">{</span> <span class="py">inline-size</span><span class="p">:</span> <span class="n">max</span><span class="p">(</span><span class="m">16rem</span><span class="p">,</span> <span class="m">25%</span><span class="p">);</span> <span class="p">}</span>
+<span class="nc">.grid</span> <span class="p">{</span> <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="m">3</span><span class="p">,</span> <span class="n">minmax</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">));</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.article</span> <span class="p">{</span>
+  <span class="py">max-inline-size</span><span class="p">:</span> <span class="m">70ch</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="n">calc</span><span class="p">(</span><span class="m">1rem</span> <span class="err">+</span> <span class="m">1vw</span><span class="p">);</span>
+  <span class="nl">transition-duration</span><span class="p">:</span> <span class="m">180ms</span><span class="p">;</span>
+  <span class="py">rotate</span><span class="p">:</span> <span class="m">2deg</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="CSS 함수 결과">
+  <div class="cheatsheet-output__label">Output · Computed example</div>
+  <div class="cheatsheet-output__body"><div style="width:min(100%,24rem);padding:clamp(.75rem,3vw,1.5rem);background:#ecfeff;border:1px solid #67e8f9;border-radius:.5rem">폭은 컨테이너를 넘지 않고 padding은 viewport에 따라 변합니다.</div></div>
+</div>
+
+<h1 id="6-색상과-custom-properties">6. 색상과 Custom Properties</h1>
+
+<p>Custom Property는 Cascade에 참여하는 token입니다. <code class="language-plaintext highlighter-rouge">var()</code> fallback은 변수가 없거나 guaranteed-invalid일 때 적용되며, 지원하지 않는 임의의 유효 문자열을 자동 검증하지는 않습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">:root</span> <span class="p">{</span>
+  <span class="py">--color-brand</span><span class="p">:</span> <span class="m">#0f766e</span><span class="p">;</span>
+  <span class="py">--color-surface</span><span class="p">:</span> <span class="m">#ffffff</span><span class="p">;</span>
+  <span class="py">--space-3</span><span class="p">:</span> <span class="m">0.75rem</span><span class="p">;</span>
+  <span class="py">--radius-card</span><span class="p">:</span> <span class="m">0.75rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="n">var</span><span class="p">(</span><span class="n">--color-text</span><span class="p">,</span> <span class="m">#172033</span><span class="p">);</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="n">var</span><span class="p">(</span><span class="n">--color-surface</span><span class="p">);</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="n">var</span><span class="p">(</span><span class="n">--space-3</span><span class="p">);</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="n">var</span><span class="p">(</span><span class="n">--radius-card</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">@property</code>는 custom property의 type, 상속 여부, 초기값을 등록해 값 검증과 보간 가능한 animation을 돕습니다. <code class="language-plaintext highlighter-rouge">syntax</code>와 <code class="language-plaintext highlighter-rouge">inherits</code>는 필수이고, universal syntax <code class="language-plaintext highlighter-rouge">*</code>가 아니라면 유효하고 계산상 독립적인 <code class="language-plaintext highlighter-rouge">initial-value</code>도 필요합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@property</span> <span class="n">--angle</span> <span class="p">{</span>
+  <span class="py">syntax</span><span class="p">:</span> <span class="s1">"&lt;angle&gt;"</span><span class="p">;</span>
+  <span class="py">inherits</span><span class="p">:</span> <span class="n">false</span><span class="p">;</span>
+  <span class="py">initial-value</span><span class="p">:</span> <span class="m">0deg</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.badge</span> <span class="p">{</span>
+  <span class="py">--angle</span><span class="p">:</span> <span class="m">0deg</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="n">conic-gradient</span><span class="p">(</span><span class="n">from</span> <span class="n">var</span><span class="p">(</span><span class="n">--angle</span><span class="p">),</span> <span class="m">#14b8a6</span><span class="p">,</span> <span class="m">#2563eb</span><span class="p">,</span> <span class="m">#14b8a6</span><span class="p">);</span>
+  <span class="nl">transition</span><span class="p">:</span> <span class="n">--angle</span> <span class="m">500ms</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.badge</span><span class="nd">:hover</span> <span class="p">{</span> <span class="py">--angle</span><span class="p">:</span> <span class="m">1turn</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>색은 HEX, <code class="language-plaintext highlighter-rouge">rgb()</code>, <code class="language-plaintext highlighter-rouge">hsl()</code>뿐 아니라 더 넓은 색 공간을 지원할 수 있지만 fallback과 실제 display gamut을 확인합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.swatch</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">90%</span><span class="p">);</span>
+  <span class="nl">border-color</span><span class="p">:</span> <span class="n">currentColor</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="n">hsl</span><span class="p">(</span><span class="m">174</span> <span class="m">72%</span> <span class="m">40%</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="색상과 커스텀 프로퍼티 출력">
+  <div class="cheatsheet-output__label">Output · Typed custom property</div>
+  <div class="cheatsheet-output__body"><div style="height:5rem;border-radius:.6rem;background:conic-gradient(from 45deg,#14b8a6,#2563eb,#14b8a6)"></div></div>
+</div>
+
+<h1 id="7-box-model">7. Box Model</h1>
+
+<p>기본 <code class="language-plaintext highlighter-rouge">content-box</code>에서 지정 width는 content만 포함합니다. <code class="language-plaintext highlighter-rouge">border-box</code>에서는 padding과 border가 지정 width 안에 포함되어 컴포넌트 크기 예측이 쉽습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">*,</span> <span class="o">*</span><span class="nd">::before</span><span class="o">,</span> <span class="o">*</span><span class="nd">::after</span> <span class="p">{</span> <span class="nl">box-sizing</span><span class="p">:</span> <span class="n">border-box</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="nc">.card</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">20rem</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">2px</span> <span class="nb">solid</span> <span class="m">#cbd5e1</span><span class="p">;</span>
+  <span class="py">margin-block</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>인접 block의 vertical margin은 collapse될 수 있지만 flex/grid item margin은 그렇지 않습니다. <code class="language-plaintext highlighter-rouge">outline</code>은 일반적으로 layout size를 차지하지 않아 focus 표시에는 border보다 적합합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.flex-child</span> <span class="p">{</span>
+  <span class="nl">min-width</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="c">/* 긴 콘텐츠 때문에 flex item이 넘치는 현상 허용 */</span>
+<span class="p">}</span>
+
+<span class="nc">.focusable</span><span class="nd">:focus-visible</span> <span class="p">{</span>
+  <span class="nl">outline</span><span class="p">:</span> <span class="m">3px</span> <span class="nb">solid</span> <span class="m">#f59e0b</span><span class="p">;</span>
+  <span class="nl">outline-offset</span><span class="p">:</span> <span class="m">2px</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="박스 모델 출력">
+  <div class="cheatsheet-output__label">Output · Box model</div>
+  <div class="cheatsheet-output__body"><div style="padding:1rem;background:#e0f2fe;border:8px solid #38bdf8;outline:10px solid #f1f5f9;outline-offset:0"><div style="padding:.75rem;background:white;text-align:center">content → padding → border → margin 영역</div></div></div>
+</div>
+
+<h1 id="8-display와-normal-flow">8. Display와 Normal Flow</h1>
+
+<p>Normal Flow는 block formatting과 inline formatting을 통해 문서를 자연스럽게 위에서 아래로 배치합니다. 가능하면 이 흐름을 유지한 뒤 필요한 부분만 flex/grid/position으로 바꿉니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.inline-label</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="nb">inline</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.inline-card</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="n">inline-block</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.hidden</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.invisible</span> <span class="p">{</span> <span class="nl">visibility</span><span class="p">:</span> <span class="nb">hidden</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.transparent</span> <span class="p">{</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.clearfix</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="n">flow-root</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>세 가지 숨김 방식은 다릅니다. <code class="language-plaintext highlighter-rouge">display:none</code>은 layout과 접근성 tree에서 보통 제거되고, <code class="language-plaintext highlighter-rouge">visibility:hidden</code>은 공간을 유지하지만 보이지 않으며, <code class="language-plaintext highlighter-rouge">opacity:0</code>은 투명할 뿐 layout과 hit testing에 남을 수 있습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.log</span> <span class="p">{</span>
+  <span class="py">max-block-size</span><span class="p">:</span> <span class="m">20rem</span><span class="p">;</span>
+  <span class="nl">overflow</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="nl">overflow-wrap</span><span class="p">:</span> <span class="n">anywhere</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="9-크기와-간격">9. 크기와 간격</h1>
+
+<p><code class="language-plaintext highlighter-rouge">width</code>와 <code class="language-plaintext highlighter-rouge">height</code>보다 logical property인 <code class="language-plaintext highlighter-rouge">inline-size</code>, <code class="language-plaintext highlighter-rouge">block-size</code>를 사용하면 writing mode에 대응하기 쉽습니다. 콘텐츠 길이를 모를 때 고정 height를 주면 번역·zoom에서 잘릴 수 있으므로 <code class="language-plaintext highlighter-rouge">min-block-size</code>를 선호합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.container</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="n">min</span><span class="p">(</span><span class="m">100%</span> <span class="n">-</span> <span class="m">2rem</span><span class="p">,</span> <span class="m">72rem</span><span class="p">);</span>
+  <span class="py">margin-inline</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.media</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+  <span class="py">aspect-ratio</span><span class="p">:</span> <span class="m">16</span> <span class="p">/</span> <span class="m">9</span><span class="p">;</span>
+  <span class="nl">object-fit</span><span class="p">:</span> <span class="n">cover</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.stack</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="n">clamp</span><span class="p">(</span><span class="m">0.75rem</span><span class="p">,</span> <span class="m">2vw</span><span class="p">,</span> <span class="m">1.5rem</span><span class="p">);</span>
+  <span class="py">padding-block</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="py">padding-inline</span><span class="p">:</span> <span class="m">1.25rem</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">margin</code>은 요소 바깥 관계, <code class="language-plaintext highlighter-rouge">padding</code>은 배경/경계 안쪽 공간, <code class="language-plaintext highlighter-rouge">gap</code>은 layout item 사이의 일관된 간격에 적합합니다.</p>
+
+<div class="cheatsheet-output" aria-label="크기와 간격 출력">
+  <div class="cheatsheet-output__label">Output · Responsive media box</div>
+  <div class="cheatsheet-output__body"><div style="width:min(100%,28rem);aspect-ratio:16/9;display:grid;place-items:center;background:#0f766e;color:white;border-radius:.5rem">16 / 9</div></div>
+</div>
+
+<h1 id="10-레이아웃-선택-가이드">10. 레이아웃 선택 가이드</h1>
+
+<p>한 축의 크기 배분은 Flexbox, 두 축의 명시적 배치는 Grid, 연속 텍스트를 여러 단으로 흐르게 할 때는 Multi-column을 선택합니다. Position은 정상 흐름을 대체하는 만능 배치 도구가 아니라 badge, overlay, sticky UI처럼 기준점이 필요한 경우에 씁니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.stack</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="nb">block</span><span class="p">;</span> <span class="p">}</span> <span class="c">/* normal flow */</span>
+<span class="nc">.toolbar</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span> <span class="py">gap</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.dashboard</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span> <span class="py">grid-template-columns</span><span class="p">:</span> <span class="m">16rem</span> <span class="m">1</span><span class="n">fr</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.article</span> <span class="p">{</span> <span class="nl">columns</span><span class="p">:</span> <span class="m">18rem</span> <span class="m">2</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.badge</span> <span class="p">{</span> <span class="nl">position</span><span class="p">:</span> <span class="nb">absolute</span><span class="p">;</span> <span class="py">inset-block-start</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="py">inset-inline-end</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.portrait</span> <span class="p">{</span> <span class="nl">float</span><span class="p">:</span> <span class="n">inline-start</span><span class="p">;</span> <span class="py">margin-inline-end</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>한 축인가? → Flexbox
+행과 열을 함께 통제하는가? → Grid
+연속된 글을 여러 단에 흘리는가? → Multi-column
+다른 요소 위에 겹쳐야 하는가? → Position
+그 외에는 Normal Flow부터
+</code></pre></div></div>
+
+<h1 id="11-flexbox">11. Flexbox</h1>
+
+<p>Flex container는 main axis를 따라 item을 배치하고 cross axis로 정렬합니다. <code class="language-plaintext highlighter-rouge">flex-direction</code>이 축을 정하므로 <code class="language-plaintext highlighter-rouge">justify-content</code>가 항상 가로 정렬인 것은 아닙니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    C["Flex container&lt;br/&gt;main axis →"] --&gt; I1["Item 1"]
+    C --&gt; I2["Item 2"]
+    C --&gt; I3["Item 3"]
+    X["cross axis&lt;br/&gt;↓"] -. align-items .-&gt; I2
+</code></pre>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.toolbar</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span>
+  <span class="nl">flex-flow</span><span class="p">:</span> <span class="n">row</span> <span class="n">wrap</span><span class="p">;</span>
+  <span class="nl">align-items</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="nl">justify-content</span><span class="p">:</span> <span class="n">space-between</span><span class="p">;</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">0.75rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.toolbar__search</span> <span class="p">{</span>
+  <span class="nl">flex</span><span class="p">:</span> <span class="m">1</span> <span class="m">1</span> <span class="m">18rem</span><span class="p">;</span>
+  <span class="nl">min-width</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.toolbar__actions</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">flex: 1 1 18rem</code>은 grow, shrink, basis입니다. 시각적 <code class="language-plaintext highlighter-rouge">order</code>로 DOM 순서를 뒤집어도 keyboard와 screen reader 순서는 바뀌지 않으므로 콘텐츠 순서는 HTML에서 바로잡습니다.</p>
+
+<div class="cheatsheet-output" aria-label="Flexbox 출력">
+  <div class="cheatsheet-output__label">Output · Flexbox</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-flex"><div>Search · flex: 1</div><div>Action A</div><div>Action B</div></div></div>
+</div>
+
+<h1 id="12-css-grid">12. CSS Grid</h1>
+
+<p>Grid는 row와 column 두 축을 동시에 다룹니다. explicit track 밖에 놓인 item은 implicit grid를 만들 수 있습니다. <code class="language-plaintext highlighter-rouge">minmax(0, 1fr)</code>는 긴 콘텐츠 때문에 track이 container 밖으로 밀리는 현상을 줄입니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    G["Grid container"] --&gt; R1["Row 1"]
+    G --&gt; R2["Row 2"]
+    R1 --&gt; A["Column 1&lt;br/&gt;A"]
+    R1 --&gt; B["Column 2&lt;br/&gt;B"]
+    R1 --&gt; C["Column 3&lt;br/&gt;C"]
+    R2 --&gt; D["D"]
+    R2 --&gt; E["E"]
+    R2 --&gt; F["F"]
+</code></pre>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card-grid</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="n">auto-fit</span><span class="p">,</span> <span class="n">minmax</span><span class="p">(</span><span class="n">min</span><span class="p">(</span><span class="m">100%</span><span class="p">,</span> <span class="m">16rem</span><span class="p">),</span> <span class="m">1</span><span class="n">fr</span><span class="p">));</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.page-grid</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="nl">grid-template</span><span class="p">:</span>
+    <span class="s1">"header header"</span> <span class="nb">auto</span>
+    <span class="s1">"sidebar main"</span> <span class="m">1</span><span class="n">fr</span>
+    <span class="s1">"footer footer"</span> <span class="nb">auto</span>
+    <span class="p">/</span> <span class="n">minmax</span><span class="p">(</span><span class="m">12rem</span><span class="p">,</span> <span class="m">18rem</span><span class="p">)</span> <span class="n">minmax</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span>
+  <span class="py">min-block-size</span><span class="p">:</span> <span class="m">100</span><span class="n">dvh</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">subgrid</code>는 nested grid가 조상의 track을 공유하도록 합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-rows</span><span class="p">:</span> <span class="n">subgrid</span><span class="p">;</span>
+  <span class="nl">grid-row</span><span class="p">:</span> <span class="n">span</span> <span class="m">3</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="Grid 출력">
+  <div class="cheatsheet-output__label">Output · Grid</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-grid"><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div></div>
+</div>
+
+<h1 id="13-position과-쌓임-순서">13. Position과 쌓임 순서</h1>
+
+<p><code class="language-plaintext highlighter-rouge">absolute</code>는 보통 가장 가까운 positioned ancestor를 containing block으로 삼습니다. <code class="language-plaintext highlighter-rouge">fixed</code>는 일반적으로 viewport, <code class="language-plaintext highlighter-rouge">sticky</code>는 가장 가까운 scroll container와 inset을 기준으로 normal flow와 고정 동작을 결합합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    V["Viewport / scroll container"] --&gt; P["position: relative&lt;br/&gt;containing block"]
+    P --&gt; N["normal-flow content"]
+    P -. inset 기준 .-&gt; A["position: absolute&lt;br/&gt;badge"]
+    V -. scroll 경계 .-&gt; S["position: sticky&lt;br/&gt;header"]
+</code></pre>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.avatar</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">relative</span><span class="p">;</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">4rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.avatar__status</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">absolute</span><span class="p">;</span>
+  <span class="py">inset-inline-end</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="py">inset-block-end</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.site-header</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="n">sticky</span><span class="p">;</span>
+  <span class="py">inset-block-start</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">z-index</span><span class="p">:</span> <span class="m">10</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">z-index</code>는 전체 페이지의 단일 숫자 경쟁이 아니라 stacking context 안에서 비교됩니다. <code class="language-plaintext highlighter-rouge">transform</code>, <code class="language-plaintext highlighter-rouge">opacity &lt; 1</code>, <code class="language-plaintext highlighter-rouge">isolation:isolate</code> 등도 새 stacking context를 만들 수 있습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.modal-layer</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">fixed</span><span class="p">;</span>
+  <span class="py">inset</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">z-index</span><span class="p">:</span> <span class="m">100</span><span class="p">;</span>
+  <span class="py">isolation</span><span class="p">:</span> <span class="n">isolate</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="Position 출력">
+  <div class="cheatsheet-output__label">Output · Containing block</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-position">position: relative 기준 상자<span class="cheatsheet-demo-position__badge">absolute</span></div></div>
+</div>
+
+<h1 id="14-텍스트와-타이포그래피">14. 텍스트와 타이포그래피</h1>
+
+<p>본문의 <code class="language-plaintext highlighter-rouge">line-height</code>는 단위 없는 값이 상속과 확대에 유연합니다. 한 줄 길이는 언어와 글꼴에 따라 다르지만 본문은 대체로 <code class="language-plaintext highlighter-rouge">60ch</code>~<code class="language-plaintext highlighter-rouge">75ch</code> 부근에서 읽기 쉽습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">body</span> <span class="p">{</span>
+  <span class="nl">font-family</span><span class="p">:</span> <span class="n">Inter</span><span class="p">,</span> <span class="n">Pretendard</span><span class="p">,</span> <span class="s1">"Noto Sans KR"</span><span class="p">,</span> <span class="n">system-ui</span><span class="p">,</span> <span class="nb">sans-serif</span><span class="p">;</span>
+  <span class="nl">font-size</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">line-height</span><span class="p">:</span> <span class="m">1.7</span><span class="p">;</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#172033</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.prose</span> <span class="p">{</span>
+  <span class="py">max-inline-size</span><span class="p">:</span> <span class="m">70ch</span><span class="p">;</span>
+  <span class="nl">overflow-wrap</span><span class="p">:</span> <span class="n">break-word</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.prose</span> <span class="nt">h1</span> <span class="p">{</span>
+  <span class="nl">font-size</span><span class="p">:</span> <span class="n">clamp</span><span class="p">(</span><span class="m">2rem</span><span class="p">,</span> <span class="m">5vw</span><span class="p">,</span> <span class="m">4rem</span><span class="p">);</span>
+  <span class="nl">line-height</span><span class="p">:</span> <span class="m">1.1</span><span class="p">;</span>
+  <span class="nl">text-wrap</span><span class="p">:</span> <span class="n">balance</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.one-line</span> <span class="p">{</span>
+  <span class="nl">overflow</span><span class="p">:</span> <span class="nb">hidden</span><span class="p">;</span>
+  <span class="nl">text-overflow</span><span class="p">:</span> <span class="n">ellipsis</span><span class="p">;</span>
+  <span class="nl">white-space</span><span class="p">:</span> <span class="nb">nowrap</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.three-lines</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">-webkit-box</span><span class="p">;</span>
+  <span class="nl">-webkit-box-orient</span><span class="p">:</span> <span class="n">vertical</span><span class="p">;</span>
+  <span class="nl">-webkit-line-clamp</span><span class="p">:</span> <span class="m">3</span><span class="p">;</span>
+  <span class="nl">overflow</span><span class="p">:</span> <span class="nb">hidden</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="타이포그래피 출력">
+  <div class="cheatsheet-output__label">Output · Typography</div>
+  <div class="cheatsheet-output__body" style="max-width:70ch"><h2 style="font-size:clamp(1.6rem,5vw,2.6rem);line-height:1.1;margin-top:0">읽기 쉬운 제목과 본문 폭</h2><p style="line-height:1.7;margin-bottom:0">본문은 단위 없는 line-height를 사용하고 한 줄의 길이를 제한합니다.</p></div>
+</div>
+
+<h1 id="15-배경-테두리-그림자와-도형">15. 배경, 테두리, 그림자와 도형</h1>
+
+<p>콘텐츠 이미지에는 <code class="language-plaintext highlighter-rouge">&lt;img&gt;</code>, 장식에는 CSS background를 우선합니다. <code class="language-plaintext highlighter-rouge">object-fit</code>은 replaced element의 content가 box에 맞는 방법이고, <code class="language-plaintext highlighter-rouge">background-size</code>는 배경 layer에 적용됩니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.hero</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="no">white</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span>
+    <span class="n">linear-gradient</span><span class="p">(</span><span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">70%</span><span class="p">),</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">70%</span><span class="p">)),</span>
+    <span class="sx">url("/images/lab.webp")</span> <span class="nb">center</span> <span class="p">/</span> <span class="n">cover</span> <span class="nb">no-repeat</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">255</span> <span class="m">255</span> <span class="m">255</span> <span class="p">/</span> <span class="m">20%</span><span class="p">);</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">box-shadow</span><span class="p">:</span> <span class="m">0</span> <span class="m">1rem</span> <span class="m">3rem</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">20%</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nc">.hero</span> <span class="nt">img</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+  <span class="py">aspect-ratio</span><span class="p">:</span> <span class="m">16</span> <span class="p">/</span> <span class="m">9</span><span class="p">;</span>
+  <span class="nl">object-fit</span><span class="p">:</span> <span class="n">cover</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">clip-path</code>는 요소의 표시 영역을 잘라내고, <code class="language-plaintext highlighter-rouge">shape-outside</code>는 <strong>float 요소 주변의 inline content 흐름</strong>을 도형에 맞춥니다. 둘은 목적이 다릅니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.avatar</span> <span class="p">{</span>
+  <span class="nl">clip-path</span><span class="p">:</span> <span class="nb">circle</span><span class="p">(</span><span class="m">45%</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nc">.portrait</span> <span class="p">{</span>
+  <span class="nl">float</span><span class="p">:</span> <span class="n">inline-start</span><span class="p">;</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">12rem</span><span class="p">;</span>
+  <span class="py">aspect-ratio</span><span class="p">:</span> <span class="m">1</span><span class="p">;</span>
+  <span class="py">margin-inline-end</span><span class="p">:</span> <span class="m">1.25rem</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">50%</span><span class="p">;</span>
+  <span class="py">shape-outside</span><span class="p">:</span> <span class="nb">circle</span><span class="p">(</span><span class="m">50%</span><span class="p">);</span>
+  <span class="nl">object-fit</span><span class="p">:</span> <span class="n">cover</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.banner</span> <span class="p">{</span>
+  <span class="nl">clip-path</span><span class="p">:</span> <span class="n">polygon</span><span class="p">(</span><span class="m">0</span> <span class="m">0</span><span class="p">,</span> <span class="m">100%</span> <span class="m">0</span><span class="p">,</span> <span class="m">92%</span> <span class="m">100%</span><span class="p">,</span> <span class="m">0</span> <span class="m">100%</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="도형 출력">
+  <div class="cheatsheet-output__label">Output · clip-path</div>
+  <div class="cheatsheet-output__body"><div style="width:min(100%,25rem);padding:1.25rem;color:white;background:linear-gradient(135deg,#0f766e,#2563eb);clip-path:polygon(0 0,100% 0,92% 100%,0 100%)">polygon으로 잘라낸 banner</div></div>
+</div>
+
+<h1 id="16-링크와-버튼-스타일">16. 링크와 버튼 스타일</h1>
+
+<p>브라우저 기본 outline을 제거했다면 동등하거나 더 명확한 focus indicator를 반드시 제공해야 합니다. <code class="language-plaintext highlighter-rouge">:visited</code>는 privacy 때문에 바꿀 수 있는 속성이 제한됩니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.link</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#075985</span><span class="p">;</span>
+  <span class="py">text-decoration-thickness</span><span class="p">:</span> <span class="m">0.1em</span><span class="p">;</span>
+  <span class="py">text-underline-offset</span><span class="p">:</span> <span class="m">0.2em</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.link</span><span class="nd">:hover</span> <span class="p">{</span> <span class="py">text-decoration-thickness</span><span class="p">:</span> <span class="m">0.18em</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.link</span><span class="nd">:focus-visible</span> <span class="p">{</span> <span class="nl">outline</span><span class="p">:</span> <span class="m">3px</span> <span class="nb">solid</span> <span class="m">#f59e0b</span><span class="p">;</span> <span class="nl">outline-offset</span><span class="p">:</span> <span class="m">3px</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="nc">.button</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">inline-flex</span><span class="p">;</span>
+  <span class="nl">align-items</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="nl">justify-content</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="py">min-block-size</span><span class="p">:</span> <span class="m">2.75rem</span><span class="p">;</span>
+  <span class="py">padding-inline</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="no">white</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#0369a1</span><span class="p">;</span>
+  <span class="nl">font</span><span class="p">:</span> <span class="nb">inherit</span><span class="p">;</span>
+  <span class="nl">font-weight</span><span class="p">:</span> <span class="m">700</span><span class="p">;</span>
+  <span class="nl">cursor</span><span class="p">:</span> <span class="nb">pointer</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.button</span><span class="nd">:hover</span> <span class="p">{</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#075985</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.button</span><span class="nd">:focus-visible</span> <span class="p">{</span> <span class="nl">outline</span><span class="p">:</span> <span class="m">3px</span> <span class="nb">solid</span> <span class="m">#fbbf24</span><span class="p">;</span> <span class="nl">outline-offset</span><span class="p">:</span> <span class="m">3px</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.button</span><span class="nd">:active</span> <span class="p">{</span> <span class="py">translate</span><span class="p">:</span> <span class="m">0</span> <span class="m">1px</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.button</span><span class="nd">:disabled</span> <span class="p">{</span> <span class="nl">cursor</span><span class="p">:</span> <span class="n">not-allowed</span><span class="p">;</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">0.5</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>아이콘 버튼도 최소 hit area와 접근 가능한 이름을 HTML에서 제공합니다. loading 상태는 화면 표시뿐 아니라 <code class="language-plaintext highlighter-rouge">aria-busy</code>, 실제 중복 제출 방지와 함께 설계합니다.</p>
+
+<div class="cheatsheet-output" aria-label="링크와 버튼 출력">
+  <div class="cheatsheet-output__label">Output · Link and button</div>
+  <div class="cheatsheet-output__body"><a href="#css-cheatsheet" style="margin-right:1rem;text-underline-offset:.2em">문서 링크</a><button type="button" class="cheatsheet-demo-button">저장</button></div>
+</div>
+
+<h1 id="17-폼-컨트롤-스타일">17. 폼 컨트롤 스타일</h1>
+
+<p>form control은 운영체제와 브라우저의 native UI를 일부 사용합니다. 먼저 <code class="language-plaintext highlighter-rouge">font: inherit</code>, 색, border와 focus를 일관되게 맞춘 뒤 꼭 필요한 경우에만 <code class="language-plaintext highlighter-rouge">appearance</code>를 제거합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">input</span><span class="o">,</span>
+<span class="nt">textarea</span><span class="o">,</span>
+<span class="nt">select</span><span class="o">,</span>
+<span class="nt">button</span> <span class="p">{</span>
+  <span class="nl">font</span><span class="p">:</span> <span class="nb">inherit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="o">,</span>
+<span class="nt">textarea</span><span class="o">,</span>
+<span class="nt">select</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">0.75rem</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#94a3b8</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#172033</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="no">white</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nd">:is</span><span class="o">(</span><span class="nt">input</span><span class="o">,</span> <span class="nt">textarea</span><span class="o">,</span> <span class="nt">select</span><span class="o">)</span><span class="nd">:focus-visible</span> <span class="p">{</span>
+  <span class="nl">border-color</span><span class="p">:</span> <span class="m">#2563eb</span><span class="p">;</span>
+  <span class="nl">outline</span><span class="p">:</span> <span class="m">3px</span> <span class="nb">solid</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">37</span> <span class="m">99</span> <span class="m">235</span> <span class="p">/</span> <span class="m">25%</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nt">input</span><span class="nd">:user-invalid</span> <span class="p">{</span> <span class="nl">border-color</span><span class="p">:</span> <span class="m">#dc2626</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">input</span><span class="nd">:disabled</span> <span class="p">{</span> <span class="nl">cursor</span><span class="p">:</span> <span class="n">not-allowed</span><span class="p">;</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#e2e8f0</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">input</span><span class="nd">:read-only</span> <span class="p">{</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#f8fafc</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">input</span><span class="o">[</span><span class="nt">type</span><span class="o">=</span><span class="s1">"checkbox"</span><span class="o">]</span> <span class="p">{</span> <span class="py">inline-size</span><span class="p">:</span> <span class="m">1.25rem</span><span class="p">;</span> <span class="py">accent-color</span><span class="p">:</span> <span class="m">#0f766e</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>placeholder는 label보다 낮은 대비의 보조 hint로 표현하고, browser autofill에서도 읽을 수 있는 색 대비를 유지합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">::placeholder</span> <span class="p">{</span> <span class="nl">color</span><span class="p">:</span> <span class="m">#64748b</span><span class="p">;</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">1</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">input</span><span class="nd">:-webkit-autofill</span> <span class="p">{</span> <span class="nl">-webkit-text-fill-color</span><span class="p">:</span> <span class="m">#172033</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="폼 스타일 출력">
+  <div class="cheatsheet-output__label">Output · Form controls</div>
+  <div class="cheatsheet-output__body"><form class="cheatsheet-demo-form"><label>이메일<input type="email" placeholder="name@example.com" /></label><label><input type="checkbox" style="width:auto;accent-color:#0f766e" /> 소식 받기</label><button type="button" class="cheatsheet-demo-button">확인</button></form></div>
+</div>
+
+<h1 id="18-transform-transition-animation과-렌더링-힌트">18. Transform, Transition, Animation과 렌더링 힌트</h1>
+
+<p><code class="language-plaintext highlighter-rouge">transform</code>은 보통 문서 flow를 다시 배치하지 않고 시각적 좌표를 바꿉니다. Transition 대상은 필요한 property만 명시하고 <code class="language-plaintext highlighter-rouge">transition: all</code>을 피합니다. <code class="language-plaintext highlighter-rouge">will-change</code>는 미래 변경을 브라우저에 미리 알리는 제한적 hint이며 상시 남발하면 memory와 compositing 비용이 늘 수 있습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">transition</span><span class="p">:</span>
+    <span class="n">transform</span> <span class="m">180ms</span> <span class="n">ease</span><span class="p">,</span>
+    <span class="n">box-shadow</span> <span class="m">180ms</span> <span class="n">ease</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.card</span><span class="nd">:hover</span> <span class="p">{</span>
+  <span class="nl">transform</span><span class="p">:</span> <span class="n">translateY</span><span class="p">(</span><span class="m">-0.25rem</span><span class="p">)</span> <span class="n">scale</span><span class="p">(</span><span class="m">1.01</span><span class="p">);</span>
+  <span class="nl">box-shadow</span><span class="p">:</span> <span class="m">0</span> <span class="m">1rem</span> <span class="m">2rem</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">15%</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nc">.dragging</span> <span class="p">{</span>
+  <span class="py">will-change</span><span class="p">:</span> <span class="n">transform</span><span class="p">;</span> <span class="c">/* 변화 직전에 추가하고 끝나면 제거 */</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@keyframes</span> <span class="n">spin</span> <span class="p">{</span>
+  <span class="nt">to</span> <span class="p">{</span> <span class="py">rotate</span><span class="p">:</span> <span class="m">1turn</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="nc">.spinner</span> <span class="p">{</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">2rem</span><span class="p">;</span>
+  <span class="py">aspect-ratio</span><span class="p">:</span> <span class="m">1</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">0.25rem</span> <span class="nb">solid</span> <span class="m">#cbd5e1</span><span class="p">;</span>
+  <span class="py">border-block-start-color</span><span class="p">:</span> <span class="m">#0f766e</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">50%</span><span class="p">;</span>
+  <span class="nl">animation</span><span class="p">:</span> <span class="n">spin</span> <span class="m">800ms</span> <span class="n">linear</span> <span class="n">infinite</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">prefers-reduced-motion</span><span class="p">:</span> <span class="n">reduce</span><span class="p">)</span> <span class="p">{</span>
+  <span class="o">*,</span> <span class="o">*</span><span class="nd">::before</span><span class="o">,</span> <span class="o">*</span><span class="nd">::after</span> <span class="p">{</span>
+    <span class="py">scroll-behavior</span><span class="p">:</span> <span class="nb">auto</span> <span class="cp">!important</span><span class="p">;</span>
+    <span class="nl">animation-duration</span><span class="p">:</span> <span class="m">0.01ms</span> <span class="cp">!important</span><span class="p">;</span>
+    <span class="nl">animation-iteration-count</span><span class="p">:</span> <span class="m">1</span> <span class="cp">!important</span><span class="p">;</span>
+    <span class="nl">transition-duration</span><span class="p">:</span> <span class="m">0.01ms</span> <span class="cp">!important</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>긴 off-screen 콘텐츠에는 <code class="language-plaintext highlighter-rouge">content-visibility:auto</code>가 layout과 paint 일부를 건너뛸 기회를 줍니다. 추정 크기를 함께 제공해 scrollbar 점프를 줄입니다. 이는 animation 기능이 아니라 렌더링 최적화이며 28장에서 다시 다룹니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.feed-item</span> <span class="p">{</span>
+  <span class="py">content-visibility</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="py">contain-intrinsic-size</span><span class="p">:</span> <span class="nb">auto</span> <span class="m">24rem</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="Transform 출력">
+  <div class="cheatsheet-output__label">Output · Transform</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-card" style="transform:translateY(-.2rem) rotate(-1deg)">transform은 주변 layout 위치를 다시 계산하지 않고 이 상자를 시각적으로 이동합니다.</div></div>
+</div>
+
+<h1 id="19-반응형-디자인과-모바일-안전-영역">19. 반응형 디자인과 모바일 안전 영역</h1>
+
+<p>breakpoint는 특정 기기 이름이 아니라 콘텐츠가 깨지는 지점에서 정합니다. Mobile First에서는 기본 스타일을 작은 공간에 맞추고 <code class="language-plaintext highlighter-rouge">min-width</code> query로 확장합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.layout</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">width</span> <span class="err">&gt;=</span> <span class="m">48rem</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.layout</span> <span class="p">{</span> <span class="py">grid-template-columns</span><span class="p">:</span> <span class="m">16rem</span> <span class="n">minmax</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">orientation</span><span class="p">:</span> <span class="nb">landscape</span><span class="p">)</span> <span class="n">and</span> <span class="p">(</span><span class="n">height</span> <span class="err">&lt;</span> <span class="m">30rem</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.hero</span> <span class="p">{</span> <span class="py">min-block-size</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>노치가 있는 화면에서 HTML의 <code class="language-plaintext highlighter-rouge">viewport-fit=cover</code>를 사용하면 <code class="language-plaintext highlighter-rouge">env(safe-area-inset-*)</code>를 padding에 더합니다. 직사각형 display에서는 값이 0입니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.app-header</span> <span class="p">{</span>
+  <span class="py">padding-block-start</span><span class="p">:</span> <span class="n">max</span><span class="p">(</span><span class="m">1rem</span><span class="p">,</span> <span class="n">env</span><span class="p">(</span><span class="n">safe-area-inset-top</span><span class="p">));</span>
+  <span class="py">padding-inline-start</span><span class="p">:</span> <span class="n">max</span><span class="p">(</span><span class="m">1rem</span><span class="p">,</span> <span class="n">env</span><span class="p">(</span><span class="n">safe-area-inset-left</span><span class="p">));</span>
+  <span class="py">padding-inline-end</span><span class="p">:</span> <span class="n">max</span><span class="p">(</span><span class="m">1rem</span><span class="p">,</span> <span class="n">env</span><span class="p">(</span><span class="n">safe-area-inset-right</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="nc">.bottom-bar</span> <span class="p">{</span>
+  <span class="py">padding-block-end</span><span class="p">:</span> <span class="n">calc</span><span class="p">(</span><span class="m">0.75rem</span> <span class="err">+</span> <span class="n">env</span><span class="p">(</span><span class="n">safe-area-inset-bottom</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@media</span> <span class="p">(</span><span class="n">prefers-color-scheme</span><span class="p">:</span> <span class="n">dark</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nd">:root</span> <span class="p">{</span> <span class="py">color-scheme</span><span class="p">:</span> <span class="n">dark</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="n">print</span> <span class="p">{</span>
+  <span class="nt">nav</span><span class="o">,</span> <span class="nc">.button</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span> <span class="p">}</span>
+  <span class="nt">a</span><span class="o">[</span><span class="nt">href</span><span class="o">]</span><span class="nd">::after</span> <span class="p">{</span> <span class="nl">content</span><span class="p">:</span> <span class="s1">" ("</span> <span class="n">attr</span><span class="p">(</span><span class="n">href</span><span class="p">)</span> <span class="s1">")"</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="20-container-query와-컴포넌트-반응형">20. Container Query와 컴포넌트 반응형</h1>
+
+<p>Media Query는 viewport·device 환경, Container Query는 component가 실제 배치된 container 크기에 반응합니다. 같은 card가 sidebar와 main grid에서 다르게 배치될 때 유용합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card-region</span> <span class="p">{</span>
+  <span class="py">container</span><span class="p">:</span> <span class="n">cards</span> <span class="p">/</span> <span class="n">inline-size</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@container</span> <span class="n">cards</span> <span class="p">(</span><span class="n">width</span> <span class="err">&gt;=</span> <span class="m">32rem</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.card</span> <span class="p">{</span>
+    <span class="py">grid-template-columns</span><span class="p">:</span> <span class="m">10rem</span> <span class="n">minmax</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span>
+    <span class="nl">align-items</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>container 자체의 size가 descendant에 의존하면 순환이 생길 수 있어 containment 조건을 이해해야 합니다. <code class="language-plaintext highlighter-rouge">cqi</code> 같은 container query unit도 사용할 수 있습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card__title</span> <span class="p">{</span> <span class="nl">font-size</span><span class="p">:</span> <span class="n">clamp</span><span class="p">(</span><span class="m">1.1rem</span><span class="p">,</span> <span class="m">4</span><span class="n">cqi</span><span class="p">,</span> <span class="m">2rem</span><span class="p">);</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="Container Query 출력">
+  <div class="cheatsheet-output__label">Output · Same component, different containers</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-flex"><div>좁은 container<br />세로 card</div><div style="flex-basis:15rem">넓은 container<br />image + content</div></div></div>
+</div>
+
+<h1 id="21-css-접근성">21. CSS 접근성</h1>
+
+<p>CSS 접근성은 색 대비, visible focus, zoom과 reflow, motion preference, forced colors, DOM 순서 보존을 함께 다룹니다. <code class="language-plaintext highlighter-rouge">outline: none</code>이나 <code class="language-plaintext highlighter-rouge">order</code>로 문제를 숨기지 않습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.skip-link</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">fixed</span><span class="p">;</span>
+  <span class="py">inset-block-start</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+  <span class="py">inset-inline-start</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+  <span class="nl">transform</span><span class="p">:</span> <span class="n">translateY</span><span class="p">(</span><span class="m">-200%</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nc">.skip-link</span><span class="nd">:focus</span> <span class="p">{</span>
+  <span class="nl">transform</span><span class="p">:</span> <span class="n">translateY</span><span class="p">(</span><span class="m">0</span><span class="p">);</span>
+  <span class="nl">z-index</span><span class="p">:</span> <span class="m">1000</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.visually-hidden</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="nb">absolute</span><span class="p">;</span>
+  <span class="py">inline-size</span><span class="p">:</span> <span class="m">1px</span><span class="p">;</span>
+  <span class="py">block-size</span><span class="p">:</span> <span class="m">1px</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">margin</span><span class="p">:</span> <span class="m">-1px</span><span class="p">;</span>
+  <span class="nl">overflow</span><span class="p">:</span> <span class="nb">hidden</span><span class="p">;</span>
+  <span class="nl">clip-path</span><span class="p">:</span> <span class="nb">inset</span><span class="p">(</span><span class="m">50%</span><span class="p">);</span>
+  <span class="nl">white-space</span><span class="p">:</span> <span class="nb">nowrap</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>forced-colors mode에서는 system color와 browser 조정을 존중합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@media</span> <span class="p">(</span><span class="n">forced-colors</span><span class="p">:</span> <span class="n">active</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.button</span> <span class="p">{</span>
+    <span class="nl">border</span><span class="p">:</span> <span class="m">2px</span> <span class="nb">solid</span> <span class="n">ButtonText</span><span class="p">;</span>
+    <span class="py">forced-color-adjust</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="접근성 스타일 출력">
+  <div class="cheatsheet-output__label">Output · Keyboard focus</div>
+  <div class="cheatsheet-output__body"><a href="#css-cheatsheet" class="cheatsheet-demo-button">Tab으로 focus 확인</a><p style="margin-bottom:0">색상 외에도 outline과 텍스트로 상태를 구분합니다.</p></div>
+</div>
+
+<h1 id="22-css-네이밍과-파일-구조">22. CSS 네이밍과 파일 구조</h1>
+
+<p>BEM은 <code class="language-plaintext highlighter-rouge">.block__element--modifier</code>, utility는 한 가지 역할, state class는 현재 상태를 표현합니다. 어느 방식이든 project 전역에서 의미와 책임이 일관되어야 합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@layer</span> <span class="n">reset</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">components</span><span class="p">,</span> <span class="n">utilities</span><span class="p">;</span>
+
+<span class="k">@layer</span> <span class="n">components</span> <span class="p">{</span>
+  <span class="nc">.card</span> <span class="p">{}</span>
+  <span class="nc">.card__title</span> <span class="p">{}</span>
+  <span class="nc">.card--featured</span> <span class="p">{}</span>
+  <span class="nc">.button</span><span class="o">[</span><span class="nt">aria-pressed</span><span class="o">=</span><span class="s1">"true"</span><span class="o">]</span> <span class="p">{}</span>
+<span class="p">}</span>
+
+<span class="k">@layer</span> <span class="n">utilities</span> <span class="p">{</span>
+  <span class="nc">.u-visually-hidden</span> <span class="p">{}</span>
+  <span class="nc">.u-text-center</span> <span class="p">{</span> <span class="nl">text-align</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>styles/
+  tokens.css
+  reset.css
+  base.css
+  components/
+    button.css
+    card.css
+  utilities.css
+</code></pre></div></div>
+
+<p>JS hook은 <code class="language-plaintext highlighter-rouge">[data-action]</code>처럼 별도 contract로 두면 class 변경이 behavior를 우연히 깨뜨리는 일을 줄일 수 있습니다.</p>
+
+<h1 id="23-css-nesting">23. CSS Nesting</h1>
+
+<p>Native CSS Nesting은 child rule을 parent style rule 안에 작성합니다. <code class="language-plaintext highlighter-rouge">&amp;</code>는 parent가 매치한 요소를 나타내며 문자열 치환이 아닙니다. Sass의 <code class="language-plaintext highlighter-rouge">&amp;__title</code>처럼 class 이름을 연결하는 문법은 native CSS에서 유효하지 않습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#cbd5e1</span><span class="p">;</span>
+
+  <span class="err">&gt;</span> <span class="err">.card__title</span> <span class="err">{</span>
+    <span class="py">margin-block-start</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="o">&amp;</span><span class="nd">:hover</span> <span class="p">{</span>
+    <span class="nl">border-color</span><span class="p">:</span> <span class="m">#0f766e</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="o">&amp;</span><span class="nd">:has</span><span class="o">(</span><span class="nc">.card__image</span><span class="o">)</span> <span class="p">{</span>
+    <span class="py">grid-template-rows</span><span class="p">:</span> <span class="nb">auto</span> <span class="m">1</span><span class="n">fr</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="k">@media</span> <span class="p">(</span><span class="n">width</span> <span class="err">&gt;=</span> <span class="m">48rem</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nl">padding</span><span class="p">:</span> <span class="m">1.5rem</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="err">}</span>
+</code></pre></div></div>
+
+<p>parent selector list의 specificity와 <code class="language-plaintext highlighter-rouge">:is()</code> 같은 계산이 nested rule에 반영됩니다. 중첩이 깊어질수록 coupling과 specificity를 추론하기 어려워지므로 component 내부 2~3단계 정도로 제한하는 편이 좋습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* Sass에서는 가능하지만 native CSS에서는 class 연결이 아님 */</span>
+<span class="c">/* .card { &amp;__title { ... } } */</span>
+
+<span class="c">/* Native CSS에서는 실제 selector를 작성 */</span>
+<span class="nc">.card</span> <span class="p">{</span>
+  <span class="err">&amp;</span> <span class="err">.card__title</span> <span class="err">{</span> <span class="nl">font-weight</span><span class="p">:</span> <span class="m">700</span><span class="p">;</span> <span class="p">}</span>
+<span class="err">}</span>
+</code></pre></div></div>
+
+<h1 id="24-multi-column-layout">24. Multi-column Layout</h1>
+
+<p>Multi-column은 article 본문을 newspaper column처럼 <strong>연속적으로</strong> 흘립니다. 서로 독립된 card grid에는 Grid가 더 적합합니다. <code class="language-plaintext highlighter-rouge">column-width</code>를 주면 browser가 가능한 단 수를 계산하고, <code class="language-plaintext highlighter-rouge">column-count</code>는 최대 단 수를 직접 제한합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.article-columns</span> <span class="p">{</span>
+  <span class="nl">columns</span><span class="p">:</span> <span class="m">18rem</span> <span class="m">3</span><span class="p">;</span>
+  <span class="nl">column-gap</span><span class="p">:</span> <span class="m">2rem</span><span class="p">;</span>
+  <span class="nl">column-rule</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="m">#cbd5e1</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.article-columns</span> <span class="nt">h2</span> <span class="p">{</span>
+  <span class="nl">column-span</span><span class="p">:</span> <span class="n">all</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.article-columns</span> <span class="nt">figure</span><span class="o">,</span>
+<span class="nc">.article-columns</span> <span class="nt">pre</span> <span class="p">{</span>
+  <span class="nl">break-inside</span><span class="p">:</span> <span class="nb">avoid</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>위에서 아래로 한 단을 읽고 다음 단으로 이동하는 reading order가 긴 화면에서 불편할 수 있습니다. 좁은 화면에서는 한 단으로 되돌립니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@media</span> <span class="p">(</span><span class="n">width</span> <span class="err">&lt;</span> <span class="m">48rem</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.article-columns</span> <span class="p">{</span> <span class="nl">columns</span><span class="p">:</span> <span class="m">1</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="Multi-column 출력">
+  <div class="cheatsheet-output__label">Output · Multi-column</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-columns">Multi-column은 하나의 연속된 글을 첫 번째 단의 위에서 아래로 배치한 뒤 다음 단으로 이어서 흘립니다. 독립된 카드를 행과 열에 배치하는 Grid와 읽기 순서가 다릅니다. 화면 폭과 문장 길이를 함께 확인합니다.</div></div>
+</div>
+
+<h1 id="25-css-counter와-자동-번호-매기기">25. CSS Counter와 자동 번호 매기기</h1>
+
+<p>Counter는 문서 구조를 따라 숫자를 reset·increment하고 <code class="language-plaintext highlighter-rouge">content</code>에서 출력합니다. 중요한 텍스트를 pseudo-element에만 넣으면 복사·번역·접근성에서 일관되지 않을 수 있으므로 장식적 번호나 보조 표시에 사용합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.chapters</span> <span class="p">{</span>
+  <span class="nl">counter-reset</span><span class="p">:</span> <span class="n">chapter</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.chapters</span> <span class="o">&gt;</span> <span class="nt">h2</span> <span class="p">{</span>
+  <span class="nl">counter-increment</span><span class="p">:</span> <span class="n">chapter</span><span class="p">;</span>
+  <span class="nl">counter-reset</span><span class="p">:</span> <span class="n">section</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.chapters</span> <span class="o">&gt;</span> <span class="nt">h2</span><span class="nd">::before</span> <span class="p">{</span>
+  <span class="nl">content</span><span class="p">:</span> <span class="n">counter</span><span class="p">(</span><span class="n">chapter</span><span class="p">)</span> <span class="s1">". "</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.chapters</span> <span class="o">&gt;</span> <span class="nt">h3</span> <span class="p">{</span>
+  <span class="nl">counter-increment</span><span class="p">:</span> <span class="n">section</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.chapters</span> <span class="o">&gt;</span> <span class="nt">h3</span><span class="nd">::before</span> <span class="p">{</span>
+  <span class="nl">content</span><span class="p">:</span> <span class="n">counter</span><span class="p">(</span><span class="n">chapter</span><span class="p">)</span> <span class="s1">"."</span> <span class="n">counter</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="s1">" "</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>nested list에는 <code class="language-plaintext highlighter-rouge">counters()</code>로 여러 level을 연결할 수 있습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">ol</span><span class="nc">.outline</span> <span class="p">{</span> <span class="nl">counter-reset</span><span class="p">:</span> <span class="n">item</span><span class="p">;</span> <span class="nl">list-style</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">ol</span><span class="nc">.outline</span> <span class="nt">li</span> <span class="p">{</span> <span class="nl">counter-increment</span><span class="p">:</span> <span class="n">item</span><span class="p">;</span> <span class="p">}</span>
+<span class="nt">ol</span><span class="nc">.outline</span> <span class="nt">li</span><span class="nd">::before</span> <span class="p">{</span> <span class="nl">content</span><span class="p">:</span> <span class="n">counters</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s1">"."</span><span class="p">)</span> <span class="s1">" "</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="26-스크롤과-스크롤-컨테이너">26. 스크롤과 스크롤 컨테이너</h1>
+
+<p>Scroll Snap에서 container는 <code class="language-plaintext highlighter-rouge">scroll-snap-type</code>, item은 <code class="language-plaintext highlighter-rouge">scroll-snap-align</code>을 갖습니다. <code class="language-plaintext highlighter-rouge">mandatory</code>는 강한 snap이므로 item이 viewport보다 크면 일부 콘텐츠 접근을 방해할 수 있어 <code class="language-plaintext highlighter-rouge">proximity</code>도 고려합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.carousel</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-auto-flow</span><span class="p">:</span> <span class="n">column</span><span class="p">;</span>
+  <span class="py">grid-auto-columns</span><span class="p">:</span> <span class="n">min</span><span class="p">(</span><span class="m">85%</span><span class="p">,</span> <span class="m">22rem</span><span class="p">);</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="nl">overflow-x</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="py">scroll-snap-type</span><span class="p">:</span> <span class="nb">inline</span> <span class="n">mandatory</span><span class="p">;</span>
+  <span class="py">scroll-padding-inline</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="py">overscroll-behavior-inline</span><span class="p">:</span> <span class="n">contain</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.carousel</span> <span class="o">&gt;</span> <span class="nt">article</span> <span class="p">{</span>
+  <span class="py">scroll-snap-align</span><span class="p">:</span> <span class="n">start</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>fixed/sticky header가 anchor target을 가리지 않도록 target에 <code class="language-plaintext highlighter-rouge">scroll-margin</code>을 줍니다. 부드러운 scroll은 motion preference를 존중합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">html</span> <span class="p">{</span> <span class="py">scroll-behavior</span><span class="p">:</span> <span class="n">smooth</span><span class="p">;</span> <span class="p">}</span>
+<span class="o">[</span><span class="nt">id</span><span class="o">]</span> <span class="p">{</span> <span class="py">scroll-margin-block-start</span><span class="p">:</span> <span class="m">5rem</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">prefers-reduced-motion</span><span class="p">:</span> <span class="n">reduce</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nt">html</span> <span class="p">{</span> <span class="py">scroll-behavior</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="Scroll Snap 출력">
+  <div class="cheatsheet-output__label">Output · Horizontal scroll snap</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-scroll"><div>Card 1</div><div>Card 2</div><div>Card 3</div></div></div>
+</div>
+
+<h1 id="27-브라우저-호환성과-점진적-향상">27. 브라우저 호환성과 점진적 향상</h1>
+
+<p>먼저 읽을 수 있고 사용할 수 있는 baseline을 작성하고, 지원되는 환경에서 향상 기능을 더합니다. CSS parser가 모르는 declaration을 무시하는 특성과 <code class="language-plaintext highlighter-rouge">@supports</code>를 활용합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card-grid</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">flex</span><span class="p">;</span>
+  <span class="nl">flex-wrap</span><span class="p">:</span> <span class="n">wrap</span><span class="p">;</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@supports</span> <span class="p">(</span><span class="n">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.card-grid</span> <span class="p">{</span>
+    <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+    <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="n">auto-fit</span><span class="p">,</span> <span class="n">minmax</span><span class="p">(</span><span class="m">16rem</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">));</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@supports</span> <span class="n">selector</span><span class="p">(:</span><span class="n">has</span><span class="p">(</span><span class="err">*</span><span class="p">))</span> <span class="p">{</span>
+  <span class="nc">.field</span><span class="nd">:has</span><span class="o">(</span><span class="nt">input</span><span class="nd">:user-invalid</span><span class="o">)</span> <span class="p">{</span> <span class="nl">color</span><span class="p">:</span> <span class="m">#b91c1c</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>vendor prefix를 손으로 무작정 복제하지 말고 target browser와 tooling을 기준으로 Autoprefixer 같은 도구를 사용합니다. <code class="language-plaintext highlighter-rouge">@property</code>, Nesting, Container Query도 실제 지원표와 필요한 fallback을 확인합니다.</p>
+
+<h1 id="28-css-성능과-유지보수">28. CSS 성능과 유지보수</h1>
+
+<p>CSS 성능은 selector 한 줄보다 DOM 크기, 이미지, font, layout invalidation, paint area, animation target의 영향을 크게 받습니다. 측정 없이 <code class="language-plaintext highlighter-rouge">will-change</code>, <code class="language-plaintext highlighter-rouge">contain</code>, GPU layer를 남발하지 않습니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.long-feed</span> <span class="o">&gt;</span> <span class="nt">article</span> <span class="p">{</span>
+  <span class="py">content-visibility</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="py">contain-intrinsic-size</span><span class="p">:</span> <span class="nb">auto</span> <span class="m">28rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.isolated-widget</span> <span class="p">{</span>
+  <span class="py">contain</span><span class="p">:</span> <span class="n">layout</span> <span class="n">paint</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.moving</span> <span class="p">{</span>
+  <span class="nl">transform</span><span class="p">:</span> <span class="n">translate3d</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="m">0</span><span class="p">);</span>
+  <span class="nl">transition</span><span class="p">:</span> <span class="n">transform</span> <span class="m">180ms</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">content-visibility:hidden</code> content는 find-in-page와 focus 같은 user-agent 기능에서도 제외될 수 있으므로 단순 시각 숨김 대용으로 쓰지 않습니다. <code class="language-plaintext highlighter-rouge">auto</code>와 estimated intrinsic size를 긴 list에 적용한 뒤 Performance panel과 실제 scroll에서 검증합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>측정 → 병목 구분(layout/paint/composite) → 최소 변경 → 다시 측정
+</code></pre></div></div>
+
+<h1 id="29-자주-발생하는-css-문제">29. 자주 발생하는 CSS 문제</h1>
+
+<p>문제를 property별 임시 patch로 덮기보다 containing block, formatting context, intrinsic minimum, stacking context를 확인합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* Flex/Grid overflow */</span>
+<span class="nc">.item</span> <span class="p">{</span> <span class="nl">min-width</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.grid</span> <span class="p">{</span> <span class="py">grid-template-columns</span><span class="p">:</span> <span class="n">minmax</span><span class="p">(</span><span class="m">0</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">)</span> <span class="m">20rem</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="c">/* Ellipsis 필수 조건 */</span>
+<span class="nc">.ellipsis</span> <span class="p">{</span>
+  <span class="nl">min-width</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+  <span class="nl">overflow</span><span class="p">:</span> <span class="nb">hidden</span><span class="p">;</span>
+  <span class="nl">text-overflow</span><span class="p">:</span> <span class="n">ellipsis</span><span class="p">;</span>
+  <span class="nl">white-space</span><span class="p">:</span> <span class="nb">nowrap</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c">/* Sticky: inset이 필요하며 ancestor overflow도 점검 */</span>
+<span class="nc">.sticky</span> <span class="p">{</span>
+  <span class="nl">position</span><span class="p">:</span> <span class="n">sticky</span><span class="p">;</span>
+  <span class="nl">top</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>먼저 확인</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>선언이 취소선</td>
+      <td>selector match, cascade, invalid value</td>
+    </tr>
+    <tr>
+      <td>width보다 큼</td>
+      <td><code class="language-plaintext highlighter-rouge">box-sizing</code>, padding, min-content</td>
+    </tr>
+    <tr>
+      <td>z-index가 안 됨</td>
+      <td>stacking context와 positioned element</td>
+    </tr>
+    <tr>
+      <td>sticky가 안 됨</td>
+      <td>inset, scroll ancestor, container 높이</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">100vh</code>가 모바일에서 흔들림</td>
+      <td><code class="language-plaintext highlighter-rouge">dvh</code>/<code class="language-plaintext highlighter-rouge">svh</code>와 safe area</td>
+    </tr>
+    <tr>
+      <td>Nesting 결과가 예상과 다름</td>
+      <td><code class="language-plaintext highlighter-rouge">&amp;</code> 위치와 compiled selector</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="30-css-구성-예제">30. CSS 구성 예제</h1>
+
+<p>다음 작은 foundation은 box sizing, fluid container, responsive grid, focus와 safe area를 함께 적용합니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@layer</span> <span class="n">reset</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">components</span><span class="p">;</span>
+
+<span class="k">@layer</span> <span class="n">reset</span> <span class="p">{</span>
+  <span class="o">*,</span> <span class="o">*</span><span class="nd">::before</span><span class="o">,</span> <span class="o">*</span><span class="nd">::after</span> <span class="p">{</span> <span class="nl">box-sizing</span><span class="p">:</span> <span class="n">border-box</span><span class="p">;</span> <span class="p">}</span>
+  <span class="nt">body</span> <span class="p">{</span> <span class="nl">margin</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="p">}</span>
+  <span class="nt">img</span><span class="o">,</span> <span class="nt">svg</span> <span class="p">{</span> <span class="nl">display</span><span class="p">:</span> <span class="nb">block</span><span class="p">;</span> <span class="nl">max-width</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@layer</span> <span class="n">base</span> <span class="p">{</span>
+  <span class="nd">:root</span> <span class="p">{</span>
+    <span class="py">color-scheme</span><span class="p">:</span> <span class="n">light</span> <span class="n">dark</span><span class="p">;</span>
+    <span class="py">--container</span><span class="p">:</span> <span class="m">72rem</span><span class="p">;</span>
+    <span class="py">--gutter</span><span class="p">:</span> <span class="n">clamp</span><span class="p">(</span><span class="m">1rem</span><span class="p">,</span> <span class="m">3vw</span><span class="p">,</span> <span class="m">2rem</span><span class="p">);</span>
+  <span class="p">}</span>
+
+  <span class="nt">body</span> <span class="p">{</span> <span class="py">min-block-size</span><span class="p">:</span> <span class="m">100</span><span class="n">dvh</span><span class="p">;</span> <span class="nl">font</span><span class="p">:</span> <span class="m">1rem</span><span class="p">/</span><span class="m">1.7</span> <span class="n">system-ui</span><span class="p">,</span> <span class="nb">sans-serif</span><span class="p">;</span> <span class="p">}</span>
+  <span class="nd">:focus-visible</span> <span class="p">{</span> <span class="nl">outline</span><span class="p">:</span> <span class="m">3px</span> <span class="nb">solid</span> <span class="m">#f59e0b</span><span class="p">;</span> <span class="nl">outline-offset</span><span class="p">:</span> <span class="m">3px</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@layer</span> <span class="n">components</span> <span class="p">{</span>
+  <span class="nc">.container</span> <span class="p">{</span>
+    <span class="py">inline-size</span><span class="p">:</span> <span class="n">min</span><span class="p">(</span><span class="m">100%</span> <span class="n">-</span> <span class="m">2</span> <span class="err">*</span> <span class="n">var</span><span class="p">(</span><span class="n">--gutter</span><span class="p">),</span> <span class="n">var</span><span class="p">(</span><span class="n">--container</span><span class="p">));</span>
+    <span class="py">margin-inline</span><span class="p">:</span> <span class="nb">auto</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="nc">.cards</span> <span class="p">{</span>
+    <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+    <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="n">auto-fit</span><span class="p">,</span> <span class="n">minmax</span><span class="p">(</span><span class="n">min</span><span class="p">(</span><span class="m">100%</span><span class="p">,</span> <span class="m">16rem</span><span class="p">),</span> <span class="m">1</span><span class="n">fr</span><span class="p">));</span>
+    <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+  <span class="p">}</span>
+
+  <span class="nc">.bottom-nav</span> <span class="p">{</span>
+    <span class="py">padding-block-end</span><span class="p">:</span> <span class="n">calc</span><span class="p">(</span><span class="m">0.75rem</span> <span class="err">+</span> <span class="n">env</span><span class="p">(</span><span class="n">safe-area-inset-bottom</span><span class="p">));</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* Modal backdrop와 accessible tooltip/popover의 기본 layer */</span>
+<span class="nt">dialog</span><span class="nd">::backdrop</span> <span class="p">{</span> <span class="nl">background</span><span class="p">:</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">65%</span><span class="p">);</span> <span class="p">}</span>
+<span class="o">[</span><span class="nt">popover</span><span class="o">]</span> <span class="p">{</span> <span class="nl">border</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="nl">border-radius</span><span class="p">:</span> <span class="m">0.75rem</span><span class="p">;</span> <span class="nl">box-shadow</span><span class="p">:</span> <span class="m">0</span> <span class="m">1rem</span> <span class="m">3rem</span> <span class="m">#0003</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output" aria-label="CSS 구성 출력">
+  <div class="cheatsheet-output__label">Output · Responsive cards</div>
+  <div class="cheatsheet-output__body"><div class="cheatsheet-demo-grid"><article>A</article><article>B</article><article>C</article></div></div>
+</div>
+
+<h1 id="31-css-최종-체크리스트">31. CSS 최종 체크리스트</h1>
+
+<p>desktop screenshot 하나가 아니라 좁은 폭, 200% zoom, keyboard, touch, dark/forced colors, reduced motion와 느린 device를 확인합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] Cascade layer와 specificity를 예측할 수 있는가?
+[ ] DOM 순서와 focus 순서가 시각적 순서와 일치하는가?
+[ ] 좁은 폭과 긴 번역 문자열에서도 overflow가 없는가?
+[ ] hover, focus-visible, active, disabled 상태가 있는가?
+[ ] 터치 환경에서 hover 없이 기능을 사용할 수 있는가?
+[ ] 색 대비와 forced-colors를 확인했는가?
+[ ] prefers-reduced-motion을 존중하는가?
+[ ] viewport-fit=cover와 safe area가 연결되어 있는가?
+[ ] Grid/Flex/Position 중 가장 단순한 layout을 골랐는가?
+[ ] 성능 최적화를 측정으로 확인했는가?
+</code></pre></div></div>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">/* 개발 중 overflow 탐색용: 배포 전에 제거 */</span>
+<span class="o">*</span> <span class="p">{</span> <span class="nl">outline</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">255</span> <span class="m">0</span> <span class="m">0</span> <span class="p">/</span> <span class="m">15%</span><span class="p">);</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="32-모던-ui-레시피-글래스모피즘bento모션">32. 모던 UI 레시피: 글래스모피즘·Bento·모션</h1>
+
+<p>유행하는 시각 효과도 정보 계층과 가독성을 해치지 않는 범위에서 사용합니다. 단색 fallback을 준비하고 텍스트 대비를 확인하며, 사용자가 모션 감소를 요청하면 불필요한 애니메이션을 끕니다.</p>
+
+<h2 id="글래스모피즘">글래스모피즘</h2>
+
+<p>글래스모피즘은 반투명 표면, 뒤쪽 배경, blur, 밝은 테두리와 절제된 그림자를 조합합니다. <code class="language-plaintext highlighter-rouge">backdrop-filter</code>는 표면이 반투명하고 뒤에 보이는 요소가 있을 때 효과가 드러납니다.</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.glass-stage</span> <span class="p">{</span>
+  <span class="nl">background</span><span class="p">:</span>
+    <span class="n">radial-gradient</span><span class="p">(</span><span class="nb">circle</span> <span class="n">at</span> <span class="m">15%</span> <span class="m">20%</span><span class="p">,</span> <span class="m">#67e8f9</span> <span class="m">0</span> <span class="m">12%</span><span class="p">,</span> <span class="nb">transparent</span> <span class="m">36%</span><span class="p">),</span>
+    <span class="n">linear-gradient</span><span class="p">(</span><span class="m">135deg</span><span class="p">,</span> <span class="m">#4338ca</span><span class="p">,</span> <span class="m">#0f766e</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nc">.glass-card</span> <span class="p">{</span>
+  <span class="nl">color</span><span class="p">:</span> <span class="m">#f8fafc</span><span class="p">;</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">52%</span><span class="p">);</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">255</span> <span class="m">255</span> <span class="m">255</span> <span class="p">/</span> <span class="m">32%</span><span class="p">);</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">1.25rem</span><span class="p">;</span>
+  <span class="nl">box-shadow</span><span class="p">:</span> <span class="m">0</span> <span class="m">1rem</span> <span class="m">2.5rem</span> <span class="nb">rgb</span><span class="p">(</span><span class="m">15</span> <span class="m">23</span> <span class="m">42</span> <span class="p">/</span> <span class="m">24%</span><span class="p">);</span>
+  <span class="py">backdrop-filter</span><span class="p">:</span> <span class="n">blur</span><span class="p">(</span><span class="m">18px</span><span class="p">)</span> <span class="n">saturate</span><span class="p">(</span><span class="m">135%</span><span class="p">);</span>
+  <span class="nl">-webkit-backdrop-filter</span><span class="p">:</span> <span class="n">blur</span><span class="p">(</span><span class="m">18px</span><span class="p">)</span> <span class="n">saturate</span><span class="p">(</span><span class="m">135%</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">@supports</span> <span class="n">not</span> <span class="p">(</span><span class="n">backdrop-filter</span><span class="p">:</span> <span class="n">blur</span><span class="p">(</span><span class="m">1rem</span><span class="p">))</span> <span class="p">{</span>
+  <span class="nc">.glass-card</span> <span class="p">{</span> <span class="nl">background</span><span class="p">:</span> <span class="m">#1e293b</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="cheatsheet-output glass-demo" aria-label="글래스모피즘 실행 결과">
+  <div class="glass-demo__orb"></div>
+  <div class="glass-demo__card">
+    <small>GLASS SURFACE</small>
+    <strong>반투명하지만 글자는 또렷하게</strong>
+    <span>Blur에는 투명한 표면과 뒤쪽 배경이 필요합니다.</span>
+  </div>
+</div>
+
+<h2 id="bento-grid와-gradient-border">Bento Grid와 gradient border</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.bento</span> <span class="p">{</span>
+  <span class="nl">display</span><span class="p">:</span> <span class="n">grid</span><span class="p">;</span>
+  <span class="py">grid-template-columns</span><span class="p">:</span> <span class="nb">repeat</span><span class="p">(</span><span class="m">6</span><span class="p">,</span> <span class="m">1</span><span class="n">fr</span><span class="p">);</span>
+  <span class="py">gap</span><span class="p">:</span> <span class="m">1rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.bento</span> <span class="o">&gt;</span> <span class="nt">article</span> <span class="p">{</span>
+  <span class="nl">grid-column</span><span class="p">:</span> <span class="n">span</span> <span class="m">2</span><span class="p">;</span>
+  <span class="nl">padding</span><span class="p">:</span> <span class="n">clamp</span><span class="p">(</span><span class="m">1rem</span><span class="p">,</span> <span class="m">3vw</span><span class="p">,</span> <span class="m">2rem</span><span class="p">);</span>
+  <span class="nl">background</span><span class="p">:</span>
+    <span class="n">linear-gradient</span><span class="p">(</span><span class="m">#fff</span><span class="p">,</span> <span class="m">#fff</span><span class="p">)</span> <span class="n">padding-box</span><span class="p">,</span>
+    <span class="n">linear-gradient</span><span class="p">(</span><span class="m">135deg</span><span class="p">,</span> <span class="m">#22d3ee</span><span class="p">,</span> <span class="m">#8b5cf6</span><span class="p">)</span> <span class="n">border-box</span><span class="p">;</span>
+  <span class="nl">border</span><span class="p">:</span> <span class="m">1px</span> <span class="nb">solid</span> <span class="nb">transparent</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">1.25rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.bento</span> <span class="o">&gt;</span> <span class="nc">.featured</span> <span class="p">{</span> <span class="nl">grid-column</span><span class="p">:</span> <span class="n">span</span> <span class="m">4</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">max-width</span><span class="p">:</span> <span class="m">48rem</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.bento</span> <span class="o">&gt;</span> <span class="nt">article</span><span class="o">,</span>
+  <span class="nc">.bento</span> <span class="o">&gt;</span> <span class="nc">.featured</span> <span class="p">{</span> <span class="nl">grid-column</span><span class="p">:</span> <span class="m">1</span> <span class="p">/</span> <span class="m">-1</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="scroll-driven-reveal과-fallback">Scroll-driven reveal과 fallback</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">@keyframes</span> <span class="n">reveal</span> <span class="p">{</span>
+  <span class="nt">from</span> <span class="p">{</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">0</span><span class="p">;</span> <span class="nl">transform</span><span class="p">:</span> <span class="n">translateY</span><span class="p">(</span><span class="m">2rem</span><span class="p">);</span> <span class="p">}</span>
+  <span class="nt">to</span>   <span class="p">{</span> <span class="nl">opacity</span><span class="p">:</span> <span class="m">1</span><span class="p">;</span> <span class="nl">transform</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@supports</span> <span class="p">(</span><span class="n">animation-timeline</span><span class="p">:</span> <span class="n">view</span><span class="p">())</span> <span class="p">{</span>
+  <span class="nc">.reveal</span> <span class="p">{</span>
+    <span class="nl">animation</span><span class="p">:</span> <span class="n">reveal</span> <span class="n">linear</span> <span class="nb">both</span><span class="p">;</span>
+    <span class="py">animation-timeline</span><span class="p">:</span> <span class="n">view</span><span class="p">();</span>
+    <span class="py">animation-range</span><span class="p">:</span> <span class="n">entry</span> <span class="m">15%</span> <span class="n">cover</span> <span class="m">35%</span><span class="p">;</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">prefers-reduced-motion</span><span class="p">:</span> <span class="n">reduce</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.reveal</span> <span class="p">{</span> <span class="nl">animation</span><span class="p">:</span> <span class="nb">none</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="33-프레임워크컴포넌트시작-템플릿">33. 프레임워크·컴포넌트·시작 템플릿</h1>
+
+<p>도구마다 해결하는 문제가 다릅니다. 여러 전체 프레임워크를 기본으로 섞지 말고 프로젝트에 필요한 가장 작은 계층을 선택합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>적합한 상황</th>
+      <th>참고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://tailwindcss.com/docs/installation/tailwind-cli">Tailwind CSS</a></td>
+      <td>Utility class를 조합해 맞춤 UI 제작</td>
+      <td>일반적인 production 사용에는 build 과정 필요</td>
+    </tr>
+    <tr>
+      <td><a href="https://tailwindcss.com/plus/templates">Tailwind Plus</a></td>
+      <td>완성도 높은 Tailwind component·사이트 template</td>
+      <td>공식 유료 자료이며 재사용 전 license 확인 필요</td>
+    </tr>
+    <tr>
+      <td><a href="https://getbootstrap.com/docs/5.3/examples/">Bootstrap examples</a></td>
+      <td>Dashboard, form과 전형적인 반응형 사이트를 빠르게 제작</td>
+      <td>Component 중심이며 공식 starter example 제공</td>
+    </tr>
+    <tr>
+      <td><a href="https://picocss.com/examples">Pico CSS examples</a></td>
+      <td>최소한의 class로 semantic HTML을 빠르게 스타일링</td>
+      <td>Prototype과 콘텐츠 중심 사이트에 유용</td>
+    </tr>
+    <tr>
+      <td><a href="https://open-props.style/">Open Props</a></td>
+      <td>전체 framework 없이 design token만 도입</td>
+      <td>색상·간격·그림자·motion 변수를 점진적으로 사용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Tailwind utility class는 Tailwind를 설치하고 stylesheet를 생성해야 동작합니다. 아래 markup만 일반 페이지에 붙이면 스타일 없는 HTML로 표시됩니다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;article</span> <span class="na">class=</span><span class="s">"rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;p</span> <span class="na">class=</span><span class="s">"text-sm font-semibold text-cyan-700"</span><span class="nt">&gt;</span>Tailwind card<span class="nt">&lt;/p&gt;</span>
+  <span class="nt">&lt;h2</span> <span class="na">class=</span><span class="s">"mt-2 text-2xl font-bold text-slate-900"</span><span class="nt">&gt;</span>Composable utilities<span class="nt">&lt;/h2&gt;</span>
+<span class="nt">&lt;/article&gt;</span>
+</code></pre></div></div>
+
+<h1 id="34-css-빠른-참조표와-공식-문서">34. CSS 빠른 참조표와 공식 문서</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>대표 문법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>fluid type</td>
+      <td><code class="language-plaintext highlighter-rouge">clamp(min, preferred, max)</code></td>
+    </tr>
+    <tr>
+      <td>flexible grid</td>
+      <td><code class="language-plaintext highlighter-rouge">repeat(auto-fit, minmax(..., 1fr))</code></td>
+    </tr>
+    <tr>
+      <td>component query</td>
+      <td><code class="language-plaintext highlighter-rouge">container-type</code> + <code class="language-plaintext highlighter-rouge">@container</code></td>
+    </tr>
+    <tr>
+      <td>typed custom property</td>
+      <td><code class="language-plaintext highlighter-rouge">@property --token</code></td>
+    </tr>
+    <tr>
+      <td>anchor offset</td>
+      <td><code class="language-plaintext highlighter-rouge">scroll-margin-block-start</code></td>
+    </tr>
+    <tr>
+      <td>mobile safe area</td>
+      <td><code class="language-plaintext highlighter-rouge">env(safe-area-inset-bottom)</code></td>
+    </tr>
+    <tr>
+      <td>rendering skip</td>
+      <td><code class="language-plaintext highlighter-rouge">content-visibility: auto</code></td>
+    </tr>
+    <tr>
+      <td>reduced animation</td>
+      <td><code class="language-plaintext highlighter-rouge">@media (prefers-reduced-motion: reduce)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>공식 specification은 module 상태와 browser 구현 경험을 구분해서 읽습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>현재 CSS 전체 지도 → CSS Snapshot
+정확한 property/algorithm → 해당 W3C module
+실제 지원 여부 → Web Platform Tests와 browser compatibility data
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>참고 자료</th>
+      <th>확인할 내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-2025/">W3C CSS Snapshot 2025</a></td>
+      <td>안정화된 CSS specification 전체 지도</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/selectors-4/">Selectors Level 4</a></td>
+      <td><code class="language-plaintext highlighter-rouge">:is()</code>, <code class="language-plaintext highlighter-rouge">:where()</code>, <code class="language-plaintext highlighter-rouge">:has()</code> 등 최신 selector</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-cascade-5/">CSS Cascade Level 5</a></td>
+      <td>Cascade layer, origin과 우선순위</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-flexbox-1/">Flexbox</a> · <a href="https://www.w3.org/TR/css-grid-2/">Grid</a></td>
+      <td>1차원·2차원 레이아웃</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-position-3/">Positioned Layout</a></td>
+      <td>Position과 containing block</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-properties-values-api-1/">Properties and Values API</a></td>
+      <td><code class="language-plaintext highlighter-rouge">@property</code>를 이용한 typed custom property</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-nesting-1/">CSS Nesting</a></td>
+      <td>네이티브 중첩 규칙</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-multicol-1/">Multi-column</a> · <a href="https://www.w3.org/TR/css-shapes/">Shapes</a></td>
+      <td>편집 레이아웃과 도형 주위 텍스트 흐름</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-scroll-snap-1/">Scroll Snap</a></td>
+      <td>스크롤 위치가 맞춰지는 UI</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-env-1/">Environment Variables</a></td>
+      <td>Safe area와 환경 변수</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.w3.org/TR/css-contain-2/">Containment</a></td>
+      <td>렌더링 격리와 성능</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="마무리">마무리</h1>
+
+<p>CSS를 작성할 때는 Cascade, Normal Flow, intrinsic size와 사용 중인 layout algorithm을 함께 확인합니다. hover뿐 아니라 keyboard·touch·motion preference 상태를 고려하고, 최신 기능은 지원 범위에 맞춰 적용합니다. 문제가 생기면 <code class="language-plaintext highlighter-rouge">z-index</code>, <code class="language-plaintext highlighter-rouge">!important</code>, 고정 높이를 먼저 늘리기보다 브라우저가 계산한 constraint와 formatting context를 확인합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>실습</th>
+      <th>링크</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>코드를 수정하고 실행 결과 확인</td>
+      <td><a href="/frontend/playground/">HTML · CSS Playground 열기</a></td>
+    </tr>
+  </tbody>
+</table>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#css" class="page__taxonomy-item p-category" rel="tag">css</a><span class="sep">, </span>
+    
+      <a href="/tags/#css-animation" class="page__taxonomy-item p-category" rel="tag">css-animation</a><span class="sep">, </span>
+    
+      <a href="/tags/#css-grid" class="page__taxonomy-item p-category" rel="tag">css-grid</a><span class="sep">, </span>
+    
+      <a href="/tags/#flexbox" class="page__taxonomy-item p-category" rel="tag">flexbox</a><span class="sep">, </span>
+    
+      <a href="/tags/#responsive-design" class="page__taxonomy-item p-category" rel="tag">responsive-design</a><span class="sep">, </span>
+    
+      <a href="/tags/#web-accessibility" class="page__taxonomy-item p-category" rel="tag">web-accessibility</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-25T21:00:00+09:00">July 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

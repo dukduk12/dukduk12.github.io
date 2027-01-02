@@ -1,0 +1,1238 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[데이터 이해] 데이터 시각화: 의사결정을 돕는 차트 선택법 - ChemDev.ai</title>
+<meta name="description" content="차트별 데이터 유형과 활용 사례를 이해하고, 왜곡을 피하면서 패턴과 이상치를 의사결정에 연결하는 데이터 시각화 가이드입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/data-visualization-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/data-visualization-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/data-visualization-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[데이터 이해] 데이터 시각화: 의사결정을 돕는 차트 선택법">
+<meta property="og:url" content="https://dukduk12.github.io/ai/data-visualization-guide-ko/">
+<meta property="og:description" content="차트별 데이터 유형과 활용 사례를 이해하고, 왜곡을 피하면서 패턴과 이상치를 의사결정에 연결하는 데이터 시각화 가이드입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[데이터 이해] 데이터 시각화: 의사결정을 돕는 차트 선택법">
+    <meta itemprop="description" content="차트별 데이터 유형과 활용 사례를 이해하고, 왜곡을 피하면서 패턴과 이상치를 의사결정에 연결하는 데이터 시각화 가이드입니다.">
+    <meta itemprop="datePublished" content="2026-08-20T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/data-visualization-guide-ko/" itemprop="url">[데이터 이해] 데이터 시각화: 의사결정을 돕는 차트 선택법
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/data-visualization-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/data-visualization-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-데이터에서-의사결정까지">Part 0. 데이터에서 의사결정까지</a></li><li><a href="#part-1-좋은-시각화는-질문에서-시작한다">Part 1. 좋은 시각화는 질문에서 시작한다</a><ul><li><a href="#a-분석-목적-정하기">A. 분석 목적 정하기</a></li><li><a href="#b-데이터-유형-확인하기">B. 데이터 유형 확인하기</a></li></ul></li><li><a href="#part-2-범주의-크기와-구성을-비교하는-차트">Part 2. 범주의 크기와 구성을 비교하는 차트</a><ul><li><a href="#a-막대그래프">A. 막대그래프</a></li><li><a href="#b-그룹화-막대그래프">B. 그룹화 막대그래프</a></li><li><a href="#c-누적-막대그래프와-100-누적-막대그래프">C. 누적 막대그래프와 100% 누적 막대그래프</a></li><li><a href="#d-원그래프">D. 원그래프</a></li></ul></li><li><a href="#part-3-시간에-따른-변화와-추세">Part 3. 시간에 따른 변화와 추세</a><ul><li><a href="#a-꺾은선그래프">A. 꺾은선그래프</a></li><li><a href="#b-영역그래프">B. 영역그래프</a></li></ul></li><li><a href="#part-4-관계와-분포-탐색">Part 4. 관계와 분포 탐색</a><ul><li><a href="#a-산점도와-상관관계">A. 산점도와 상관관계</a></li><li><a href="#b-히스토그램">B. 히스토그램</a></li><li><a href="#c-박스플롯">C. 박스플롯</a></li><li><a href="#d-바이올린플롯">D. 바이올린플롯</a></li></ul></li><li><a href="#part-5-여러-변수를-한눈에-보는-열지도">Part 5. 여러 변수를 한눈에 보는 열지도</a><ul><li><a href="#a-상관관계-열지도">A. 상관관계 열지도</a></li><li><a href="#b-활동량-열지도와-군집-열지도">B. 활동량 열지도와 군집 열지도</a></li></ul></li><li><a href="#part-6-명확하고-객관적인-시각화를-위한-참고사항">Part 6. 명확하고 객관적인 시각화를 위한 참고사항</a><ul><li><a href="#a-근거와-경쟁하는-장식-줄이기">A. 근거와 경쟁하는 장식 줄이기</a></li><li><a href="#b-왜곡-방지하기">B. 왜곡 방지하기</a></li><li><a href="#c-맥락을-읽을-수-있게-만들기">C. 맥락을 읽을 수 있게 만들기</a></li><li><a href="#d-색상을-의도적으로-사용하기">D. 색상을 의도적으로 사용하기</a></li><li><a href="#e-의사결정에-맞는-정밀도-선택하기">E. 의사결정에 맞는 정밀도 선택하기</a></li><li><a href="#f-불확실성과-표본-수-숨기지-않기">F. 불확실성과 표본 수 숨기지 않기</a></li><li><a href="#g-비교-가능한-기준-유지하기">G. 비교 가능한 기준 유지하기</a></li></ul></li><li><a href="#part-7-간단한-데이터-탐색-사례">Part 7. 간단한 데이터 탐색 사례</a><ul><li><a href="#a-데이터-불러오기와-점검">A. 데이터 불러오기와 점검</a></li><li><a href="#b-분포와-이상치-살펴보기">B. 분포와 이상치 살펴보기</a></li><li><a href="#c-변수-관계-살펴보기">C. 변수 관계 살펴보기</a></li><li><a href="#d-의사결정용-요약-만들기">D. 의사결정용 요약 만들기</a></li></ul></li><li><a href="#closing">Closing</a><ul><li><a href="#핵심-정리">핵심 정리</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“시각화의 목적은 그림이 아니라 통찰이다.” — Ben Shneiderman</em></p>
+</blockquote>
+
+<p><img src="/assets/images/data-visualization-guide/hero.png" alt="원시 데이터가 차트와 의사결정으로 이어지는 과정" /></p>
+
+<nav class="series-path" aria-label="데이터 이해 시리즈">
+  <div class="series-path__header">
+    <span class="series-path__eyebrow">연관 포스팅 · 추천 학습 순서</span>
+    <strong class="series-path__title">데이터 이해 시리즈</strong>
+    <p>데이터의 언어를 정의한 뒤 분석과 시각화를 거쳐, 마지막에 EDA로 근거를 통합합니다.</p>
+  </div>
+  <ol class="series-path__steps">
+    <li><a href="/ai/data-types-cheatsheet-ko/"><span class="series-path__number" aria-hidden="true">01</span><span class="series-path__copy"><strong>데이터 유형과 정의</strong><small>측정 척도와 자료형</small></span></a></li>
+    <li><a href="/ai/data-analysis-fundamentals-ko/"><span class="series-path__number" aria-hidden="true">02</span><span class="series-path__copy"><strong>데이터 분석의 기초</strong><small>질문, 지표, 추론</small></span></a></li>
+    <li class="is-current" aria-current="step"><a href="/ai/data-visualization-guide-ko/"><span class="series-path__number" aria-hidden="true">03</span><span class="series-path__copy"><strong>데이터 시각화</strong><small>패턴을 정확하게 표현하기 · 현재 글</small></span></a></li>
+    <li><a href="/ai/exploratory-data-analysis-ko/"><span class="series-path__number" aria-hidden="true">04</span><span class="series-path__copy"><strong>탐색적 데이터 분석</strong><small>근거에서 의사결정까지</small></span></a></li>
+  </ol>
+</nav>
+
+<p>데이터 시각화는 숫자를 사람이 빠르게 비교할 수 있는 공간적 패턴으로 바꾼다. 데이터 탐색 과정에서는 추세와 이상치를 발견하게 하고, 결과를 전달할 때는 의사결정의 근거를 분명하게 보여준다. 보기 좋은 차트가 반드시 좋은 차트는 아니다. 좋은 차트는 명확한 질문에 답하면서 데이터를 왜곡하지 않는다.</p>
+
+<h1 id="part-0-데이터에서-의사결정까지">Part 0. 데이터에서 의사결정까지</h1>
+
+<p>시각화는 분석의 시작과 끝에서 서로 다른 역할을 한다. <strong>탐색용 시각화</strong>는 분석가가 새로운 질문을 발견하게 하고, <strong>설명용 시각화</strong>는 독자가 분석의 답을 이해하도록 돕는다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["원시 데이터"] --&gt; B["정제와 구조화"]
+    B --&gt; C["분포 탐색"]
+    C --&gt; D["패턴과 이상치 발견"]
+    D --&gt; E["검증과 해석"]
+    E --&gt; F["근거 전달"]
+    F --&gt; G["의사결정 지원"]
+    D --&gt;|새로운 질문| C
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>대표 질문</th>
+      <th>적합한 차트</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>비교</td>
+      <td>어느 범주가 더 큰가?</td>
+      <td>막대, 그룹화 막대</td>
+    </tr>
+    <tr>
+      <td>구성</td>
+      <td>전체가 무엇으로 이루어졌는가?</td>
+      <td>누적 막대, 원</td>
+    </tr>
+    <tr>
+      <td>변화</td>
+      <td>시간에 따라 어떻게 달라졌는가?</td>
+      <td>꺾은선, 영역</td>
+    </tr>
+    <tr>
+      <td>관계</td>
+      <td>두 변수가 함께 움직이는가?</td>
+      <td>산점도, 열지도</td>
+    </tr>
+    <tr>
+      <td>분포</td>
+      <td>값이 어디에 모여 있는가?</td>
+      <td>히스토그램, 박스, 바이올린</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-좋은-시각화는-질문에서-시작한다">Part 1. 좋은 시각화는 질문에서 시작한다</h1>
+
+<h2 id="a-분석-목적-정하기">A. 분석 목적 정하기</h2>
+
+<p>차트를 고르기 전에 질문을 한 문장으로 적는다. “대시보드를 만든다”는 산출물이고, “어느 유입 채널의 고객 유지율이 가장 높은가?”는 분석 질문이다.</p>
+
+<h2 id="b-데이터-유형-확인하기">B. 데이터 유형 확인하기</h2>
+
+<ul>
+  <li><strong>범주형:</strong> 제품, 지역, 실험 집단</li>
+  <li><strong>수치형:</strong> 매출, 온도, 응답 시간</li>
+  <li><strong>시계열:</strong> 날짜, 월, 타임스탬프</li>
+  <li><strong>다변량:</strong> 관측치마다 측정된 여러 특성</li>
+</ul>
+
+<p>사람은 일반적으로 각도나 면적보다 같은 기준선 위의 위치와 길이를 더 정확하게 비교한다. 정밀한 비교에서 원그래프보다 막대그래프가 유리한 이유다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    Q{"무엇을 알고 싶은가?"}
+    Q --&gt;|범주 비교| B["막대그래프"]
+    Q --&gt;|전체의 구성| C{"항목이 적은가?"}
+    C --&gt;|예| P["원 또는 100% 누적 막대"]
+    C --&gt;|아니요| S["누적 막대"]
+    Q --&gt;|시간 변화| L["꺾은선 또는 영역"]
+    Q --&gt;|변수 관계| R["산점도 또는 열지도"]
+    Q --&gt;|값의 분포| D["히스토그램, 박스, 바이올린"]
+</code></pre>
+
+<blockquote>
+  <p><strong>참고사항:</strong> 질문에 답하는 가장 단순한 차트부터 시작한다. 색상, 크기, 모양 같은 표현 요소는 분석적인 역할이 있을 때만 추가한다.</p>
+</blockquote>
+
+<h1 id="part-2-범주의-크기와-구성을-비교하는-차트">Part 2. 범주의 크기와 구성을 비교하는 차트</h1>
+
+<h2 id="a-막대그래프">A. 막대그래프</h2>
+
+<p>막대그래프는 <strong>하나의 범주형 변수와 하나의 수치형 변수</strong>를 연결해 범주별 크기를 비교할 때 적합하다. 제품별 매출, 지역별 인구, 부서별 처리 건수뿐 아니라 “매우 만족·만족·보통·불만족”과 같은 설문 응답 빈도를 보여줄 때 특히 유용하다. 모든 막대가 같은 기준선에서 출발하므로 범주 간 차이와 순위를 정확하게 읽을 수 있다는 장점이 있다. 반면 범주가 지나치게 많거나 시간의 연속적인 흐름을 보여줘야 할 때는 복잡해진다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/01-bar-chart.png" alt="제품별 매출을 비교한 막대그래프 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">answers</span> <span class="o">=</span> <span class="p">[</span><span class="s">"매우 만족"</span><span class="p">,</span> <span class="s">"만족"</span><span class="p">,</span> <span class="s">"보통"</span><span class="p">,</span> <span class="s">"불만족"</span><span class="p">]</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">42</span><span class="p">,</span> <span class="mi">67</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">answers</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2A9D8F"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"응답자의 대부분이 만족 이상으로 답했다"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"응답자 수"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>순위가 중요하면 값을 기준으로 막대를 정렬한다. 막대의 길이를 비교해야 하므로 값 축은 원칙적으로 0에서 시작한다. 범주 이름이 길면 가로 막대가 읽기 쉽다.</p>
+
+<h2 id="b-그룹화-막대그래프">B. 그룹화 막대그래프</h2>
+
+<p>그룹화 막대그래프는 <strong>주 범주형 변수와 두 번째 범주형 변수</strong>, 그리고 수치값을 함께 비교한다. 지역별 남녀 응답, 제품별 분기 매출, 실험군별 성공·실패 비율처럼 같은 범주 안에서 집단 차이를 보고 싶을 때 좋다. 집단 수가 적으면 직접 비교가 쉽지만, 막대와 색상이 늘어나면 범례를 반복해서 확인해야 한다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/02-grouped-bar-chart.png" alt="지역과 연도별 매출을 비교한 그룹화 막대그래프 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">regions</span> <span class="o">=</span> <span class="p">[</span><span class="s">"North"</span><span class="p">,</span> <span class="s">"South"</span><span class="p">,</span> <span class="s">"East"</span><span class="p">]</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">regions</span><span class="p">)),</span> <span class="mf">0.36</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">w</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">52</span><span class="p">],</span> <span class="n">w</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"2025"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">w</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">48</span><span class="p">,</span> <span class="mi">39</span><span class="p">,</span> <span class="mi">61</span><span class="p">],</span> <span class="n">w</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"2026"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xticks</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">regions</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"매출"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>참고사항:</strong> 그룹이 많아지면 독자가 색과 범례를 계속 대조해야 한다. 기간이 많다면 꺾은선그래프나 작은 다중 차트가 더 적합하다.</p>
+</blockquote>
+
+<h2 id="c-누적-막대그래프와-100-누적-막대그래프">C. 누적 막대그래프와 100% 누적 막대그래프</h2>
+
+<p>누적 막대그래프는 <strong>범주별 전체 크기와 하위 범주의 구성</strong>을 동시에 보여준다. 채널별 매출 구성이나 설문 응답 구성처럼 “전체가 얼마나 크며 무엇으로 이루어졌는가?”에 답한다. 100% 누적 막대는 전체 크기를 제거하고 구성비만 비교한다. 다만 기준선이 일정한 맨 아래 조각 외에는 정확한 크기 비교가 어렵다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/03-stacked-bar-chart.png" alt="일반 누적 막대와 100퍼센트 누적 막대그래프 비교" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">mix</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"매장"</span><span class="p">:</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="s">"웹"</span><span class="p">:</span> <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">45</span><span class="p">],</span>
+                    <span class="s">"파트너"</span><span class="p">:</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s">"2024"</span><span class="p">,</span> <span class="s">"2025"</span><span class="p">,</span> <span class="s">"2026"</span><span class="p">])</span>
+<span class="n">mix</span><span class="p">.</span><span class="n">plot</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">stacked</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"연도별 매출 규모와 채널 구성"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"매출"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>가장 아래의 조각만 공통 기준선을 가진다. 모든 조각의 정확한 차이가 중요하면 그룹화 막대나 작은 다중 차트를 사용한다.</p>
+
+<h2 id="d-원그래프">D. 원그래프</h2>
+
+<p>원그래프는 <strong>하나의 범주형 변수가 전체에서 차지하는 비율</strong>을 보여준다. 예산 구성, 시장 점유율, 유입 채널 비중처럼 모든 조각의 합이 100%이고 항목이 2~5개 정도일 때 적합하다. “절반 이상” 같은 큰 비율 차이는 직관적이지만, 사람은 각도와 면적의 미세한 차이를 정확히 비교하기 어렵다. 범주가 많거나 값이 비슷하면 정렬된 막대그래프가 낫다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/04-pie-chart.png" alt="유입 채널의 비율을 표현한 원그래프 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">pie</span><span class="p">([</span><span class="mi">52</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s">"검색"</span><span class="p">,</span> <span class="s">"추천"</span><span class="p">,</span> <span class="s">"직접"</span><span class="p">],</span>
+        <span class="n">autopct</span><span class="o">=</span><span class="s">"%1.0f%%"</span><span class="p">,</span> <span class="n">startangle</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"검색 유입이 전체 방문의 절반을 넘는다"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">axis</span><span class="p">(</span><span class="s">"equal"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>3D 원그래프, 특별한 이유 없이 분리한 조각, 크기가 비슷한 다수의 조각은 피한다. 정확한 차이가 중요하다면 정렬된 막대그래프가 더 명확하다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>차트</th>
+      <th>적합한 상황</th>
+      <th>주요 한계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>막대</td>
+      <td>범주의 정확한 크기 비교</td>
+      <td>구성을 직접 보여주지 않음</td>
+    </tr>
+    <tr>
+      <td>그룹화 막대</td>
+      <td>소수의 하위 집단 비교</td>
+      <td>빠르게 복잡해짐</td>
+    </tr>
+    <tr>
+      <td>누적 막대</td>
+      <td>전체 크기와 구성</td>
+      <td>중간 조각을 비교하기 어려움</td>
+    </tr>
+    <tr>
+      <td>100% 누적 막대</td>
+      <td>집단별 구성비</td>
+      <td>전체 크기를 숨김</td>
+    </tr>
+    <tr>
+      <td>원</td>
+      <td>항목이 적은 부분-전체 관계</td>
+      <td>각도를 정밀하게 비교하기 어려움</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-3-시간에-따른-변화와-추세">Part 3. 시간에 따른 변화와 추세</h1>
+
+<h2 id="a-꺾은선그래프">A. 꺾은선그래프</h2>
+
+<p>꺾은선그래프는 <strong>시간처럼 순서가 있는 변수와 연속형 수치 변수</strong>의 관계를 보여준다. 일별 방문자, 월별 매출, 시간대별 온도처럼 변화의 방향·속도·변곡점·계절성을 파악할 때 좋다. 점을 선으로 연결하면 연속성을 암시하므로 순서가 없는 범주에는 사용하지 않고, 관측이 누락된 기간도 그대로 연결하지 않는다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/05-line-chart.png" alt="월간 활성 사용자 증가를 보여주는 꺾은선그래프 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">145</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">172</span><span class="p">],</span>
+                    <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="p">.</span><span class="n">date_range</span><span class="p">(</span><span class="s">"2026-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s">"MS"</span><span class="p">))</span>
+<span class="n">monthly</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"월간 활성 사용자 수가 증가하고 있다"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"사용자 수"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>날짜가 시간 형식으로 변환되고 순서대로 정렬됐는지 확인한다. 누락된 기간을 그대로 연결하면 실제로 관측하지 않은 연속성을 암시할 수 있다.</p>
+
+<h2 id="b-영역그래프">B. 영역그래프</h2>
+
+<p>영역그래프는 꺾은선 아래를 채워 <strong>시간에 따른 수치의 규모</strong>를 강조한다. 누적 영역그래프는 전체 규모의 변화와 각 구성 요소의 기여도를 함께 보여줄 때 유용하다. 하지만 면적이 시각적으로 강하게 느껴지고 위쪽 계열은 기준선이 계속 움직이므로 개별 추세의 정확한 비교에는 꺾은선그래프가 낫다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/06-area-chart.png" alt="기기별 트래픽 변화를 보여주는 누적 영역그래프 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">months</span> <span class="o">=</span> <span class="p">[</span><span class="s">"Jan"</span><span class="p">,</span> <span class="s">"Feb"</span><span class="p">,</span> <span class="s">"Mar"</span><span class="p">,</span> <span class="s">"Apr"</span><span class="p">,</span> <span class="s">"May"</span><span class="p">]</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">stackplot</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">42</span><span class="p">],</span> <span class="p">[</span><span class="mi">35</span><span class="p">,</span> <span class="mi">34</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">33</span><span class="p">,</span> <span class="mi">31</span><span class="p">],</span>
+              <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s">"Mobile"</span><span class="p">,</span> <span class="s">"Desktop"</span><span class="p">],</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.85</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"모바일이 전체 트래픽 증가를 이끌었다"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">"upper left"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>누적 순서에 따라 가독성이 달라진다. 가장 아래의 계열만 안정된 기준선을 가지므로 개별 계열의 추세가 중요하다면 꺾은선그래프를 사용한다.</p>
+
+<blockquote>
+  <p><strong>참고사항:</strong> Y축을 잘라내면 작은 변화가 매우 크게 보일 수 있다. 꺾은선그래프에서 0이 아닌 기준선이 필요할 수도 있지만, 축 범위를 명시하고 효과의 크기가 과장되지 않는지 확인한다.</p>
+</blockquote>
+
+<h1 id="part-4-관계와-분포-탐색">Part 4. 관계와 분포 탐색</h1>
+
+<h2 id="a-산점도와-상관관계">A. 산점도와 상관관계</h2>
+
+<p>산점도는 관측치마다 <strong>두 개의 연속형 변수</strong>를 X축과 Y축에 배치한다. 키와 몸무게, 광고비와 매출, 결제 금액과 팁처럼 두 변수의 관계를 탐색할 때 적합하다. 관계의 방향과 강도뿐 아니라 군집, 비선형 패턴, 분산의 변화와 이상치를 동시에 발견할 수 있다. 다만 점이 너무 많으면 겹침이 발생하며, 관찰된 상관관계만으로 인과관계를 결론 내릴 수 없다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/07-scatter-plot.png" alt="결제 금액과 팁의 관계를 보여주는 산점도 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">tips</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"tips"</span><span class="p">)</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">regplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"tip"</span><span class="p">,</span>
+            <span class="n">scatter_kws</span><span class="o">=</span><span class="p">{</span><span class="s">"alpha"</span><span class="p">:</span> <span class="mf">0.55</span><span class="p">})</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"결제 금액이 클수록 팁도 커지는 경향이 있다"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>상관관계는 인과관계를 의미하지 않는다. Pearson 상관계수가 낮더라도 강한 비선형 관계가 존재할 수 있으므로 계수 하나로 요약하기 전에 산점도를 확인한다.</p>
+
+<h2 id="b-히스토그램">B. 히스토그램</h2>
+
+<p>히스토그램은 <strong>하나의 연속형 변수</strong>를 여러 구간(bin)으로 나누고 구간별 빈도를 표시한다. 연령, 소득, 시험 점수, 응답 시간처럼 단일 변수의 중심·퍼짐·왜도·봉우리·꼬리를 파악하는 데 좋다. 막대가 범주를 뜻하는 막대그래프와 달리 히스토그램의 막대는 연속된 수치 구간이므로 서로 붙어 있다. 단점은 bin의 시작점과 너비에 따라 분포의 인상이 달라질 수 있다는 것이다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/08-histogram.png" alt="bin 개수에 따라 달라지는 히스토그램 비교" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"penguins"</span><span class="p">)</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">penguins</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"body_mass_g"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">kde</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"펭귄 몸무게의 분포"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"몸무게(g)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>참고사항:</strong> bin 너비는 분석상의 선택이다. 너무 적으면 구조를 숨기고, 너무 많으면 표본의 우연한 흔들림을 의미 있는 패턴처럼 보이게 한다.</p>
+</blockquote>
+
+<h2 id="c-박스플롯">C. 박스플롯</h2>
+
+<p>박스플롯은 <strong>연속형 변수의 분포를 하나 이상의 범주형 집단 사이에서 비교</strong>할 때 적합하다. 중앙값, 1·3사분위수, 사분위 범위와 잠재적 이상치를 작은 공간에 요약하므로 부서별 처리 시간이나 실험군별 측정값 비교에 강하다. 다만 실제 분포의 봉우리 수와 표본 수를 숨기므로 표본이 적을 때는 원시 점을 함께 표시하는 편이 좋다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/09-box-plot.png" alt="집단별 중앙값과 퍼짐 및 이상치를 비교한 박스플롯 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">tips</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"tips"</span><span class="p">)</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"day"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"요일별 결제 금액의 중앙값과 퍼짐"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>사분위 범위의 1.5배 밖에 표시된 점이 자동으로 오류가 되는 것은 아니다. 도메인 지식을 바탕으로 정상적인 희귀 사례인지, 측정 오류인지, 별도의 집단인지 조사해야 한다.</p>
+
+<h2 id="d-바이올린플롯">D. 바이올린플롯</h2>
+
+<p>바이올린플롯은 <strong>범주별 연속형 변수의 분포 밀도</strong>를 비교한다. 박스플롯의 요약값에 더해 분포가 어느 구간에 집중되는지와 여러 봉우리가 존재하는지를 보여주는 것이 장점이다. 그러나 곡선은 실제 관측값이 아니라 커널 밀도 추정치이므로 표본이 적거나 bandwidth 설정이 부적절하면 존재하지 않는 형태를 암시할 수 있다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/10-violin-plot.png" alt="집단별 분포 밀도를 비교한 바이올린플롯 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"penguins"</span><span class="p">).</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">violinplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">penguins</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"species"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"body_mass_g"</span><span class="p">,</span>
+               <span class="n">inner</span><span class="o">=</span><span class="s">"quartile"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"종별 몸무게의 분포 밀도"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>밀도 모양은 bandwidth와 표본 수의 영향을 받는다. 표본이 적다면 원시 데이터 점을 겹쳐 표시하거나 표본 수를 함께 제공한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>차트</th>
+      <th>잘 보여주는 것</th>
+      <th>놓치기 쉬운 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>히스토그램</td>
+      <td>전체 빈도와 분포 형태</td>
+      <td>집단 비교, bin 설정의 영향</td>
+    </tr>
+    <tr>
+      <td>박스플롯</td>
+      <td>강건한 요약값과 집단 비교</td>
+      <td>여러 봉우리와 세부 형태</td>
+    </tr>
+    <tr>
+      <td>바이올린플롯</td>
+      <td>밀도 형태와 다봉성</td>
+      <td>실제 표본 수와 개별 관측치</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-5-여러-변수를-한눈에-보는-열지도">Part 5. 여러 변수를 한눈에 보는 열지도</h1>
+
+<h2 id="a-상관관계-열지도">A. 상관관계 열지도</h2>
+
+<p>열지도는 <strong>두 차원으로 배열된 수치 행렬을 색의 강도와 방향으로 표현</strong>한다. 변수 간 상관관계, 요일×시간대 활동량, 사용자×기능 사용량처럼 많은 셀에서 반복되는 관계와 패턴, 군집, 높은 값과 낮은 값을 한눈에 찾을 때 좋다. 많은 변수를 압축한다는 장점이 있지만 정확한 수치는 색만으로 비교하기 어렵고, 정규화 방식과 색상 범위가 결론에 큰 영향을 준다. 중요한 변수 쌍은 산점도로 다시 확인해야 한다.</p>
+
+<p><img src="/assets/images/data-visualization-guide/11-heatmap.png" alt="여러 수치형 변수의 상관관계를 보여주는 열지도 예시" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"penguins"</span><span class="p">)</span>
+<span class="n">corr</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="s">"number"</span><span class="p">).</span><span class="n">corr</span><span class="p">()</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s">".2f"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"vlag"</span><span class="p">,</span>
+            <span class="n">center</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"측정값 사이의 상관관계"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>양수와 음수의 편차에는 0을 중심으로 한 발산형 팔레트를 사용한다. 동일한 절댓값이 같은 시각적 강도를 갖도록 범위를 대칭으로 지정한다.</p>
+
+<h2 id="b-활동량-열지도와-군집-열지도">B. 활동량 열지도와 군집 열지도</h2>
+
+<p>정규화는 질문 자체를 바꾼다. 원시 값은 크기를 비교하고, 행이나 열을 정규화한 값은 상대적인 패턴을 강조한다. 어떤 변환을 적용했는지 밝혀야 한다. 색상에만 의존하지 말고 범례와 가능한 경우 숫자 주석을 함께 제공한다.</p>
+
+<h1 id="part-6-명확하고-객관적인-시각화를-위한-참고사항">Part 6. 명확하고 객관적인 시각화를 위한 참고사항</h1>
+
+<h2 id="a-근거와-경쟁하는-장식-줄이기">A. 근거와 경쟁하는 장식 줄이기</h2>
+
+<p>3D 효과, 무거운 그림자, 과도한 격자선과 중복 범례를 줄인다. 이런 요소는 정보량을 늘리지 않으면서 독자의 주의를 소비한다.</p>
+
+<p>예를 들어 세 지역의 매출을 3D 막대로 표현하면 원근 때문에 뒤쪽 막대가 실제보다 작아 보이고, 막대의 윗면 때문에 정확한 끝점을 읽기 어려워진다. 평면 막대와 얇은 가로 격자선만 남기면 값 비교가 쉬워진다. 데이터 레이블이 막대 위에 이미 있다면 같은 내용을 반복하는 범례도 필요하지 않다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>좋지 않은 표현</th>
+      <th>발생하는 문제</th>
+      <th>개선 방법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3D 막대·원그래프</td>
+      <td>원근과 부피가 차이를 과장</td>
+      <td>동일 기준선의 2D 차트 사용</td>
+    </tr>
+    <tr>
+      <td>모든 점에 진한 색 사용</td>
+      <td>핵심과 배경을 구분하기 어려움</td>
+      <td>맥락은 회색, 핵심만 강조색 사용</td>
+    </tr>
+    <tr>
+      <td>진한 격자와 테두리</td>
+      <td>데이터보다 장식이 먼저 보임</td>
+      <td>주요 눈금만 옅게 유지</td>
+    </tr>
+    <tr>
+      <td>범례와 직접 레이블 중복</td>
+      <td>같은 정보를 두 번 읽게 함</td>
+      <td>계열 끝에 직접 레이블 표시</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="b-왜곡-방지하기">B. 왜곡 방지하기</h2>
+
+<ul>
+  <li>막대그래프의 기준선은 0으로 둔다.</li>
+  <li>하나의 값을 반지름, 면적, 부피로 중복 과장하지 않는다.</li>
+  <li>이중축은 우연한 상관관계를 만들어낼 수 있으므로 신중하게 사용한다.</li>
+  <li>관련 있는 기간을 보여주되 필터와 제외 조건을 밝힌다.</li>
+  <li>면적 비교가 중요한 지도와 행렬에는 일관된 척도를 적용한다.</li>
+</ul>
+
+<p>구체적으로 매출이 98에서 100으로 증가했을 때 Y축을 97에서 시작하면 막대 높이가 세 배 가까이 증가한 것처럼 보일 수 있다. 실제 증가는 약 2%다. 막대그래프는 0에서 시작하고, 작은 변화를 자세히 보여줘야 한다면 꺾은선그래프를 사용하면서 축 범위와 변화율을 함께 표시한다.</p>
+
+<p>이중축도 주의해야 한다. 광고비와 매출의 두 축 범위를 임의로 조절하면 두 선이 거의 완벽하게 겹치게 만들 수 있다. 두 지표를 기준 시점 대비 변화율로 변환하거나 위아래의 분리된 차트로 표현하면 관계를 더 객관적으로 볼 수 있다.</p>
+
+<blockquote>
+  <p><strong>사례:</strong> “불량률이 1%에서 2%로 100% 증가했다”는 상대 변화는 맞지만 절대 변화는 1%p다. 상대 변화와 절대 변화를 함께 적어야 영향의 크기를 오해하지 않는다.</p>
+</blockquote>
+
+<h2 id="c-맥락을-읽을-수-있게-만들기">C. 맥락을 읽을 수 있게 만들기</h2>
+
+<p>차트에는 일반적으로 메시지가 드러나는 제목, 축 레이블, 단위, 필요한 범례, 데이터 출처나 표본 정의가 필요하다. “기기별 트래픽”보다 “모바일이 트래픽 증가를 이끌었다”가 독자에게 핵심을 더 빨리 전달한다.</p>
+
+<p>설문 결과라면 제목 아래에 <code class="language-plaintext highlighter-rouge">전국 성인 1,024명, 2026년 7월, 무응답 제외</code>처럼 표본과 조사 조건을 적는다. 매출 차트라면 원인지 달러인지, 천 단위인지 백만 단위인지, 명목 금액인지 물가 조정 금액인지 표시한다. 평균값만 제시하면 일부 큰 값의 영향을 숨길 수 있으므로 필요하면 중앙값과 표본 수도 함께 제공한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>모호한 제목</th>
+      <th>인사이트 중심 제목</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>월별 사용자 수</td>
+      <td>4월 이후 신규 사용자가 3개월 연속 증가했다</td>
+    </tr>
+    <tr>
+      <td>설문 응답 결과</td>
+      <td>응답자의 72%가 배송 속도를 가장 중요한 개선 항목으로 선택했다</td>
+    </tr>
+    <tr>
+      <td>지역별 매출</td>
+      <td>수도권 매출은 늘었지만 영남권은 전년 수준에 머물렀다</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="d-색상을-의도적으로-사용하기">D. 색상을 의도적으로 사용하기</h2>
+
+<p>맥락 데이터에는 중립색을 사용하고 핵심 계열 하나에 강조색을 준다. 순차형 팔레트는 낮음에서 높음으로 이어지는 값에, 발산형 팔레트는 의미 있는 중심에서 양방향으로 벗어나는 값에 적합하다. 충분한 명도 대비를 확보하고 색상 외에 모양, 레이블, 선 스타일을 함께 사용한다.</p>
+
+<p>매출 10억→20억처럼 한 방향으로 커지는 값에는 밝은색에서 진한색으로 이어지는 <strong>순차형 팔레트</strong>를 쓴다. 상관계수 -1→0→1이나 목표 대비 손실·이익에는 0을 중심으로 두 색이 갈라지는 <strong>발산형 팔레트</strong>가 적합하다. 제품 A·B·C처럼 순서가 없는 범주에는 명도가 지나치게 비슷하지 않은 <strong>범주형 팔레트</strong>를 사용한다.</p>
+
+<p>빨강과 초록만으로 실패와 성공을 구분하면 일부 독자가 차이를 인식하기 어렵다. 색상과 함께 <code class="language-plaintext highlighter-rouge">실패/성공</code> 레이블, 원·삼각형 같은 모양, 실선·점선 같은 선 스타일을 병행한다. 열지도에는 항상 색상 범례를 두고 중요한 셀에는 실제 값을 표시한다.</p>
+
+<h2 id="e-의사결정에-맞는-정밀도-선택하기">E. 의사결정에 맞는 정밀도 선택하기</h2>
+
+<p>정수 차이가 의사결정을 좌우한다면 소수점 네 자리까지 표시할 이유가 없다. 반대로 작은 차이가 운영상 중요하다면 과도한 반올림으로 효과를 없애지 않는다.</p>
+
+<p>예를 들어 경영진이 월별 주문량의 방향을 판단한다면 <code class="language-plaintext highlighter-rouge">12,431.274건</code>보다 <code class="language-plaintext highlighter-rouge">약 1.24만 건</code>이 적절하다. 반면 의약품 용량이나 모델 성능 차이처럼 작은 변화가 실제 결정에 영향을 준다면 필요한 소수 자릿수와 신뢰구간을 유지해야 한다. 정밀도는 원본 데이터가 가진 측정 정확도를 넘어서는 안 된다.</p>
+
+<h2 id="f-불확실성과-표본-수-숨기지-않기">F. 불확실성과 표본 수 숨기지 않기</h2>
+
+<p>평균값만 그리면 데이터가 얼마나 흔들리는지 알 수 없다. 실험 결과나 집단 평균을 비교할 때는 신뢰구간, 오차 막대 또는 원시 데이터 점을 함께 표시한다. 표본 10명의 만족도 80%와 표본 10,000명의 만족도 80%는 같은 막대 높이를 가지지만 근거의 안정성은 다르다.</p>
+
+<p>또한 오차 막대가 표준편차인지, 표준오차인지, 95% 신뢰구간인지 캡션에 명시한다. 서로 겹친 신뢰구간만 보고 통계적 유의성을 단정하지 말고 분석 목적에 맞는 검정을 별도로 수행한다.</p>
+
+<h2 id="g-비교-가능한-기준-유지하기">G. 비교 가능한 기준 유지하기</h2>
+
+<p>여러 패널이나 기간을 비교할 때는 축 범위, 범주 순서, 색상 의미를 동일하게 유지한다. 1분기 차트에서 파란색이 모바일을 뜻했다면 2분기에도 파란색은 모바일이어야 한다. 지역별 작은 다중 차트의 Y축 범위가 서로 다르면 각 지역의 변화 폭을 직접 비교할 수 없으므로 공통 축을 사용하거나 축 차이를 분명히 표시한다.</p>
+
+<blockquote>
+  <p><strong>최종 참고사항:</strong> 차트를 게시하기 전에 “어떤 결정을 돕는가?”, “축과 색상을 바꿔도 결론이 유지되는가?”, “표본·기간·단위·불확실성이 드러나는가?”, “강조하지 않은 데이터도 공정하게 표현됐는가?”를 확인한다.</p>
+</blockquote>
+
+<h1 id="part-7-간단한-데이터-탐색-사례">Part 7. 간단한 데이터 탐색 사례</h1>
+
+<p>음식점 결제 금액과 팁을 이해하려는 상황을 생각해 보자. 탐색은 넓게 시작하고, 의사결정에 필요한 설명용 차트로 범위를 좁힌다.</p>
+
+<h2 id="a-데이터-불러오기와-점검">A. 데이터 불러오기와 점검</h2>
+
+<p>분석 단위, 결측치, 범주 이름, 관찰 기간과 표본 수를 먼저 확인한다. 그래야 시각적으로 그럴듯하지만 엉뚱한 질문에 답하는 차트를 피할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+
+<span class="n">tips</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"tips"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">tips</span><span class="p">.</span><span class="n">info</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="n">tips</span><span class="p">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s">"all"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h2 id="b-분포와-이상치-살펴보기">B. 분포와 이상치 살펴보기</h2>
+
+<p>히스토그램에서는 오른쪽 꼬리가 긴 분포를 확인하고, 박스플롯에서는 큰 결제 금액을 오류라고 단정하지 않은 채 조사 대상으로 표시한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"day"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="c-변수-관계-살펴보기">C. 변수 관계 살펴보기</h2>
+
+<p>산점도로 결제 금액이 커질수록 팁도 증가하는지 살펴본다. 이후 식사 시간이나 인원수가 관계의 일부를 설명하는지도 확인한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">sns</span><span class="p">.</span><span class="n">scatterplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"tip"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s">"time"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"결제 금액과 팁은 함께 증가하지만 변동도 크다"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="d-의사결정용-요약-만들기">D. 의사결정용 요약 만들기</h2>
+
+<p>최종 차트는 하나의 메시지만 전달하므로 탐색용 차트보다 단순하다. 실제 행동으로 옮기기 전에는 표본 수와 불확실성, 인력 배치, 요일과 식사 시간의 교란 가능성도 확인해야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">tip_rate</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">tips</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">tip_rate</span><span class="o">=</span><span class="n">tips</span><span class="p">[</span><span class="s">"tip"</span><span class="p">]</span> <span class="o">/</span> <span class="n">tips</span><span class="p">[</span><span class="s">"total_bill"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+        <span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"day"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="bp">True</span><span class="p">)[</span><span class="s">"tip_rate"</span><span class="p">].</span><span class="n">mean</span><span class="p">().</span><span class="n">sort_values</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="n">tip_rate</span><span class="p">.</span><span class="n">plot</span><span class="p">.</span><span class="n">barh</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s">"#2A9D8F"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"요일별 평균 팁 비율"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"평균 팁 비율(%)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h1 id="closing">Closing</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>알고 싶은 내용</th>
+      <th>먼저 사용할 차트</th>
+      <th>추가로 고려할 차트</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>범주 비교</td>
+      <td>막대</td>
+      <td>그룹화 막대, 점그래프</td>
+    </tr>
+    <tr>
+      <td>구성 비교</td>
+      <td>누적 막대</td>
+      <td>100% 누적 막대, 항목이 매우 적다면 원</td>
+    </tr>
+    <tr>
+      <td>시간 변화</td>
+      <td>꺾은선</td>
+      <td>규모나 구성이 중요하면 영역</td>
+    </tr>
+    <tr>
+      <td>변수 관계</td>
+      <td>산점도</td>
+      <td>회귀선, 패싯, 상관관계 열지도</td>
+    </tr>
+    <tr>
+      <td>하나의 분포</td>
+      <td>히스토그램</td>
+      <td>ECDF, 밀도 그래프</td>
+    </tr>
+    <tr>
+      <td>여러 분포 비교</td>
+      <td>박스</td>
+      <td>바이올린과 원시 데이터 점</td>
+    </tr>
+    <tr>
+      <td>행렬 탐색</td>
+      <td>열지도</td>
+      <td>군집 열지도</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>선호하는 차트가 아니라 분석 질문에서 시작한다.</li>
+  <li>범주 비교에는 막대, 순서가 있는 변화에는 꺾은선, 변수 관계에는 산점도, 분포의 형태와 이상치에는 분포 차트를 사용한다.</li>
+  <li>누적 차트는 구성을 강조하지만 중간 조각끼리의 비교를 어렵게 만든다.</li>
+  <li>bin 너비, 축 범위, 정규화와 색상 척도는 꾸미기 설정이 아니라 분석상의 결정이다.</li>
+  <li>시각적으로 발견한 이상치는 자동으로 제거할 오류가 아니라 추가로 조사할 대상이다.</li>
+  <li>최종 시각화는 검증 가능한 인사이트 하나를 중심으로 설계하고, 합리적인 의사결정에 필요한 맥락을 제공한다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#data-visualization" class="page__taxonomy-item p-category" rel="tag">data-visualization</a><span class="sep">, </span>
+    
+      <a href="/tags/#exploratory-data-analysis" class="page__taxonomy-item p-category" rel="tag">exploratory-data-analysis</a><span class="sep">, </span>
+    
+      <a href="/tags/#matplotlib" class="page__taxonomy-item p-category" rel="tag">matplotlib</a><span class="sep">, </span>
+    
+      <a href="/tags/#seaborn" class="page__taxonomy-item p-category" rel="tag">seaborn</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-20T20:00:00+09:00">August 20, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,2587 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Linux] Linux Command Cheat Sheet: Shell, Files, Processes, and Bash Scripting - ChemDev.ai</title>
+<meta name="description" content="A practical Linux reference covering the terminal, Bash, files, permissions, processes, pipelines, text processing, shell scripts, packages, archives, and SSH.">
+<link rel="canonical" href="https://dukduk12.github.io/infra/linux-command-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/infra/linux-command-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/infra/linux-command-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Linux] Linux Command Cheat Sheet: Shell, Files, Processes, and Bash Scripting">
+<meta property="og:url" content="https://dukduk12.github.io/infra/linux-command-cheatsheet/">
+<meta property="og:description" content="A practical Linux reference covering the terminal, Bash, files, permissions, processes, pipelines, text processing, shell scripts, packages, archives, and SSH.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Linux] Linux Command Cheat Sheet: Shell, Files, Processes, and Bash Scripting">
+    <meta itemprop="description" content="A practical Linux reference covering the terminal, Bash, files, permissions, processes, pipelines, text processing, shell scripts, packages, archives, and SSH.">
+    <meta itemprop="datePublished" content="2026-08-25T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/infra/linux-command-cheatsheet/" itemprop="url">[Linux] Linux Command Cheat Sheet: Shell, Files, Processes, and Bash Scripting
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          29 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/infra/linux-command-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/infra/linux-command-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="infra" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-read-a-linux-command">Part 0. Read a Linux Command</a></li><li><a href="#part-1-first-steps-with-linux">Part 1. First Steps with Linux</a><ul><li><a href="#11-what-linux-is">1.1 What Linux is</a></li><li><a href="#12-prepare-an-environment">1.2 Prepare an environment</a></li><li><a href="#13-login-logout-reboot-and-shutdown">1.3 Login, logout, reboot, and shutdown</a></li></ul></li><li><a href="#part-2-shells-and-terminals">Part 2. Shells and Terminals</a><ul><li><a href="#21-from-keystroke-to-process">2.1 From keystroke to process</a></li><li><a href="#22-prompt-anatomy">2.2 Prompt anatomy</a></li><li><a href="#23-common-shells">2.3 Common shells</a></li><li><a href="#24-choosing-a-shell">2.4 Choosing a shell</a></li><li><a href="#25-terminal-emulators">2.5 Terminal emulators</a></li></ul></li><li><a href="#part-3-command-line-fluency">Part 3. Command-Line Fluency</a><ul><li><a href="#31-edit-the-current-command">3.1 Edit the current command</a><ul><li><a href="#cursor-movement">Cursor movement</a></li><li><a href="#delete-cut-and-paste">Delete, cut, and paste</a></li><li><a href="#screen-and-command-line-control">Screen and command-line control</a></li></ul></li><li><a href="#32-completion">3.2 Completion</a></li><li><a href="#33-history">3.3 History</a></li><li><a href="#34-common-failures">3.4 Common failures</a></li></ul></li><li><a href="#part-4-filesystems-and-paths">Part 4. Filesystems and Paths</a><ul><li><a href="#41-almost-everything-has-a-file-interface">4.1 Almost everything has a file interface</a></li><li><a href="#42-directory-structure">4.2 Directory structure</a></li><li><a href="#43-absolute-and-relative-paths">4.3 Absolute and relative paths</a></li><li><a href="#44-navigate-safely">4.4 Navigate safely</a></li><li><a href="#45-list-files">4.5 List files</a></li><li><a href="#46-how-to-read-options">4.6 How to Read Options</a></li></ul></li><li><a href="#part-5-file-operations">Part 5. File Operations</a><ul><li><a href="#51-create">5.1 Create</a></li><li><a href="#52-inspect">5.2 Inspect</a></li><li><a href="#53-copy-and-move">5.3 Copy and move</a></li><li><a href="#54-delete">5.4 Delete</a></li><li><a href="#55-links">5.5 Links</a></li></ul></li><li><a href="#part-6-search-and-help">Part 6. Search and Help</a><ul><li><a href="#61-find-files">6.1 Find files</a></li><li><a href="#62-read-help">6.2 Read help</a></li><li><a href="#63-locate-commands">6.3 Locate commands</a></li><li><a href="#64-documentation-language">6.4 Documentation language</a></li></ul></li><li><a href="#part-7-text-files-and-vim">Part 7. Text Files and Vim</a><ul><li><a href="#71-text-binary-encoding-line-endings">7.1 Text, binary, encoding, line endings</a></li><li><a href="#72-vims-modes">7.2 Vim’s modes</a></li><li><a href="#73-open-save-quit">7.3 Open, save, quit</a></li><li><a href="#74-move-and-edit">7.4 Move and edit</a></li><li><a href="#75-search-and-replace">7.5 Search and replace</a></li></ul></li><li><a href="#part-8-standard-io-and-pipelines">Part 8. Standard I/O and Pipelines</a><ul><li><a href="#81-file-descriptors">8.1 File descriptors</a></li><li><a href="#82-redirection">8.2 Redirection</a></li><li><a href="#83-pipelines">8.3 Pipelines</a></li><li><a href="#84-filters">8.4 Filters</a></li></ul></li><li><a href="#part-9-text-processing-and-regular-expressions">Part 9. Text Processing and Regular Expressions</a><ul><li><a href="#91-core-filters">9.1 Core filters</a></li><li><a href="#92-grep">9.2 grep</a></li><li><a href="#93-regex-essentials">9.3 Regex essentials</a></li><li><a href="#94-sed">9.4 sed</a></li><li><a href="#95-awk">9.5 awk</a></li></ul></li><li><a href="#part-10-users-groups-and-permissions">Part 10. Users, Groups, and Permissions</a><ul><li><a href="#101-identity-and-ownership">10.1 Identity and ownership</a></li><li><a href="#102-read-permissions">10.2 Read permissions</a></li><li><a href="#103-change-permissions">10.3 Change permissions</a></li><li><a href="#104-change-ownership">10.4 Change ownership</a></li><li><a href="#105-root-and-sudo">10.5 Root and sudo</a></li></ul></li><li><a href="#part-11-processes-jobs-and-services">Part 11. Processes, Jobs, and Services</a><ul><li><a href="#111-processes">11.1 Processes</a></li><li><a href="#112-job-control">11.2 Job control</a></li><li><a href="#113-signals-and-termination">11.3 Signals and termination</a></li><li><a href="#114-systemd-services">11.4 systemd services</a></li></ul></li><li><a href="#part-12-bash-configuration">Part 12. Bash Configuration</a><ul><li><a href="#121-aliases-and-functions">12.1 Aliases and functions</a></li><li><a href="#122-shell-and-environment-variables">12.2 Shell and environment variables</a></li><li><a href="#123-path">12.3 PATH</a></li><li><a href="#124-options">12.4 Options</a></li><li><a href="#125-startup-files">12.5 Startup files</a></li></ul></li><li><a href="#part-13-shell-script-foundations">Part 13. Shell Script Foundations</a><ul><li><a href="#131-choose-the-interpreter">13.1 Choose the interpreter</a></li><li><a href="#132-write-and-execute">13.2 Write and execute</a></li><li><a href="#133-variables-and-quoting">13.3 Variables and quoting</a></li><li><a href="#134-command-substitution-and-arguments">13.4 Command substitution and arguments</a></li><li><a href="#135-control-structures-and-functions">13.5 Control structures and functions</a></li><li><a href="#136-safer-defaults">13.6 Safer defaults</a></li><li><a href="#137-place-scripts">13.7 Place scripts</a></li></ul></li><li><a href="#part-14-shell-script-practice">Part 14. Shell Script Practice</a><ul><li><a href="#141-date-based-journal">14.1 Date-based journal</a></li><li><a href="#142-safe-file-list">14.2 Safe file list</a></li><li><a href="#143-search-wrapper">14.3 Search wrapper</a></li></ul></li><li><a href="#part-15-archives-and-compression">Part 15. Archives and Compression</a><ul><li><a href="#151-archive-versus-compression">15.1 Archive versus compression</a></li><li><a href="#152-tar">15.2 tar</a></li><li><a href="#153-compression-formats">15.3 Compression formats</a></li><li><a href="#154-zip">15.4 zip</a></li></ul></li><li><a href="#part-16-software-packages">Part 16. Software Packages</a><ul><li><a href="#161-packages-and-repositories">16.1 Packages and repositories</a></li><li><a href="#162-debian-and-ubuntu">16.2 Debian and Ubuntu</a></li><li><a href="#163-fedora-and-rhel-family-systems">16.3 Fedora and RHEL-family systems</a></li><li><a href="#164-installation-choices">16.4 Installation choices</a></li></ul></li><li><a href="#part-17-remote-login-and-ssh">Part 17. Remote Login and SSH</a><ul><li><a href="#171-connect">17.1 Connect</a></li><li><a href="#172-keys-and-configuration">17.2 Keys and configuration</a></li><li><a href="#173-transfer-files">17.3 Transfer files</a></li><li><a href="#174-diagnose-ssh">17.4 Diagnose SSH</a></li></ul></li><li><a href="#appendix-fast-diagnosis-and-further-reading">Appendix. Fast Diagnosis and Further Reading</a><ul><li><a href="#a1-symptom-map">A.1 Symptom map</a></li><li><a href="#a2-exit-status-and-command-lists">A.2 Exit status and command lists</a></li><li><a href="#a3-official-references">A.3 Official references</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“The command line becomes safe when you can predict what a command reads, changes, and returns.”</em></p>
+</blockquote>
+
+<p>Linux command syntax is small; the difficult part is understanding paths, expansion, permissions, processes, and data flow. This cheat sheet starts with that mental model and builds toward scripts that remain correct when filenames contain spaces, commands fail, or a machine is remote.</p>
+
+<p>Commands marked <strong>destructive</strong> can overwrite, remove, stop, or reconfigure data. Inspect the exact target with <code class="language-plaintext highlighter-rouge">pwd</code>, <code class="language-plaintext highlighter-rouge">ls</code>, <code class="language-plaintext highlighter-rouge">realpath</code>, or a dry-run option before executing them.</p>
+
+<h1 id="part-0-read-a-linux-command">Part 0. Read a Linux Command</h1>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command [OPTIONS] [--] [ARGUMENTS]
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> <span class="nt">--</span> /var/log
+<span class="c"># command  options  end-of-options  argument</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--</code> tells many programs to stop parsing options. It protects a filename such as <code class="language-plaintext highlighter-rouge">-draft.txt</code> from being interpreted as a flag.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Intent</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>location and identity</td>
+      <td><code class="language-plaintext highlighter-rouge">pwd</code>; <code class="language-plaintext highlighter-rouge">whoami</code>; <code class="language-plaintext highlighter-rouge">id</code></td>
+    </tr>
+    <tr>
+      <td>list and navigate</td>
+      <td><code class="language-plaintext highlighter-rouge">ls -lah</code>; <code class="language-plaintext highlighter-rouge">cd /path</code></td>
+    </tr>
+    <tr>
+      <td>inspect text</td>
+      <td><code class="language-plaintext highlighter-rouge">less file</code>; <code class="language-plaintext highlighter-rouge">tail -f log</code></td>
+    </tr>
+    <tr>
+      <td>copy and move</td>
+      <td><code class="language-plaintext highlighter-rouge">cp -a src dst</code>; <code class="language-plaintext highlighter-rouge">mv old new</code></td>
+    </tr>
+    <tr>
+      <td>search</td>
+      <td><code class="language-plaintext highlighter-rouge">find . -name '*.log'</code>; <code class="language-plaintext highlighter-rouge">grep -R 'text' .</code></td>
+    </tr>
+    <tr>
+      <td>permissions</td>
+      <td><code class="language-plaintext highlighter-rouge">stat file</code>; <code class="language-plaintext highlighter-rouge">chmod</code>; <code class="language-plaintext highlighter-rouge">chown</code></td>
+    </tr>
+    <tr>
+      <td>processes</td>
+      <td><code class="language-plaintext highlighter-rouge">ps aux</code>; <code class="language-plaintext highlighter-rouge">pgrep</code>; <code class="language-plaintext highlighter-rouge">kill</code></td>
+    </tr>
+    <tr>
+      <td>help</td>
+      <td><code class="language-plaintext highlighter-rouge">command --help</code>; <code class="language-plaintext highlighter-rouge">man command</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-first-steps-with-linux">Part 1. First Steps with Linux</h1>
+
+<p>Start by separating the kernel from a distribution, choosing a practice environment, and learning the basic flow for entering and leaving a system.</p>
+
+<h2 id="11-what-linux-is">1.1 What Linux is</h2>
+
+<p>Linux is a kernel: it schedules processes, manages memory, exposes devices, and implements core filesystem and networking interfaces.</p>
+
+<p>A <strong>distribution</strong> packages the kernel with GNU and other user-space tools, a package manager, an installer, defaults, and support policy.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Examples</th>
+      <th>Package tools</th>
+      <th>Typical use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Debian</td>
+      <td>Debian, Ubuntu</td>
+      <td><code class="language-plaintext highlighter-rouge">apt</code>, <code class="language-plaintext highlighter-rouge">dpkg</code></td>
+      <td>desktop, server, cloud</td>
+    </tr>
+    <tr>
+      <td>Red Hat</td>
+      <td>Fedora, RHEL, Rocky, AlmaLinux</td>
+      <td><code class="language-plaintext highlighter-rouge">dnf</code>, <code class="language-plaintext highlighter-rouge">rpm</code></td>
+      <td>enterprise and server</td>
+    </tr>
+    <tr>
+      <td>Arch</td>
+      <td>Arch Linux</td>
+      <td><code class="language-plaintext highlighter-rouge">pacman</code></td>
+      <td>rolling, user-controlled systems</td>
+    </tr>
+    <tr>
+      <td>SUSE</td>
+      <td>openSUSE, SLES</td>
+      <td><code class="language-plaintext highlighter-rouge">zypper</code>, <code class="language-plaintext highlighter-rouge">rpm</code></td>
+      <td>enterprise and workstation</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="12-prepare-an-environment">1.2 Prepare an environment</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Environment</th>
+      <th>Strength</th>
+      <th>Limitation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>native install</td>
+      <td>real hardware and complete system</td>
+      <td>partitioning and driver risk</td>
+    </tr>
+    <tr>
+      <td>WSL2</td>
+      <td>easiest Linux CLI on Windows</td>
+      <td>not identical to a standalone booted host</td>
+    </tr>
+    <tr>
+      <td>virtual machine</td>
+      <td>isolated full system and snapshots</td>
+      <td>more RAM and disk</td>
+    </tr>
+    <tr>
+      <td>container</td>
+      <td>disposable user space</td>
+      <td>shares the host kernel; not a full VM</td>
+    </tr>
+    <tr>
+      <td>cloud VM</td>
+      <td>realistic remote server</td>
+      <td>cost, credentials, exposed network surface</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ubuntu on WSL2 or in a VM is a forgiving starting point. A container is excellent for commands and packaging, but poor for learning boot, kernel, or full service management.</p>
+
+<h2 id="13-login-logout-reboot-and-shutdown">1.3 Login, logout, reboot, and shutdown</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">who</span>                 <span class="c"># logged-in sessions</span>
+w                   <span class="c"># sessions and activity</span>
+<span class="nb">exit</span>                <span class="c"># leave the current shell or SSH session</span>
+<span class="nb">sudo </span>systemctl reboot
+<span class="nb">sudo </span>systemctl poweroff
+<span class="nb">sudo </span>shutdown <span class="nt">-h</span> +10 <span class="s2">"Maintenance"</span>
+<span class="nb">sudo </span>shutdown <span class="nt">-c</span>    <span class="c"># cancel a scheduled shutdown</span>
+</code></pre></div></div>
+
+<p>Closing an SSH session is not shutting down the remote host. System power commands affect every user and require authorization.</p>
+
+<h1 id="part-2-shells-and-terminals">Part 2. Shells and Terminals</h1>
+
+<p>When you enter a command, the terminal emulator, shell, and kernel divide the work required to start a process. Keeping these three components distinct makes prompts, scripts, and remote sessions much easier to understand.</p>
+
+<h2 id="21-from-keystroke-to-process">2.1 From keystroke to process</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  K["Keyboard"] --&gt; T["Terminal emulator"]
+  T --&gt; S["Shell parses and expands"]
+  S --&gt; B{"Builtin?"}
+  B -- Yes --&gt; S
+  B -- No --&gt; E["Executable via PATH"]
+  E --&gt; C["Kernel creates process"]
+  C --&gt; T
+</code></pre>
+
+<p>A historical <strong>terminal</strong> was dedicated hardware responsible for computer input and output: a keyboard and display or printer connected to a host. A modern <strong>terminal emulator</strong> is software that imitates that terminal interface inside a graphical window or remote client.</p>
+
+<p>A <strong>shell</strong> is separate software. It reads command lines, performs expansions and redirections, launches programs, and provides variables and control structures.</p>
+
+<p>The Linux <strong>kernel</strong> manages CPU scheduling, memory, devices, filesystems, networking, permissions, and the processes requested by the shell. The kernel is neither the prompt nor the shell.</p>
+
+<h2 id="22-prompt-anatomy">2.2 Prompt anatomy</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sally@server:~/project$
+user  host   path        ordinary-user prompt
+root@server:/etc#         root prompt
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">$</code> and <code class="language-plaintext highlighter-rouge">#</code> in documentation usually indicate privilege; do not type them. A root prompt is a warning, not a convenience.</p>
+
+<h2 id="23-common-shells">2.3 Common shells</h2>
+
+<p>The shell and kernel have different responsibilities:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>What it is</th>
+      <th>Main responsibility</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linux kernel</td>
+      <td>privileged core of the operating system</td>
+      <td>processes, memory, devices, filesystems, networking</td>
+      <td>Linux</td>
+    </tr>
+    <tr>
+      <td>shell</td>
+      <td>user-space command interpreter and scripting language</td>
+      <td>parse commands, expand variables/globs, redirect I/O, launch programs</td>
+      <td>Bash, Zsh, <code class="language-plaintext highlighter-rouge">sh</code></td>
+    </tr>
+    <tr>
+      <td>terminal emulator</td>
+      <td>user-space I/O interface</td>
+      <td>present text, collect keystrokes, emulate a terminal device</td>
+      <td>PuTTY, iTerm2, Konsole</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Shell</th>
+      <th>Origin and character</th>
+      <th>Script compatibility / use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sh</code></td>
+      <td>the Bourne-shell interface/name; <code class="language-plaintext highlighter-rouge">/bin/sh</code> may point to Dash, Bash, or another implementation</td>
+      <td>use for deliberately POSIX-compatible scripts; do not assume Bash features</td>
+    </tr>
+    <tr>
+      <td>Bash</td>
+      <td>“Bourne Again Shell,” widespread and feature-rich</td>
+      <td>this guide’s default; Bash scripting and much POSIX <code class="language-plaintext highlighter-rouge">sh</code> syntax</td>
+    </tr>
+    <tr>
+      <td>Dash</td>
+      <td>small, fast POSIX-oriented shell</td>
+      <td>often <code class="language-plaintext highlighter-rouge">/bin/sh</code> on Debian/Ubuntu; no Bash arrays or <code class="language-plaintext highlighter-rouge">[[ ... ]]</code></td>
+    </tr>
+    <tr>
+      <td>C shell (<code class="language-plaintext highlighter-rouge">csh</code>)</td>
+      <td>C-like interactive and scripting syntax</td>
+      <td>historically important; syntax differs substantially from Bourne-family shells</td>
+    </tr>
+    <tr>
+      <td>TENEX C shell (<code class="language-plaintext highlighter-rouge">tcsh</code>)</td>
+      <td>enhanced <code class="language-plaintext highlighter-rouge">csh</code> with editing and completion</td>
+      <td>mostly found in legacy or specialized environments; largely <code class="language-plaintext highlighter-rouge">csh</code> compatible</td>
+    </tr>
+    <tr>
+      <td>Zsh</td>
+      <td>rich completion and interactive customization</td>
+      <td>similar to Bash in appearance, but not script-compatible in every detail</td>
+    </tr>
+    <tr>
+      <td>Fish</td>
+      <td>friendly interactive defaults</td>
+      <td>intentionally not POSIX shell syntax</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Use Bash for this guide and for scripts that declare <code class="language-plaintext highlighter-rouge">#!/usr/bin/env bash</code>. Use POSIX <code class="language-plaintext highlighter-rouge">sh</code> only when portability is a stated requirement and test with a conforming shell.</p>
+
+<h2 id="24-choosing-a-shell">2.4 Choosing a shell</h2>
+
+<p>Choose the shell required by the script, not the shell you happen to use interactively. Do not run <code class="language-plaintext highlighter-rouge">sh script.sh</code> when the script uses Bash arrays, <code class="language-plaintext highlighter-rouge">[[ ... ]]</code>, or <code class="language-plaintext highlighter-rouge">pipefail</code>; that overrides its Bash shebang.</p>
+
+<h2 id="25-terminal-emulators">2.5 Terminal emulators</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Platform</th>
+      <th>Terminal or emulator examples</th>
+      <th>Note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Windows</td>
+      <td>PuTTY, Windows Terminal</td>
+      <td>PuTTY commonly combines terminal emulation with an SSH client</td>
+    </tr>
+    <tr>
+      <td>macOS</td>
+      <td>Terminal.app, iTerm2</td>
+      <td>graphical terminal emulators</td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td>Linux virtual console, GNOME Terminal, Konsole</td>
+      <td>the virtual console works without a desktop; GNOME Terminal and Konsole are GUI emulators</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A terminal emulator and a shell are <strong>different programs</strong>. The emulator supplies the text I/O environment; Bash, Zsh, or another shell runs inside it. SSH is a remote-session protocol/client and can connect a local terminal emulator to a remote shell.</p>
+
+<p>Use <code class="language-plaintext highlighter-rouge">exit [status]</code> to terminate the current shell. In Bash, <code class="language-plaintext highlighter-rouge">logout</code> terminates a <strong>login shell</strong> and reports an error in a non-login shell. Either command closes an SSH connection when it exits the remote session’s top-level shell. A broken terminal display can often be repaired with <code class="language-plaintext highlighter-rouge">reset</code> or <code class="language-plaintext highlighter-rouge">stty sane</code>.</p>
+
+<h1 id="part-3-command-line-fluency">Part 3. Command-Line Fluency</h1>
+
+<p>You do not need to retype a long command from the beginning. Readline shortcuts, completion, and command history let you revise the current line quickly and reuse earlier work safely.</p>
+
+<h2 id="31-edit-the-current-command">3.1 Edit the current command</h2>
+
+<p>These are Bash’s default <strong>Emacs editing mode</strong> bindings. <code class="language-plaintext highlighter-rouge">set -o vi</code> selects a different editing model.</p>
+
+<h3 id="cursor-movement">Cursor movement</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Unit</th>
+      <th>Previous / beginning</th>
+      <th>Next / end</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>character</td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+B</code> or <code class="language-plaintext highlighter-rouge">Left</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+F</code> or <code class="language-plaintext highlighter-rouge">Right</code></td>
+    </tr>
+    <tr>
+      <td>word</td>
+      <td><code class="language-plaintext highlighter-rouge">Alt+B</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Alt+F</code></td>
+    </tr>
+    <tr>
+      <td>line</td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+A</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+E</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="delete-cut-and-paste">Delete, cut, and paste</h3>
+
+<p>Readline calls cut text a <strong>kill</strong> and paste a <strong>yank</strong>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Backspace</code> or <code class="language-plaintext highlighter-rouge">Ctrl+H</code></td>
+      <td>delete the character before the cursor</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+D</code></td>
+      <td>delete the character under the cursor; on an empty line, send EOF</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+W</code> or <code class="language-plaintext highlighter-rouge">Alt+Backspace</code></td>
+      <td>kill the previous word</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Alt+D</code></td>
+      <td>kill from the cursor through the next word</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+U</code></td>
+      <td>kill from the cursor to the beginning of the line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+K</code></td>
+      <td>kill from the cursor to the end of the line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+Y</code></td>
+      <td>yank the most recently killed text</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Alt+Y</code></td>
+      <td>after <code class="language-plaintext highlighter-rouge">Ctrl+Y</code>, rotate through earlier killed text</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="screen-and-command-line-control">Screen and command-line control</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Enter</code></td>
+      <td>submit the current command line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+C</code></td>
+      <td>interrupt/cancel the current input or foreground command and return to a fresh prompt</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+L</code></td>
+      <td>clear/redraw the visible screen; usually keeps terminal scrollback</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+S</code></td>
+      <td>pause terminal output when software flow control is enabled</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+Q</code></td>
+      <td>resume output paused by <code class="language-plaintext highlighter-rouge">Ctrl+S</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+D</code></td>
+      <td>on an empty prompt, send EOF and usually exit the current shell</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>If the terminal appears frozen after <code class="language-plaintext highlighter-rouge">Ctrl+S</code>, press <code class="language-plaintext highlighter-rouge">Ctrl+Q</code>. This is terminal flow control, not a crashed shell.</p>
+
+<h2 id="32-completion">3.2 Completion</h2>
+
+<p>Press <code class="language-plaintext highlighter-rouge">Tab</code> to complete commands and paths; press it twice to show candidates. Quote or escape paths with spaces:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> <span class="nt">--</span> <span class="s2">"Project Files"</span>
+<span class="nb">printf</span> <span class="s1">'%s\n'</span> Project<span class="se">\ </span>Files
+</code></pre></div></div>
+
+<h2 id="33-history">3.3 History</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Up</code> / <code class="language-plaintext highlighter-rouge">Ctrl+P</code></td>
+      <td>previous history entry</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Down</code> / <code class="language-plaintext highlighter-rouge">Ctrl+N</code></td>
+      <td>next history entry</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Alt+&lt;</code> / <code class="language-plaintext highlighter-rouge">Alt+&gt;</code></td>
+      <td>first / last history entry</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+R</code></td>
+      <td>reverse incremental search</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+S</code></td>
+      <td>forward incremental search when terminal flow control does not capture it</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+G</code></td>
+      <td>cancel incremental search and restore the original line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Enter</code></td>
+      <td>execute the displayed search result</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Right</code> / <code class="language-plaintext highlighter-rouge">Ctrl+F</code></td>
+      <td>accept the result for further editing</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">history </span>20
+<span class="nb">history</span> | <span class="nb">grep </span>ssh
+<span class="o">!!</span>          <span class="c"># previous command; inspect expansion before Enter</span>
+<span class="o">!</span><span class="nv">$ </span>         <span class="c"># previous command's final argument</span>
+</code></pre></div></div>
+
+<p>Incremental search updates the matching command as each character is typed; press <code class="language-plaintext highlighter-rouge">Ctrl+R</code> again to move to an older match. <code class="language-plaintext highlighter-rouge">Ctrl+S</code> can conflict with terminal output locking, so <code class="language-plaintext highlighter-rouge">Ctrl+R</code> is the safer default unless flow control has been disabled intentionally. History expansion is convenient but opaque. Prefer arrow keys or incremental search when a repeated command is destructive.</p>
+
+<h2 id="34-common-failures">3.4 Common failures</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Check</th>
+      <th>Typical fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">command not found</code></td>
+      <td><code class="language-plaintext highlighter-rouge">type -a name</code>; <code class="language-plaintext highlighter-rouge">printf '%s\n' "$PATH"</code></td>
+      <td>install package or fix PATH</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Permission denied</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ls -l</code>; <code class="language-plaintext highlighter-rouge">namei -l path</code></td>
+      <td>correct execute/file permission or ownership</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">No such file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">pwd</code>; <code class="language-plaintext highlighter-rouge">ls -lb</code></td>
+      <td>correct path, case, escaping</td>
+    </tr>
+    <tr>
+      <td>prompt waits with <code class="language-plaintext highlighter-rouge">&gt;</code></td>
+      <td>unmatched quote or continuation</td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+C</code>, then repair quoting</td>
+    </tr>
+    <tr>
+      <td>output is garbled</td>
+      <td><code class="language-plaintext highlighter-rouge">locale</code>; <code class="language-plaintext highlighter-rouge">file file</code></td>
+      <td>fix encoding/locale, use correct viewer</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-filesystems-and-paths">Part 4. Filesystems and Paths</h1>
+
+<p>Now turn to the files and directories that commands operate on. This part moves through the single directory tree, absolute and relative paths, navigation commands, <code class="language-plaintext highlighter-rouge">ls</code>, and general option syntax.</p>
+
+<h2 id="41-almost-everything-has-a-file-interface">4.1 Almost everything has a file interface</h2>
+
+<p>Linux treats almost everything through a file-like interface. In addition to regular data and directories, pathnames and file descriptors provide access to:</p>
+
+<ul>
+  <li>disks and terminals under <code class="language-plaintext highlighter-rouge">/dev</code></li>
+  <li>named pipes and sockets</li>
+  <li>process and kernel information under <code class="language-plaintext highlighter-rouge">/proc</code> and <code class="language-plaintext highlighter-rouge">/sys</code></li>
+</ul>
+
+<p>“Everything is a file” is a design principle, not a claim that every object is a regular file stored on disk. A directory maps names, a device node connects to a driver, a socket communicates, and <code class="language-plaintext highlighter-rouge">/proc</code> is generated by the kernel; they behave differently even though many use familiar operations such as open, read, write, and close.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>file /etc/passwd /bin/ls /dev/null  <span class="c"># classify a text file, executable, and device</span>
+<span class="nb">stat</span> /etc/passwd                    <span class="c"># show metadata: size, inode, owner, mode, timestamps</span>
+<span class="nb">ls</span> <span class="nt">-l</span> /dev/null                     <span class="c"># the leading 'c' identifies a character device</span>
+</code></pre></div></div>
+
+<h2 id="42-directory-structure">4.2 Directory structure</h2>
+
+<p><code class="language-plaintext highlighter-rouge">/</code> is the <strong>root directory</strong> and the top of the Linux pathname hierarchy. It is not the same as the <code class="language-plaintext highlighter-rouge">root</code> administrator account or that account’s home directory, <code class="language-plaintext highlighter-rouge">/root</code>.</p>
+
+<p>Linux presents <strong>one system-wide directory tree</strong> rooted at <code class="language-plaintext highlighter-rouge">/</code>. A second disk does not create another drive-letter tree. Instead, its filesystem is attached to a directory called a <strong>mount point</strong>. Attaching a filesystem to that point is called <strong>mounting</strong>.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  R["One visible tree: /"] --&gt; E["/etc"]
+  R --&gt; H["/home"]
+  R --&gt; V["/var"]
+  R --&gt; M["/mnt/data mount point"]
+  D1["Disk 1&lt;br/&gt;root filesystem"] -. "mounted at /" .-&gt; R
+  D2["Disk 2&lt;br/&gt;data filesystem"] -. "mounted at /mnt/data" .-&gt; M
+  M --&gt; P["/mnt/data/projects"]
+  M --&gt; A["/mnt/data/archive"]
+</code></pre>
+
+<p>The diagram contains two physical disks but only one visible pathname tree. After Disk 2 is mounted on <code class="language-plaintext highlighter-rouge">/mnt/data</code>, its top-level contents appear below that directory. Existing contents previously hidden under a mount point reappear after unmounting, which is why mount points should be chosen and inspected carefully.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findmnt                         <span class="c"># show the current mount tree and source devices</span>
+lsblk <span class="nt">-f</span>                       <span class="c"># show block devices, filesystems, labels, and mount points</span>
+mount | less                   <span class="c"># inspect mounted filesystems with their options</span>
+<span class="nb">df</span> <span class="nt">-hT</span>                         <span class="c"># show mounted filesystem type, size, and free space</span>
+</code></pre></div></div>
+
+<p>Linux distributions generally organize standard paths according to the <strong>Filesystem Hierarchy Standard (FHS)</strong>. FHS material is available at <a href="https://www.pathname.com/fhs/">pathname.com/fhs</a> and in the <a href="https://specifications.freedesktop.org/fhs/latest/">FHS specification</a>. FHS is a standard and reference for placing files and directories; actual layouts vary among distributions.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  R["/"] --&gt; E["/etc configuration"]
+  R --&gt; H["/home user data"]
+  R --&gt; V["/var changing state and logs"]
+  R --&gt; U["/usr programs and shared data"]
+  R --&gt; T["/tmp temporary data"]
+  R --&gt; D["/dev devices"]
+  R --&gt; P["/proc process and kernel view"]
+  R --&gt; S["/sys device and kernel view"]
+  R --&gt; M["/run runtime state"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Path</th>
+      <th>Purpose</th>
+      <th>Caution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/</code></td>
+      <td>root of the one system-wide tree</td>
+      <td>never confuse it with <code class="language-plaintext highlighter-rouge">/root</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/bin</code>, <code class="language-plaintext highlighter-rouge">/sbin</code></td>
+      <td>essential commands; often links into <code class="language-plaintext highlighter-rouge">/usr</code> on modern systems</td>
+      <td>layout varies with merged-<code class="language-plaintext highlighter-rouge">/usr</code> systems</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc</code></td>
+      <td>system configuration</td>
+      <td>changes often require root and review</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/home</code></td>
+      <td>ordinary user homes</td>
+      <td>do not assume all users are here</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/root</code></td>
+      <td>root user’s home</td>
+      <td>not the root directory <code class="language-plaintext highlighter-rouge">/</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/boot</code></td>
+      <td>bootloader and kernel-related files</td>
+      <td>incorrect changes can prevent booting</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/var/log</code></td>
+      <td>many system/service logs</td>
+      <td>some systems rely on journal instead</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/var</code></td>
+      <td>variable data such as logs, caches, queues, databases</td>
+      <td>growth can fill a filesystem</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/tmp</code></td>
+      <td>temporary shared space</td>
+      <td>can be cleaned automatically</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/proc</code>, <code class="language-plaintext highlighter-rouge">/sys</code></td>
+      <td>virtual kernel interfaces</td>
+      <td>not ordinary persisted files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/dev</code></td>
+      <td>device nodes and special files</td>
+      <td>represents devices, not a storage folder</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/run</code></td>
+      <td>volatile runtime state since boot</td>
+      <td>normally cleared at boot</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/mnt</code>, <code class="language-plaintext highlighter-rouge">/media</code></td>
+      <td>temporary/manual and removable-media mount points</td>
+      <td>actual conventions vary by desktop/distribution</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usr</code></td>
+      <td>applications, libraries, architecture-independent shared data</td>
+      <td>not an abbreviation for user home</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usr/local</code></td>
+      <td>locally administered software</td>
+      <td>useful for non-package-manager installs</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="43-absolute-and-relative-paths">4.3 Absolute and relative paths</h2>
+
+<p>An <strong>absolute path</strong> begins at the root directory <code class="language-plaintext highlighter-rouge">/</code> and identifies the same location regardless of the current working directory. A <strong>relative path</strong> begins at the current working directory unless another base is explicitly supplied.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>System</th>
+      <th>Root and separator convention</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linux/Unix-like</td>
+      <td>one root <code class="language-plaintext highlighter-rouge">/</code>; separator <code class="language-plaintext highlighter-rouge">/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/home/sally/report.txt</code></td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td>drive or UNC roots; conventional separator is backslash <code class="language-plaintext highlighter-rouge">\</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C:\Users\Sally\report.txt</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Some Windows tools accept <code class="language-plaintext highlighter-rouge">/</code> in some contexts, but Windows path notation is conventionally written with <code class="language-plaintext highlighter-rouge">\</code>. Linux filenames are case-sensitive in common filesystems, so <code class="language-plaintext highlighter-rouge">Report.txt</code> and <code class="language-plaintext highlighter-rouge">report.txt</code> can be different files.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                    <span class="c"># print the absolute path of the current working directory</span>
+<span class="nb">cd</span> /var/log            <span class="c"># absolute path: begin at the root directory /</span>
+<span class="nb">cd</span> ../log              <span class="c"># relative path: begin at the current directory</span>
+<span class="nb">cd</span> ./scripts           <span class="c"># ./ explicitly means the current directory</span>
+<span class="nb">cd</span> ~                   <span class="c"># tilde expansion: move to the current user's home</span>
+<span class="nb">cd</span> ~root               <span class="c"># tilde expansion: move to root's home when permitted</span>
+<span class="nb">cd</span> -                   <span class="c"># return to the previous working directory</span>
+<span class="nb">realpath</span> <span class="nt">--</span> ./file     <span class="c"># resolve a relative path to a normalized absolute path</span>
+</code></pre></div></div>
+
+<p>Before executing a command, Bash expands path-related shorthand and patterns:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Syntax</th>
+      <th>Meaning</th>
+      <th>Example</th>
+      <th>Important boundary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">~</code></td>
+      <td>current user’s home</td>
+      <td><code class="language-plaintext highlighter-rouge">~/docs</code></td>
+      <td>expansion occurs only in eligible unquoted positions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">~name</code></td>
+      <td>named user’s home</td>
+      <td><code class="language-plaintext highlighter-rouge">~root</code></td>
+      <td>the user must exist</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>current directory</td>
+      <td><code class="language-plaintext highlighter-rouge">./script.sh</code></td>
+      <td>not a wildcard</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">..</code></td>
+      <td>parent directory</td>
+      <td><code class="language-plaintext highlighter-rouge">../config</code></td>
+      <td>can escape an intended subtree</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code></td>
+      <td>zero or more characters</td>
+      <td><code class="language-plaintext highlighter-rouge">*.log</code></td>
+      <td>normally does not match a leading <code class="language-plaintext highlighter-rouge">.</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">?</code></td>
+      <td>exactly one character</td>
+      <td><code class="language-plaintext highlighter-rouge">file?.txt</code></td>
+      <td>matches one character, not “optional”</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[abc]</code></td>
+      <td>one character from a set</td>
+      <td><code class="language-plaintext highlighter-rouge">file[123].txt</code></td>
+      <td>a pathname glob, not full regex syntax</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Quote a glob when a program—not the shell—must receive the pattern, as in <code class="language-plaintext highlighter-rouge">find . -name '*.log'</code>. Before deletion, preview a glob with <code class="language-plaintext highlighter-rouge">printf '%s\n' -- *.log</code> and consider <code class="language-plaintext highlighter-rouge">nullglob</code> behavior.</p>
+
+<h2 id="44-navigate-safely">4.4 Navigate safely</h2>
+
+<p>The three commands used most often for directory navigation are:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Function</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pwd</code></td>
+      <td>print the current working directory</td>
+      <td><code class="language-plaintext highlighter-rouge">pwd -P</code> resolves symbolic links</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cd</code></td>
+      <td>change the shell’s current directory</td>
+      <td><code class="language-plaintext highlighter-rouge">cd /etc</code>; <code class="language-plaintext highlighter-rouge">cd ..</code>; <code class="language-plaintext highlighter-rouge">cd -</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ls</code></td>
+      <td>list directory entries or path information</td>
+      <td><code class="language-plaintext highlighter-rouge">ls -la -- /etc</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                 <span class="c"># confirm where the shell is now</span>
+<span class="nb">ls</span> <span class="nt">-la</span> <span class="nt">--</span> <span class="nb">.</span>         <span class="c"># inspect the current directory, including hidden entries</span>
+<span class="nb">cd</span> <span class="nt">--</span> /var/log      <span class="c"># move using an absolute path; -- ends option parsing</span>
+<span class="nb">pwd</span>                 <span class="c"># verify that the move reached the intended directory</span>
+<span class="nb">pushd</span> /etc          <span class="c"># save the current directory and move to /etc</span>
+<span class="nb">dirs</span> <span class="nt">-v</span>             <span class="c"># display the numbered directory stack</span>
+<span class="nb">popd</span>                <span class="c"># return to the saved directory</span>
+</code></pre></div></div>
+
+<p>Before a recursive operation, print the target and resolve it. Scripts should reject empty or root-like targets explicitly.</p>
+
+<h2 id="45-list-files">4.5 List files</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ls</code> displays directory entries or information about a specified path. GNU <code class="language-plaintext highlighter-rouge">ls</code> offers short and long forms, and short options that take no argument can be grouped together. <code class="language-plaintext highlighter-rouge">-aF</code> combines <code class="language-plaintext highlighter-rouge">-a</code> and <code class="language-plaintext highlighter-rouge">-F</code>; it is not written <code class="language-plaintext highlighter-rouge">-a-F</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Short option</th>
+      <th>Long option</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-l</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--format=long</code></td>
+      <td>long format: type/mode, links, owner, group, size, time, name</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-a</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--all</code></td>
+      <td>include entries beginning with <code class="language-plaintext highlighter-rouge">.</code>, including <code class="language-plaintext highlighter-rouge">.</code> and <code class="language-plaintext highlighter-rouge">..</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-A</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--almost-all</code></td>
+      <td>include hidden entries but omit <code class="language-plaintext highlighter-rouge">.</code> and <code class="language-plaintext highlighter-rouge">..</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-F</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--classify</code></td>
+      <td>append type indicators such as <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">@</code>, <code class="language-plaintext highlighter-rouge">=</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-h</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--human-readable</code></td>
+      <td>show sizes such as KiB, MiB, GiB with <code class="language-plaintext highlighter-rouge">-l</code>/<code class="language-plaintext highlighter-rouge">-s</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-d</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--directory</code></td>
+      <td>list the directory entry itself instead of its contents</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-R</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--recursive</code></td>
+      <td>recursively list subdirectories; output can be very large</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-t</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--sort=time</code></td>
+      <td>sort by modification time</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-S</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--sort=size</code></td>
+      <td>sort by size</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-r</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--reverse</code></td>
+      <td>reverse the selected ordering</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-w COLS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--width=COLS</code></td>
+      <td>assume an output screen width of <code class="language-plaintext highlighter-rouge">COLS</code> columns</td>
+    </tr>
+    <tr>
+      <td>—</td>
+      <td><code class="language-plaintext highlighter-rouge">--color=auto</code></td>
+      <td>colorize when output is a terminal</td>
+    </tr>
+    <tr>
+      <td>—</td>
+      <td><code class="language-plaintext highlighter-rouge">--time-style=long-iso</code></td>
+      <td>use a readable ISO-like time in long format</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span>                              <span class="c"># list non-hidden entries in the current directory</span>
+<span class="nb">ls</span> <span class="nt">-l</span>                           <span class="c"># show detailed long-format metadata</span>
+<span class="nb">ls</span> <span class="nt">-aF</span>                          <span class="c"># include hidden entries and append type indicators</span>
+<span class="nb">ls</span> <span class="nt">-lah</span> <span class="nt">--</span> /var/log             <span class="c"># long, all, human-readable listing of /var/log</span>
+<span class="nb">ls</span> <span class="nt">-lt</span> <span class="nt">--time-style</span><span class="o">=</span>long-iso    <span class="c"># newest modification times first in ISO-like format</span>
+<span class="nb">ls</span> <span class="nt">-ld</span> <span class="nt">--</span> <span class="k">*</span>/                    <span class="c"># list matching directory entries, not their contents</span>
+<span class="nb">ls</span> <span class="nt">-w</span> 120                       <span class="c"># format columns for a 120-character display width</span>
+find <span class="nb">.</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-printf</span> <span class="s1">'%y %p\n'</span>  <span class="c"># script-friendly GNU find type and pathname</span>
+</code></pre></div></div>
+
+<p>Parsing <code class="language-plaintext highlighter-rouge">ls</code> in scripts is unsafe because names may contain spaces or newlines. Use <code class="language-plaintext highlighter-rouge">find -print0</code>, arrays, or globs.</p>
+
+<h2 id="46-how-to-read-options">4.6 How to Read Options</h2>
+
+<p>Option syntax is not limited to <code class="language-plaintext highlighter-rouge">ls</code>. Most command-line programs use options to change their behavior and take operands that identify the data or paths to process.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Form</th>
+      <th>Meaning</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Short option</td>
+      <td>one letter after <code class="language-plaintext highlighter-rouge">-</code></td>
+      <td><code class="language-plaintext highlighter-rouge">grep -i pattern file</code></td>
+    </tr>
+    <tr>
+      <td>Grouped short options</td>
+      <td>combine options that take no argument</td>
+      <td><code class="language-plaintext highlighter-rouge">ls -lah</code></td>
+    </tr>
+    <tr>
+      <td>Option with a value</td>
+      <td>supply the value required by the option</td>
+      <td><code class="language-plaintext highlighter-rouge">head -n 20 file</code></td>
+    </tr>
+    <tr>
+      <td>Long option</td>
+      <td>descriptive name after <code class="language-plaintext highlighter-rouge">--</code></td>
+      <td><code class="language-plaintext highlighter-rouge">cp --recursive source destination</code></td>
+    </tr>
+    <tr>
+      <td>End-of-options marker</td>
+      <td>treat everything after <code class="language-plaintext highlighter-rouge">--</code> as operands</td>
+      <td><code class="language-plaintext highlighter-rouge">rm -- -draft.txt</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Short options may combine (<code class="language-plaintext highlighter-rouge">-lah</code>, <code class="language-plaintext highlighter-rouge">-aF</code>) when they take no separate argument. Options that consume a value, such as <code class="language-plaintext highlighter-rouge">-w 120</code>, should be kept visually separate. Long options such as <code class="language-plaintext highlighter-rouge">--all</code>, <code class="language-plaintext highlighter-rouge">--classify</code>, and <code class="language-plaintext highlighter-rouge">--width=120</code> are more self-documenting.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> <span class="nt">--</span> /var/log              <span class="c"># combined short options plus one path argument</span>
+<span class="nb">ls</span> <span class="nt">--all</span> <span class="nt">--classify</span> <span class="nt">--</span> /var/log  <span class="c"># equivalent intent with readable long options</span>
+<span class="nb">ls</span> <span class="nt">--width</span><span class="o">=</span>120                   <span class="c"># long option with its value joined by '='</span>
+<span class="nb">ls</span> <span class="nt">--</span> <span class="nt">-draft</span>.txt                 <span class="c"># -- makes -draft.txt a filename, not an option</span>
+<span class="nb">grep</span> <span class="nt">-in</span> <span class="nt">--</span> <span class="s1">'error'</span> app.log      <span class="c"># combine ignore-case (-i) and line-number (-n)</span>
+<span class="nb">head</span> <span class="nt">-n</span> 20 <span class="nt">--</span> report.txt         <span class="c"># -n consumes 20 as the number of lines</span>
+<span class="nb">cp</span> <span class="nt">--recursive</span> <span class="nt">--</span> <span class="nb">source </span>backup  <span class="c"># recursively copy a directory with a long option</span>
+</code></pre></div></div>
+
+<p>Options vary by command and between GNU, BSD, and BusyBox implementations. Check <code class="language-plaintext highlighter-rouge">command --help</code>, <code class="language-plaintext highlighter-rouge">man command</code>, or the manual on the actual target host. For <code class="language-plaintext highlighter-rouge">ls</code>, use <code class="language-plaintext highlighter-rouge">ls --help</code> and <code class="language-plaintext highlighter-rouge">man ls</code>.</p>
+
+<h1 id="part-5-file-operations">Part 5. File Operations</h1>
+
+<h2 id="51-create">5.1 Create</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir </span>project
+<span class="nb">mkdir</span> <span class="nt">-p</span> project/<span class="o">{</span>src,test,docs<span class="o">}</span>
+<span class="nb">touch </span>notes.txt
+<span class="nb">install</span> <span class="nt">-d</span> <span class="nt">-m</span> 0750 private-dir
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">touch</code> creates a missing empty file but updates timestamps when it already exists.</p>
+
+<h2 id="52-inspect">5.2 Inspect</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>short.txt
+less long.txt
+<span class="nb">head</span> <span class="nt">-n</span> 20 file
+<span class="nb">tail</span> <span class="nt">-n</span> 50 file
+<span class="nb">tail</span> <span class="nt">-F</span> app.log
+file download
+<span class="nb">stat </span>file
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">less</code> for large files; <code class="language-plaintext highlighter-rouge">cat</code> can flood a terminal or emit binary control bytes.</p>
+
+<h2 id="53-copy-and-move">5.3 Copy and move</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp </span>source.txt copy.txt
+<span class="nb">cp</span> <span class="nt">-a</span> source-dir backup-dir
+<span class="nb">cp</span> <span class="nt">-i</span> <span class="nt">--</span> file destination/
+<span class="nb">mv</span> <span class="nt">-i</span> old.txt new.txt
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cp -a</code> preserves metadata and recursively copies. <code class="language-plaintext highlighter-rouge">mv</code> within one filesystem is usually a rename; across filesystems it may copy then remove.</p>
+
+<h2 id="54-delete">5.4 Delete</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">rm</span> <span class="nt">-i</span> <span class="nt">--</span> file.txt
+<span class="nb">rmdir</span> <span class="nt">--</span> empty-directory
+<span class="c"># Destructive after inspection:</span>
+<span class="nb">rm</span> <span class="nt">-rI</span> <span class="nt">--</span> old-directory
+</code></pre></div></div>
+
+<p>There is no standard terminal recycle bin. Never run a recursive removal with an unresolved variable, <code class="language-plaintext highlighter-rouge">~</code>, <code class="language-plaintext highlighter-rouge">/</code>, or an unchecked glob.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">target</span><span class="o">=</span><span class="s2">"./old-directory"</span>
+<span class="nv">resolved</span><span class="o">=</span><span class="si">$(</span><span class="nb">realpath</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$target</span><span class="s2">"</span><span class="si">)</span> <span class="o">||</span> <span class="nb">exit </span>1
+<span class="nb">printf</span> <span class="s1">'target=%s\n'</span> <span class="s2">"</span><span class="nv">$resolved</span><span class="s2">"</span>
+find <span class="nt">--</span> <span class="s2">"</span><span class="nv">$resolved</span><span class="s2">"</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-mindepth</span> 1 <span class="nt">-print</span>
+</code></pre></div></div>
+
+<h2 id="55-links">5.5 Links</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ln source </span>hard-link
+<span class="nb">ln</span> <span class="nt">-s</span> ../releases/current app-current
+<span class="nb">readlink </span>app-current
+<span class="nb">readlink</span> <span class="nt">-f</span> app-current
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Link</th>
+      <th>Stores</th>
+      <th>Cross-filesystem</th>
+      <th>If target moves</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>hard link</td>
+      <td>another name for the same inode</td>
+      <td>no</td>
+      <td>remains valid</td>
+    </tr>
+    <tr>
+      <td>symbolic link</td>
+      <td>a pathname</td>
+      <td>yes</td>
+      <td>may become dangling</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-6-search-and-help">Part 6. Search and Help</h1>
+
+<h2 id="61-find-files">6.1 Find files</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-name</span> <span class="s1">'*.log'</span>
+find /var/log <span class="nt">-type</span> f <span class="nt">-mtime</span> <span class="nt">-2</span> <span class="nt">-size</span> +10M 2&gt;/dev/null
+find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-exec</span> <span class="nb">grep</span> <span class="nt">-nH</span> <span class="s1">'ERROR'</span> <span class="o">{}</span> +
+find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-print0</span> | xargs <span class="nt">-0</span> <span class="nt">-r</span> file
+locate filename          <span class="c"># database-backed; may be stale</span>
+</code></pre></div></div>
+
+<p>Quote patterns so the shell does not expand them before <code class="language-plaintext highlighter-rouge">find</code> receives them. Avoid <code class="language-plaintext highlighter-rouge">find ... -delete</code> until the same expression has been reviewed with <code class="language-plaintext highlighter-rouge">-print</code>.</p>
+
+<h2 id="62-read-help">6.2 Read help</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span> <span class="nt">--help</span>
+man 1 <span class="nb">printf
+</span>man 5 passwd
+man 7 signal
+apropos <span class="s1">'copy files'</span>
+whatis <span class="nb">tar
+</span>info coreutils <span class="s1">'ls invocation'</span>
+</code></pre></div></div>
+
+<p>Manual sections distinguish commands (<code class="language-plaintext highlighter-rouge">1</code>), system calls (<code class="language-plaintext highlighter-rouge">2</code>), library calls (<code class="language-plaintext highlighter-rouge">3</code>), file formats (<code class="language-plaintext highlighter-rouge">5</code>), and conventions (<code class="language-plaintext highlighter-rouge">7</code>).</p>
+
+<h2 id="63-locate-commands">6.3 Locate commands</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">type</span> <span class="nt">-a</span> <span class="nb">cd
+command</span> <span class="nt">-V</span> <span class="nb">printf
+command</span> <span class="nt">-v</span> bash
+which <span class="nb">ls</span>             <span class="c"># external utility; type/command are usually clearer</span>
+whereis ssh
+</code></pre></div></div>
+
+<h2 id="64-documentation-language">6.4 Documentation language</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>locale
+<span class="nv">LANG</span><span class="o">=</span>C <span class="nb">command</span> <span class="nt">--help</span>
+<span class="nv">LANG</span><span class="o">=</span>ko_KR.UTF-8 man <span class="nb">ls</span>
+</code></pre></div></div>
+
+<p>Keep the original English error message when searching documentation; translated messages can hide the exact diagnostic string.</p>
+
+<h1 id="part-7-text-files-and-vim">Part 7. Text Files and Vim</h1>
+
+<h2 id="71-text-binary-encoding-line-endings">7.1 Text, binary, encoding, line endings</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>file <span class="nt">--mime</span> notes.txt
+iconv <span class="nt">-f</span> CP949 <span class="nt">-t</span> UTF-8 legacy.txt <span class="o">&gt;</span> converted.txt
+<span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'l'</span> file.txt        <span class="c"># expose tabs and CR characters</span>
+</code></pre></div></div>
+
+<p>Linux normally uses LF line endings. A visible <code class="language-plaintext highlighter-rouge">^M</code> often indicates CRLF input. Never “convert” a binary file with a text command.</p>
+
+<h2 id="72-vims-modes">7.2 Vim’s modes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Enter</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Normal</td>
+      <td><code class="language-plaintext highlighter-rouge">Esc</code></td>
+      <td>navigation and commands</td>
+    </tr>
+    <tr>
+      <td>Insert</td>
+      <td><code class="language-plaintext highlighter-rouge">i</code>, <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">o</code></td>
+      <td>type text</td>
+    </tr>
+    <tr>
+      <td>Visual</td>
+      <td><code class="language-plaintext highlighter-rouge">v</code>, <code class="language-plaintext highlighter-rouge">V</code>, <code class="language-plaintext highlighter-rouge">Ctrl+V</code></td>
+      <td>select text</td>
+    </tr>
+    <tr>
+      <td>Command-line</td>
+      <td><code class="language-plaintext highlighter-rouge">:</code></td>
+      <td>save, quit, substitute, configure</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="73-open-save-quit">7.3 Open, save, quit</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim file
+:w        save
+:q        quit if unchanged
+:wq       save and quit
+:q!       discard changes and quit
+</code></pre></div></div>
+
+<h2 id="74-move-and-edit">7.4 Move and edit</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Keys</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">h j k l</code></td>
+      <td>left, down, up, right</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">w</code>, <code class="language-plaintext highlighter-rouge">b</code>, <code class="language-plaintext highlighter-rouge">0</code>, <code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>word/line movement</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">gg</code>, <code class="language-plaintext highlighter-rouge">G</code>, <code class="language-plaintext highlighter-rouge">42G</code></td>
+      <td>first, last, line 42</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">x</code>, <code class="language-plaintext highlighter-rouge">dd</code>, <code class="language-plaintext highlighter-rouge">yy</code>, <code class="language-plaintext highlighter-rouge">p</code></td>
+      <td>delete char/line, copy line, paste</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">u</code>, <code class="language-plaintext highlighter-rouge">Ctrl+R</code>, <code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>undo, redo, repeat</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="75-search-and-replace">7.5 Search and replace</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/pattern        search forward
+n / N           next / previous
+:%s/old/new/g   replace every occurrence
+:%s/old/new/gc  confirm each replacement
+:help pattern
+</code></pre></div></div>
+
+<p>See the site’s dedicated Vim article for registers, macros, buffers, windows, and configuration.</p>
+
+<h1 id="part-8-standard-io-and-pipelines">Part 8. Standard I/O and Pipelines</h1>
+
+<h2 id="81-file-descriptors">8.1 File descriptors</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>FD</th>
+      <th>Stream</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>standard input</td>
+      <td>keyboard/terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>standard output</td>
+      <td>terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2</code></td>
+      <td>standard error</td>
+      <td>terminal</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="82-redirection">8.2 Redirection</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span> <span class="o">&gt;</span> output.txt          <span class="c"># truncate stdout</span>
+<span class="nb">command</span> <span class="o">&gt;&gt;</span> output.txt         <span class="c"># append stdout</span>
+<span class="nb">command </span>2&gt; error.txt          <span class="c"># stderr only</span>
+<span class="nb">command</span> <span class="o">&gt;</span> all.txt 2&gt;&amp;1        <span class="c"># stdout, then stderr to same destination</span>
+<span class="nb">command </span>2&gt;&amp;1 <span class="o">&gt;</span> output.txt     <span class="c"># different: stderr still points to old stdout</span>
+<span class="nb">command</span> &lt; input.txt
+<span class="nb">command</span> <span class="o">&gt;</span>/dev/null 2&gt;&amp;1
+</code></pre></div></div>
+
+<p>Redirections are evaluated left to right. <code class="language-plaintext highlighter-rouge">&gt;</code> destroys the previous file contents. Enable <code class="language-plaintext highlighter-rouge">set -o noclobber</code> interactively if accidental overwrite is a concern.</p>
+
+<h2 id="83-pipelines">8.3 Pipelines</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["producer stdout"] --&gt;|pipe| B["filter stdin"]
+  B --&gt;|pipe| C["consumer stdin"]
+  A -. stderr .-&gt; T["terminal or 2&gt; file"]
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> ssh <span class="nt">--since</span> today | <span class="nb">grep</span> <span class="nt">-i</span> failure | <span class="nb">sort</span> | <span class="nb">uniq</span> <span class="nt">-c</span>
+</code></pre></div></div>
+
+<p>By default Bash reports a pipeline’s last command status. In scripts, <code class="language-plaintext highlighter-rouge">set -o pipefail</code> makes failure in an earlier stage visible.</p>
+
+<h2 id="84-filters">8.4 Filters</h2>
+
+<p>A filter reads records from standard input and writes transformed records to standard output. Small composable commands are easier to inspect than one opaque mutation.</p>
+
+<h1 id="part-9-text-processing-and-regular-expressions">Part 9. Text Processing and Regular Expressions</h1>
+
+<h2 id="91-core-filters">9.1 Core filters</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Purpose</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wc</code></td>
+      <td>count lines, words, bytes</td>
+      <td><code class="language-plaintext highlighter-rouge">wc -l access.log</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sort</code></td>
+      <td>sort records</td>
+      <td><code class="language-plaintext highlighter-rouge">sort -t, -k2,2n data.csv</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">uniq</code></td>
+      <td>collapse adjacent duplicates</td>
+      <td><code class="language-plaintext highlighter-rouge">sort names | uniq -c</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cut</code></td>
+      <td>select fields/characters</td>
+      <td><code class="language-plaintext highlighter-rouge">cut -d: -f1 /etc/passwd</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tr</code></td>
+      <td>translate/delete characters</td>
+      <td><code class="language-plaintext highlighter-rouge">tr '[:lower:]' '[:upper:]'</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tail</code></td>
+      <td>final lines/follow file</td>
+      <td><code class="language-plaintext highlighter-rouge">tail -F app.log</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">diff</code></td>
+      <td>compare text</td>
+      <td><code class="language-plaintext highlighter-rouge">diff -u old new</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">uniq</code> only compares neighboring lines; sort first unless the input is already grouped.</p>
+
+<h2 id="92-grep">9.2 grep</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s1">'ERROR'</span> app.log
+<span class="nb">grep</span> <span class="nt">-RIn</span> <span class="nt">--exclude-dir</span><span class="o">=</span>.cache <span class="s1">'needle'</span> <span class="nb">.</span>
+<span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'^(WARN|ERROR):'</span> app.log
+<span class="nb">grep</span> <span class="nt">-v</span> <span class="s1">'^#'</span> config | <span class="nb">grep</span> <span class="nt">-v</span> <span class="s1">'^$'</span>
+</code></pre></div></div>
+
+<h2 id="93-regex-essentials">9.3 Regex essentials</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Meaning</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>any one character</td>
+      <td><code class="language-plaintext highlighter-rouge">c.t</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">^</code>, <code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>start, end</td>
+      <td><code class="language-plaintext highlighter-rouge">^ERROR$</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">?</code></td>
+      <td>repetition</td>
+      <td><code class="language-plaintext highlighter-rouge">ab+</code> with <code class="language-plaintext highlighter-rouge">grep -E</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[abc]</code>, <code class="language-plaintext highlighter-rouge">[^abc]</code></td>
+      <td>class, negated class</td>
+      <td><code class="language-plaintext highlighter-rouge">[0-9]</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(a|b)</code></td>
+      <td>group/alternative in ERE</td>
+      <td><code class="language-plaintext highlighter-rouge">grep -E '(jpg|png)$'</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">{m,n}</code></td>
+      <td>repetition range in ERE</td>
+      <td><code class="language-plaintext highlighter-rouge">[0-9]{2,4}</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Basic and extended regular expressions differ in whether grouping, alternation, and <code class="language-plaintext highlighter-rouge">+</code> need escaping. Use <code class="language-plaintext highlighter-rouge">grep -E</code> for ERE and quote the pattern.</p>
+
+<h2 id="94-sed">9.4 sed</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'1,20p'</span> file
+<span class="nb">sed</span> <span class="s1">'s/old/new/g'</span> file
+<span class="nb">sed</span> <span class="s1">'/^[[:space:]]*#/d'</span> config
+<span class="nb">sed</span> <span class="nt">-i</span>.bak <span class="s1">'s/old/new/g'</span> file   <span class="c"># modifies file; keeps backup</span>
+</code></pre></div></div>
+
+<h2 id="95-awk">9.5 awk</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">awk</span> <span class="nt">-F</span>: <span class="s1">'{print $1, $7}'</span> /etc/passwd
+<span class="nb">awk</span> <span class="s1">'$3 &gt;= 500 {sum += $3} END {print sum}'</span> data.txt
+<span class="nb">awk</span> <span class="nt">-F</span>, <span class="s1">'NR &gt; 1 &amp;&amp; $4 == "ERROR" {count++} END {print count+0}'</span> log.csv
+</code></pre></div></div>
+
+<p>For CSV containing quoted commas or newlines, use a real CSV parser rather than <code class="language-plaintext highlighter-rouge">cut</code> or simple <code class="language-plaintext highlighter-rouge">awk -F,</code>.</p>
+
+<h1 id="part-10-users-groups-and-permissions">Part 10. Users, Groups, and Permissions</h1>
+
+<h2 id="101-identity-and-ownership">10.1 Identity and ownership</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">whoami
+id
+groups
+</span>getent passwd <span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span>
+<span class="nb">ls</span> <span class="nt">-ln</span> file
+</code></pre></div></div>
+
+<p>Files store numeric UID and GID ownership. Names are resolved through local files or configured identity services.</p>
+
+<h2 id="102-read-permissions">10.2 Read permissions</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rwxr-x--- 1 alice developers ... deploy.sh
+ ^^^ owner: rwx
+    ^^^ group: r-x
+       ^^^ others: ---
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bit</th>
+      <th>File</th>
+      <th>Directory</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>read <code class="language-plaintext highlighter-rouge">4</code></td>
+      <td>read contents</td>
+      <td>list names</td>
+    </tr>
+    <tr>
+      <td>write <code class="language-plaintext highlighter-rouge">2</code></td>
+      <td>modify contents</td>
+      <td>create/remove entries</td>
+    </tr>
+    <tr>
+      <td>execute <code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>execute program</td>
+      <td>traverse/search directory</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Common modes: <code class="language-plaintext highlighter-rouge">0644</code> for ordinary files, <code class="language-plaintext highlighter-rouge">0755</code> for public executable directories/scripts, and <code class="language-plaintext highlighter-rouge">0600</code> for private keys. Context matters; these are not universal defaults.</p>
+
+<h2 id="103-change-permissions">10.3 Change permissions</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>u+x script.sh
+<span class="nb">chmod </span>go-rwx secret.txt
+<span class="nb">chmod </span>0640 config.ini
+find scripts <span class="nt">-type</span> f <span class="nt">-exec</span> <span class="nb">chmod </span>0750 <span class="o">{}</span> +
+</code></pre></div></div>
+
+<p>Avoid <code class="language-plaintext highlighter-rouge">chmod -R 777</code>: it destroys the distinction between read, write, and execute and grants every local user modification rights.</p>
+
+<h2 id="104-change-ownership">10.4 Change ownership</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo chown </span>alice:developers file
+<span class="nb">sudo chown</span> <span class="nt">-R</span> alice:developers <span class="nt">--</span> project
+<span class="nb">chgrp </span>developers file
+</code></pre></div></div>
+
+<p>Recursive ownership changes are destructive configuration changes. Resolve and inspect the target first.</p>
+
+<h2 id="105-root-and-sudo">10.5 Root and sudo</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+<span class="nb">sudo command </span>arg
+sudoedit /etc/ssh/sshd_config
+</code></pre></div></div>
+
+<p>Prefer one privileged command to a persistent root shell. <code class="language-plaintext highlighter-rouge">sudo</code> does not make an unsafe target safe, and <code class="language-plaintext highlighter-rouge">sudo echo x &gt; /root/file</code> fails because the current shell performs redirection before <code class="language-plaintext highlighter-rouge">sudo</code> runs; use <code class="language-plaintext highlighter-rouge">sudoedit</code> or a carefully reviewed <code class="language-plaintext highlighter-rouge">sudo tee</code> pipeline.</p>
+
+<h1 id="part-11-processes-jobs-and-services">Part 11. Processes, Jobs, and Services</h1>
+
+<h2 id="111-processes">11.1 Processes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span>
+ps aux <span class="nt">--sort</span><span class="o">=</span>-%cpu | <span class="nb">head
+</span>pgrep <span class="nt">-a</span> sshd
+pstree <span class="nt">-p</span>
+top                 <span class="c"># or htop when installed</span>
+</code></pre></div></div>
+
+<p>A process has a PID, parent, credentials, open file descriptors, memory, and state. A program is executable code; a process is a running instance.</p>
+
+<h2 id="112-job-control">11.2 Job control</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sleep </span>300 &amp;
+<span class="nb">jobs</span> <span class="nt">-l</span>
+<span class="c"># Ctrl+Z suspends the foreground job</span>
+<span class="nb">bg</span> %1
+<span class="nb">fg</span> %1
+<span class="nb">nohup </span>long-command <span class="o">&gt;</span>run.log 2&gt;&amp;1 &amp;
+</code></pre></div></div>
+
+<p>A Bash <strong>job</strong> is a shell-managed pipeline and may contain multiple processes. Jobs belong to one shell session; PIDs belong to the operating system.</p>
+
+<h2 id="113-signals-and-termination">11.3 Signals and termination</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">kill</span> <span class="nt">-TERM</span> 1234       <span class="c"># request graceful shutdown</span>
+<span class="nb">kill</span> <span class="nt">-INT</span> 1234        <span class="c"># similar to Ctrl+C where handled</span>
+<span class="nb">kill</span> <span class="nt">-HUP</span> 1234        <span class="c"># application-specific, often reload</span>
+pkill <span class="nt">-TERM</span> <span class="nt">-x</span> program
+<span class="nb">kill</span> <span class="nt">-KILL</span> 1234       <span class="c"># last resort; no cleanup opportunity</span>
+</code></pre></div></div>
+
+<p>Confirm the PID and owner immediately before signaling. <code class="language-plaintext highlighter-rouge">SIGKILL</code> cannot be caught; it can leave partial writes, stale state, or missed cleanup.</p>
+
+<h2 id="114-systemd-services">11.4 systemd services</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status ssh
+<span class="nb">sudo </span>systemctl start ssh
+<span class="nb">sudo </span>systemctl restart ssh
+<span class="nb">sudo </span>systemctl <span class="nb">enable</span> <span class="nt">--now</span> ssh
+journalctl <span class="nt">-u</span> ssh <span class="nt">-b</span>
+journalctl <span class="nt">-u</span> ssh <span class="nt">--since</span> <span class="s1">'30 minutes ago'</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">start</code> affects the current boot; <code class="language-plaintext highlighter-rouge">enable</code> configures future boot activation. Unit names vary by distribution (<code class="language-plaintext highlighter-rouge">ssh.service</code> versus <code class="language-plaintext highlighter-rouge">sshd.service</code>).</p>
+
+<h1 id="part-12-bash-configuration">Part 12. Bash Configuration</h1>
+
+<h2 id="121-aliases-and-functions">12.1 Aliases and functions</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">alias </span><span class="nv">ll</span><span class="o">=</span><span class="s1">'ls -lah'</span>
+<span class="nb">unalias </span>ll
+mkcd<span class="o">()</span> <span class="o">{</span> <span class="nb">mkdir</span> <span class="nt">-p</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span> <span class="o">&amp;&amp;</span> <span class="nb">cd</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span> <span class="o">}</span>
+</code></pre></div></div>
+
+<p>Aliases are interactive conveniences, not reliable script interfaces. Do not alias a dangerous command to silently add or remove safety behavior.</p>
+
+<h2 id="122-shell-and-environment-variables">12.2 Shell and environment variables</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">project_root</span><span class="o">=</span><span class="nv">$PWD</span>            <span class="c"># shell variable</span>
+<span class="nb">export </span><span class="nv">EDITOR</span><span class="o">=</span>vim            <span class="c"># inherited by child processes</span>
+<span class="nb">printenv </span>EDITOR
+<span class="nb">env</span> | <span class="nb">sort
+unset </span>project_root
+</code></pre></div></div>
+
+<p>Assignments have no spaces around <code class="language-plaintext highlighter-rouge">=</code>. Environment variables are copied to children; child processes cannot modify the parent’s environment.</p>
+
+<h2 id="123-path">12.3 PATH</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="nv">$PATH</span><span class="s2">"</span> | <span class="nb">tr</span> : <span class="s1">'\n'</span>
+<span class="nb">export </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+<span class="nb">command</span> <span class="nt">-v</span> mytool
+<span class="nb">hash</span> <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p>Never put <code class="language-plaintext highlighter-rouge">.</code> first in PATH: an attacker-controlled executable in the current directory could shadow a trusted command.</p>
+
+<h2 id="124-options">12.4 Options</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">set</span> <span class="nt">-o</span>
+<span class="nb">set</span> <span class="nt">-o</span> noclobber
+<span class="nb">shopt</span> <span class="nt">-s</span> globstar
+<span class="nb">shopt</span> <span class="nt">-s</span> nullglob
+</code></pre></div></div>
+
+<p>Options change parsing and expansion. Enable them deliberately and locally because a copied snippet may assume different settings.</p>
+
+<h2 id="125-startup-files">12.5 Startup files</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bash mode</th>
+      <th>Files normally read</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>interactive login</td>
+      <td><code class="language-plaintext highlighter-rouge">/etc/profile</code>, then first of <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>, <code class="language-plaintext highlighter-rouge">~/.bash_login</code>, <code class="language-plaintext highlighter-rouge">~/.profile</code></td>
+    </tr>
+    <tr>
+      <td>interactive non-login</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.bashrc</code></td>
+    </tr>
+    <tr>
+      <td>non-interactive script</td>
+      <td>none normally; may use <code class="language-plaintext highlighter-rouge">BASH_ENV</code></td>
+    </tr>
+    <tr>
+      <td>login shell exit</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.bash_logout</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A common <code class="language-plaintext highlighter-rouge">~/.bash_profile</code> sources <code class="language-plaintext highlighter-rouge">~/.bashrc</code>, but that is convention, not automatic behavior in every file arrangement.</p>
+
+<h1 id="part-13-shell-script-foundations">Part 13. Shell Script Foundations</h1>
+
+<h2 id="131-choose-the-interpreter">13.1 Choose the interpreter</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">#!/bin/sh</code> only for code tested as POSIX shell. <code class="language-plaintext highlighter-rouge">env</code> finds Bash through PATH, which improves portability but also makes PATH trust relevant.</p>
+
+<h2 id="132-write-and-execute">13.2 Write and execute</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>u+x report.sh
+./report.sh arg1
+bash report.sh arg1
+bash <span class="nt">-n</span> report.sh       <span class="c"># syntax check</span>
+</code></pre></div></div>
+
+<p>Direct execution honors the shebang. <code class="language-plaintext highlighter-rouge">bash report.sh</code> explicitly chooses Bash and does not require the execute bit.</p>
+
+<h2 id="133-variables-and-quoting">13.3 Variables and quoting</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">name</span><span class="o">=</span><span class="s2">"Linux user"</span>
+<span class="nb">printf</span> <span class="s1">'hello, %s\n'</span> <span class="s2">"</span><span class="nv">$name</span><span class="s2">"</span>
+<span class="nv">files</span><span class="o">=(</span><span class="s2">"one file.txt"</span> <span class="s2">"two.txt"</span><span class="o">)</span>
+<span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="k">${</span><span class="nv">files</span><span class="p">[@]</span><span class="k">}</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p>Unquoted expansion performs word splitting and filename generation. Quote <code class="language-plaintext highlighter-rouge">"$var"</code> and <code class="language-plaintext highlighter-rouge">"$@"</code> unless splitting is explicitly intended.</p>
+
+<h2 id="134-command-substitution-and-arguments">13.4 Command substitution and arguments</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">today</span><span class="o">=</span><span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>
+<span class="nv">script_name</span><span class="o">=</span><span class="nv">$0</span>
+<span class="nv">first</span><span class="o">=</span><span class="k">${</span><span class="nv">1</span><span class="p">-</span><span class="k">}</span>
+<span class="nv">count</span><span class="o">=</span><span class="nv">$#</span>
+<span class="k">for </span>argument <span class="k">in</span> <span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span> <span class="k">do
+  </span><span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="nv">$argument</span><span class="s2">"</span>
+<span class="k">done</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">${1-}</code> under <code class="language-plaintext highlighter-rouge">set -u</code> when an optional argument may be absent.</p>
+
+<h2 id="135-control-structures-and-functions">13.5 Control structures and functions</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>is_readable<span class="o">()</span> <span class="o">{</span>
+  <span class="o">[[</span> <span class="nt">-f</span> <span class="nv">$1</span> <span class="o">&amp;&amp;</span> <span class="nt">-r</span> <span class="nv">$1</span> <span class="o">]]</span>
+<span class="o">}</span>
+
+<span class="k">for </span>file <span class="k">in</span> <span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span> <span class="k">do
+  if </span>is_readable <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="p">;</span> <span class="k">then
+    </span><span class="nb">wc</span> <span class="nt">-l</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+  <span class="k">else
+    </span><span class="nb">printf</span> <span class="s1">'unreadable: %s\n'</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span> <span class="o">&gt;</span>&amp;2
+  <span class="k">fi
+done</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">[[ ... ]]</code> is Bash syntax. Quote data passed to commands even when quoting rules inside <code class="language-plaintext highlighter-rouge">[[ ... ]]</code> are more forgiving.</p>
+
+<h2 id="136-safer-defaults">13.6 Safer defaults</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+
+<span class="nv">tmp_dir</span><span class="o">=</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span><span class="si">)</span>
+cleanup<span class="o">()</span> <span class="o">{</span> <span class="nb">rm</span> <span class="nt">-rf</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$tmp_dir</span><span class="s2">"</span><span class="p">;</span> <span class="o">}</span>
+<span class="nb">trap </span>cleanup EXIT
+</code></pre></div></div>
+
+<p>Strict mode catches many mistakes but is not a proof of correctness. Guard destructive cleanup by ensuring <code class="language-plaintext highlighter-rouge">mktemp -d</code> succeeded and the variable is non-empty; keep cleanup targets private to the script.</p>
+
+<h2 id="137-place-scripts">13.7 Place scripts</h2>
+
+<p>Put personal executables in <code class="language-plaintext highlighter-rouge">~/.local/bin</code> or <code class="language-plaintext highlighter-rouge">~/bin</code> and add that directory to PATH. Administratively installed local tools conventionally belong under <code class="language-plaintext highlighter-rouge">/usr/local/bin</code>, not <code class="language-plaintext highlighter-rouge">/usr/bin</code>.</p>
+
+<h1 id="part-14-shell-script-practice">Part 14. Shell Script Practice</h1>
+
+<h2 id="141-date-based-journal">14.1 Date-based journal</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="nv">journal_dir</span><span class="o">=</span><span class="k">${</span><span class="nv">JOURNAL_DIR</span><span class="k">:-</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/journal"</span><span class="k">}</span>
+<span class="nb">mkdir</span> <span class="nt">-p</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$journal_dir</span><span class="s2">"</span>
+<span class="nv">file</span><span class="o">=</span><span class="s2">"</span><span class="nv">$journal_dir</span><span class="s2">/</span><span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span><span class="s2">.md"</span>
+<span class="nb">printf</span> <span class="s1">'\n## %s\n\n'</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">date</span> +%T<span class="si">)</span><span class="s2">"</span> <span class="o">&gt;&gt;</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+<span class="s2">"</span><span class="k">${</span><span class="nv">EDITOR</span><span class="k">:-</span><span class="nv">vi</span><span class="k">}</span><span class="s2">"</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<h2 id="142-safe-file-list">14.2 Safe file list</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="nv">root</span><span class="o">=</span><span class="k">${</span><span class="nv">1</span><span class="k">:-</span><span class="p">.</span><span class="k">}</span>
+find <span class="nt">--</span> <span class="s2">"</span><span class="nv">$root</span><span class="s2">"</span> <span class="nt">-type</span> f <span class="nt">-printf</span> <span class="s1">'%s\t%TY-%Tm-%Td\t%p\0'</span> |
+  <span class="nb">sort</span> <span class="nt">-z</span> <span class="nt">-n</span> |
+  <span class="k">while </span><span class="nv">IFS</span><span class="o">=</span> <span class="nb">read</span> <span class="nt">-r</span> <span class="nt">-d</span> <span class="s1">''</span> row<span class="p">;</span> <span class="k">do
+    </span><span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="nv">$row</span><span class="s2">"</span>
+  <span class="k">done</span>
+</code></pre></div></div>
+
+<p>NUL delimiters preserve spaces and newlines in filenames. GNU <code class="language-plaintext highlighter-rouge">find</code>/<code class="language-plaintext highlighter-rouge">sort</code> support these options; portability may require another implementation.</p>
+
+<h2 id="143-search-wrapper">14.3 Search wrapper</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="k">if</span> <span class="o">((</span> <span class="nv">$# </span><span class="o">!=</span> 2 <span class="o">))</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">printf</span> <span class="s1">'usage: %s ROOT PATTERN\n'</span> <span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span> <span class="o">&gt;</span>&amp;2
+  <span class="nb">exit </span>64
+<span class="k">fi
+</span><span class="nv">root</span><span class="o">=</span><span class="nv">$1</span>
+<span class="nv">pattern</span><span class="o">=</span><span class="nv">$2</span>
+find <span class="nt">--</span> <span class="s2">"</span><span class="nv">$root</span><span class="s2">"</span> <span class="nt">-type</span> f <span class="nt">-exec</span> <span class="nb">grep</span> <span class="nt">-nH</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$pattern</span><span class="s2">"</span> <span class="o">{}</span> +
+</code></pre></div></div>
+
+<p>Exit <code class="language-plaintext highlighter-rouge">0</code> means a match for <code class="language-plaintext highlighter-rouge">grep</code>, <code class="language-plaintext highlighter-rouge">1</code> means no match, and values above <code class="language-plaintext highlighter-rouge">1</code> indicate an error. Scripts should distinguish “no result” from failure.</p>
+
+<h1 id="part-15-archives-and-compression">Part 15. Archives and Compression</h1>
+
+<h2 id="151-archive-versus-compression">15.1 Archive versus compression</h2>
+
+<p>An archive combines files and metadata; compression reduces bytes. <code class="language-plaintext highlighter-rouge">tar</code> archives, while gzip, bzip2, xz, and zstd compress streams. A <code class="language-plaintext highlighter-rouge">.tar.gz</code> does both in two conceptual layers.</p>
+
+<h2 id="152-tar">15.2 tar</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tar</span> <span class="nt">-cf</span> project.tar project/
+<span class="nb">tar</span> <span class="nt">-tf</span> project.tar
+<span class="nb">tar</span> <span class="nt">-xf</span> project.tar <span class="nt">-C</span> destination/
+<span class="nb">tar</span> <span class="nt">-czf</span> project.tar.gz project/
+<span class="nb">tar</span> <span class="nt">-xzf</span> project.tar.gz <span class="nt">-C</span> destination/
+</code></pre></div></div>
+
+<p>List an untrusted archive before extraction. Archive entries containing absolute paths or <code class="language-plaintext highlighter-rouge">..</code> may escape the intended directory if the tool does not protect against them.</p>
+
+<h2 id="153-compression-formats">15.3 Compression formats</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Compress</th>
+      <th>Decompress</th>
+      <th>Character</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>gzip</td>
+      <td><code class="language-plaintext highlighter-rouge">gzip file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">gzip -d file.gz</code></td>
+      <td>universal, fast</td>
+    </tr>
+    <tr>
+      <td>bzip2</td>
+      <td><code class="language-plaintext highlighter-rouge">bzip2 file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">bzip2 -d file.bz2</code></td>
+      <td>older, slower</td>
+    </tr>
+    <tr>
+      <td>xz</td>
+      <td><code class="language-plaintext highlighter-rouge">xz file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">xz -d file.xz</code></td>
+      <td>high ratio, slower</td>
+    </tr>
+    <tr>
+      <td>zstd</td>
+      <td><code class="language-plaintext highlighter-rouge">zstd file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">unzstd file.zst</code></td>
+      <td>fast modern balance</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Most replace the input by default. Use <code class="language-plaintext highlighter-rouge">-c</code> with redirection when the original must remain.</p>
+
+<h2 id="154-zip">15.4 zip</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>zip <span class="nt">-r</span> project.zip project/
+unzip <span class="nt">-l</span> project.zip
+unzip project.zip <span class="nt">-d</span> destination/
+</code></pre></div></div>
+
+<h1 id="part-16-software-packages">Part 16. Software Packages</h1>
+
+<h2 id="161-packages-and-repositories">16.1 Packages and repositories</h2>
+
+<p>A package contains files, metadata, dependencies, and lifecycle scripts. A repository adds signed indexes and a trust chain. Prefer the distribution package manager over copying random binaries into system directories.</p>
+
+<h2 id="162-debian-and-ubuntu">16.2 Debian and Ubuntu</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update
+apt search ripgrep
+apt show ripgrep
+<span class="nb">sudo </span>apt <span class="nb">install </span>ripgrep
+<span class="nb">sudo </span>apt remove ripgrep
+<span class="nb">sudo </span>apt upgrade
+apt list <span class="nt">--upgradable</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">apt update</code> refreshes metadata; it does not upgrade packages. Review removals and dependency changes before confirming.</p>
+
+<h2 id="163-fedora-and-rhel-family-systems">16.3 Fedora and RHEL-family systems</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf search ripgrep
+dnf info ripgrep
+<span class="nb">sudo </span>dnf <span class="nb">install </span>ripgrep
+<span class="nb">sudo </span>dnf remove ripgrep
+<span class="nb">sudo </span>dnf upgrade
+dnf <span class="nb">history</span>
+</code></pre></div></div>
+
+<p>Modern Fedora and RHEL-family documentation centers on DNF. <code class="language-plaintext highlighter-rouge">yum</code> may exist as a compatibility command on some releases; scripts should target the supported tool of the actual distribution.</p>
+
+<h2 id="164-installation-choices">16.4 Installation choices</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Source</th>
+      <th>Benefit</th>
+      <th>Risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>distribution repository</td>
+      <td>integrated updates and signatures</td>
+      <td>version may be conservative</td>
+    </tr>
+    <tr>
+      <td>Flatpak/Snap</td>
+      <td>sandboxing/bundled desktop dependencies</td>
+      <td>disk and integration trade-offs</td>
+    </tr>
+    <tr>
+      <td>vendor repository</td>
+      <td>newer supported versions</td>
+      <td>adds a trust relationship</td>
+    </tr>
+    <tr>
+      <td>source build</td>
+      <td>control and optimization</td>
+      <td>manual updates, provenance, removal</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not execute <code class="language-plaintext highlighter-rouge">curl ... | sh</code> blindly. Download, verify the origin/signature or checksum, inspect the script, and run with the minimum necessary privilege.</p>
+
+<h1 id="part-17-remote-login-and-ssh">Part 17. Remote Login and SSH</h1>
+
+<h2 id="171-connect">17.1 Connect</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh user@example.com
+ssh <span class="nt">-p</span> 2222 user@example.com
+ssh <span class="nt">-v</span> user@example.com       <span class="c"># diagnostic verbosity</span>
+</code></pre></div></div>
+
+<p>The first host-key prompt authenticates the server key, not the user. Verify its fingerprint through a trusted channel before accepting it.</p>
+
+<h2 id="172-keys-and-configuration">17.2 Keys and configuration</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> ed25519 <span class="nt">-a</span> 64
+ssh-copy-id user@example.com
+<span class="nb">chmod </span>700 ~/.ssh
+<span class="nb">chmod </span>600 ~/.ssh/id_ed25519
+<span class="nb">chmod </span>644 ~/.ssh/id_ed25519.pub
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># ~/.ssh/config
+Host app-prod
+  HostName 203.0.113.10
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519
+</code></pre></div></div>
+
+<p>Protect the private key with a passphrase. Never send it to a server or place it in shared source storage.</p>
+
+<h2 id="173-transfer-files">17.3 Transfer files</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scp file.txt user@example.com:/tmp/
+sftp user@example.com
+rsync <span class="nt">-av</span> <span class="nt">--dry-run</span> ./site/ user@example.com:/srv/site/
+rsync <span class="nt">-av</span> <span class="nt">--delete</span> ./site/ user@example.com:/srv/site/  <span class="c"># destructive remotely</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">rsync --delete</code> makes the destination mirror the source by deleting extra destination files. Always review a dry run and both resolved endpoints first.</p>
+
+<h2 id="174-diagnose-ssh">17.4 Diagnose SSH</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-G</span> app-prod | less
+ssh <span class="nt">-vvv</span> app-prod
+ss <span class="nt">-lntp</span>
+systemctl status ssh        <span class="c"># Ubuntu/Debian naming</span>
+systemctl status sshd       <span class="c"># common RHEL naming</span>
+journalctl <span class="nt">-u</span> ssh <span class="nt">-b</span>
+</code></pre></div></div>
+
+<h1 id="appendix-fast-diagnosis-and-further-reading">Appendix. Fast Diagnosis and Further Reading</h1>
+
+<h2 id="a1-symptom-map">A.1 Symptom map</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>First commands</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>disk full</td>
+      <td><code class="language-plaintext highlighter-rouge">df -h</code>; <code class="language-plaintext highlighter-rouge">du -xhd1 /path</code>; <code class="language-plaintext highlighter-rouge">find ... -size +1G</code></td>
+    </tr>
+    <tr>
+      <td>memory pressure</td>
+      <td><code class="language-plaintext highlighter-rouge">free -h</code>; <code class="language-plaintext highlighter-rouge">ps aux --sort=-%mem</code>; <code class="language-plaintext highlighter-rouge">vmstat 1</code></td>
+    </tr>
+    <tr>
+      <td>high CPU</td>
+      <td><code class="language-plaintext highlighter-rouge">top</code>; <code class="language-plaintext highlighter-rouge">ps aux --sort=-%cpu</code>; <code class="language-plaintext highlighter-rouge">pidstat</code></td>
+    </tr>
+    <tr>
+      <td>port unavailable</td>
+      <td><code class="language-plaintext highlighter-rouge">ss -lntp</code>; <code class="language-plaintext highlighter-rouge">systemctl status service</code></td>
+    </tr>
+    <tr>
+      <td>service failed</td>
+      <td><code class="language-plaintext highlighter-rouge">systemctl status</code>; <code class="language-plaintext highlighter-rouge">journalctl -u name -b</code></td>
+    </tr>
+    <tr>
+      <td>permission error</td>
+      <td><code class="language-plaintext highlighter-rouge">id</code>; <code class="language-plaintext highlighter-rouge">namei -l path</code>; <code class="language-plaintext highlighter-rouge">getfacl path</code></td>
+    </tr>
+    <tr>
+      <td>command missing</td>
+      <td><code class="language-plaintext highlighter-rouge">type -a</code>; <code class="language-plaintext highlighter-rouge">command -v</code>; package search</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="a2-exit-status-and-command-lists">A.2 Exit status and command lists</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span><span class="p">;</span> next             <span class="c"># run next regardless</span>
+<span class="nb">command</span> <span class="o">&amp;&amp;</span> on_success     <span class="c"># run only on status 0</span>
+<span class="nb">command</span> <span class="o">||</span> on_failure     <span class="c"># run only on nonzero status</span>
+<span class="nb">printf</span> <span class="s1">'status=%d\n'</span> <span class="s2">"</span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p>Do not use <code class="language-plaintext highlighter-rouge">cmd1 &amp;&amp; cmd2 || fallback</code> as a ternary expression when <code class="language-plaintext highlighter-rouge">cmd2</code> can fail: the fallback then runs even though <code class="language-plaintext highlighter-rouge">cmd1</code> succeeded.</p>
+
+<h2 id="a3-official-references">A.3 Official references</h2>
+
+<ul>
+  <li><a href="https://www.gnu.org/software/bash/manual/">GNU Bash Reference Manual</a></li>
+  <li><a href="https://www.gnu.org/software/coreutils/manual/">GNU Coreutils Manual</a></li>
+  <li><a href="https://www.freedesktop.org/software/systemd/man/">systemd manual pages</a></li>
+  <li><a href="https://ubuntu.com/server/docs/">Ubuntu Server documentation</a></li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/">Red Hat Enterprise Linux documentation</a></li>
+  <li><a href="https://www.openssh.com/manual.html">OpenSSH manual pages</a></li>
+  <li><a href="https://refspecs.linuxfoundation.org/fhs.shtml">Filesystem Hierarchy Standard</a></li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Resolve paths and inspect targets before recursive deletion, ownership changes, signals, or remote synchronization.</li>
+  <li>A terminal displays interaction, a shell parses commands, and the kernel manages the resulting processes.</li>
+  <li>Quote expansions, use <code class="language-plaintext highlighter-rouge">--</code> before path arguments, and use NUL-delimited streams when filenames are data.</li>
+  <li>Permissions on directories govern listing, modification, and traversal differently from permissions on files.</li>
+  <li>Redirections are processed left to right, and <code class="language-plaintext highlighter-rouge">pipefail</code> is essential when scripts must notice an early pipeline failure.</li>
+  <li>Use Bash explicitly for Bash syntax, keep configuration mode-aware, and treat strict mode as help rather than proof.</li>
+  <li>Prefer signed distribution packages and verified SSH keys; convenience must not bypass the trust boundary.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#bash" class="page__taxonomy-item p-category" rel="tag">bash</a><span class="sep">, </span>
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#command-line" class="page__taxonomy-item p-category" rel="tag">command-line</a><span class="sep">, </span>
+    
+      <a href="/tags/#linux" class="page__taxonomy-item p-category" rel="tag">linux</a><span class="sep">, </span>
+    
+      <a href="/tags/#shell" class="page__taxonomy-item p-category" rel="tag">shell</a><span class="sep">, </span>
+    
+      <a href="/tags/#system-administration" class="page__taxonomy-item p-category" rel="tag">system-administration</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#infra" class="page__taxonomy-item p-category" rel="tag">infra</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-25T21:00:00+09:00">August 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

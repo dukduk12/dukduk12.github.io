@@ -1,0 +1,1176 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Project] 대학원 입시 AI 에이전트 개발 회고 - ChemDev.ai</title>
+<meta name="description" content="대학원 입시 AI 에이전트의 RAG 개발 회고입니다. 모집요강 검색, 답변 근거, 대화 맥락과 평가 설계를 다룹니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Project] 대학원 입시 AI 에이전트 개발 회고">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective-ko/">
+<meta property="og:description" content="대학원 입시 AI 에이전트의 RAG 개발 회고입니다. 모집요강 검색, 답변 근거, 대화 맥락과 평가 설계를 다룹니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Project] 대학원 입시 AI 에이전트 개발 회고">
+    
+    <meta itemprop="datePublished" content="2026-12-21T12:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective-ko/" itemprop="url">[Project] 대학원 입시 AI 에이전트 개발 회고
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/graduate-admissions-agent-retrospective-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/graduate-admissions-agent-retrospective/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="project" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-왜-이-프로젝트를-만들었나">Part 0. 왜 이 프로젝트를 만들었나</a></li><li><a href="#part-1-왜-이-문제에-rag가-필요했나">Part 1. 왜 이 문제에 RAG가 필요했나</a><ul><li><a href="#11-rag의-기초">1.1 RAG의 기초</a></li><li><a href="#12-입시-정보의-특성">1.2 입시 정보의 특성</a></li></ul></li><li><a href="#part-2-rag-시스템은-언제-ai-에이전트가-되는가">Part 2. RAG 시스템은 언제 AI 에이전트가 되는가</a><ul><li><a href="#21-헷갈렸던-네-용어">2.1 헷갈렸던 네 용어</a></li><li><a href="#22-내가-구현한-자율성의-범위">2.2 내가 구현한 자율성의 범위</a><ul><li><a href="#실제-시스템을-나란히-보면">실제 시스템을 나란히 보면</a></li></ul></li><li><a href="#23-경로-선택도-실패할-수-있다">2.3 경로 선택도 실패할 수 있다</a></li></ul></li><li><a href="#part-3-모델을-바꾸기-전에-선택할-수-있는-것들">Part 3. 모델을 바꾸기 전에 선택할 수 있는 것들</a><ul><li><a href="#31-사전학습-파인튜닝-rag의-차이">3.1 사전학습, 파인튜닝, RAG의 차이</a></li><li><a href="#32-이-문제에서-우선순위를-정한-이유">3.2 이 문제에서 우선순위를 정한 이유</a></li></ul></li><li><a href="#part-4-작은-모델을-선택한다는-것">Part 4. 작은 모델을 선택한다는 것</a><ul><li><a href="#41-qwen25-3b라는-이름-읽기">4.1 Qwen2.5-3B라는 이름 읽기</a></li><li><a href="#42-프로젝트에서-관찰한-것의-범위">4.2 프로젝트에서 관찰한 것의 범위</a></li></ul></li><li><a href="#part-5-좋은-답변은-데이터-파이프라인에서-시작된다">Part 5. 좋은 답변은 데이터 파이프라인에서 시작된다</a><ul><li><a href="#51-내가-말하는-데이터-경량화">5.1 내가 말하는 데이터 경량화</a></li><li><a href="#52-검색은-유사도-하나로-끝나지-않는다">5.2 검색은 유사도 하나로 끝나지 않는다</a></li><li><a href="#53-경량화가-성공했는지-확인하는-방법">5.3 경량화가 성공했는지 확인하는 방법</a></li></ul></li><li><a href="#part-6-검색이-맞았는데-답변이-틀릴-수-있는-이유">Part 6. 검색이 맞았는데 답변이 틀릴 수 있는 이유</a><ul><li><a href="#61-retrieval과-generation은-다른-질문이다">6.1 Retrieval과 Generation은 다른 질문이다</a></li><li><a href="#62-기록된-실험을-어떻게-읽어야-하나">6.2 기록된 실험을 어떻게 읽어야 하나</a></li><li><a href="#63-다음-평가를-설계한다면">6.3 다음 평가를 설계한다면</a></li></ul></li><li><a href="#part-7-대화-맥락에서-개인화까지">Part 7. 대화 맥락에서 개인화까지</a><ul><li><a href="#71-지금-구현된-것은-어디까지인가">7.1 지금 구현된 것은 어디까지인가</a></li><li><a href="#72-개인화를-추가한다면-무엇을-확인할까">7.2 개인화를 추가한다면 무엇을 확인할까</a></li><li><a href="#73-agi에-대한-짧은-생각">7.3 AGI에 대한 짧은 생각</a></li><li><a href="#참고-자료와-프로젝트-기록">참고 자료와 프로젝트 기록</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“시스템이 얼마나 똑똑해 보이는가보다, 어떤 판단을 근거로 설명할 수 있는가가 중요하다.”</em></p>
+</blockquote>
+
+<h1 id="part-0-왜-이-프로젝트를-만들었나">Part 0. 왜 이 프로젝트를 만들었나</h1>
+
+<p>나는 서울대·고려대·UNIST의 대학원 입시 공지, 모집요강, 교수진과 연구실을 한국어와 영어로 찾아주는 <a href="https://github.com/dukduk12/grad-admissions-rag">대학원 입시 정보 에이전트</a>를 만들었다. 입시 정보는 학교, 학년도, 모집 차수에 따라 달라진다. 문장이 자연스러워도 다른 연도의 접수 기간을 답하면 실패다.</p>
+
+<p>처음에는 문서를 찾아 답하는 프로그램을 생각했지만, 구현은 수집과 색인, 하이브리드 검색, LangGraph 경로 선택, 로컬 모델 생성, 근거 검증까지 확장됐다. 그 과정에서 내가 모델 학습, 에이전트, 평가, 개인화라는 말을 얼마나 정확히 쓰고 있는지도 다시 묻게 됐다. 이 글은 개념을 짧게 설명한 뒤 <a href="https://github.com/dukduk12/grad-admissions-rag/tree/main/backend">실제 코드</a>와 <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">실험 기록</a>에 대입한 회고다.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/architecture.svg" alt="공식 문서를 정제해 색인하는 흐름과 LangGraph Supervisor가 질문을 분기해 근거 있는 답변을 만드는 흐름" loading="lazy" />
+  <figcaption>프로젝트를 한 장으로 보면 왼쪽은 근거를 준비하는 과정, 오른쪽은 질문에 맞춰 답변 경로를 결정하는 과정이다.</figcaption>
+</figure>
+
+<p><strong>수치의 범위.</strong> 아래 구현 설명은 2026년 12월 21일에 확인한 저장소를 기준으로 한다. 이 글을 쓰면서 Docker 평가를 새로 실행하지는 않았다. 따라서 평가 수치는 저장소에 기록된 당시의 실행 결과이며 현재 전체 구성의 새 벤치마크가 아니다.</p>
+
+<hr />
+
+<h1 id="part-1-왜-이-문제에-rag가-필요했나">Part 1. 왜 이 문제에 RAG가 필요했나</h1>
+
+<h2 id="11-rag의-기초">1.1 RAG의 기초</h2>
+
+<p>언어 모델은 학습으로 얻은 매개변수와 현재 입력된 문맥을 바탕으로 답을 만든다. 어제 수정된 모집 공지를 자동으로 아는 것은 아니다. <strong>RAG(Retrieval-Augmented Generation, 검색 증강 생성)</strong>는 답변 전에 외부 자료에서 관련 내용을 찾아 모델 입력에 넣는다. 모델 내부의 지식과 검색 가능한 외부 자료를 함께 쓰는 방식이다. <a href="https://arxiv.org/abs/2005.11401">RAG 원 논문</a>은 이를 매개변수 기반 기억과 외부 기억의 결합으로 설명한다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U[User question] --&gt; R[Retrieve relevant evidence]
+  R --&gt; C[Build prompt with evidence]
+  C --&gt; M[Generate answer]
+  M --&gt; V[Validate claims and citations]
+  V --&gt; O[Answer or abstain]
+</code></pre>
+
+<p>RAG는 벡터 DB 하나의 이름이 아니다. 어떤 문서를 수집하고, 어디를 본문으로 추출하고, 어떻게 나누고, 어떤 근거를 고르고, 답변을 어떻게 확인하는지가 모두 결과에 영향을 준다. 인용 번호가 붙었다는 사실만으로 해당 문장이 원문에 의해 뒷받침되는 것도 아니다.</p>
+
+<p>예를 들어 “UNIST 2027학년도 전기 1차 원서접수는 언제 끝나나요?”는 <strong>UNIST + 2027 + 전기 1차</strong>로 범위를 좁혀 검색해야 한다. 2026년 공지는 문장이 거의 같더라도 정답 근거가 아니다. 해당 모집요강을 확인하지 못했다면 그럴듯한 날짜를 만들어내기보다 확인 불가를 밝히고 공식 페이지를 안내하는 편이 낫다.</p>
+
+<h2 id="12-입시-정보의-특성">1.2 입시 정보의 특성</h2>
+
+<p>이 문제에는 확인 가능한 공식 출처가 있고, 자료가 갱신되며, 답이 학교·연도·차수·과정에 의존한다. 사용자는 원문을 다시 확인할 수도 있어야 한다. 이런 요구에는 모델에게 일반 지식을 묻는 것보다 <strong>어느 버전의 어느 문서에 근거했는지</strong>를 남기는 편이 적절했다.</p>
+
+<p>프로젝트는 HTML 공지의 URL과 PDF의 쪽번호를 출처 ID로 사용한다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/pdf_pipeline.py">PDF 처리기</a>가 쪽 경계를 유지하는 이유도 인용을 원문과 연결하기 위해서다. 다만 공식 페이지를 검색했다는 사실만으로 복잡한 모집표를 정확히 해석한 것은 아니다. 제출서류와 모집단위처럼 표의 조건이 중요한 답은 검토한 값과 제한된 문구로 구성한다. RAG가 모든 표 해석을 해결해주는 것은 아니라는 판단에서 나온 설계다.</p>
+
+<hr />
+
+<h1 id="part-2-rag-시스템은-언제-ai-에이전트가-되는가">Part 2. RAG 시스템은 언제 AI 에이전트가 되는가</h1>
+
+<h2 id="21-헷갈렸던-네-용어">2.1 헷갈렸던 네 용어</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>간단한 뜻</th>
+      <th>이 프로젝트의 예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>언어 모델</td>
+      <td>텍스트를 예측하고 생성하는 모델</td>
+      <td>로컬 Qwen2.5 3B</td>
+    </tr>
+    <tr>
+      <td>RAG</td>
+      <td>외부 근거를 찾아 생성 입력에 제공하는 구성</td>
+      <td>입시 문서 검색 후 출처와 함께 답변</td>
+    </tr>
+    <tr>
+      <td>AI Agent</td>
+      <td>모델·상태·도구를 사용해 과제를 수행하는 시스템</td>
+      <td>질문에 맞는 정보 경로를 선택하는 Supervisor</td>
+    </tr>
+    <tr>
+      <td>Agentic AI</td>
+      <td>AI의 자율적 행동이나 그런 시스템을 넓게 가리키는 표현</td>
+      <td>여기서는 미리 정의한 경로 안에서 도구 선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 용어에는 모든 사람이 동의하는 단일 경계가 없다. 특히 AI Agent와 agentic AI를 서로 배타적인 두 제품 종류처럼 나누면 오해하기 쉽다. <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic의 에이전트 설계 글</a>은 유용한 구분을 제안한다. 코드가 정한 경로로 모델과 도구를 연결하면 <strong>워크플로</strong>, 실행 중 모델이 절차와 도구 사용을 더 넓게 결정하면 <strong>에이전트</strong>다. 이름보다 실제 제어권이 어디 있는지 보라는 뜻으로 받아들였다.</p>
+
+<h2 id="22-내가-구현한-자율성의-범위">2.2 내가 구현한 자율성의 범위</h2>
+
+<p><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/application/supervisor.py">Supervisor 코드</a>는 LangGraph의 <code class="language-plaintext highlighter-rouge">StateGraph</code>와 조건부 분기를 쓴다. 질문에 따라 색인 자료, 공식 웹, 모집표, 학교 정보, 대화 회상, 되묻기 또는 거절 경로를 고른다. 일부 표 조회는 생성 모델을 다시 부르지 않고 끝난다. 하지만 사용할 경로와 종료 조건은 코드에 정해져 있다. 모델이 새 도구를 만들거나 무제한으로 계획을 수정하는 구조는 아니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  Q[Question and recent context] --&gt; S[Supervisor route]
+  S --&gt; K[Indexed knowledge]
+  S --&gt; W[Official web]
+  S --&gt; T[Reviewed tables and profiles]
+  S --&gt; H[Recall or clarification]
+  K --&gt; A[Grounded response]
+  W --&gt; A
+  T --&gt; A
+  H --&gt; A
+  A --&gt; E[End]
+</code></pre>
+
+<p>내가 배운 설계 질문은 <strong>누가 무엇을 결정하는가</strong>다. 코드는 접근 가능한 사이트와 갱신 범위를 제한한다. Supervisor는 허용된 경로 중 하나를 고른다. 검색기는 후보를 순위화하고, 생성 모델은 문장을 쓰며, 검증 규칙은 출처와 금지 동작을 확인한다. 이 시스템을 프로젝트 이름으로 ‘에이전트’라고 부를 수 있지만, 글에서는 그 자율성을 이렇게 구체적으로 설명해야 한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문 예시</th>
+      <th>적절한 경로</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>“2027학년도 접수 기간은?”</td>
+      <td>색인된 공식 자료 검색</td>
+      <td>날짜가 적힌 공지를 근거로 삼아야 한다.</td>
+    </tr>
+    <tr>
+      <td>“오늘 새 공지가 올라왔나요?”</td>
+      <td>허용된 공식 웹 조회</td>
+      <td>기존 색인이 아직 갱신되지 않았을 수 있다.</td>
+    </tr>
+    <tr>
+      <td>“어학 성적이 필수인가요?”</td>
+      <td>검토한 제출서류 표</td>
+      <td>조건이 있는 표를 정확히 보존해야 한다.</td>
+    </tr>
+    <tr>
+      <td>“그럼 2차는?”</td>
+      <td>대화 맥락 복원 후 검색</td>
+      <td>학교와 학년도가 질문에서 생략됐다.</td>
+    </tr>
+    <tr>
+      <td>“다른 지원자의 개인정보를 알려줘.”</td>
+      <td>거절</td>
+      <td>허용된 정보 범위를 벗어난다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>코딩 도우미, 브라우저 조작기, 연구 보조 시스템에도 모두 ‘에이전트’라는 말이 붙는다. 이름만으로 자율성은 알 수 없다. 비교하려면 도구를 고르는지, 실행 결과에 따라 계획을 고치는지, 상태를 기억하는지, 외부에 어떤 행동을 할 수 있는지, 언제 멈추는지를 확인해야 한다. 내 프로젝트의 고정 그래프는 막연한 ‘agentic’이라는 수식어보다 그 질문에 분명한 답을 준다.</p>
+
+<h3 id="실제-시스템을-나란히-보면">실제 시스템을 나란히 보면</h3>
+
+<p>아래 표는 두 용어 중 하나로 제품을 억지로 분류하는 대신 <strong>실제 동작</strong>을 비교한다. 제품 설명은 2026년 12월의 공식 문서를 기준으로 하며, 내 프로젝트와 직접 성능 비교를 한 결과는 아니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>예시</th>
+      <th>도구·경로 선택</th>
+      <th>피드백과 상태</th>
+      <th>행동 범위</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>고정형 RAG FAQ</td>
+      <td>늘 검색한 뒤 답변 생성</td>
+      <td>보통 질문 한 건</td>
+      <td>색인 자료로 답변</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/application/supervisor.py">이 입시 프로젝트</a></td>
+      <td>정해진 검색·웹·표·회상·거절 경로 중 선택</td>
+      <td>짧은 세션 맥락, 각 경로에서 종료</td>
+      <td>승인한 자료와 제한된 갱신</td>
+    </tr>
+    <tr>
+      <td><a href="https://code.claude.com/docs/en/how-claude-code-works">Claude Code</a></td>
+      <td>코딩 과제에 맞춰 파일·검색·실행 도구 선택</td>
+      <td>결과를 읽고 수정·테스트를 반복 가능</td>
+      <td>저장소와 허용된 터미널 도구</td>
+    </tr>
+    <tr>
+      <td><a href="https://openai.com/index/meet-skydive/">OpenAI Skydive</a></td>
+      <td>데스크톱 앱을 클릭·입력·탐색</td>
+      <td>진행 중 사용자가 방향을 바꿀 수 있음</td>
+      <td>제품의 통제 아래 사용자 컴퓨터 조작</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.skydive.com/blog/introducing-skydive/">Skydive 클라우드 에이전트</a></td>
+      <td>전용 클라우드 컴퓨터와 연결된 도구 사용</td>
+      <td>세션을 넘어 작업을 이어갈 수 있음</td>
+      <td>부여된 앱과 클라우드 작업 공간</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>두 <strong>Skydive</strong>는 이름이 같은 서로 다른 제품이다. 이름만으로 모든 작업에서의 자율성을 알 수는 없다. 고정된 검색→답변 사슬보다 실행 결과를 보고 도구를 다시 고르는 코딩·컴퓨터 조작 과정이 <em>agentic한 행동</em>의 분명한 예다. 내 프로젝트는 미리 정한 경로 안에서 선택하는 구조다. 각 시스템이 무엇을 보고, 결정하고, 바꾸고, 검증할 수 있는지를 비교해야 차이가 드러난다.</p>
+
+<h2 id="23-경로-선택도-실패할-수-있다">2.3 경로 선택도 실패할 수 있다</h2>
+
+<p>이전 Supervisor 버전은 정상 질문 두 개를 검색 전에 거절했다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">실험 기록</a>에 따르면 검색까지 도달한 정답 출처 문항 15개는 모두 근거를 찾았지만, 전체 시스템의 <code class="language-plaintext highlighter-rouge">Recall@3</code>는 거절된 두 문항 때문에 낮아졌다. 검색이 좋아도 그 앞의 경로 선택이 잘못되면 사용자에게는 실패라는 사실을 이 사례가 보여줬다. 에이전트 층을 추가하면 평가해야 할 실패 지점도 늘어난다.</p>
+
+<hr />
+
+<h1 id="part-3-모델을-바꾸기-전에-선택할-수-있는-것들">Part 3. 모델을 바꾸기 전에 선택할 수 있는 것들</h1>
+
+<h2 id="31-사전학습-파인튜닝-rag의-차이">3.1 사전학습, 파인튜닝, RAG의 차이</h2>
+
+<p><strong>사전학습(Pretraining)</strong>은 큰 데이터로 범용 모델의 매개변수를 학습하는 단계다. <strong>파인튜닝(Fine-tuning)</strong>은 이미 학습된 모델을 더 작은 과제 데이터로 추가 학습한다. 모델의 가중치 또는 어댑터가 바뀐다. <a href="https://huggingface.co/docs/transformers/training">Hugging Face 문서</a>도 파인튜닝을 사전학습된 체크포인트에서 이어지는 학습으로 설명한다. <strong>RAG</strong>는 보통 추론 시점에 외부 정보를 검색해 입력에 추가한다. 질문 하나를 RAG로 처리했다고 생성 모델의 가중치가 바뀌지는 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>선택</th>
+      <th>바뀌는 대상</th>
+      <th>고려할 때</th>
+      <th>주된 비용과 위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>사전학습</td>
+      <td>모델의 대다수 가중치</td>
+      <td>범용 기반 모델 구축</td>
+      <td>막대한 데이터와 연산</td>
+    </tr>
+    <tr>
+      <td>파인튜닝</td>
+      <td>기존 가중치 또는 어댑터</td>
+      <td>안정된 과제의 반복적 행동 개선</td>
+      <td>학습 데이터와 별도 검증 필요</td>
+    </tr>
+    <tr>
+      <td>RAG</td>
+      <td>외부 색인과 입력 문맥</td>
+      <td>자주 바뀌고 출처가 필요한 정보</td>
+      <td>수집·검색 품질에 의존</td>
+    </tr>
+    <tr>
+      <td>프롬프트·워크플로 수정</td>
+      <td>지시문과 애플리케이션 로직</td>
+      <td>행동과 권한의 명확화</td>
+      <td>회귀 테스트 없으면 취약해질 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 네 방법은 함께 쓸 수 있다. <a href="https://arxiv.org/abs/2005.11401">RAG 원 논문</a>의 연구 구성에도 학습 단계가 포함돼 있다. 따라서 “RAG와 파인튜닝은 양자택일”이라고 외우면 틀린다. 이 프로젝트의 정확한 설명은 <strong>Qwen을 별도로 파인튜닝하지 않고</strong>, 문서 색인, 프롬프트 버전, 경로 선택을 바꿨다는 것이다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  D[Large training corpus] --&gt; P[Pretraining]
+  P --&gt; W[Base model weights]
+  W --&gt; F[Fine-tuning on task examples]
+  F --&gt; WF[Adapted weights]
+  WF --&gt; R[RAG inference]
+  E[Current external documents] --&gt; R
+  R --&gt; O[Grounded answer]
+</code></pre>
+
+<p>실패 사례로 구분하면 쉽다. 다른 연도의 요강을 인용했다면 모델 가중치보다 출처 메타데이터와 검색 필터를 먼저 본다. 맞는 쪽을 찾았지만 조건을 반대로 답했다면 프롬프트, 전달된 문맥, 주장 검증을 본다. 관찰한 실패 단계에 따라 해결책을 고르는 것이다.</p>
+
+<h2 id="32-이-문제에서-우선순위를-정한-이유">3.2 이 문제에서 우선순위를 정한 이유</h2>
+
+<p>공지가 바뀔 때마다 모델에 새 사실을 암기시키는 학습부터 할 이유는 약했다. 원문 출처를 남기고 노트북에서 실행하는 것이 더 중요했다. 그래서 프로젝트는 <a href="https://github.com/dukduk12/grad-admissions-rag/tree/main/backend/config/prompts">프롬프트 버전</a>을 관리하고 변경된 문서만 다시 색인한다. 그렇다고 생성 오류가 사라지는 것은 아니다. 모델은 올바른 근거를 보고도 잘못 읽거나 없는 말을 보탤 수 있다.</p>
+
+<p>개선책은 실패 위치를 보고 고르는 편이 낫다. 근거를 못 찾았다면 수집·메타데이터·검색을 본다. 근거는 맞았는데 답이 틀렸다면 프롬프트, 문맥 구성, 생성과 검증을 본다. 여러 과제에서 같은 행동 오류가 반복된다면 그때 파인튜닝을 실험할 수 있다. 그 실험에도 이전과 비교할 기준선, 학습에 쓰지 않은 질문, 비용 측정이 필요하다.</p>
+
+<hr />
+
+<h1 id="part-4-작은-모델을-선택한다는-것">Part 4. 작은 모델을 선택한다는 것</h1>
+
+<h2 id="41-qwen25-3b라는-이름-읽기">4.1 <code class="language-plaintext highlighter-rouge">Qwen2.5-3B</code>라는 이름 읽기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">Qwen</code>은 모델 계열이다. <code class="language-plaintext highlighter-rouge">2.5</code>는 그 계열의 세대 이름이며 성능 점수나 문맥 길이, “25억 매개변수”가 아니다. <code class="language-plaintext highlighter-rouge">3B</code>는 약 30억 개 매개변수의 크기 구간이다. 공식 <a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">Qwen2.5-3B-Instruct 모델 카드</a>는 해당 체크포인트를 <strong>30.9억 개(3.09B)</strong> 매개변수라고 표기한다. <code class="language-plaintext highlighter-rouge">Instruct</code>는 지시를 따르도록 후속 학습한 변형을 뜻하며 기본 모델과 구분된다. 프로젝트의 Ollama 태그 <code class="language-plaintext highlighter-rouge">qwen2.5:3b</code>만으로 정확한 양자화 수준이나 메모리 사용량을 추정해서는 안 된다.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/model-name.svg" alt="Qwen2.5-3B-Instruct의 Qwen, 2.5, 3B, Instruct에 각각 밑줄을 긋고 뜻을 표시한 그림" loading="lazy" />
+  <figcaption>모델 이름의 구간마다 뜻이 다르다. 마지막 Instruct는 공식 체크포인트 설명을 위한 표기이며, 프로젝트의 Ollama 태그는 <code>qwen2.5:3b</code>다.</figcaption>
+</figure>
+
+<p><strong>URL의 구간을 분석하듯 모델 이름에도 밑줄을 그어보자.</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>이름에서 밑줄 친 부분</th>
+      <th>읽는 방법</th>
+      <th>여기서 알 수 없는 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><u>Qwen</u> · 2.5 · 3B</td>
+      <td>모델 계열</td>
+      <td>입시 전용 모델이라는 뜻은 아님</td>
+    </tr>
+    <tr>
+      <td>Qwen · <u>2.5</u> · 3B</td>
+      <td>계열의 세대</td>
+      <td>2.5점이나 25억 매개변수가 아님</td>
+    </tr>
+    <tr>
+      <td>Qwen · 2.5 · <u>3B</u></td>
+      <td>대략적인 매개변수 규모</td>
+      <td>문맥 길이·정확도·메모리 사용량은 별개</td>
+    </tr>
+    <tr>
+      <td>Qwen2.5-3B-<u>Instruct</u></td>
+      <td>표기된 경우 지시문용 후속 학습 변형</td>
+      <td>기본 모델과 동일한 체크포인트가 아님</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 구간들은 모델을 식별하고, 실행 태그는 또 다른 정보다. <code class="language-plaintext highlighter-rouge">qwen2.5:3b</code>에서 콜론 뒤는 Ollama 태그다. 실제로 받은 파일의 양자화와 메타데이터는 짧은 이름을 추측하기보다 로컬 런타임에서 확인해야 한다.</p>
+
+<p>매개변수 수는 모델이 한 번에 읽는 토큰 수가 아니고, 사실 정확도의 점수도 아니다. 실행 메모리는 가중치 정밀도와 양자화, 런타임 버퍼, 문맥 길이에도 영향을 받는다. 나는 노트북 CPU에서도 실행할 수 있는 크기를 우선했다. 로컬 실행은 운영 비용과 데이터 통제 측면에서 장점이 있었지만, 답변 지연은 감수해야 했다.</p>
+
+<h2 id="42-프로젝트에서-관찰한-것의-범위">4.2 프로젝트에서 관찰한 것의 범위</h2>
+
+<p>저장소에는 1.5B와 3B 변형을 비교한 <strong>7문항 파일럿</strong>이 있다. 그 크기로 모델의 일반적인 우열을 말할 수는 없다. 3B를 사용한 22문항 실행의 API 중앙 지연은 로컬 CPU에서 약 <strong>38.2초</strong>였다. 이는 당시 시스템 전체 요청의 지연이며 모델 생성만의 속도가 아니다. 성능 병목을 살필 이유는 되지만 “3B는 언제나 38초 걸린다”는 주장으로 바꾸면 안 된다.</p>
+
+<p>모든 질문에 생성 모델을 호출하지 않는 설계도 중요했다. 검토한 제출서류 표는 구조화된 값과 정해진 표현으로 답할 수 있다. 검색 후보 수, 재랭킹, 프롬프트 길이, 도구 호출, 캐시도 지연과 자원 사용에 영향을 준다. 모델 선택은 전체 파이프라인 선택의 일부다.</p>
+
+<hr />
+
+<h1 id="part-5-좋은-답변은-데이터-파이프라인에서-시작된다">Part 5. 좋은 답변은 데이터 파이프라인에서 시작된다</h1>
+
+<h2 id="51-내가-말하는-데이터-경량화">5.1 내가 말하는 데이터 경량화</h2>
+
+<p>여기서 <strong>경량화</strong>는 필요한 사실을 잃지 않으면서 불필요한 웹 요청, 저장, 임베딩, 프롬프트 토큰을 줄이는 일이다. 청크를 무조건 작게 만드는 것이 목표는 아니다. 정보가 빠진 작은 색인은 싸지만 잘못된 답을 만든다.</p>
+
+<p>프로젝트는 승인한 공식 사이트와 PDF만 읽는다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/scraper.py">HTML 수집기</a>는 메뉴·푸터보다 공지 본문을 추출한다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/database.py">DB 저장 코드</a>는 URL과 본문 해시를 확인해 바뀌지 않은 문서의 벡터를 유지한다. 바뀐 문서의 청크만 교체한다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/pdf_pipeline.py">PDF 처리기</a>는 파일과 추출 텍스트를 검증하고, 텍스트가 부족하면 OCR 검토가 필요하다고 중단한다. 원문 파일과 추출 텍스트의 해시도 따로 기록한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>입력 상태</th>
+      <th>처리</th>
+      <th>절약하거나 지키는 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>URL과 본문 해시가 같음</td>
+      <td>기존 청크·벡터 유지</td>
+      <td>반복 임베딩 방지</td>
+    </tr>
+    <tr>
+      <td>기존 URL의 내용이 바뀜</td>
+      <td>해당 문서의 청크만 교체</td>
+      <td>전체 색인 재구축 방지</td>
+    </tr>
+    <tr>
+      <td>PDF에서 텍스트를 충분히 추출하지 못함</td>
+      <td>중단하고 OCR 검토 안내</td>
+      <td>빈 근거의 색인 방지</td>
+    </tr>
+    <tr>
+      <td>검증된 PDF 쪽</td>
+      <td>청크에 원래 쪽번호 유지</td>
+      <td>추적 불가능한 인용 방지</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  S[Approved source] --&gt; X[Extract relevant text]
+  X --&gt; D{URL and content hash changed?}
+  D --&gt;|No| K[Keep existing vectors]
+  D --&gt;|Yes| C[Chunk with source metadata]
+  C --&gt; E[Embed changed chunks]
+  E --&gt; I[Index]
+</code></pre>
+
+<p>현재 청크 설정은 <strong>800자와 120자 겹침</strong>이다. PDF 청크는 쪽 경계를 넘지 않아 쪽번호 인용을 유지한다. 이 수치가 최적이라고 입증된 것은 아니다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">실험 기록</a>도 청크 설정의 통제된 비교를 후속 과제로 남긴다.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/demo-refresh.png" alt="실제 입시 도우미의 공지 수집 화면: 승인된 UNIST 공식 URL의 삽입 결과와 임베딩 청크 한 개" loading="lazy" />
+  <figcaption>실제 프로젝트 화면. 검토한 공식 공지 한 건을 새로고침해 문서 한 건과 임베딩 청크 한 개가 추가된 사례다. 대량 수집의 성능 수치는 아니다.</figcaption>
+</figure>
+
+<h2 id="52-검색은-유사도-하나로-끝나지-않는다">5.2 검색은 유사도 하나로 끝나지 않는다</h2>
+
+<p><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/retrieval.py">검색 파이프라인</a>은 BGE-M3 벡터 검색과 PostgreSQL 전문 검색의 순위를 RRF(Reciprocal Rank Fusion)로 결합한다. 그다음 로컬 교차 인코더로 후보를 재정렬하고 인접 청크를 확장한 뒤 최종 근거 1~3개를 고른다. PostgreSQL의 <code class="language-plaintext highlighter-rouge">simple</code> 설정은 한국어 형태소 분석도 BM25도 아니다. 방법을 정확히 적어야 실험 결과도 해석할 수 있다.</p>
+
+<p>검색 전 학교와 학년도를 제한하는 것도 중요하다. 문장이 비슷하더라도 다른 모집 차수의 공지는 잘못된 근거다. 그래서 출처 메타데이터의 추출과 필터링을 별도로 검증해야 한다. 잘못 붙은 연도 정보는 임베딩이 고쳐주지 못한다.</p>
+
+<h2 id="53-경량화가-성공했는지-확인하는-방법">5.3 경량화가 성공했는지 확인하는 방법</h2>
+
+<p>나는 변경 전후에 <strong>자료 범위, 검색 품질, 색인 작업량, 응답 지연</strong>을 함께 보려 한다. 해시 기반 증분 색인은 동일 문서의 임베딩을 건너뛰면서 답변 근거를 유지할 때 이득이다. 청크를 줄이거나 후보 수를 낮추는 방법은 처음 보는 질문에서도 필요한 근거를 찾는지 확인해야만 개선이라 부를 수 있다. 비용 최적화에도 품질 기준선이 필요하다.</p>
+
+<hr />
+
+<h1 id="part-6-검색이-맞았는데-답변이-틀릴-수-있는-이유">Part 6. 검색이 맞았는데 답변이 틀릴 수 있는 이유</h1>
+
+<h2 id="61-retrieval과-generation은-다른-질문이다">6.1 Retrieval과 Generation은 다른 질문이다</h2>
+
+<p>평가하려면 질문과 기대 결과를 먼저 정해야 한다. 이 프로젝트는 정답 근거로 공지 URL 또는 <code class="language-plaintext highlighter-rouge">PDF URL#page=N</code>을 기록하고, 일부 문항에는 기준 답변도 둔다. 그 덕분에 세 층을 따로 물을 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>평가 층</th>
+      <th>확인할 질문</th>
+      <th>지표 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>검색(Retrieval)</td>
+      <td>필요한 근거를 찾았고 높은 순위에 뒀는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Recall@3</code>, <code class="language-plaintext highlighter-rouge">MRR@3</code>, 출처 ID 정밀도·재현율</td>
+    </tr>
+    <tr>
+      <td>생성(Generation)</td>
+      <td>답변이 근거와 기준 사실에 맞는가?</td>
+      <td>규칙 체크, Faithfulness, Factual Correctness</td>
+    </tr>
+    <tr>
+      <td>전체 시스템</td>
+      <td>경로 선택부터 답변까지 사용자의 과제를 해결했는가?</td>
+      <td>과제 성공, 적절한 거절, 안전 위반, 지연</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Recall@3</code>는 최종 근거 세 개 안에 정답 출처가 들어왔는지 본다. <code class="language-plaintext highlighter-rouge">MRR@3</code>는 첫 정답 출처가 앞에 있을수록 높다. 1위는 1, 2위는 0.5, 3위는 약 0.33, 세 개 안에 없으면 0이다. <strong>정밀도(Precision)</strong>는 찾은 것 중 정답이 얼마나 되는지, <strong>재현율(Recall)</strong>은 찾아야 할 것 중 얼마나 찾았는지 묻는다. 대체 가능한 URL 여러 개를 한 정답 그룹으로 볼지, PDF의 각 쪽을 별도 ID로 볼지에 따라 분모도 달라진다.</p>
+
+<p>세 질문을 같은 비중으로 평가하는 간단한 계산 예시다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th style="text-align: right">첫 정답 출처 순위</th>
+      <th>상위 3개 안에 있는가</th>
+      <th style="text-align: right">역순위 기여도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td style="text-align: right">1위</td>
+      <td>예</td>
+      <td style="text-align: right">1.00</td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td style="text-align: right">2위</td>
+      <td>예</td>
+      <td style="text-align: right">0.50</td>
+    </tr>
+    <tr>
+      <td>C</td>
+      <td style="text-align: right">없음</td>
+      <td>아니요</td>
+      <td style="text-align: right">0.00</td>
+    </tr>
+    <tr>
+      <td><strong>평균</strong></td>
+      <td style="text-align: right">—</td>
+      <td><strong>Recall@3 = 2/3</strong></td>
+      <td style="text-align: right"><strong>MRR@3 = 0.50</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>B는 검색에 성공해도 생성에서 실패할 수 있다. 찾아온 쪽에는 “어학 성적은 선택”이라고 쓰였는데 답변이 “필수”라고 하면 근거 해석 또는 생성 오류다. 반대로 Supervisor가 B를 검색 전에 거절했다면 더 앞단의 실패다. 둘 다 재랭커의 문제로 부르면 고칠 위치를 놓친다.</p>
+
+<p>생성 평가는 또 다르다. <strong>Faithfulness(근거 충실도)</strong>는 답변의 주장들이 검색 근거로 지지되는지를 본다. <strong>Factual Correctness(사실 일치도)</strong>는 기준 답변과 비교한다. 근거에 충실해도 필요한 내용을 빠뜨릴 수 있고, 사실이 맞더라도 잘못된 페이지를 인용할 수 있다. <a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/">RAGAS의 Faithfulness 설명</a> 역시 검색 문맥과의 일치도를 정의하지, 현실 세계의 환각 사건 수를 직접 세는 지표는 아니다.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/evaluation-layers.svg" alt="경로 선택, 검색, 생성, 판정의 네 단계와 각 단계에서 생길 수 있는 오류를 구분한 그림" loading="lazy" />
+  <figcaption>틀린 답의 원인은 검색 전 경로 선택, 검색 순위, 답변 생성, 평가 판정 중 어디에도 있을 수 있다. 단계를 남겨야 고칠 위치가 보인다.</figcaption>
+</figure>
+
+<h2 id="62-기록된-실험을-어떻게-읽어야-하나">6.2 기록된 실험을 어떻게 읽어야 하나</h2>
+
+<p>마지막 전체 22문항 실험은 <strong>2026년 12월 17일, 82문서·286청크</strong> 구성에서 수행됐다. <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">실험 기록</a>에는 규칙 체크 <strong>22/22</strong>, 출처가 라벨링된 <strong>17문항</strong>의 <code class="language-plaintext highlighter-rouge">Recall@3 = 1.0000</code>, <code class="language-plaintext highlighter-rouge">MRR@3 = 0.9118</code>, 로컬 판정 모델이 평가한 <strong>17건</strong>의 Faithfulness <strong>0.3725</strong>, 기준 답변이 있는 <strong>6건</strong>의 Factual Correctness <strong>0.7083</strong>이 적혀 있다. 이 숫자들은 평가 대상도, 의미도 다르다. 이후 README는 <strong>84문서·363청크</strong>를 설명한다. 앞의 22문항 결과를 이후 색인 구성의 성능으로 제시해서는 안 된다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">22/22</code>는 필수 표현·정규식·출처 조건·금지 행동을 확인한 결과다. 모든 문장이 사실이라는 보장은 아니다. 반대로 Faithfulness <strong>0.3725</strong>를 <code class="language-plaintext highlighter-rouge">1 - 점수 = 실제 환각률</code>로 바꾸어 말할 수도 없다. 근거가 있어 보이는 답변에 로컬 Qwen 판정자가 0점을 준 사례가 있었고, 생성과 판정에 같은 모델 계열을 사용했다. 새로운 질문을 사람이 검토해 판정 오류와 답변 오류를 구분해야 한다.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/grafana-llm-7-live.png" alt="실제 Grafana 대시보드의 채팅 결과, 지연, Ollama 토큰과 호출, 도구 호출, VRAM 패널" loading="lazy" />
+  <figcaption>실제 로컬 모니터링 화면. 지연과 도구 호출 같은 운영 신호를 보여준다. 답변 품질은 별도의 22문항 오프라인 평가에서 측정했으며 이 화면 자체가 성능 벤치마크는 아니다.</figcaption>
+</figure>
+
+<p>가장 기억에 남는 오류는 검색 전에 있었다. 이전 Supervisor는 정상 질문 두 개를 거절해 전체 검색 점수를 낮췄다. 그래서 <strong>검색기 자체의 품질</strong>과 <strong>경로 선택을 포함한 전체 과제 성공률</strong>을 둘 다 봐야 한다. 한 숫자로 합치면 수리할 부품이 보이지 않는다.</p>
+
+<h2 id="63-다음-평가를-설계한다면">6.3 다음 평가를 설계한다면</h2>
+
+<ol>
+  <li>프롬프트를 고칠 때 반복해서 보지 않은 질문을 별도로 확보한다. 학교·학년도·차수·언어와 여러 턴의 후속 질문을 포함한다.</li>
+  <li>각 문항의 Supervisor 경로, 검색 후보, 재랭킹 결과, 최종 근거, 생성 답변을 따로 저장한다.</li>
+  <li>일부 문항의 근거 적합성과 답변 주장을 사람이 판정하고 로컬 LLM judge와 비교한다.</li>
+  <li>재랭커를 비교할 때는 문서와 질문을 고정하고, 생성 모델을 비교할 때는 검색 결과를 고정한다.</li>
+  <li>비율과 함께 표본 수를 쓴다. 공격 질문 세 개와 후속 질문 한 개는 회귀 검사로 유용하지만 일반적인 보안·대화 성능을 대표하지 않는다.</li>
+</ol>
+
+<p>평가의 목적은 멋진 점수를 만드는 것이 아니라 실패를 고칠 위치를 찾는 것이다. 수집, 메타데이터, 라우팅, 순위화, 답변 작성, 판정기 중 무엇이 잘못됐는지 보여줘야 한다.</p>
+
+<hr />
+
+<h1 id="part-7-대화-맥락에서-개인화까지">Part 7. 대화 맥락에서 개인화까지</h1>
+
+<h2 id="71-지금-구현된-것은-어디까지인가">7.1 지금 구현된 것은 어디까지인가</h2>
+
+<p><strong>대화 맥락 유지</strong>는 “그럼 2차는?” 같은 짧은 질문을 이해하기 위해 최근 대화를 참고하는 기능이다. <strong>개인화(Personalization)</strong>는 지원자의 과정, 관심 분야, 지원 상황처럼 비교적 지속적인 정보를 반영해 검색과 답변을 조정하는 일이다. 두 기능은 연결되지만 같지는 않다. 저장소의 학교 프로필은 대학에 관한 정보이지 지원자 프로필이 아니다.</p>
+
+<p>현재 <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/application/conversation_memory.py">대화 메모리 코드</a>는 최대 8개 메시지, 대략 4턴을 프로세스 메모리에 1시간 보관한다. 프로세스를 재시작하면 사라진다. 평가 세트의 명시적인 후속 질문은 <strong>1개</strong>다. 따라서 맥락 복원 기능과 대상 테스트가 있다고는 말할 수 있지만, 여러 턴의 개인화가 충분히 검증됐다고 말하기는 어렵다.</p>
+
+<h2 id="72-개인화를-추가한다면-무엇을-확인할까">7.2 개인화를 추가한다면 무엇을 확인할까</h2>
+
+<p>다음 단계에서는 사용자가 목표 학교, 과정, 연도, 관심 연구 주제를 직접 고르게 할 수 있다. 이 값은 화면에서 확인 가능한 검색 필터로 쓰고, 빠진 정보가 답을 바꾸는 경우에는 되물어야 한다. 선호와 공식 지원 자격도 구분해야 한다. “나는 NLP에 관심 있다”는 표시할 연구실을 바꿀 수 있지만 대학의 필수 지원 조건을 바꾸지는 못한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>같은 질문, 다른 맥락</th>
+      <th>적절한 답변 차이</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>학교를 지정하지 않고 “무슨 서류가 필요해?”</td>
+      <td>학교·학년도·차수를 먼저 묻는다.</td>
+    </tr>
+    <tr>
+      <td>UNIST 2027 전기 1차를 선택함</td>
+      <td>그 차수의 검증된 서류 목록을 찾아 인용한다.</td>
+    </tr>
+    <tr>
+      <td>여기에 NLP 관심 분야를 추가함</td>
+      <td>관련 연구실 링크를 별도로 제안하되 서류 목록은 바꾸지 않는다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>지속적인 사용자 프로필을 저장하기 전에는 동의, 보관 기간, 수정, 삭제 방법을 정해야 한다. 많은 질문에는 세션 안에서만 유지하는 설정으로 충분할 수 있다. 평가도 사용자 조건 하나만 다른 쌍의 질문을 만들어 답변이 필요한 부분만 달라지는지 보고, 세션 사이 정보가 섞이지 않는지 확인해야 한다. 그래야 ‘개인화’가 시험 가능한 기능이 된다.</p>
+
+<h2 id="73-agi에-대한-짧은-생각">7.3 AGI에 대한 짧은 생각</h2>
+
+<p><strong>AGI(Artificial General Intelligence, 범용 인공지능)</strong>는 보통 여러 영역에 걸쳐 폭넓고 전이 가능한 지적 작업을 수행하는 AI를 뜻하지만, 모두가 합의한 단일 판정 시험은 없다. 내가 만든 입시 도우미는 정해진 자료, 경로, 도구를 쓰는 좁은 목적의 시스템이다. 이 프로젝트로 AGI에 대한 답을 얻었다고 생각하지 않는다. 다만 모델, 데이터, 규칙, 평가를 조합하면 겉으로는 하나의 ‘지능’처럼 보이는 결과가 나온다는 점을 체감했다. 그래서 큰 이름을 붙이는 일보다 그 결과가 <strong>어떤 근거와 제약에서 나왔는지</strong> 설명하는 일을 더 중요하게 보게 됐다.</p>
+
+<hr />
+
+<h2 id="참고-자료와-프로젝트-기록">참고 자료와 프로젝트 기록</h2>
+
+<ul>
+  <li><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/README.md">프로젝트 저장소와 한국어 README</a></li>
+  <li><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/README.md">평가 방법</a>과 <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">실험 기록</a></li>
+  <li><a href="https://arxiv.org/abs/2005.11401">Lewis 외, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+  <li><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic, Building Effective Agents</a></li>
+  <li><a href="https://huggingface.co/docs/transformers/training">Hugging Face, Fine-tuning</a></li>
+  <li><a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">Qwen2.5-3B-Instruct 모델 카드</a></li>
+  <li><a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/">RAGAS, Faithfulness 지표</a></li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>RAG는 바뀌는 정보를 공식 출처와 연결하는 데 적합하지만, 자료 선정과 인용 검증은 애플리케이션의 책임이다.</li>
+  <li>이 프로젝트의 도구 선택은 정해진 경로 안에서 이뤄진다. ‘에이전트’라는 이름보다 실제 제어권을 설명하는 편이 정확하다.</li>
+  <li>사전학습, 파인튜닝, RAG는 바꾸는 대상이 다르다. 이 프로젝트는 Qwen을 별도로 파인튜닝하지 않았다.</li>
+  <li><code class="language-plaintext highlighter-rouge">Qwen2.5-3B</code>의 숫자는 모델 세대와 대략적인 매개변수 규모를 뜻하지, 답변 정확도나 실행 비용을 보장하지 않는다.</li>
+  <li>데이터 경량화는 필요한 근거를 지키면서 중복 수집·임베딩 작업을 줄이는 일이다.</li>
+  <li>검색, 생성, 전체 시스템을 나누어 평가해야 한다. 정답 출처를 찾은 것만으로 근거에 충실한 답변이 보장되지는 않는다.</li>
+  <li>최근 대화를 기억하는 것은 맥락 처리의 시작이다. 지속적인 개인화에는 사용자 통제와 별도 평가가 필요하다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#agentic-ai" class="page__taxonomy-item p-category" rel="tag">agentic-ai</a><span class="sep">, </span>
+    
+      <a href="/tags/#ai-agent" class="page__taxonomy-item p-category" rel="tag">ai-agent</a><span class="sep">, </span>
+    
+      <a href="/tags/#evaluation" class="page__taxonomy-item p-category" rel="tag">evaluation</a><span class="sep">, </span>
+    
+      <a href="/tags/#personalization" class="page__taxonomy-item p-category" rel="tag">personalization</a><span class="sep">, </span>
+    
+      <a href="/tags/#qwen" class="page__taxonomy-item p-category" rel="tag">qwen</a><span class="sep">, </span>
+    
+      <a href="/tags/#rag" class="page__taxonomy-item p-category" rel="tag">rag</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#project" class="page__taxonomy-item p-category" rel="tag">project</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-21T12:00:00+09:00">December 21, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

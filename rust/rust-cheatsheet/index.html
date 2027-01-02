@@ -1,0 +1,1880 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Rust] Rust Cheatsheet: Syntax, Types, Ownership, Cargo, and Clippy - ChemDev.ai</title>
+<meta name="description" content="A detailed Rust reference covering syntax, types, ownership, borrowing, traits, lifetimes, Cargo, Clippy, tests, and the differences from Java and the JVM.">
+<link rel="canonical" href="https://dukduk12.github.io/rust/rust-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/rust/rust-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/rust/rust-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Rust] Rust Cheatsheet: Syntax, Types, Ownership, Cargo, and Clippy">
+<meta property="og:url" content="https://dukduk12.github.io/rust/rust-cheatsheet/">
+<meta property="og:description" content="A detailed Rust reference covering syntax, types, ownership, borrowing, traits, lifetimes, Cargo, Clippy, tests, and the differences from Java and the JVM.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Rust] Rust Cheatsheet: Syntax, Types, Ownership, Cargo, and Clippy">
+    <meta itemprop="description" content="A detailed Rust reference covering syntax, types, ownership, borrowing, traits, lifetimes, Cargo, Clippy, tests, and the differences from Java and the JVM.">
+    <meta itemprop="datePublished" content="2026-08-20T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/rust/rust-cheatsheet/" itemprop="url">[Rust] Rust Cheatsheet: Syntax, Types, Ownership, Cargo, and Clippy
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/rust/rust-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/rust/rust-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="rust" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-what-rust-is">Part 0. What Rust Is</a></li><li><a href="#part-1-rust-vs-java-and-the-jvm">Part 1. Rust vs. Java and the JVM</a></li><li><a href="#part-2-toolchain-and-first-project">Part 2. Toolchain and First Project</a></li><li><a href="#part-3-program-structure-and-comments">Part 3. Program Structure and Comments</a></li><li><a href="#part-4-variables-constants-and-names">Part 4. Variables, Constants, and Names</a></li><li><a href="#part-5-scalar-types">Part 5. Scalar Types</a></li><li><a href="#part-6-compound-types-and-strings">Part 6. Compound Types and Strings</a></li><li><a href="#part-7-operators-and-conversion">Part 7. Operators and Conversion</a></li><li><a href="#part-8-control-flow">Part 8. Control Flow</a></li><li><a href="#part-9-pattern-matching">Part 9. Pattern Matching</a></li><li><a href="#part-10-functions-and-closures">Part 10. Functions and Closures</a></li><li><a href="#part-11-ownership">Part 11. Ownership</a></li><li><a href="#part-12-references-and-borrowing">Part 12. References and Borrowing</a></li><li><a href="#part-13-structs-and-methods">Part 13. Structs and Methods</a></li><li><a href="#part-14-enums-option-and-result">Part 14. Enums, Option, and Result</a></li><li><a href="#part-15-collections">Part 15. Collections</a></li><li><a href="#part-16-iterators">Part 16. Iterators</a></li><li><a href="#part-17-packages-crates-and-modules">Part 17. Packages, Crates, and Modules</a></li><li><a href="#part-18-generics-and-traits">Part 18. Generics and Traits</a></li><li><a href="#part-19-lifetimes">Part 19. Lifetimes</a></li><li><a href="#part-20-error-handling">Part 20. Error Handling</a></li><li><a href="#part-21-cargo-commands">Part 21. Cargo Commands</a></li><li><a href="#part-22-rustfmt-and-cargo-clippy">Part 22. rustfmt and Cargo Clippy</a></li><li><a href="#part-23-tests-and-documentation">Part 23. Tests and Documentation</a></li><li><a href="#part-24-frequent-compiler-errors">Part 24. Frequent Compiler Errors</a></li><li><a href="#part-25-code-checking-flow">Part 25. Code-Checking Flow</a></li><li><a href="#part-26-smart-pointers-and-interior-mutability">Part 26. Smart Pointers and Interior Mutability</a></li><li><a href="#part-27-trait-dispatch">Part 27. Trait Dispatch</a></li><li><a href="#part-28-threads-send-and-sync">Part 28. Threads, Send, and Sync</a></li><li><a href="#part-29-async-rust">Part 29. Async Rust</a></li><li><a href="#part-30-macros-and-conditional-compilation">Part 30. Macros and Conditional Compilation</a></li><li><a href="#part-31-unsafe-rust">Part 31. Unsafe Rust</a></li><li><a href="#part-32-cargo-workspaces-features-and-profiles">Part 32. Cargo Workspaces, Features, and Profiles</a></li><li><a href="#part-33-choosing-a-type-or-abstraction">Part 33. Choosing a Type or Abstraction</a></li><li><a href="#closing">Closing</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Rust moves many failures from runtime into the compiler’s feedback loop.”</em></p>
+</blockquote>
+
+<h1 id="part-0-what-rust-is">Part 0. What Rust Is</h1>
+
+<p>Rust is a statically typed language that compiles ahead of time to native code. Its ownership and borrowing rules prevent use-after-free, double-free, dangling references, and many data races without a tracing garbage collector. High-level abstractions are designed to compile into efficient low-level operations.</p>
+
+<p>For a first-time programmer, the vocabulary matters. <strong>Source code</strong> is the human-readable <code class="language-plaintext highlighter-rouge">.rs</code> file. A <strong>compiler</strong> checks and translates that file. <strong>Machine code</strong> is the instruction format a CPU executes. A <strong>type</strong> defines what a value represents and which operations are valid. <strong>Runtime</strong> means the period in which the compiled program is actually running.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">apples</span><span class="p">:</span> <span class="nb">i32</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">more</span><span class="p">:</span> <span class="nb">i32</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"There are {} apples."</span><span class="p">,</span> <span class="n">apples</span> <span class="o">+</span> <span class="n">more</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">fn</code> defines a function, <code class="language-plaintext highlighter-rouge">main</code> is the entry point, braces delimit its body, <code class="language-plaintext highlighter-rouge">let</code> creates a variable, <code class="language-plaintext highlighter-rouge">: i32</code> declares a 32-bit signed integer, and <code class="language-plaintext highlighter-rouge">println!</code> writes a formatted line.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    S[".rs source"] --&gt; C["rustc via Cargo"]
+    C --&gt; M["type + borrow checking"]
+    M --&gt; L["LLVM optimization + linking"]
+    L --&gt; B["native executable or library"]
+</code></pre>
+
+<h1 id="part-1-rust-vs-java-and-the-jvm">Part 1. Rust vs. Java and the JVM</h1>
+
+<p>Java normally compiles source to portable bytecode. A JVM loads and verifies that bytecode, manages threads and memory, interprets or JIT-compiles hot code, and performs garbage collection. Rust normally compiles directly for a target such as <code class="language-plaintext highlighter-rouge">x86_64-pc-windows-msvc</code>; the resulting program does not require a Rust VM.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concern</th>
+      <th>Java/JVM</th>
+      <th>Rust</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Output</td>
+      <td>JVM bytecode in class/JAR files</td>
+      <td>Target-specific native binary/library</td>
+    </tr>
+    <tr>
+      <td>Optimization</td>
+      <td>JIT can optimize using runtime profiles</td>
+      <td>AOT optimization before execution</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>Tracing garbage collector</td>
+      <td>Ownership, borrowing, RAII, <code class="language-plaintext highlighter-rouge">Drop</code></td>
+    </tr>
+    <tr>
+      <td>Startup</td>
+      <td>JVM startup and possible warm-up</td>
+      <td>Direct native startup</td>
+    </tr>
+    <tr>
+      <td>Pauses</td>
+      <td>GC behavior depends on collector and workload</td>
+      <td>No tracing-GC pause; blocking can still occur elsewhere</td>
+    </tr>
+    <tr>
+      <td>Null/failure</td>
+      <td><code class="language-plaintext highlighter-rouge">null</code> and exceptions</td>
+      <td><code class="language-plaintext highlighter-rouge">Option&lt;T&gt;</code> and <code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Generics</td>
+      <td>Usually type erasure</td>
+      <td>Usually monomorphization</td>
+    </tr>
+    <tr>
+      <td>Deployment</td>
+      <td>JAR plus a compatible runtime, or custom image</td>
+      <td>Binary plus required native libraries</td>
+    </tr>
+    <tr>
+      <td>Portability</td>
+      <td>Same bytecode across compatible JVMs</td>
+      <td>Recompile for each target triple</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>This is not “JVM slow, Rust fast.” A warmed-up JVM can optimize hot paths aggressively, while Rust programs can still allocate, block, or use inefficient algorithms. The important difference is <em>when</em> guarantees and costs occur: Java delegates more work to a managed runtime; Rust makes more lifetime and layout decisions during compilation.</p>
+
+<p>Rust’s <code class="language-plaintext highlighter-rouge">Send</code> and <code class="language-plaintext highlighter-rouge">Sync</code> traits allow the compiler to reject many unsafe cross-thread uses. Java provides mature threads, executors, and virtual threads, but shared mutable state remains a runtime coordination problem in both languages.</p>
+
+<h1 id="part-2-toolchain-and-first-project">Part 2. Toolchain and First Project</h1>
+
+<p><code class="language-plaintext highlighter-rouge">rustc</code> is the compiler. Cargo is the package and build tool that organizes files and dependencies and invokes <code class="language-plaintext highlighter-rouge">rustc</code> with the correct options. rustup installs and updates toolchains, targets, rustfmt, and Clippy.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rustup show
+rustc <span class="nt">--version</span>
+cargo <span class="nt">--version</span>
+cargo new hello-rust
+<span class="nb">cd </span>hello-rust
+cargo check
+cargo run
+cargo build <span class="nt">--release</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cargo new hello-rust</code> creates both a new directory and a binary package:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hello-rust/
+├── Cargo.toml
+└── src/main.rs
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">cargo new NAME --lib</code> for a library. Use <code class="language-plaintext highlighter-rouge">cargo init</code> when the directory already exists:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir </span>calculator
+<span class="nb">cd </span>calculator
+cargo init
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cargo check</code> performs syntax, type, and borrow checks without producing the final executable. <code class="language-plaintext highlighter-rouge">cargo build</code> produces it, <code class="language-plaintext highlighter-rouge">cargo run</code> builds when necessary and then runs it, and <code class="language-plaintext highlighter-rouge">cargo build --release</code> enables slower, stronger optimization. Beginners should run <code class="language-plaintext highlighter-rouge">cargo check</code> frequently and read the first compiler error before later cascading errors.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">rustup</code> installs toolchains, components, and compilation targets.</li>
+  <li><code class="language-plaintext highlighter-rouge">rustc</code> is the compiler.</li>
+  <li>Cargo manages packages, dependencies, builds, tests, and documentation.</li>
+  <li>Stable is the default choice; beta previews the next stable release; nightly exposes unstable features.</li>
+  <li>Debug artifacts go under <code class="language-plaintext highlighter-rouge">target/debug</code>; optimized artifacts go under <code class="language-plaintext highlighter-rouge">target/release</code>.</li>
+</ul>
+
+<h1 id="part-3-program-structure-and-comments">Part 3. Program Structure and Comments</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cd">//! Crate-level documentation.</span>
+
+<span class="cd">/// Adds two signed integers.</span>
+<span class="k">fn</span> <span class="nf">add</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span>
+    <span class="c1">// The final expression has no semicolon and becomes the return value.</span>
+    <span class="n">left</span> <span class="o">+</span> <span class="n">right</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="cm">/* Block comments may span lines. */</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"2 + 3 = {}"</span><span class="p">,</span> <span class="nf">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">));</span>
+    <span class="nd">eprintln!</span><span class="p">(</span><span class="s">"debug value: {:#?}"</span><span class="p">,</span> <span class="nf">Some</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Statements perform an action and usually end with <code class="language-plaintext highlighter-rouge">;</code>. Expressions produce values. Adding a semicolon to a tail expression changes it to a statement and normally makes the block evaluate to <code class="language-plaintext highlighter-rouge">()</code>.</p>
+
+<h1 id="part-4-variables-constants-and-names">Part 4. Variables, Constants, and Names</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">const</span> <span class="n">MAX_RETRIES</span><span class="p">:</span> <span class="nb">u32</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+<span class="k">static</span> <span class="n">APP_NAME</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span> <span class="o">=</span> <span class="s">"atlas"</span><span class="p">;</span>
+
+<span class="k">let</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>          <span class="c1">// immutable</span>
+<span class="k">let</span> <span class="k">mut</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>      <span class="c1">// mutable</span>
+<span class="n">total</span> <span class="o">+=</span> <span class="n">count</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">count</span> <span class="o">=</span> <span class="s">"one"</span><span class="p">;</span>     <span class="c1">// shadowing may change the type</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">snake_case</code> for functions and variables, <code class="language-plaintext highlighter-rouge">PascalCase</code> for types and traits, and <code class="language-plaintext highlighter-rouge">SCREAMING_SNAKE_CASE</code> for constants and statics. A <code class="language-plaintext highlighter-rouge">const</code> is inlined conceptually and must have a compile-time value. A <code class="language-plaintext highlighter-rouge">static</code> names one fixed storage location and shared mutable statics require <code class="language-plaintext highlighter-rouge">unsafe</code> synchronization.</p>
+
+<h1 id="part-5-scalar-types">Part 5. Scalar Types</h1>
+
+<p>An integer name consists of signedness plus bit width. <code class="language-plaintext highlighter-rouge">i</code> means a signed integer that can represent negative and positive values; <code class="language-plaintext highlighter-rouge">u</code> means an unsigned integer beginning at zero. Thus <code class="language-plaintext highlighter-rouge">i8</code> ranges from -128 to 127, while <code class="language-plaintext highlighter-rouge">u8</code> ranges from 0 to 255. <code class="language-plaintext highlighter-rouge">usize</code> and <code class="language-plaintext highlighter-rouge">isize</code> follow the target pointer width; collection lengths and indices use <code class="language-plaintext highlighter-rouge">usize</code>.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">inferred</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>          <span class="c1">// normally i32</span>
+<span class="k">let</span> <span class="n">annotated</span><span class="p">:</span> <span class="nb">u8</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>     <span class="c1">// type annotation</span>
+<span class="k">let</span> <span class="n">suffixed</span> <span class="o">=</span> <span class="mi">10_u8</span><span class="p">;</span>       <span class="c1">// literal suffix</span>
+<span class="k">let</span> <span class="n">readable</span> <span class="o">=</span> <span class="mi">1_000_000_u64</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Rust does not silently mix integer types. Convert explicitly, for example <code class="language-plaintext highlighter-rouge">u32::from(small_u8)</code>. <code class="language-plaintext highlighter-rouge">f32</code> and <code class="language-plaintext highlighter-rouge">f64</code> are approximate IEEE 754 floating-point types, and <code class="language-plaintext highlighter-rouge">f64</code> is the default. <code class="language-plaintext highlighter-rouge">bool</code> is only <code class="language-plaintext highlighter-rouge">true</code> or <code class="language-plaintext highlighter-rouge">false</code>. <code class="language-plaintext highlighter-rouge">char</code> is a four-byte Unicode scalar value and is not always the same as one user-perceived grapheme.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Types</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signed integers</td>
+      <td><code class="language-plaintext highlighter-rouge">i8</code>…<code class="language-plaintext highlighter-rouge">i128</code>, <code class="language-plaintext highlighter-rouge">isize</code></td>
+      <td><code class="language-plaintext highlighter-rouge">isize</code> follows pointer width</td>
+    </tr>
+    <tr>
+      <td>Unsigned integers</td>
+      <td><code class="language-plaintext highlighter-rouge">u8</code>…<code class="language-plaintext highlighter-rouge">u128</code>, <code class="language-plaintext highlighter-rouge">usize</code></td>
+      <td><code class="language-plaintext highlighter-rouge">usize</code> is used for indexing</td>
+    </tr>
+    <tr>
+      <td>Floating point</td>
+      <td><code class="language-plaintext highlighter-rouge">f32</code>, <code class="language-plaintext highlighter-rouge">f64</code></td>
+      <td>IEEE 754; <code class="language-plaintext highlighter-rouge">f64</code> is the default</td>
+    </tr>
+    <tr>
+      <td>Boolean</td>
+      <td><code class="language-plaintext highlighter-rouge">bool</code></td>
+      <td><code class="language-plaintext highlighter-rouge">true</code> or <code class="language-plaintext highlighter-rouge">false</code>; no integer truthiness</td>
+    </tr>
+    <tr>
+      <td>Character</td>
+      <td><code class="language-plaintext highlighter-rouge">char</code></td>
+      <td>Four-byte Unicode scalar value</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">decimal</span> <span class="o">=</span> <span class="mi">98_222</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">hex</span> <span class="o">=</span> <span class="mi">0xff</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">binary</span> <span class="o">=</span> <span class="mi">0b1111_0000</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">byte</span> <span class="o">=</span> <span class="sc">b'A'</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">ratio</span><span class="p">:</span> <span class="nb">f64</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">crab</span><span class="p">:</span> <span class="nb">char</span> <span class="o">=</span> <span class="sc">'🦀'</span><span class="p">;</span>
+
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="nn">u8</span><span class="p">::</span><span class="n">MAX</span><span class="nf">.checked_add</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="nb">None</span><span class="p">);</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="mi">250_u8</span><span class="nf">.saturating_add</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="mi">255</span><span class="p">);</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="mi">250_u8</span><span class="nf">.wrapping_add</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="mi">14</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Debug builds usually panic on integer overflow; optimized behavior depends on the operation and compiler settings. Use <code class="language-plaintext highlighter-rouge">checked_*</code>, <code class="language-plaintext highlighter-rouge">saturating_*</code>, <code class="language-plaintext highlighter-rouge">wrapping_*</code>, or <code class="language-plaintext highlighter-rouge">overflowing_*</code> when overflow semantics matter.</p>
+
+<h1 id="part-6-compound-types-and-strings">Part 6. Compound Types and Strings</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">pair</span><span class="p">:</span> <span class="p">(</span><span class="nb">i32</span><span class="p">,</span> <span class="o">&amp;</span><span class="nb">str</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="s">"days"</span><span class="p">);</span>
+<span class="k">let</span> <span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="o">=</span> <span class="n">pair</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">bytes</span><span class="p">:</span> <span class="p">[</span><span class="nb">u8</span><span class="p">;</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">];</span>
+<span class="k">let</span> <span class="n">middle</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="nb">u8</span><span class="p">]</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">bytes</span><span class="p">[</span><span class="mi">1</span><span class="o">..</span><span class="mi">3</span><span class="p">];</span>
+
+<span class="k">let</span> <span class="n">owned</span><span class="p">:</span> <span class="nb">String</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"안녕 Rust"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">borrowed</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">owned</span><span class="p">;</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">borrowed</span><span class="nf">.chars</span><span class="p">()</span><span class="nf">.count</span><span class="p">(),</span> <span class="mi">7</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Arrays have fixed length; slices borrow a contiguous sequence. <code class="language-plaintext highlighter-rouge">String</code> owns a growable UTF-8 buffer, while <code class="language-plaintext highlighter-rouge">&amp;str</code> borrows UTF-8 text. Rust does not allow <code class="language-plaintext highlighter-rouge">text[0]</code> because a byte is not necessarily a complete Unicode character. Choose <code class="language-plaintext highlighter-rouge">.bytes()</code>, <code class="language-plaintext highlighter-rouge">.chars()</code>, or Unicode segmentation according to the question.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th style="text-align: right">Owns text?</th>
+      <th style="text-align: right">Mutable?</th>
+      <th>Typical boundary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">String</code></td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">Can be</td>
+      <td>Stored application data</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;String</code></td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">No</td>
+      <td>Usually coerce to <code class="language-plaintext highlighter-rouge">&amp;str</code> instead</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;str</code></td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">No</td>
+      <td>Function input and string literal</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-7-operators-and-conversion">Part 7. Operators and Conversion</h1>
+
+<p>Rust provides arithmetic, comparison, logical, bitwise, assignment, and range operators. Conversions are explicit.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">convert</span><span class="p">::</span><span class="n">TryFrom</span><span class="p">;</span>
+
+<span class="k">let</span> <span class="n">small</span> <span class="o">=</span> <span class="mi">42_u8</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">wide</span> <span class="o">=</span> <span class="nn">u32</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="n">small</span><span class="p">);</span>       <span class="c1">// lossless</span>
+<span class="k">let</span> <span class="n">checked</span> <span class="o">=</span> <span class="nn">u8</span><span class="p">::</span><span class="nf">try_from</span><span class="p">(</span><span class="mi">300</span><span class="p">);</span>   <span class="c1">// Result, detects overflow</span>
+<span class="k">let</span> <span class="n">truncated</span> <span class="o">=</span> <span class="mi">300_u16</span> <span class="k">as</span> <span class="nb">u8</span><span class="p">;</span>     <span class="c1">// explicit, but truncates</span>
+
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">wide</span><span class="p">,</span> <span class="mi">42</span><span class="p">);</span>
+<span class="nd">assert!</span><span class="p">(</span><span class="n">checked</span><span class="nf">.is_err</span><span class="p">());</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">truncated</span><span class="p">,</span> <span class="mi">44</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Prefer <code class="language-plaintext highlighter-rouge">From</code>/<code class="language-plaintext highlighter-rouge">Into</code> for infallible conversions and <code class="language-plaintext highlighter-rouge">TryFrom</code>/<code class="language-plaintext highlighter-rouge">TryInto</code> for fallible ones. Treat <code class="language-plaintext highlighter-rouge">as</code> as a deliberate low-level conversion, not a generic validation tool.</p>
+
+<h1 id="part-8-control-flow">Part 8. Control Flow</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mi">21</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">label</span> <span class="o">=</span> <span class="k">if</span> <span class="n">temperature</span> <span class="o">&gt;=</span> <span class="mi">20</span> <span class="p">{</span> <span class="s">"warm"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s">"cool"</span> <span class="p">};</span>
+
+<span class="k">let</span> <span class="k">mut</span> <span class="n">n</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">doubled</span> <span class="o">=</span> <span class="k">loop</span> <span class="p">{</span>
+    <span class="n">n</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">5</span> <span class="p">{</span> <span class="k">break</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">for</span> <span class="n">value</span> <span class="k">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span> <span class="p">{</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{value}"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">doubled</span><span class="p">,</span> <span class="mi">10</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">if</code> branches must return compatible types. Use loop labels such as <code class="language-plaintext highlighter-rouge">'outer: loop</code> to target <code class="language-plaintext highlighter-rouge">break 'outer</code> or <code class="language-plaintext highlighter-rouge">continue 'outer</code> in nested loops.</p>
+
+<h1 id="part-9-pattern-matching">Part 9. Pattern Matching</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="o">&amp;</span><span class="k">'static</span> <span class="nb">str</span> <span class="p">{</span>
+    <span class="k">match</span> <span class="n">value</span> <span class="p">{</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">=&gt;</span> <span class="s">"negative"</span><span class="p">,</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="s">"zero"</span><span class="p">,</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="mi">1</span><span class="o">..=</span><span class="mi">9</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="s">"one digit"</span><span class="p">,</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="s">"other number"</span><span class="p">,</span>
+        <span class="nb">None</span> <span class="k">=&gt;</span> <span class="s">"missing"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="nf">Some</span><span class="p">(</span><span class="n">port</span><span class="p">)</span> <span class="o">=</span> <span class="s">"8080"</span><span class="py">.parse</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">u16</span><span class="o">&gt;</span><span class="p">()</span><span class="nf">.ok</span><span class="p">()</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="k">return</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"port={port}"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">match</code> is exhaustive. <code class="language-plaintext highlighter-rouge">if let</code> is convenient for one interesting pattern; <code class="language-plaintext highlighter-rouge">let else</code> handles a failing pattern early; <code class="language-plaintext highlighter-rouge">while let</code> repeats while a pattern continues matching.</p>
+
+<h1 id="part-10-functions-and-closures">Part 10. Functions and Closures</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">apply_twice</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="k">impl</span> <span class="nf">Fn</span><span class="p">(</span><span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span>
+    <span class="nf">operation</span><span class="p">(</span><span class="nf">operation</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="n">offset</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">add_offset</span> <span class="o">=</span> <span class="p">|</span><span class="n">value</span><span class="p">|</span> <span class="n">value</span> <span class="o">+</span> <span class="n">offset</span><span class="p">;</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="nf">apply_twice</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">add_offset</span><span class="p">),</span> <span class="mi">10</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Closures capture their environment. <code class="language-plaintext highlighter-rouge">Fn</code> borrows captures immutably, <code class="language-plaintext highlighter-rouge">FnMut</code> may mutate them, and <code class="language-plaintext highlighter-rouge">FnOnce</code> may consume them. These traits form a capability hierarchy; the compiler infers the least restrictive behavior possible.</p>
+
+<h1 id="part-11-ownership">Part 11. Ownership</h1>
+
+<p>Each value has one owner; a value is dropped when its owner leaves scope; ownership can move.</p>
+
+<p>Ownership exists because heap data must be freed exactly once and never used after it is freed. Java searches for unreachable objects at runtime with a garbage collector. Rust checks owners during compilation and inserts cleanup when an owner leaves scope. A <code class="language-plaintext highlighter-rouge">String</code> stores small pointer/length/capacity metadata while its UTF-8 bytes normally live on the heap.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"rust"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">second</span> <span class="o">=</span> <span class="n">first</span><span class="p">;</span>          <span class="c1">// move: first is no longer usable</span>
+<span class="k">let</span> <span class="n">third</span> <span class="o">=</span> <span class="n">second</span><span class="nf">.clone</span><span class="p">();</span>  <span class="c1">// explicit deep clone</span>
+
+<span class="k">let</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">;</span>                   <span class="c1">// i32 is Copy; both remain usable</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"{second} {third} {x} {y}"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["first: String"] --&gt;|move| B["second owns buffer"]
+    B --&gt;|clone| C["third owns copied buffer"]
+    B --&gt;|scope ends| D["Drop original buffer"]
+    C --&gt;|scope ends| E["Drop copied buffer"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">Copy</code> is for inexpensive bitwise-copy types and cannot coexist with <code class="language-plaintext highlighter-rouge">Drop</code>. <code class="language-plaintext highlighter-rouge">clone()</code> is explicit because it may allocate or perform substantial work.</p>
+
+<h1 id="part-12-references-and-borrowing">Part 12. References and Borrowing</h1>
+
+<p>A reference temporarily accesses a value without taking ownership. <code class="language-plaintext highlighter-rouge">&amp;T</code> is a shared read-only reference; <code class="language-plaintext highlighter-rouge">&amp;mut T</code> is an exclusive mutable reference. Rust permits either multiple readers or one writer at a use point, preventing a value from changing while another path assumes it is stable.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">length</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">usize</span> <span class="p">{</span> <span class="n">text</span><span class="nf">.len</span><span class="p">()</span> <span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">append_bang</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="nb">String</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">text</span><span class="nf">.push</span><span class="p">(</span><span class="sc">'!'</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="k">mut</span> <span class="n">message</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">before</span> <span class="o">=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">message</span><span class="p">);</span>
+<span class="nf">append_bang</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span> <span class="n">message</span><span class="p">);</span>
+<span class="nd">assert_eq!</span><span class="p">((</span><span class="n">before</span><span class="p">,</span> <span class="n">message</span><span class="nf">.as_str</span><span class="p">()),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s">"hello!"</span><span class="p">));</span>
+</code></pre></div></div>
+
+<p>At a given use point, Rust permits either any number of shared references or one exclusive mutable reference. Non-Lexical Lifetimes end a borrow after its last use rather than necessarily at the end of the surrounding block. References cannot outlive their referents.</p>
+
+<h1 id="part-13-structs-and-methods">Part 13. Structs and Methods</h1>
+
+<p>A struct groups related values into a new type. <code class="language-plaintext highlighter-rouge">User { name, age }</code> expresses that the fields jointly describe one user. A struct resembles the data portion of a class, but Rust has no class inheritance; data is declared with <code class="language-plaintext highlighter-rouge">struct</code> and behavior with <code class="language-plaintext highlighter-rouge">impl</code> blocks.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Receiver</th>
+      <th>Meaning</th>
+      <th>Original value afterward</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;self</code></td>
+      <td>Temporarily borrow for reading</td>
+      <td>Still usable</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;mut self</code></td>
+      <td>Borrow exclusively for mutation</td>
+      <td>Usable after the borrow ends</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">self</code></td>
+      <td>Take ownership</td>
+      <td>Usually moved and unavailable</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">#[derive(Debug,</span> <span class="nd">Clone)]</span>
+<span class="k">struct</span> <span class="n">Rectangle</span> <span class="p">{</span> <span class="n">width</span><span class="p">:</span> <span class="nb">u32</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">u32</span> <span class="p">}</span>
+
+<span class="k">impl</span> <span class="n">Rectangle</span> <span class="p">{</span>
+    <span class="k">fn</span> <span class="nf">square</span><span class="p">(</span><span class="n">size</span><span class="p">:</span> <span class="nb">u32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="k">Self</span> <span class="p">{</span> <span class="k">Self</span> <span class="p">{</span> <span class="n">width</span><span class="p">:</span> <span class="n">size</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n">size</span> <span class="p">}</span> <span class="p">}</span>
+    <span class="k">fn</span> <span class="nf">area</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">u32</span> <span class="p">{</span> <span class="k">self</span><span class="py">.width</span> <span class="o">*</span> <span class="k">self</span><span class="py">.height</span> <span class="p">}</span>
+    <span class="k">fn</span> <span class="nf">scale</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span> <span class="k">self</span><span class="p">,</span> <span class="n">factor</span><span class="p">:</span> <span class="nb">u32</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">self</span><span class="py">.width</span> <span class="o">*=</span> <span class="n">factor</span><span class="p">;</span>
+        <span class="k">self</span><span class="py">.height</span> <span class="o">*=</span> <span class="n">factor</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">&amp;self</code> borrows immutably, <code class="language-plaintext highlighter-rouge">&amp;mut self</code> borrows exclusively, and <code class="language-plaintext highlighter-rouge">self</code> consumes the value. A function in an <code class="language-plaintext highlighter-rouge">impl</code> block without a receiver is an associated function and is called with <code class="language-plaintext highlighter-rouge">Type::function()</code>.</p>
+
+<h1 id="part-14-enums-option-and-result">Part 14. Enums, Option, and Result</h1>
+
+<p>An enum models a value that is exactly one of a known set of states. A traffic light is red, yellow, or green; a request may be waiting, successful, or failed. Unlike a plain integer constant, each variant can store data of a different shape.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">Option&lt;T&gt;</code>, <code class="language-plaintext highlighter-rouge">T</code> is a type placeholder: <code class="language-plaintext highlighter-rouge">Option&lt;i32&gt;</code> means an integer may be present or absent. In <code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code>, <code class="language-plaintext highlighter-rouge">Ok(T)</code> stores success and <code class="language-plaintext highlighter-rouge">Err(E)</code> stores failure information. The type signature makes both possibilities visible to callers.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">enum</span> <span class="n">Command</span> <span class="p">{</span>
+    <span class="n">Quit</span><span class="p">,</span>
+    <span class="n">Move</span> <span class="p">{</span> <span class="n">x</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">i32</span> <span class="p">},</span>
+    <span class="nf">Write</span><span class="p">(</span><span class="nb">String</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">divide</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">f64</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">f64</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="nb">f64</span><span class="p">,</span> <span class="o">&amp;</span><span class="k">'static</span> <span class="nb">str</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">b</span> <span class="o">==</span> <span class="mf">0.0</span> <span class="p">{</span> <span class="nf">Err</span><span class="p">(</span><span class="s">"division by zero"</span><span class="p">)</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="nf">Ok</span><span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="n">maybe_name</span><span class="p">:</span> <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="nb">str</span><span class="o">&gt;</span> <span class="o">=</span> <span class="nf">Some</span><span class="p">(</span><span class="s">"Ferris"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">length</span> <span class="o">=</span> <span class="n">maybe_name</span><span class="nf">.map</span><span class="p">(</span><span class="nn">str</span><span class="p">::</span><span class="n">len</span><span class="p">)</span><span class="nf">.unwrap_or</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Unlike Java references, Rust references are non-null. Absence is represented by <code class="language-plaintext highlighter-rouge">Option&lt;T&gt;</code> and recoverable failure by <code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code>, forcing callers to acknowledge the case through types.</p>
+
+<h1 id="part-15-collections">Part 15. Collections</h1>
+
+<p>A collection stores multiple values. An array <code class="language-plaintext highlighter-rouge">[T; N]</code> has a compile-time length, while <code class="language-plaintext highlighter-rouge">Vec&lt;T&gt;</code> can grow and shrink at runtime. Choose a structure by its frequent operations—lookup, insertion, removal, ordering—not merely by how its data looks.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Collection</th>
+      <th>Strong operation</th>
+      <th>Caution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Vec&lt;T&gt;</code></td>
+      <td>Indexing and append</td>
+      <td>Middle insertion/removal shifts values</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VecDeque&lt;T&gt;</code></td>
+      <td>Push/pop at both ends</td>
+      <td>Storage may wrap rather than be one slice</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HashMap&lt;K,V&gt;</code></td>
+      <td>Lookup by key</td>
+      <td>Iteration order is not guaranteed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HashSet&lt;T&gt;</code></td>
+      <td>Membership and uniqueness</td>
+      <td>No indexed access</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">collections</span><span class="p">::{</span><span class="n">HashMap</span><span class="p">,</span> <span class="n">HashSet</span><span class="p">,</span> <span class="n">VecDeque</span><span class="p">};</span>
+
+<span class="k">let</span> <span class="k">mut</span> <span class="n">scores</span> <span class="o">=</span> <span class="nn">HashMap</span><span class="p">::</span><span class="nf">new</span><span class="p">();</span>
+<span class="o">*</span><span class="n">scores</span><span class="nf">.entry</span><span class="p">(</span><span class="s">"blue"</span><span class="p">)</span><span class="nf">.or_insert</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span>
+
+<span class="k">let</span> <span class="n">unique</span><span class="p">:</span> <span class="n">HashSet</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span><span class="nf">.into_iter</span><span class="p">()</span><span class="nf">.collect</span><span class="p">();</span>
+<span class="k">let</span> <span class="k">mut</span> <span class="n">queue</span> <span class="o">=</span> <span class="nn">VecDeque</span><span class="p">::</span><span class="nf">from</span><span class="p">([</span><span class="s">"first"</span><span class="p">,</span> <span class="s">"second"</span><span class="p">]);</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">queue</span><span class="nf">.pop_front</span><span class="p">(),</span> <span class="nf">Some</span><span class="p">(</span><span class="s">"first"</span><span class="p">));</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">unique</span><span class="nf">.len</span><span class="p">(),</span> <span class="mi">3</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">Vec&lt;T&gt;</code> for contiguous indexed values, <code class="language-plaintext highlighter-rouge">VecDeque&lt;T&gt;</code> for efficient operations at both ends, <code class="language-plaintext highlighter-rouge">HashMap&lt;K,V&gt;</code> for key lookup, and <code class="language-plaintext highlighter-rouge">HashSet&lt;T&gt;</code> for membership and uniqueness. Prefer <code class="language-plaintext highlighter-rouge">.get(index)</code> when an invalid index should return <code class="language-plaintext highlighter-rouge">None</code>; indexing panics on failure.</p>
+
+<h1 id="part-16-iterators">Part 16. Iterators</h1>
+
+<p>An iterator is a common interface for producing one next value at a time. A <code class="language-plaintext highlighter-rouge">for</code> loop uses iteration internally. Iterator chains can transform values without building an intermediate collection after every step.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">map</code> transforms each item.</li>
+  <li><code class="language-plaintext highlighter-rouge">filter</code> retains matching items.</li>
+  <li><code class="language-plaintext highlighter-rouge">fold</code> combines items into an accumulator.</li>
+  <li><code class="language-plaintext highlighter-rouge">collect</code> builds a collection from the stream.</li>
+  <li>Adapters are lazy; work begins only when a consumer requests results.</li>
+</ul>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">values</span> <span class="o">=</span> <span class="nd">vec!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">];</span>
+<span class="k">let</span> <span class="n">doubled_even</span><span class="p">:</span> <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span> <span class="o">=</span> <span class="n">values</span>
+    <span class="nf">.iter</span><span class="p">()</span>
+    <span class="nf">.filter</span><span class="p">(|</span><span class="n">value</span><span class="p">|</span> <span class="o">**</span><span class="n">value</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="nf">.map</span><span class="p">(|</span><span class="n">value</span><span class="p">|</span> <span class="n">value</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="nf">.collect</span><span class="p">();</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">doubled_even</span><span class="p">,</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">]);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">iter()</code> yields shared references, <code class="language-plaintext highlighter-rouge">iter_mut()</code> yields mutable references, and <code class="language-plaintext highlighter-rouge">into_iter()</code> consumes the collection and yields owned elements. Adapters such as <code class="language-plaintext highlighter-rouge">map</code> and <code class="language-plaintext highlighter-rouge">filter</code> are lazy; consumers such as <code class="language-plaintext highlighter-rouge">collect</code>, <code class="language-plaintext highlighter-rouge">sum</code>, and <code class="language-plaintext highlighter-rouge">fold</code> drive evaluation.</p>
+
+<h1 id="part-17-packages-crates-and-modules">Part 17. Packages, Crates, and Modules</h1>
+
+<p>These terms name different levels. A <strong>package</strong> is Cargo’s build and distribution unit, a <strong>crate</strong> is one module tree compiled as a unit, and a <strong>module</strong> is a namespace inside a crate. One package may contain at most one library crate and multiple binary crates.</p>
+
+<p><code class="language-plaintext highlighter-rouge">crate::</code> starts at the current crate root, <code class="language-plaintext highlighter-rouge">self::</code> at the current module, and <code class="language-plaintext highlighter-rouge">super::</code> at the parent module. <code class="language-plaintext highlighter-rouge">use</code> does not copy an item; it introduces a shorter name in the current scope. Making a module <code class="language-plaintext highlighter-rouge">pub</code> does not automatically expose its contents.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package/
+├── Cargo.toml
+├── src/lib.rs          # optional library crate root
+├── src/main.rs         # default binary crate root
+├── src/bin/admin.rs    # additional binary
+└── tests/api.rs        # integration test crate
+</code></pre></div></div>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">mod</span> <span class="n">geometry</span> <span class="p">{</span>
+    <span class="k">pub</span> <span class="k">struct</span> <span class="n">Point</span> <span class="p">{</span> <span class="k">pub</span> <span class="n">x</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="k">pub</span> <span class="n">y</span><span class="p">:</span> <span class="nb">i32</span> <span class="p">}</span>
+    <span class="k">pub</span> <span class="k">fn</span> <span class="nf">origin</span><span class="p">()</span> <span class="k">-&gt;</span> <span class="n">Point</span> <span class="p">{</span> <span class="n">Point</span> <span class="p">{</span> <span class="n">x</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="mi">0</span> <span class="p">}</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">use</span> <span class="k">crate</span><span class="p">::</span><span class="nn">geometry</span><span class="p">::</span><span class="n">Point</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>A package is described by <code class="language-plaintext highlighter-rouge">Cargo.toml</code>; every target is a crate; a crate is a module tree; modules control paths, scope, and privacy. Items are private by default.</p>
+
+<h1 id="part-18-generics-and-traits">Part 18. Generics and Traits</h1>
+
+<p>Generics avoid repeating an algorithm solely because the input type changes. <code class="language-plaintext highlighter-rouge">T</code> is a placeholder chosen at use time. A trait is a contract for behavior shared by types. It resembles a Java interface, but it also participates in Rust’s static dispatch, associated types, and generic constraints.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="n">largest</span><span class="o">&lt;</span><span class="n">T</span><span class="p">:</span> <span class="nb">Ord</span><span class="o">&gt;</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">T</span><span class="p">])</span> <span class="k">-&gt;</span> <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="n">T</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="n">values</span><span class="nf">.iter</span><span class="p">()</span><span class="nf">.max</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">T: Ord</code> is a trait bound: the function accepts only types with a total ordering. Without a bound, the compiler cannot assume which methods and operators are available on <code class="language-plaintext highlighter-rouge">T</code>.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">trait</span> <span class="n">Summary</span> <span class="p">{</span>
+    <span class="k">fn</span> <span class="nf">summary</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">String</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="n">print_summary</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="o">&amp;</span><span class="n">T</span><span class="p">)</span>
+<span class="k">where</span>
+    <span class="n">T</span><span class="p">:</span> <span class="n">Summary</span><span class="p">,</span>
+<span class="p">{</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">item</span><span class="nf">.summary</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Static dispatch with generics or <code class="language-plaintext highlighter-rouge">impl Trait</code> is usually monomorphized: the compiler emits specialized code for concrete types. <code class="language-plaintext highlighter-rouge">dyn Trait</code> uses a trait object and runtime dispatch behind a pointer such as <code class="language-plaintext highlighter-rouge">&amp;dyn Summary</code> or <code class="language-plaintext highlighter-rouge">Box&lt;dyn Summary&gt;</code>. Java generics usually use type erasure, so the runtime representation differs.</p>
+
+<h1 id="part-19-lifetimes">Part 19. Lifetimes</h1>
+
+<p>A lifetime does not specify seconds or keep a value alive. It describes relationships that let the compiler prove a reference is never used after its referent disappears. Most local lifetimes are inferred; explicit names are needed when relationships among multiple input and output references would otherwise be ambiguous.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">longest</code>, <code class="language-plaintext highlighter-rouge">'a</code> does not require both strings to live for identical durations. It constrains the returned reference to no longer than the shorter valid input borrow.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="n">longest</span><span class="o">&lt;</span><span class="nv">'a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">left</span><span class="nf">.len</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">right</span><span class="nf">.len</span><span class="p">()</span> <span class="p">{</span> <span class="n">left</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="n">right</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">struct</span> <span class="n">Excerpt</span><span class="o">&lt;</span><span class="nv">'a</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>A lifetime annotation describes relationships between references; it does not extend any value’s lifetime. Elision rules allow common signatures such as <code class="language-plaintext highlighter-rouge">fn first(text: &amp;str) -&gt; &amp;str</code> to omit explicit annotations. <code class="language-plaintext highlighter-rouge">'static</code> means a reference can live for the entire program, not that every value with a <code class="language-plaintext highlighter-rouge">'static</code> bound is stored forever.</p>
+
+<h1 id="part-20-error-handling">Part 20. Error Handling</h1>
+
+<p>Separate recoverable from unrecoverable conditions. A missing file or invalid user value may be handled by asking for another choice, so it belongs in <code class="language-plaintext highlighter-rouge">Result</code>. A broken internal invariant may make continued execution unsafe or meaningless, so panic may be appropriate.</p>
+
+<p><code class="language-plaintext highlighter-rouge">?</code> means: extract the success value and continue, or immediately return the failure from the current function. Therefore a function using <code class="language-plaintext highlighter-rouge">?</code> normally returns a compatible <code class="language-plaintext highlighter-rouge">Result</code> or <code class="language-plaintext highlighter-rouge">Option</code>.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::{</span><span class="n">fs</span><span class="p">,</span> <span class="n">io</span><span class="p">};</span>
+
+<span class="k">fn</span> <span class="nf">read_config</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span> <span class="nn">io</span><span class="p">::</span><span class="n">Error</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">content</span> <span class="o">=</span> <span class="nn">fs</span><span class="p">::</span><span class="nf">read_to_string</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="nf">Ok</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">Result</code> and <code class="language-plaintext highlighter-rouge">?</code> when a caller can react. Use <code class="language-plaintext highlighter-rouge">expect</code> only when an invariant makes failure truly exceptional and provide a useful message. <code class="language-plaintext highlighter-rouge">unwrap</code> is reasonable in small tests or proofs where the invariant is obvious. <code class="language-plaintext highlighter-rouge">panic!</code> aborts or unwinds according to the panic strategy and is not a substitute for ordinary validation.</p>
+
+<h1 id="part-21-cargo-commands">Part 21. Cargo Commands</h1>
+
+<p>Run Cargo commands in the directory containing <code class="language-plaintext highlighter-rouge">Cargo.toml</code> or one of its descendants; Cargo searches parent directories for the manifest. Use <code class="language-plaintext highlighter-rouge">cd</code> or <code class="language-plaintext highlighter-rouge">--manifest-path path/to/Cargo.toml</code> when targeting another package. <code class="language-plaintext highlighter-rouge">Cargo.toml</code> records allowed dependency ranges, while <code class="language-plaintext highlighter-rouge">Cargo.lock</code> records exact resolved versions.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Create package</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo new NAME</code> / <code class="language-plaintext highlighter-rouge">cargo init</code></td>
+    </tr>
+    <tr>
+      <td>Fast type check</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo check --all-targets --all-features</code></td>
+    </tr>
+    <tr>
+      <td>Build</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo build</code> / <code class="language-plaintext highlighter-rouge">cargo build --release</code></td>
+    </tr>
+    <tr>
+      <td>Run binary</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo run --bin NAME -- ARGS</code></td>
+    </tr>
+    <tr>
+      <td>Test</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo test --all-features</code></td>
+    </tr>
+    <tr>
+      <td>Documentation</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo doc --no-deps --open</code></td>
+    </tr>
+    <tr>
+      <td>Dependency graph</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo tree</code></td>
+    </tr>
+    <tr>
+      <td>Update compatible lock versions</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo update</code></td>
+    </tr>
+    <tr>
+      <td>Package verification</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo package</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[package]</span>
+<span class="py">name</span> <span class="p">=</span> <span class="s">"rust-cheatsheet-example"</span>
+<span class="py">version</span> <span class="p">=</span> <span class="s">"0.1.0"</span>
+<span class="py">edition</span> <span class="p">=</span> <span class="s">"2024"</span>
+<span class="py">rust-version</span> <span class="p">=</span> <span class="s">"1.85"</span>
+
+<span class="nn">[dependencies]</span>
+
+<span class="nn">[dev-dependencies]</span>
+</code></pre></div></div>
+
+<p>Commit <code class="language-plaintext highlighter-rouge">Cargo.lock</code> for binaries and applications. Libraries commonly commit it too for reproducible local checks, but Cargo ignores a library lock file when resolving that library as a dependency; published compatibility is governed by <code class="language-plaintext highlighter-rouge">Cargo.toml</code> constraints.</p>
+
+<h1 id="part-22-rustfmt-and-cargo-clippy">Part 22. rustfmt and Cargo Clippy</h1>
+
+<p>Successful compilation proves type and safety rules, not readability or idiomatic efficiency. rustfmt standardizes layout. Clippy examines broader patterns that are suspicious, unnecessarily complex, or inefficient.</p>
+
+<p><code class="language-plaintext highlighter-rouge">cargo fmt</code> changes files; <code class="language-plaintext highlighter-rouge">cargo fmt --check</code> only reports required changes. In <code class="language-plaintext highlighter-rouge">cargo clippy -- -D warnings</code>, arguments after <code class="language-plaintext highlighter-rouge">--</code> go to Clippy/rustc rather than Cargo. Denying warnings is useful for automated checks, but a toolchain update may introduce new lints that require review.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rustup component add rustfmt clippy
+cargo <span class="nb">fmt</span> <span class="nt">--check</span>
+cargo clippy <span class="nt">--all-targets</span> <span class="nt">--all-features</span> <span class="nt">--</span> <span class="nt">-D</span> warnings
+</code></pre></div></div>
+
+<p>rustfmt standardizes layout. Clippy adds lints for correctness, suspicious constructs, style, complexity, and performance. <code class="language-plaintext highlighter-rouge">-D warnings</code> turns both rustc and Clippy warnings into errors.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Group</th>
+      <th>Default</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::correctness</code></td>
+      <td>Deny</td>
+      <td>Very likely wrong or useless</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::suspicious</code></td>
+      <td>Warn</td>
+      <td>Probably unintended</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::style</code></td>
+      <td>Warn</td>
+      <td>Less idiomatic form</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::complexity</code></td>
+      <td>Warn</td>
+      <td>Needlessly complex form</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::perf</code></td>
+      <td>Warn</td>
+      <td>Likely slower form</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::pedantic</code></td>
+      <td>Allow</td>
+      <td>Stricter, may need exceptions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::nursery</code></td>
+      <td>Allow</td>
+      <td>Newer lints under development</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::cargo</code></td>
+      <td>Allow</td>
+      <td>Manifest-focused lints</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not enable <code class="language-plaintext highlighter-rouge">clippy::restriction</code> as a whole: its lints can conflict and intentionally prohibit otherwise reasonable language features. Select individual restrictions.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Explain narrow exceptions next to the exception.</span>
+<span class="nd">#[allow(clippy::too_many_arguments,</span> <span class="nd">reason</span> <span class="nd">=</span> <span class="s">"mirrors the wire protocol fields"</span><span class="nd">)]</span>
+<span class="k">fn</span> <span class="nf">decode_header</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">e</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">f</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">g</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">h</span><span class="p">:</span> <span class="nb">u8</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">h</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cargo clippy --fix</code> applies machine-applicable suggestions and implies all targets. Review the diff: automated fixes preserve intended semantics only as far as the lint can determine.</p>
+
+<h1 id="part-23-tests-and-documentation">Part 23. Tests and Documentation</h1>
+
+<p>A test supplies input and automatically compares actual behavior with an expectation. Functions marked <code class="language-plaintext highlighter-rouge">#[test]</code> are collected by <code class="language-plaintext highlighter-rouge">cargo test</code> rather than called by the normal program. A panic marks a test as failed.</p>
+
+<ul>
+  <li>Unit tests can inspect nearby private implementation.</li>
+  <li>Integration tests under <code class="language-plaintext highlighter-rouge">tests/</code> use the public API like an external caller.</li>
+  <li>Doctests ensure documentation examples still compile and run.</li>
+  <li><code class="language-plaintext highlighter-rouge">assert!</code> expects a Boolean; <code class="language-plaintext highlighter-rouge">assert_eq!</code> expects equality; <code class="language-plaintext highlighter-rouge">assert_ne!</code> expects inequality.</li>
+</ul>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cd">/// Adds two values.</span>
+<span class="cd">///</span>
+<span class="cd">/// ```</span>
+<span class="cd">/// assert_eq!(rust_cheatsheet_example::add(2, 3), 5);</span>
+<span class="cd">/// ```</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="nf">add</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span> <span class="n">left</span> <span class="o">+</span> <span class="n">right</span> <span class="p">}</span>
+
+<span class="nd">#[cfg(test)]</span>
+<span class="k">mod</span> <span class="n">tests</span> <span class="p">{</span>
+    <span class="k">use</span> <span class="k">super</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+
+    <span class="nd">#[test]</span>
+    <span class="k">fn</span> <span class="nf">adds_values</span><span class="p">()</span> <span class="p">{</span>
+        <span class="nd">assert_eq!</span><span class="p">(</span><span class="nf">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">5</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Unit tests live near implementation; integration tests under <code class="language-plaintext highlighter-rouge">tests/</code> use the public API. Documentation code blocks are doctests unless marked <code class="language-plaintext highlighter-rouge">text</code>, <code class="language-plaintext highlighter-rouge">ignore</code>, or <code class="language-plaintext highlighter-rouge">no_run</code>.</p>
+
+<h1 id="part-24-frequent-compiler-errors">Part 24. Frequent Compiler Errors</h1>
+
+<p>Compiler messages are learning material. Read the error identifier, primary line, labels showing where a move or borrow begins and ends, and the <code class="language-plaintext highlighter-rouge">help</code> suggestion. Fix the first error first because later diagnostics may be consequences.</p>
+
+<p>Adding <code class="language-plaintext highlighter-rouge">clone()</code> everywhere may silence ownership errors but can introduce allocations and hide an API problem. First ask whether a function needs ownership, only shared access through <code class="language-plaintext highlighter-rouge">&amp;T</code>, or mutation through <code class="language-plaintext highlighter-rouge">&amp;mut T</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Cause</th>
+      <th>Typical correction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>E0382 moved value</td>
+      <td>Ownership was transferred</td>
+      <td>Borrow, clone deliberately, or return ownership</td>
+    </tr>
+    <tr>
+      <td>E0499 multiple mutable borrows</td>
+      <td>Exclusive borrows overlap</td>
+      <td>Shorten scope or split disjoint fields/slices</td>
+    </tr>
+    <tr>
+      <td>E0502 mutable while shared borrowed</td>
+      <td>Read and write borrows overlap</td>
+      <td>Finish reads before mutation</td>
+    </tr>
+    <tr>
+      <td>E0597 value does not live long enough</td>
+      <td>Reference outlives referent</td>
+      <td>Return owned data or change ownership structure</td>
+    </tr>
+    <tr>
+      <td>E0308 mismatched types</td>
+      <td>Branch/signature types disagree</td>
+      <td>Convert explicitly or change the API</td>
+    </tr>
+    <tr>
+      <td>E0277 trait bound missing</td>
+      <td>Operation requires an unimplemented trait</td>
+      <td>Add a bound, derive, or implement the trait</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Read compiler messages from the first error, including the labels explaining where a move or borrow begins and ends. Later errors are often consequences.</p>
+
+<h1 id="part-25-code-checking-flow">Part 25. Code-Checking Flow</h1>
+
+<p>Each command answers a different question. Passing <code class="language-plaintext highlighter-rouge">check</code> does not guarantee formatting, freedom from Clippy warnings, or correct behavior. Tests check expectations, while a release build verifies optimized artifact creation.</p>
+
+<p>A beginner can start with frequent <code class="language-plaintext highlighter-rouge">cargo check</code> and <code class="language-plaintext highlighter-rouge">cargo run</code>. Add <code class="language-plaintext highlighter-rouge">fmt</code> before saving changes, then Clippy and tests after a change is complete, and finally verify the release build.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    W["Write"] --&gt; C["cargo check"]
+    C --&gt; F["cargo fmt --check"]
+    F --&gt; L["cargo clippy -D warnings"]
+    L --&gt; T["cargo test"]
+    T --&gt; D["cargo test --doc"]
+    D --&gt; B["cargo build --release"]
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cargo check <span class="nt">--all-targets</span> <span class="nt">--all-features</span>
+cargo <span class="nb">fmt</span> <span class="nt">--check</span>
+cargo clippy <span class="nt">--all-targets</span> <span class="nt">--all-features</span> <span class="nt">--</span> <span class="nt">-D</span> warnings
+cargo <span class="nb">test</span> <span class="nt">--all-features</span>
+cargo <span class="nb">test</span> <span class="nt">--doc</span>
+cargo build <span class="nt">--release</span>
+</code></pre></div></div>
+
+<h1 id="part-26-smart-pointers-and-interior-mutability">Part 26. Smart Pointers and Interior Mutability</h1>
+
+<p>A reference such as <code class="language-plaintext highlighter-rouge">&amp;T</code> borrows a value. A smart pointer owns data and adds pointer-like behavior. Choose one by asking who owns the value, whether ownership is shared, and when mutation rules are checked.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Ownership</th>
+      <th>Threads</th>
+      <th>Mutation rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Box&lt;T&gt;</code></td>
+      <td>One owner</td>
+      <td>Depends on <code class="language-plaintext highlighter-rouge">T</code></td>
+      <td>Normal borrowing</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Rc&lt;T&gt;</code></td>
+      <td>Shared</td>
+      <td>One thread</td>
+      <td>Usually immutable</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Arc&lt;T&gt;</code></td>
+      <td>Shared</td>
+      <td>Multiple threads</td>
+      <td>Usually paired with a lock</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RefCell&lt;T&gt;</code></td>
+      <td>One owner</td>
+      <td>One thread</td>
+      <td>Borrowing checked at runtime</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Mutex&lt;T&gt;</code></td>
+      <td>Shared through a lock</td>
+      <td>Multiple threads</td>
+      <td>One lock guard at a time</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// A recursive value cannot contain itself directly: its size would be infinite.</span>
+<span class="k">enum</span> <span class="n">List</span> <span class="p">{</span>
+    <span class="c1">// Box has a known pointer size, so it breaks the recursive size calculation.</span>
+    <span class="nf">Node</span><span class="p">(</span><span class="nb">i32</span><span class="p">,</span> <span class="nb">Box</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&gt;</span><span class="p">),</span>
+    <span class="n">Empty</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// Build the inner node first and place it on the heap.</span>
+    <span class="k">let</span> <span class="n">tail</span> <span class="o">=</span> <span class="nn">Box</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">List</span><span class="p">::</span><span class="nf">Node</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nn">Box</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">List</span><span class="p">::</span><span class="n">Empty</span><span class="p">)));</span>
+    <span class="c1">// Ownership of `tail` moves into the outer node; the list is not copied.</span>
+    <span class="k">let</span> <span class="n">list</span> <span class="o">=</span> <span class="nn">List</span><span class="p">::</span><span class="nf">Node</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">tail</span><span class="p">);</span>
+    <span class="c1">// Dropping the outer owner recursively cleans up every owned Box.</span>
+    <span class="nf">drop</span><span class="p">(</span><span class="n">list</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Rc::clone</code> increments a strong-owner count rather than deep-copying <code class="language-plaintext highlighter-rouge">T</code>. Strong <code class="language-plaintext highlighter-rouge">Rc</code> cycles leak because their count never reaches zero; use <code class="language-plaintext highlighter-rouge">Weak&lt;T&gt;</code> for non-owning back-links. <code class="language-plaintext highlighter-rouge">Arc&lt;T&gt;</code> makes counting atomic, but does not make mutation safe by itself.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">cell</span><span class="p">::</span><span class="n">RefCell</span><span class="p">;</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// The binding is immutable; RefCell permits controlled interior mutation.</span>
+    <span class="k">let</span> <span class="n">messages</span> <span class="o">=</span> <span class="nn">RefCell</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">Vec</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">::</span><span class="nf">new</span><span class="p">());</span>
+    <span class="p">{</span>
+        <span class="c1">// Runtime checks ensure that no other borrow is active.</span>
+        <span class="k">let</span> <span class="k">mut</span> <span class="n">writable</span> <span class="o">=</span> <span class="n">messages</span><span class="nf">.borrow_mut</span><span class="p">();</span>
+        <span class="n">writable</span><span class="nf">.push</span><span class="p">(</span><span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"compiled"</span><span class="p">));</span>
+    <span class="p">}</span> <span class="c1">// The guard is dropped, so the mutable borrow ends here.</span>
+    <span class="c1">// A shared runtime borrow is now valid.</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">messages</span><span class="nf">.borrow</span><span class="p">()[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="part-27-trait-dispatch">Part 27. Trait Dispatch</h1>
+
+<p>Generics normally use static dispatch: the compiler produces code for concrete types. <code class="language-plaintext highlighter-rouge">dyn Trait</code> uses dynamic dispatch through a data pointer and vtable. Static dispatch can inline; dynamic dispatch allows unlike concrete types behind one interface.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">trait</span> <span class="n">Summary</span> <span class="p">{</span>
+    <span class="c1">// &amp;self borrows the implementor instead of consuming it.</span>
+    <span class="k">fn</span> <span class="nf">summary</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">String</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">struct</span> <span class="n">Note</span> <span class="p">{</span> <span class="n">text</span><span class="p">:</span> <span class="nb">String</span> <span class="p">}</span>
+
+<span class="k">impl</span> <span class="n">Summary</span> <span class="k">for</span> <span class="n">Note</span> <span class="p">{</span>
+    <span class="k">fn</span> <span class="nf">summary</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">String</span> <span class="p">{</span>
+        <span class="c1">// Return an independently owned result; the Note keeps its text.</span>
+        <span class="k">self</span><span class="py">.text</span><span class="nf">.clone</span><span class="p">()</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Hidden generic type: static dispatch.</span>
+<span class="k">fn</span> <span class="nf">print_static</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="o">&amp;</span><span class="k">impl</span> <span class="n">Summary</span><span class="p">)</span> <span class="p">{</span> <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">item</span><span class="nf">.summary</span><span class="p">());</span> <span class="p">}</span>
+<span class="c1">// Trait-object reference: dynamic dispatch.</span>
+<span class="k">fn</span> <span class="nf">print_dynamic</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="o">&amp;</span><span class="k">dyn</span> <span class="n">Summary</span><span class="p">)</span> <span class="p">{</span> <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">item</span><span class="nf">.summary</span><span class="p">());</span> <span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">note</span> <span class="o">=</span> <span class="n">Note</span> <span class="p">{</span> <span class="n">text</span><span class="p">:</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"ownership first"</span><span class="p">)</span> <span class="p">};</span>
+    <span class="nf">print_static</span><span class="p">(</span><span class="o">&amp;</span><span class="n">note</span><span class="p">);</span>  <span class="c1">// Borrow Note; select its implementation at compile time.</span>
+    <span class="nf">print_dynamic</span><span class="p">(</span><span class="o">&amp;</span><span class="n">note</span><span class="p">);</span> <span class="c1">// Coerce &amp;Note into a trait-object reference.</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>An associated type is one type selected by each implementation. The orphan rule allows an implementation only when the trait or target type belongs to the current crate, preventing conflicting third-party implementations.</p>
+
+<h1 id="part-28-threads-send-and-sync">Part 28. Threads, <code class="language-plaintext highlighter-rouge">Send</code>, and <code class="language-plaintext highlighter-rouge">Sync</code></h1>
+
+<p><code class="language-plaintext highlighter-rouge">Send</code> means ownership may cross a thread boundary; <code class="language-plaintext highlighter-rouge">Sync</code> means <code class="language-plaintext highlighter-rouge">&amp;T</code> may be shared across threads. A <code class="language-plaintext highlighter-rouge">move</code> closure transfers captured ownership so a spawned thread cannot outlive borrowed local data.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">sync</span><span class="p">::{</span><span class="nb">Arc</span><span class="p">,</span> <span class="n">Mutex</span><span class="p">};</span>
+<span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// Arc shares ownership; Mutex permits one mutable accessor at a time.</span>
+    <span class="k">let</span> <span class="n">counter</span> <span class="o">=</span> <span class="nn">Arc</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">Mutex</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="mi">0_u32</span><span class="p">));</span>
+    <span class="k">let</span> <span class="k">mut</span> <span class="n">handles</span> <span class="o">=</span> <span class="nn">Vec</span><span class="p">::</span><span class="nf">new</span><span class="p">();</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="k">in</span> <span class="mi">0</span><span class="o">..</span><span class="mi">4</span> <span class="p">{</span>
+        <span class="c1">// Clone the Arc handle, not the protected integer.</span>
+        <span class="k">let</span> <span class="n">worker_counter</span> <span class="o">=</span> <span class="nn">Arc</span><span class="p">::</span><span class="nf">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counter</span><span class="p">);</span>
+        <span class="c1">// Move this handle into the new thread.</span>
+        <span class="n">handles</span><span class="nf">.push</span><span class="p">(</span><span class="nn">thread</span><span class="p">::</span><span class="nf">spawn</span><span class="p">(</span><span class="k">move</span> <span class="p">||</span> <span class="p">{</span>
+            <span class="c1">// Wait for the lock and obtain a mutable guard.</span>
+            <span class="k">let</span> <span class="k">mut</span> <span class="n">guard</span> <span class="o">=</span> <span class="n">worker_counter</span><span class="nf">.lock</span><span class="p">()</span><span class="nf">.unwrap</span><span class="p">();</span>
+            <span class="o">*</span><span class="n">guard</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="c1">// Dereference the guard to reach the u32.</span>
+        <span class="p">}));</span> <span class="c1">// Dropping the guard releases the lock.</span>
+    <span class="p">}</span>
+
+    <span class="k">for</span> <span class="n">handle</span> <span class="k">in</span> <span class="n">handles</span> <span class="p">{</span>
+        <span class="n">handle</span><span class="nf">.join</span><span class="p">()</span><span class="nf">.unwrap</span><span class="p">();</span> <span class="c1">// Wait for each thread and surface a panic.</span>
+    <span class="p">}</span>
+    <span class="k">let</span> <span class="n">final_count</span> <span class="o">=</span> <span class="o">*</span><span class="n">counter</span><span class="nf">.lock</span><span class="p">()</span><span class="nf">.unwrap</span><span class="p">();</span> <span class="c1">// Copy u32 through a final guard.</span>
+    <span class="nd">assert_eq!</span><span class="p">(</span><span class="n">final_count</span><span class="p">,</span> <span class="mi">4</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Rust prevents many data races, not deadlocks. Keep critical sections short and acquire multiple locks in a consistent order.</p>
+
+<h1 id="part-29-async-rust">Part 29. Async Rust</h1>
+
+<p>Calling an <code class="language-plaintext highlighter-rouge">async fn</code> creates a <code class="language-plaintext highlighter-rouge">Future</code>; an executor polls it. At <code class="language-plaintext highlighter-rouge">.await</code>, the task may yield and later resume. Async coordinates many waiting operations but does not make CPU work faster.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// A runtime must eventually execute this future.</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="nf">fetch_label</span><span class="p">(</span><span class="n">id</span><span class="p">:</span> <span class="nb">u32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span> <span class="nb">String</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">id</span> <span class="o">==</span> <span class="mi">0</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="nf">Err</span><span class="p">(</span><span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"id must not be zero"</span><span class="p">));</span> <span class="c1">// Recoverable failure.</span>
+    <span class="p">}</span>
+    <span class="nf">Ok</span><span class="p">(</span><span class="nd">format!</span><span class="p">(</span><span class="s">"item-{id}"</span><span class="p">))</span> <span class="c1">// Return an owned String inside Ok.</span>
+<span class="p">}</span>
+
+<span class="k">async</span> <span class="k">fn</span> <span class="nf">main_task</span><span class="p">()</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="p">(),</span> <span class="nb">String</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="c1">// await may yield; ? propagates Err from this function.</span>
+    <span class="k">let</span> <span class="n">label</span> <span class="o">=</span> <span class="nf">fetch_label</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="k">.await</span><span class="o">?</span><span class="p">;</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{label}"</span><span class="p">);</span>
+    <span class="nf">Ok</span><span class="p">(())</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Long blocking work can stall an executor thread. Use a runtime’s blocking-task facility for blocking I/O or heavy CPU work. Pinning supports futures whose state must not move after polling; beginners usually meet it through library APIs.</p>
+
+<h1 id="part-30-macros-and-conditional-compilation">Part 30. Macros and Conditional Compilation</h1>
+
+<p>Functions receive typed values. Macros receive Rust tokens and generate syntax before type checking.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">macro_rules!</span> <span class="n">repeat_twice</span> <span class="p">{</span>
+    <span class="c1">// Capture one caller expression.</span>
+    <span class="p">(</span><span class="nv">$expression:expr</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">pair</span> <span class="o">=</span> <span class="nd">repeat_twice!</span><span class="p">(</span><span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"Rust"</span><span class="p">));</span> <span class="c1">// Expansion precedes checking.</span>
+    <span class="nd">assert_eq!</span><span class="p">(</span><span class="n">pair</span><span class="na">.0</span><span class="p">,</span> <span class="s">"Rust"</span><span class="p">);</span> <span class="c1">// Both tuple fields own valid Strings.</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">#[cfg(...)]</code> removes an item when its configuration is false. <code class="language-plaintext highlighter-rouge">cfg!(...)</code> produces a Boolean, so both ordinary branches are still parsed and type-checked. Cargo features are additive and should continue to work when several are enabled together.</p>
+
+<h1 id="part-31-unsafe-rust">Part 31. Unsafe Rust</h1>
+
+<p><code class="language-plaintext highlighter-rouge">unsafe</code> does not turn off the borrow checker. It permits operations whose proof obligations the compiler cannot verify. Keep the boundary small and document its invariant.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cd">/// # Safety</span>
+<span class="cd">/// `slice` must contain at least one element.</span>
+<span class="k">unsafe</span> <span class="k">fn</span> <span class="nf">first_unchecked</span><span class="p">(</span><span class="n">slice</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="nb">i32</span><span class="p">])</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">pointer</span> <span class="o">=</span> <span class="n">slice</span><span class="nf">.as_ptr</span><span class="p">();</span> <span class="c1">// Raw pointer to the first storage location.</span>
+    <span class="k">unsafe</span> <span class="p">{</span> <span class="o">*</span><span class="n">pointer</span> <span class="p">}</span> <span class="c1">// Caller must guarantee that dereferencing is valid.</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">first</span><span class="p">(</span><span class="n">slice</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="nb">i32</span><span class="p">])</span> <span class="k">-&gt;</span> <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">slice</span><span class="nf">.is_empty</span><span class="p">()</span> <span class="p">{</span>
+        <span class="nb">None</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+        <span class="c1">// SAFETY: the branch above proves that element zero exists.</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="k">unsafe</span> <span class="p">{</span> <span class="nf">first_unchecked</span><span class="p">(</span><span class="n">slice</span><span class="p">)</span> <span class="p">})</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>At an FFI boundary verify pointer validity, lengths, alignment, initialization, ownership transfer, nullability, and panic behavior. Put raw handles behind a small safe wrapper.</p>
+
+<h1 id="part-32-cargo-workspaces-features-and-profiles">Part 32. Cargo Workspaces, Features, and Profiles</h1>
+
+<p>A workspace shares a lockfile and target directory across packages. Features enable conditional code and optional dependencies; build scripts run code before compilation and should write generated files only to <code class="language-plaintext highlighter-rouge">OUT_DIR</code>.</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[workspace]</span>
+<span class="py">members</span> <span class="p">=</span> <span class="p">[</span><span class="s">"crates/core"</span><span class="p">,</span> <span class="s">"crates/cli"</span><span class="p">]</span> <span class="c"># Each member has a Cargo.toml.</span>
+<span class="py">resolver</span> <span class="p">=</span> <span class="s">"3"</span>                           <span class="c"># Rust 2024 resolver behavior.</span>
+
+<span class="nn">[workspace.package]</span>
+<span class="py">edition</span> <span class="p">=</span> <span class="s">"2024"</span>     <span class="c"># Members may inherit with `edition.workspace = true`.</span>
+<span class="py">rust-version</span> <span class="p">=</span> <span class="s">"1.85"</span>
+
+<span class="nn">[profile.release]</span>
+<span class="py">opt-level</span> <span class="p">=</span> <span class="mi">3</span>         <span class="c"># More optimization usually costs compile time.</span>
+<span class="py">lto</span> <span class="p">=</span> <span class="s">"thin"</span>         <span class="c"># Optimize across crate boundaries.</span>
+</code></pre></div></div>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[features]</span>
+<span class="py">default</span> <span class="p">=</span> <span class="p">[]</span>          <span class="c"># Enabled unless a caller requests no default features.</span>
+<span class="py">json</span> <span class="p">=</span> <span class="nn">["dep:serde"]</span> <span class="c"># Enable the optional dependency with this feature.</span>
+
+<span class="nn">[dependencies]</span>
+<span class="nn">serde</span> <span class="o">=</span> <span class="p">{</span> <span class="py">version</span> <span class="p">=</span> <span class="s">"1"</span><span class="p">,</span> <span class="py">optional</span> <span class="p">=</span> <span class="kc">true</span><span class="p">,</span> <span class="py">features</span> <span class="p">=</span> <span class="nn">["derive"]</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="part-33-choosing-a-type-or-abstraction">Part 33. Choosing a Type or Abstraction</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Prefer</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Only read text?</td>
+      <td><code class="language-plaintext highlighter-rouge">&amp;str</code></td>
+      <td>Accept borrowed <code class="language-plaintext highlighter-rouge">String</code> and literals</td>
+    </tr>
+    <tr>
+      <td>Keep text?</td>
+      <td><code class="language-plaintext highlighter-rouge">String</code></td>
+      <td>The receiver needs ownership</td>
+    </tr>
+    <tr>
+      <td>One heap owner?</td>
+      <td><code class="language-plaintext highlighter-rouge">Box&lt;T&gt;</code></td>
+      <td>Simple deterministic ownership</td>
+    </tr>
+    <tr>
+      <td>Shared in one thread?</td>
+      <td><code class="language-plaintext highlighter-rouge">Rc&lt;T&gt;</code></td>
+      <td>Non-atomic reference counting</td>
+    </tr>
+    <tr>
+      <td>Shared across threads?</td>
+      <td><code class="language-plaintext highlighter-rouge">Arc&lt;T&gt;</code></td>
+      <td>Atomic ownership; add a lock for mutation</td>
+    </tr>
+    <tr>
+      <td>Closed set of states?</td>
+      <td><code class="language-plaintext highlighter-rouge">enum</code></td>
+      <td>Exhaustive matching</td>
+    </tr>
+    <tr>
+      <td>Caller can recover?</td>
+      <td><code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code></td>
+      <td>Failure belongs in the contract</td>
+    </tr>
+    <tr>
+      <td>One algorithm for many types?</td>
+      <td>Generic trait bound</td>
+      <td>Static checking and dispatch</td>
+    </tr>
+    <tr>
+      <td>Unlike types in one collection?</td>
+      <td><code class="language-plaintext highlighter-rouge">Box&lt;dyn Trait&gt;</code></td>
+      <td>One runtime interface</td>
+    </tr>
+    <tr>
+      <td>Many operations wait on I/O?</td>
+      <td>Async</td>
+      <td>Tasks yield while work is pending</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>When the compiler rejects a design, write down the intended owner, borrowers, mutation point, and lifetime. Change the data flow before adding <code class="language-plaintext highlighter-rouge">clone()</code>, reference counting, a lock, or <code class="language-plaintext highlighter-rouge">unsafe</code>.</p>
+
+<h1 id="closing">Closing</h1>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Rust compiles to target-specific native code; Java normally executes bytecode through a JVM.</li>
+  <li>Ownership, borrowing, and lifetimes move many memory errors to compilation without a tracing GC.</li>
+  <li><code class="language-plaintext highlighter-rouge">String</code> owns UTF-8 text; <code class="language-plaintext highlighter-rouge">&amp;str</code> borrows it; <code class="language-plaintext highlighter-rouge">Option</code> models absence; <code class="language-plaintext highlighter-rouge">Result</code> models recoverable failure.</li>
+  <li>Pattern matching, enums, traits, and iterators express behavior while preserving precise types.</li>
+  <li>Cargo standardizes dependency, build, test, documentation, and package workflows.</li>
+  <li>rustfmt handles layout; Clippy detects suspicious, non-idiomatic, complex, and inefficient code.</li>
+  <li>Treat <code class="language-plaintext highlighter-rouge">cargo check</code>, <code class="language-plaintext highlighter-rouge">fmt --check</code>, <code class="language-plaintext highlighter-rouge">clippy -D warnings</code>, tests, doctests, and release builds as complementary checks.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://doc.rust-lang.org/book/">The Rust Programming Language</a></li>
+  <li><a href="https://doc.rust-lang.org/cargo/">The Cargo Book</a></li>
+  <li><a href="https://doc.rust-lang.org/stable/clippy/">Clippy Documentation</a></li>
+  <li><a href="https://docs.oracle.com/en/java/javase/24/vm/java-virtual-machine-guide.pdf">Oracle Java Virtual Machine Guide</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cargo" class="page__taxonomy-item p-category" rel="tag">cargo</a><span class="sep">, </span>
+    
+      <a href="/tags/#clippy" class="page__taxonomy-item p-category" rel="tag">clippy</a><span class="sep">, </span>
+    
+      <a href="/tags/#ownership" class="page__taxonomy-item p-category" rel="tag">ownership</a><span class="sep">, </span>
+    
+      <a href="/tags/#rust" class="page__taxonomy-item p-category" rel="tag">rust</a><span class="sep">, </span>
+    
+      <a href="/tags/#systems-programming" class="page__taxonomy-item p-category" rel="tag">systems-programming</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#rust" class="page__taxonomy-item p-category" rel="tag">rust</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-20T21:00:00+09:00">August 20, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

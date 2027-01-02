@@ -1,0 +1,1937 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] Figma 가이드: 그림이 아닌 구조와 시스템으로 설계하기 - ChemDev.ai</title>
+<meta name="description" content="레이어와 Auto Layout부터 Component, Variable, 반응형 설계, Prototype, 개발자 인수인계까지 정리한 Figma 가이드입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figma-ui-ux-structured-design-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figma-ui-ux-structured-design-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figma-ui-ux-structured-design-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] Figma 가이드: 그림이 아닌 구조와 시스템으로 설계하기">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figma-ui-ux-structured-design-guide-ko/">
+<meta property="og:description" content="레이어와 Auto Layout부터 Component, Variable, 반응형 설계, Prototype, 개발자 인수인계까지 정리한 Figma 가이드입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[UI/UX] Figma 가이드: 그림이 아닌 구조와 시스템으로 설계하기">
+    <meta itemprop="description" content="레이어와 Auto Layout부터 Component, Variable, 반응형 설계, Prototype, 개발자 인수인계까지 정리한 Figma 가이드입니다.">
+    <meta itemprop="datePublished" content="2026-08-27T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figma-ui-ux-structured-design-guide-ko/" itemprop="url">[UI/UX] Figma 가이드: 그림이 아닌 구조와 시스템으로 설계하기
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figma-ui-ux-structured-design-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figma-ui-ux-structured-design-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-figma는-그림판이-아니다">Part 0. Figma는 그림판이 아니다</a></li><li><a href="#part-1-figma의-기본-구조와-계층">Part 1. Figma의 기본 구조와 계층</a><ul><li><a href="#11-workspace--team--project--file--page">1.1 Workspace · Team · Project · File · Page</a></li><li><a href="#12-page--section--frame--group--layer">1.2 Page · Section · Frame · Group · Layer</a></li><li><a href="#13-parent--child--sibling-관계">1.3 Parent · Child · Sibling 관계</a></li><li><a href="#14-shape--vector--mask--clip-content">1.4 Shape · Vector · Mask · Clip Content</a></li></ul></li><li><a href="#part-2-그림이-아니라-layer를-설계한다">Part 2. 그림이 아니라 Layer를 설계한다</a><ul><li><a href="#21-큰-영역에서-작은-책임으로-내려가기">2.1 큰 영역에서 작은 책임으로 내려가기</a></li><li><a href="#22-모양이-아니라-역할로-이름-짓기">2.2 모양이 아니라 역할로 이름 짓기</a></li><li><a href="#23-너무-평평한-구조와-너무-깊은-구조">2.3 너무 평평한 구조와 너무 깊은 구조</a></li><li><a href="#24-시각적-순서와-읽기-순서를-맞추기">2.4 시각적 순서와 읽기 순서를 맞추기</a></li></ul></li><li><a href="#part-3-협업하기-좋은-file과-page-구조">Part 3. 협업하기 좋은 File과 Page 구조</a><ul><li><a href="#31-page에는-오래-유지되는-책임-하나를-둔다">3.1 Page에는 오래 유지되는 책임 하나를 둔다</a></li><li><a href="#32-작업-상태를-원본-component와-분리한다">3.2 작업 상태를 원본 Component와 분리한다</a></li><li><a href="#33-route--purpose--state로-screen-이름-짓기">3.3 Route · Purpose · State로 Screen 이름 짓기</a></li></ul></li><li><a href="#part-4-정렬간격grid의-원칙">Part 4. 정렬·간격·Grid의 원칙</a><ul><li><a href="#41-정렬은-객체-사이의-관계다">4.1 정렬은 객체 사이의 관계다</a></li><li><a href="#42-padding--gap--margin">4.2 Padding · Gap · Margin</a></li><li><a href="#43-spacing-scale-사용하기">4.3 Spacing Scale 사용하기</a></li><li><a href="#44-layout-grid">4.4 Layout Grid</a></li></ul></li><li><a href="#part-5-auto-layout으로-관계를-표현한다">Part 5. Auto Layout으로 관계를 표현한다</a><ul><li><a href="#51-flow--padding--gap--alignment">5.1 Flow · Padding · Gap · Alignment</a></li><li><a href="#52-fixed--hug-contents--fill-container">5.2 Fixed · Hug Contents · Fill Container</a></li><li><a href="#53-두-방향의-관계는-layout을-중첩한다">5.3 두 방향의 관계는 Layout을 중첩한다</a></li></ul></li><li><a href="#part-6-constraints와-반응형-구조">Part 6. Constraints와 반응형 구조</a><ul><li><a href="#61-반응형은-desktop-축소판이-아니다">6.1 반응형은 Desktop 축소판이 아니다</a></li></ul></li><li><a href="#part-7-컬러를-감각이-아니라-시스템으로-선택한다">Part 7. 컬러를 감각이 아니라 시스템으로 선택한다</a><ul><li><a href="#71-palette를-계층으로-만든다">7.1 Palette를 계층으로 만든다</a></li><li><a href="#72-자주-사용하는-color-role">7.2 자주 사용하는 Color Role</a></li><li><a href="#73-contrast와-color-이외의-단서">7.3 Contrast와 Color 이외의 단서</a><ul><li><a href="#컬러-참고-사이트">컬러 참고 사이트</a></li></ul></li></ul></li><li><a href="#part-8-타이포그래피로-정보-계층을-만든다">Part 8. 타이포그래피로 정보 계층을 만든다</a><ul><li><a href="#81-text-style은-여러-속성의-묶음이다">8.1 Text Style은 여러 속성의 묶음이다</a><ul><li><a href="#타이포그래피-참고-사이트">타이포그래피 참고 사이트</a></li></ul></li></ul></li><li><a href="#part-9-component와-instance">Part 9. Component와 Instance</a><ul><li><a href="#91-component-내부-구조와-layout-책임">9.1 Component 내부 구조와 Layout 책임</a></li><li><a href="#92-property와-variant">9.2 Property와 Variant</a></li><li><a href="#93-거대한-component보다-composition">9.3 거대한 Component보다 Composition</a></li></ul></li><li><a href="#part-10-디자인-시스템의-구성-요소">Part 10. 디자인 시스템의 구성 요소</a></li><li><a href="#part-11-token과-variable">Part 11. Token과 Variable</a><ul><li><a href="#111-style--token--variable의-차이">11.1 Style · Token · Variable의 차이</a></li><li><a href="#112-세-단계-token-구조">11.2 세 단계 Token 구조</a></li><li><a href="#113-collection--alias--mode">11.3 Collection · Alias · Mode</a></li></ul></li><li><a href="#part-12-iconography--shape--divider--elevation">Part 12. Iconography · Shape · Divider · Elevation</a><ul><li><a href="#121-iconography">12.1 Iconography</a></li><li><a href="#122-radius와-shape">12.2 Radius와 Shape</a></li><li><a href="#123-divider--space--surface">12.3 Divider · Space · Surface</a></li><li><a href="#124-elevation">12.4 Elevation</a></li></ul></li><li><a href="#part-13-navigation과-화면-구조">Part 13. Navigation과 화면 구조</a><ul><li><a href="#131-global-navigation과-local-navigation">13.1 Global Navigation과 Local Navigation</a></li><li><a href="#132-navigation-drawer의-종류">13.2 Navigation Drawer의 종류</a></li><li><a href="#133-dialog--drawer--bottom-sheet">13.3 Dialog · Drawer · Bottom Sheet</a></li></ul></li><li><a href="#part-14-디자이너가-레퍼런스를-찾는-사이트">Part 14. 디자이너가 레퍼런스를 찾는 사이트</a><ul><li><a href="#141-레퍼런스를-제대로-분석하는-방법">14.1 레퍼런스를 제대로 분석하는 방법</a></li></ul></li><li><a href="#part-15-검증된-design-system-참고자료">Part 15. 검증된 Design System 참고자료</a></li><li><a href="#part-16-유용한-plugin과-보조-도구">Part 16. 유용한 Plugin과 보조 도구</a></li><li><a href="#part-17-디자이너의-레퍼런스-활용법과-꿀팁">Part 17. 디자이너의 레퍼런스 활용법과 꿀팁</a><ul><li><a href="#171-그리기-전에-조사한다">17.1 그리기 전에 조사한다</a></li><li><a href="#172-pixel이-아니라-system을-관찰한다">17.2 Pixel이 아니라 System을 관찰한다</a></li><li><a href="#173-실제-content를-일찍-넣는다">17.3 실제 Content를 일찍 넣는다</a></li><li><a href="#174-grayscale과-애매한-폭에서-검토한다">17.4 Grayscale과 애매한 폭에서 검토한다</a></li><li><a href="#175-layers-panel을-읽는다">17.5 Layers Panel을 읽는다</a></li></ul></li><li><a href="#part-18-prototype으로-화면-연결하기">Part 18. Prototype으로 화면 연결하기</a><ul><li><a href="#181-첫-화면-이동-연결하기">18.1 첫 화면 이동 연결하기</a></li><li><a href="#182-잠시-나타나는-overlay-만들기">18.2 잠시 나타나는 Overlay 만들기</a></li><li><a href="#183-캔버스가-아니라-흐름을-검토하기">18.3 캔버스가 아니라 흐름을 검토하기</a></li></ul></li><li><a href="#part-19-개발자에게-설계-전달하기">Part 19. 개발자에게 설계 전달하기</a><ul><li><a href="#191-dev-mode에서-확인하기">19.1 Dev Mode에서 확인하기</a></li><li><a href="#192-디자인-component와-코드-연결하기">19.2 디자인 Component와 코드 연결하기</a></li></ul></li><li><a href="#part-20-구현된-ui와-비교하기">Part 20. 구현된 UI와 비교하기</a></li><li><a href="#part-21-잘-정리된-figma-파일의-최종-점검">Part 21. 잘 정리된 Figma 파일의 최종 점검</a></li><li><a href="#closing">Closing</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#공식-문서와-추천-참고자료">공식 문서와 추천 참고자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“유지보수할 수 있는 인터페이스는 사각형의 집합이 아니라 관계·규칙·상태를 눈에 보이게 만든 모델이다.”</em></p>
+</blockquote>
+
+<p>Figma를 그림판처럼 사용할 수도 있습니다. 하지만 제품 UI를 설계할 때 중요한 것은 한 장의 예쁜 그림이 아닙니다. 무엇이 무엇을 포함하는지, 콘텐츠가 늘어나면 어디가 커지는지, 어떤 값을 함께 쓰는지, 어떤 부분을 재사용하는지, 화면 폭이 달라지면 정보가 어떻게 재배치되는지를 파일에 표현해야 합니다.</p>
+
+<p>이 글은 이러한 <strong>구조적 관점</strong>에서 Figma를 정리합니다. 대시보드를 따라 만드는 실습이나 특정 유행 스타일을 다루지 않습니다. 다른 디자이너가 이해할 수 있고 프론트엔드 개발자가 구현할 수 있는 파일을 만드는 개념, 정리 방법, 참고 사이트를 설명합니다.</p>
+
+<blockquote>
+  <p><strong>선행 글:</strong> Drawer, Breadcrumb, Toast, Divider 같은 명칭부터 낯설다면 <a href="/frontend/ui-ux-terminology-cheatsheet-ko/">UI/UX 용어 치트시트</a>를 먼저 읽어보세요.</p>
+</blockquote>
+
+<h1 id="part-0-figma는-그림판이-아니다">Part 0. Figma는 그림판이 아니다</h1>
+
+<p>Screenshot은 특정 크기에서 보이는 한 가지 결과만 기록합니다. 반면 제품 디자인은 변화까지 설명해야 합니다. 버튼 문구가 길어지거나, 오류 문구가 나타나거나, 메뉴가 접히거나, Viewport가 좁아졌을 때 무엇이 일어나는지가 설계에 포함됩니다.</p>
+
+<p>Figma 파일을 다음 다섯 층의 의미로 바라볼 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>의미의 층</th>
+      <th>확인할 질문</th>
+      <th>Figma의 대표 기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>구조</td>
+      <td>무엇이 무엇을 포함하는가?</td>
+      <td>Page, Section, Frame, Layer 계층</td>
+    </tr>
+    <tr>
+      <td>Layout</td>
+      <td>자식 요소를 어떻게 배치하는가?</td>
+      <td>Auto Layout, Grid, Constraints, Resizing</td>
+    </tr>
+    <tr>
+      <td>시각 언어</td>
+      <td>어떤 결정을 함께 사용하는가?</td>
+      <td>Color, Type, Spacing, Radius, Elevation</td>
+    </tr>
+    <tr>
+      <td>재사용</td>
+      <td>어떤 UI 단위를 반복하는가?</td>
+      <td>Component, Instance, Variant</td>
+    </tr>
+    <tr>
+      <td>적응</td>
+      <td>환경이 달라질 때 무엇이 변하는가?</td>
+      <td>Variables, Modes, 반응형 구성</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[정보 구조] --&gt; B[Frame과 Layer 계층]
+  B --&gt; C[Layout 규칙]
+  C --&gt; D[Token과 Variable]
+  D --&gt; E[Component와 Pattern]
+  E --&gt; F[반응형 Screen]
+  F --&gt; G[Design Review와 Handoff]
+</code></pre>
+
+<p>Canvas가 깔끔한 것도 좋지만 더 중요한 것은 <strong>모델이 깔끔한가</strong>입니다. 화면을 가리고 Layers Panel만 봐도 UI의 구조가 어느 정도 읽혀야 합니다.</p>
+
+<h1 id="part-1-figma의-기본-구조와-계층">Part 1. Figma의 기본 구조와 계층</h1>
+
+<h2 id="11-workspace--team--project--file--page">1.1 Workspace · Team · Project · File · Page</h2>
+
+<p>Canvas에 들어가기 전부터 구조가 시작됩니다. Workspace나 Team 아래에 Project가 있고, Project에는 File, File에는 Page가 있습니다. 이 단계를 개인 컴퓨터의 Folder처럼 무작정 세분하기보다 소유권과 수명 주기를 구분하는 데 사용합니다.</p>
+
+<p>File 안의 Page는 날짜가 아니라 오래 유지되는 작업 목적을 기준으로 나누는 편이 좋습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>00 Cover &amp; Guide
+01 Foundations
+02 Components
+03 Patterns
+04 Product Screens
+05 Flows &amp; Review
+90 Deprecated
+99 Archive
+</code></pre></div></div>
+
+<p>숫자는 순서를 고정하고 이름은 목적을 알려줍니다. <code class="language-plaintext highlighter-rouge">Archive</code>는 Version History를 대신하지 않습니다. 현재 협업자가 Canvas에서 확인할 필요가 있는 옛 자료만 보관합니다.</p>
+
+<h2 id="12-page--section--frame--group--layer">1.2 Page · Section · Frame · Group · Layer</h2>
+
+<p>겉보기에는 모두 무언가를 묶는 것 같지만 역할이 다릅니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>객체</th>
+      <th>주된 역할</th>
+      <th style="text-align: right">자식 Layout 제어</th>
+      <th>적합한 사용처</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Page</td>
+      <td>큰 작업 영역 분리</td>
+      <td style="text-align: right">아니요</td>
+      <td>Foundations와 Product Screens 분리</td>
+    </tr>
+    <tr>
+      <td>Section</td>
+      <td>관련 Canvas 영역에 이름과 경계 부여</td>
+      <td style="text-align: right">아니요</td>
+      <td>Checkout Flow, 검토 완료 영역</td>
+    </tr>
+    <tr>
+      <td>Frame</td>
+      <td>구조를 가진 Container</td>
+      <td style="text-align: right">예</td>
+      <td>Screen, Card, Header, Button</td>
+    </tr>
+    <tr>
+      <td>Group</td>
+      <td>여러 객체를 함께 선택·이동</td>
+      <td style="text-align: right">아니요</td>
+      <td>Vector 편집 중 임시 묶음</td>
+    </tr>
+    <tr>
+      <td>Layer</td>
+      <td>계층 안의 개별 객체</td>
+      <td style="text-align: right">종류에 따라 다름</td>
+      <td>Text, Vector, Image, Nested Frame</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Frame은 Layout Guide, Auto Layout, Constraints, Clip, Fill, Effect, Prototype 동작을 가질 수 있습니다. Group은 선택한 객체의 상대적 위치를 유지하며 함께 다루는 역할에 가깝습니다. 따라서 UI 구조는 보통 Frame으로 만듭니다. <a href="https://help.figma.com/hc/en-us/articles/360041539473-Frames-in-Figma-Design">Figma 공식 Frame 문서</a>도 Frame을 자식에게 영향을 줄 수 있는 Parent Object로 설명합니다.</p>
+
+<h2 id="13-parent--child--sibling-관계">1.3 Parent · Child · Sibling 관계</h2>
+
+<p>중첩된 UI에는 가족 관계가 있습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>App Shell                         Parent
+├─ Global Header                  Child / Main Area의 Sibling
+│  ├─ Brand                       Global Header의 Child
+│  └─ Account Actions             Global Header의 Child
+└─ Main Area
+   ├─ Navigation Drawer
+   └─ Content
+      ├─ Page Header
+      └─ Content Sections
+</code></pre></div></div>
+
+<p><img src="/assets/images/figma-ui-ux/figma-layer-hierarchy.png" alt="Figma Layer Tree와 Application 화면의 대응 영역" />
+<em>그림을 왼쪽에서 오른쪽으로 읽어보세요. Layer Tree의 각 Branch가 해당 Frame이 소유한 화면 영역으로 이어집니다. <code class="language-plaintext highlighter-rouge">Main</code>은 Header 근처에 놓인 도형이 아니라 Header의 Sibling이며, <code class="language-plaintext highlighter-rouge">Navigation Drawer</code>와 <code class="language-plaintext highlighter-rouge">Content</code>는 <code class="language-plaintext highlighter-rouge">Main</code>의 Child입니다.</em></p>
+
+<p>Parent는 문맥과 사용 가능한 공간을 정의합니다. Sibling은 같은 Layout 규칙에 참여합니다. Child는 Parent의 공간을 사용하며 Parent에 의해 정렬·크기 변경·Clipping될 수 있습니다. Layer가 잘못된 Parent 아래 들어가면 엉뚱한 Frame을 기준으로 크기가 계산되어 원인을 찾기 어려운 문제가 생깁니다.</p>
+
+<h2 id="14-shape--vector--mask--clip-content">1.4 Shape · Vector · Mask · Clip Content</h2>
+
+<p>Rectangle과 Ellipse는 유용한 기본 도형입니다. 그러나 UI의 Surface는 별도의 배경 Rectangle보다 Frame 자체의 Fill인 편이 구조적으로 자연스러운 경우가 많습니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">Frame + Fill + Stroke + Radius</code>로 만든 Card는 하나의 의미 있는 Container입니다. 이름 없는 Rectangle 위에 Text를 올려 만든 Card는 시각적으로만 붙어 있는 별개의 객체입니다.</p>
+
+<p>여러 Layer를 특정 Object의 Alpha나 윤곽으로 드러낼 때는 Mask를 사용합니다. 단순히 Frame 밖으로 나간 Child를 감출 때는 <strong>Clip Content</strong>를 사용합니다. 같은 결과라면 더 단순한 규칙을 선택합니다.</p>
+
+<h1 id="part-2-그림이-아니라-layer를-설계한다">Part 2. 그림이 아니라 Layer를 설계한다</h1>
+
+<h2 id="21-큰-영역에서-작은-책임으로-내려가기">2.1 큰 영역에서 작은 책임으로 내려가기</h2>
+
+<p>먼저 의미가 큰 영역을 나누고 내부로 내려갑니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Screen
+└─ App Shell
+   ├─ Global Navigation
+   └─ Main
+      ├─ Local Navigation
+      └─ Page
+         ├─ Page Header
+         ├─ Primary Content
+         └─ Supporting Content
+</code></pre></div></div>
+
+<p>이 구조는 접근성 있는 HTML Landmark나 Component Composition과 닮았습니다. 그러나 미래의 모든 DOM Element를 기계적으로 Frame으로 만들 필요는 없습니다. Layout이나 시각적 책임이 있을 때 Frame을 만듭니다.</p>
+
+<h2 id="22-모양이-아니라-역할로-이름-짓기">2.2 모양이 아니라 역할로 이름 짓기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">Blue Rectangle</code>, <code class="language-plaintext highlighter-rouge">Group 81</code>, <code class="language-plaintext highlighter-rouge">Copy 4</code>는 편집 이력만 보여줄 뿐 제품 안에서의 의미를 알려주지 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>좋지 않은 이름</th>
+      <th>더 나은 이름</th>
+      <th>개선되는 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Rectangle 42</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Card Surface</code></td>
+      <td>Layer의 역할을 표현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Group 18</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Account Actions</code></td>
+      <td>묶인 Content의 의미 표현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Text Copy 3</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Helper Text</code></td>
+      <td>실제 문구가 바뀌어도 유효</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Icon 12</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Dismiss Icon</code></td>
+      <td>동작을 전달</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Frame 294</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Billing / Empty State</code></td>
+      <td>위치와 상태를 함께 전달</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Navigation/Item/Active</code>처럼 Slash를 이용한 이름은 검색과 분류에 실질적으로 도움이 될 때 사용합니다. CSS Property 전체를 Layer 이름에 적지는 않습니다.</p>
+
+<h2 id="23-너무-평평한-구조와-너무-깊은-구조">2.3 너무 평평한 구조와 너무 깊은 구조</h2>
+
+<p>지나치게 평평한 File에는 Sibling Layer가 수백 개 쌓여 관계가 보이지 않습니다. 반대로 지나치게 깊은 File은 모든 Object를 한 개짜리 Frame으로 여러 번 감쌉니다. 둘 다 탐색하기 어렵습니다.</p>
+
+<p>다음 중 하나 이상의 책임이 있을 때 Wrapper Frame을 만듭니다.</p>
+
+<ul>
+  <li>Padding이나 Gap을 소유한다.</li>
+  <li>Horizontal, Vertical, Wrap Flow를 만든다.</li>
+  <li>Surface, Clip Boundary, 반응형 Constraint를 제공한다.</li>
+  <li>함께 이동·반복되거나 Component가 될 의미 있는 단위다.</li>
+</ul>
+
+<p>Semantic, Layout, Appearance, Reuse 중 아무 역할도 없다면 Wrapper를 제거할 후보입니다.</p>
+
+<h2 id="24-시각적-순서와-읽기-순서를-맞추기">2.4 시각적 순서와 읽기 순서를 맞추기</h2>
+
+<p>Layer 순서는 앞뒤 겹침에 영향을 주며 Prototype과 Handoff를 해석할 때도 단서가 됩니다. Tree 순서를 화면과 의도한 읽기 순서에 가깝게 유지합니다. Overlay가 Content 위에 있어야 한다면 우연한 z-order에 기대지 말고 이름과 위치로 의도를 드러냅니다.</p>
+
+<blockquote>
+  <p><strong>Layers Panel 검사법:</strong> Tree를 모두 접은 뒤 한 단계씩 펼쳐보세요. 이름만으로 화면을 설명할 수 없다면 시스템보다 그림에 가깝게 정리된 것입니다.</p>
+</blockquote>
+
+<h1 id="part-3-협업하기-좋은-file과-page-구조">Part 3. 협업하기 좋은 File과 Page 구조</h1>
+
+<h2 id="31-page에는-오래-유지되는-책임-하나를-둔다">3.1 Page에는 오래 유지되는 책임 하나를 둔다</h2>
+
+<p>Foundations, Components, Patterns, Screens, Review Flow는 변경 속도가 서로 다릅니다. 이를 분리하면 Library Publish와 Review의 경계도 명확해집니다.</p>
+
+<p>Page 안에서는 <code class="language-plaintext highlighter-rouge">Authentication</code>, <code class="language-plaintext highlighter-rouge">Search</code>, <code class="language-plaintext highlighter-rouge">Ready for Review</code>, <code class="language-plaintext highlighter-rouge">Ready for Dev</code> 같은 Section으로 기능군이나 상태 영역을 나눕니다. 제목처럼 보이는 거대한 색상 Rectangle보다 Figma의 Section 기능이 적합합니다.</p>
+
+<h2 id="32-작업-상태를-원본-component와-분리한다">3.2 작업 상태를 원본 Component와 분리한다</h2>
+
+<p>검토용 Label은 재사용 UI 안이 아니라 주변에 둡니다. Main Component 내부에 빨간색 <code class="language-plaintext highlighter-rouge">WIP</code> Badge를 넣으면 Instance에 노출될 수 있습니다. Section, Cover Frame, 전용 Annotation Layer를 사용합니다.</p>
+
+<p>사용할 수 있는 상태 예시는 다음과 같습니다.</p>
+
+<ul>
+  <li>Exploration</li>
+  <li>In Design</li>
+  <li>Ready for Review</li>
+  <li>Approved</li>
+  <li>Ready for Development</li>
+  <li>Deprecated</li>
+</ul>
+
+<p>상태마다 의미와 책임자가 정해져야 합니다. 팀의 합의가 없는 예쁜 Label은 장식일 뿐입니다.</p>
+
+<h2 id="33-route--purpose--state로-screen-이름-짓기">3.3 Route · Purpose · State로 Screen 이름 짓기</h2>
+
+<p>다음처럼 화면의 위치와 상태가 함께 드러나는 이름이 좋습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Checkout / Address / Default
+Checkout / Address / Validation Error
+Search / Results / Empty
+Account / Security / Loading
+</code></pre></div></div>
+
+<p>필요하면 Viewport 크기를 Metadata나 접미사로 표시할 수 있습니다. 그러나 <code class="language-plaintext highlighter-rouge">Desktop 1</code>, <code class="language-plaintext highlighter-rouge">Mobile 7</code>만으로는 부족합니다. 크기만큼 상태가 중요합니다.</p>
+
+<h1 id="part-4-정렬간격grid의-원칙">Part 4. 정렬·간격·Grid의 원칙</h1>
+
+<h2 id="41-정렬은-객체-사이의-관계다">4.1 정렬은 객체 사이의 관계다</h2>
+
+<p>Align은 공통 Edge나 Center를 맞춥니다. Distribute는 선택한 Item 사이의 공간을 같게 만듭니다. Tidy Up은 반복 가능한 간격을 적용합니다. 이러한 명령은 현재 Snapshot을 정리하고, Auto Layout은 Content가 바뀐 뒤에도 관계를 유지합니다.</p>
+
+<p>Optical Alignment는 수학적 중앙과 다를 수 있습니다. 원 안의 삼각형 Play Icon은 눈으로 중앙처럼 보이도록 약간 이동할 때가 있습니다. 이런 보정은 의도적으로 제한하여 사용하고, 모든 불균형을 임의 좌표로 고치지는 않습니다.</p>
+
+<h2 id="42-padding--gap--margin">4.2 Padding · Gap · Margin</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>개념</th>
+      <th>UI Layout에서의 의미</th>
+      <th>일반적인 소유자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Padding</td>
+      <td>Container 경계와 Child 사이 공간</td>
+      <td>Parent Frame</td>
+    </tr>
+    <tr>
+      <td>Gap</td>
+      <td>Sibling Item 사이 공간</td>
+      <td>Parent Auto Layout Frame</td>
+    </tr>
+    <tr>
+      <td>Margin</td>
+      <td>인접 Content와의 바깥쪽 분리</td>
+      <td>보통 바깥 Parent</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Figma가 CSS 용어를 완전히 똑같이 구현할 필요는 없습니다. 다만 누가 공간을 소유하는지는 명확해야 합니다. 모든 Child를 손으로 움직여 간격을 만들면 Single Source of Truth가 없습니다.</p>
+
+<h2 id="43-spacing-scale-사용하기">4.3 Spacing Scale 사용하기</h2>
+
+<p>4pt Base는 조밀한 제품과 여유 있는 제품을 모두 지원하면서 선택지를 지나치게 늘리지 않는 출발점입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th style="text-align: right">값</th>
+      <th>대표 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-0</code></td>
+      <td style="text-align: right">0</td>
+      <td>간격 없음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-1</code></td>
+      <td style="text-align: right">4</td>
+      <td>Icon과 Label 사이 Micro Gap</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-2</code></td>
+      <td style="text-align: right">8</td>
+      <td>조밀한 내부 간격</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-3</code></td>
+      <td style="text-align: right">12</td>
+      <td>Control Padding 또는 작은 Gap</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-4</code></td>
+      <td style="text-align: right">16</td>
+      <td>기본 Component 간격</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-6</code></td>
+      <td style="text-align: right">24</td>
+      <td>Group 사이 간격</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-8</code></td>
+      <td style="text-align: right">32</td>
+      <td>Section Rhythm</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-12</code></td>
+      <td style="text-align: right">48</td>
+      <td>큰 Section 간격</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">space-16</code></td>
+      <td style="text-align: right">64</td>
+      <td>Page 단위 Whitespace</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Scale은 판단 기준이지 절대 법칙은 아닙니다. Text Metric이나 Optical Correction 때문에 예외가 필요할 수 있습니다. 예외가 없는 척하기보다 이름을 붙이고 최소화합니다.</p>
+
+<h2 id="44-layout-grid">4.4 Layout Grid</h2>
+
+<p>Column은 큰 수평 정렬 기준을 만들고, Gutter는 Column을 분리하며, Outer Margin은 Page 가장자리를 보호합니다. Baseline Grid는 반복되는 Text나 조밀한 Data의 수직 Rhythm에 도움을 줍니다. Grid는 구성의 안내선이지 모든 Component가 반드시 정수 개 Column을 차지해야 한다는 규칙은 아닙니다.</p>
+
+<h1 id="part-5-auto-layout으로-관계를-표현한다">Part 5. Auto Layout으로 관계를 표현한다</h1>
+
+<h2 id="51-flow--padding--gap--alignment">5.1 Flow · Padding · Gap · Alignment</h2>
+
+<p>Auto Layout은 Child를 Horizontal, Vertical 또는 Wrapping/Grid Flow로 배치합니다. 내부 Padding, Sibling Gap, Alignment, Distribution과 Child Resizing을 관리할 수 있습니다. 기능의 정확한 기준은 <a href="https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout">Figma 공식 Auto Layout 안내</a>에서 확인할 수 있습니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  P[Parent Auto Layout Frame] --&gt; D[Direction]
+  P --&gt; I[Internal Padding]
+  P --&gt; G[Sibling Gap]
+  P --&gt; A[Alignment와 Distribution]
+  P --&gt; S[Size 규칙]
+  S --&gt; H[Hug Contents]
+  S --&gt; F[Fill Container]
+  S --&gt; X[Fixed 또는 Min/Max]
+</code></pre>
+
+<h2 id="52-fixed--hug-contents--fill-container">5.2 Fixed · Hug Contents · Fill Container</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>의미</th>
+      <th>대표 용도</th>
+      <th>흔한 실패</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed</td>
+      <td>지정된 Dimension 유지</td>
+      <td>Icon Box, 정해진 Control Height</td>
+      <td>예상보다 긴 Content를 자름</td>
+    </tr>
+    <tr>
+      <td>Hug Contents</td>
+      <td>Parent가 Child 크기를 따름</td>
+      <td>Button, Chip, Badge</td>
+      <td>Fill Child와 순환 관계 발생</td>
+    </tr>
+    <tr>
+      <td>Fill Container</td>
+      <td>Child가 Parent의 가용 공간을 채움</td>
+      <td>Search Field, Main Column</td>
+      <td>가용 공간이 없으면 효과 없음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/assets/images/figma-ui-ux/figma-auto-layout-sizing.png" alt="Button과 Card에서 Fixed, Hug Contents, Fill Container가 동작하는 방식 비교" />
+<em>Fixed는 지정된 Box를 유지하고, Hug는 Content와 Padding에 맞춰 Box가 커지며, Fill은 Parent가 제공한 공간을 Child가 사용합니다. Padding은 Parent 안쪽 공간이고 Gap은 Sibling 사이의 공간입니다.</em></p>
+
+<p>각 Axis에서 두 가지를 묻습니다. <strong>누가 가용 공간을 소유하는가? 누가 Content 변화에 반응하는가?</strong> 이 질문으로 Auto Layout 문제 대부분을 풀 수 있습니다.</p>
+
+<h2 id="53-두-방향의-관계는-layout을-중첩한다">5.3 두 방향의 관계는 Layout을 중첩한다</h2>
+
+<p>Card는 Vertical Frame 안에 Horizontal Header, Vertical Body, Horizontal Action Row를 포함할 수 있습니다. 각 Frame이 서로 다른 방향이나 간격을 소유한다면 Nesting은 불필요한 복잡성이 아니라 구조입니다.</p>
+
+<p>Absolute Position은 Badge, 장식 Overlay, Media 위에 고정된 Close Button처럼 Normal Flow를 의도적으로 벗어날 때 사용합니다. 모든 요소가 Absolute이면 Content 변화가 생길 때마다 손으로 고쳐야 합니다.</p>
+
+<h1 id="part-6-constraints와-반응형-구조">Part 6. Constraints와 반응형 구조</h1>
+
+<p>Constraints는 크기가 바뀌는 일반 Frame 안에서 Child가 어느 Edge 또는 Center에 붙을지 설명합니다. Auto Layout은 Sibling Flow와 Content 기반 Size를 설명합니다. 두 기능은 서로 다른 계층에서 함께 사용할 수 있습니다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-responsive-constraints.png" alt="Desktop, Tablet, Mobile에서 Navigation이 재구성되는 방식과 Horizontal Constraints 비교" />
+<em>위쪽은 화면을 비율로 줄인 결과가 아니라 Permanent Drawer → Navigation Rail → Temporary Drawer와 Bottom Navigation으로 재구성한 결과입니다. 아래쪽은 Parent 크기가 바뀔 때 Child가 Left, Center, Left &amp; Right 중 어디에 붙을지 보여줍니다.</em></p>
+
+<h2 id="61-반응형은-desktop-축소판이-아니다">6.1 반응형은 Desktop 축소판이 아니다</h2>
+
+<p>Responsive Design은 Geometry가 아니라 정보의 우선순위를 보존합니다. 화면이 좁아지면 다음과 같은 변화가 가능합니다.</p>
+
+<ul>
+  <li>Permanent Drawer가 Temporary Drawer로 바뀐다.</li>
+  <li>Multi-column 영역이 Vertical Stack으로 바뀐다.</li>
+  <li>Secondary Action이 Overflow Menu로 이동한다.</li>
+  <li>Table이 Scroll, Reformat 또는 Progressive Disclosure를 사용한다.</li>
+  <li>Type과 Spacing이 전체 비율이 아니라 Role별로 바뀐다.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>동작</th>
+      <th>적합한 경우</th>
+      <th>피할 경우</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed</td>
+      <td>고유 크기를 안정적으로 유지해야 함</td>
+      <td>Content 길이가 예측 불가능함</td>
+    </tr>
+    <tr>
+      <td>Fluid</td>
+      <td>가용 폭을 활용할 수 있음</td>
+      <td>폭이 무한히 넓어지면 가독성이 떨어짐</td>
+    </tr>
+    <tr>
+      <td>Wrap</td>
+      <td>다음 줄에서도 Item 의미가 유지됨</td>
+      <td>순서가 혼란스러워짐</td>
+    </tr>
+    <tr>
+      <td>Recompose</td>
+      <td>정보 우선순위가 달라짐</td>
+      <td>단순한 시각 이동만 필요함</td>
+    </tr>
+    <tr>
+      <td>Hide</td>
+      <td>정말 부차적이거나 중복된 정보</td>
+      <td>필요한 기능까지 사라짐</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Breakpoint는 익숙한 기기 숫자보다 Content가 깨지는 지점에서 정합니다.</p>
+
+<h1 id="part-7-컬러를-감각이-아니라-시스템으로-선택한다">Part 7. 컬러를 감각이 아니라 시스템으로 선택한다</h1>
+
+<h2 id="71-palette를-계층으로-만든다">7.1 Palette를 계층으로 만든다</h2>
+
+<p>안정적인 Color System은 원시 값과 UI의 의미를 분리합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[Foundation Palette&lt;br/&gt;blue-50 ... blue-950] --&gt; B[Semantic Role&lt;br/&gt;action / surface / text / border]
+  B --&gt; C[Component Role&lt;br/&gt;button background / input border]
+  C --&gt; D[State&lt;br/&gt;default / hover / pressed / disabled]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">blue-600</code>은 시각적 값을 설명합니다. <code class="language-plaintext highlighter-rouge">color-action-primary</code>는 목적을 설명합니다. Rebranding으로 Primary Action이 Blue에서 Violet으로 바뀌더라도 Semantic Consumer의 이름까지 바꿀 필요가 없어야 합니다.</p>
+
+<h2 id="72-자주-사용하는-color-role">7.2 자주 사용하는 Color Role</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>계열</th>
+      <th>Role 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Background</td>
+      <td>canvas, subtle background, inverse background</td>
+    </tr>
+    <tr>
+      <td>Surface</td>
+      <td>default, raised, sunken, overlay</td>
+    </tr>
+    <tr>
+      <td>Text</td>
+      <td>primary, secondary, muted, inverse, link</td>
+    </tr>
+    <tr>
+      <td>Border</td>
+      <td>subtle, default, strong, focus</td>
+    </tr>
+    <tr>
+      <td>Action</td>
+      <td>primary, secondary, destructive</td>
+    </tr>
+    <tr>
+      <td>Feedback</td>
+      <td>success, warning, danger, information</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>각 Role에는 필요한 State가 있어야 합니다. Disabled를 무조건 전체 Opacity 감소로 만들면 Contrast가 예측하기 어렵게 약해지고 Icon, Text, Surface가 한꺼번에 흐려질 수 있습니다.</p>
+
+<h2 id="73-contrast와-color-이외의-단서">7.3 Contrast와 Color 이외의 단서</h2>
+
+<p>Text, Icon, Focus Indicator, 의미 있는 Boundary를 실제 Background 조합에서 검사합니다. Contrast는 문맥에 따라 결정되므로 Swatch 하나만으로 통과 여부를 말할 수 없습니다. Status는 Color와 함께 Text Label, Icon, Shape, Position을 사용해야 색각 차이가 있어도 이해할 수 있습니다.</p>
+
+<h3 id="컬러-참고-사이트">컬러 참고 사이트</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>사이트</th>
+      <th>가장 유용한 용도</th>
+      <th>주의할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://color.adobe.com/">Adobe Color</a></td>
+      <td>Color Harmony, 이미지 추출, Contrast 분석</td>
+      <td>자동 생성된 조화가 Product Semantic을 만들지는 않음</td>
+    </tr>
+    <tr>
+      <td><a href="https://coolors.co/">Coolors</a></td>
+      <td>빠른 Palette 탐색</td>
+      <td>실제 Foreground/Background Pair를 다시 검증해야 함</td>
+    </tr>
+    <tr>
+      <td><a href="https://webaim.org/resources/contrastchecker/">WebAIM Contrast Checker</a></td>
+      <td>WCAG Contrast 집중 검사</td>
+      <td>Contrast만으로 전체 접근성이 완성되지는 않음</td>
+    </tr>
+    <tr>
+      <td><a href="https://colorhunt.co/">Color Hunt</a></td>
+      <td>분위기와 조합 Inspiration</td>
+      <td>제품에 필요한 Tonal Range가 부족할 수 있음</td>
+    </tr>
+    <tr>
+      <td><a href="https://m3.material.io/styles/color/overview">Material Design Color</a></td>
+      <td>Role 기반 Product Color와 Theme 구조</td>
+      <td>Brand Color를 그대로 복사하지 말고 모델을 학습</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>레퍼런스 꿀팁:</strong> Hex 값을 수집하지 말고 Palette가 잘 작동하는 이유, 즉 온도·명도 단계·위계·Contrast를 기록하세요.</p>
+</blockquote>
+
+<h1 id="part-8-타이포그래피로-정보-계층을-만든다">Part 8. 타이포그래피로 정보 계층을 만든다</h1>
+
+<p>Typography는 예쁜 Font Size 목록이 아니라 역할의 체계입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>목적</th>
+      <th>일반적인 강조 방식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Display</td>
+      <td>드물게 사용하는 강한 Message</td>
+      <td>가장 큰 Scale</td>
+    </tr>
+    <tr>
+      <td>Heading</td>
+      <td>Section 계층</td>
+      <td>강한 Weight와 명확한 위아래 간격</td>
+    </tr>
+    <tr>
+      <td>Body</td>
+      <td>지속적인 읽기</td>
+      <td>편안한 Line Height와 문장 폭</td>
+    </tr>
+    <tr>
+      <td>Label</td>
+      <td>Control 또는 Metadata 이름</td>
+      <td>작고 명료함</td>
+    </tr>
+    <tr>
+      <td>Caption</td>
+      <td>보조 설명</td>
+      <td>더 작지만 읽을 수 있어야 함</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="81-text-style은-여러-속성의-묶음이다">8.1 Text Style은 여러 속성의 묶음이다</h2>
+
+<p>하나의 Text Role은 Family, Weight, Size, Line Height, Letter Spacing, 경우에 따라 Paragraph Spacing을 포함합니다. Size 하나만으로는 Typography Token이 되지 않습니다.</p>
+
+<p>Type Scale을 작게 유지하세요. Hierarchy는 Space, Weight, Color, Grouping으로도 만들 수 있습니다. Font Size를 계속 추가하는 것만이 방법은 아닙니다.</p>
+
+<p>한글과 영문은 Glyph Density, 눈에 보이는 크기, 줄바꿈, 사용 가능한 Weight가 다르므로 각각 검사합니다. Body는 줄이 무한히 길어지지 않게 하고 UI Label에는 <code class="language-plaintext highlighter-rouge">Lorem ipsum</code>이 아니라 번역된 문장과 실제 Content를 넣습니다. Fixed-width Text Box는 Review 후반까지 Overflow를 숨기기 쉽습니다.</p>
+
+<h3 id="타이포그래피-참고-사이트">타이포그래피 참고 사이트</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>사이트</th>
+      <th>가장 유용한 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://fonts.google.com/">Google Fonts</a></td>
+      <td>Font 탐색, 언어 지원과 Variable Axis 확인</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.typewolf.com/">Typewolf</a></td>
+      <td>실제 Website의 Font 조합 연구</td>
+    </tr>
+    <tr>
+      <td><a href="https://typescale.com/">Typescale</a></td>
+      <td>Modular Scale 관계 탐색</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.fontpair.co/">Fontpair</a></td>
+      <td>Heading과 Body 조합의 초기 아이디어</td>
+    </tr>
+    <tr>
+      <td><a href="https://m3.material.io/styles/typography/overview">Material Design Typography</a></td>
+      <td>Product Typography Role 이해</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>새로움보다 License, Loading Performance, 언어 지원, 숫자 형태와 UI 가독성이 중요합니다.</p>
+
+<h1 id="part-9-component와-instance">Part 9. Component와 Instance</h1>
+
+<p>Main Component는 재사용하는 구조를 정의하고 Instance는 그 구조를 소비하면서 허용된 내용을 변경합니다. Detach Instance는 연결을 끊으므로 일반적인 편집 방법이 아니라 예외여야 합니다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-components-instances-variants.png" alt="Main Component에서 Instance, Override와 Variant 축이 파생되는 구조" />
+<em>Main Component는 공통 구조를 소유합니다. Instance는 이를 상속하면서 Text, Icon, State처럼 허용된 부분만 바꿉니다. Component Set은 Size, State, Hierarchy처럼 반복되는 선택 축을 정리합니다.</em></p>
+
+<h2 id="91-component-내부-구조와-layout-책임">9.1 Component 내부 구조와 Layout 책임</h2>
+
+<p>Component는 여러 Layer에 보라색 테두리를 씌운 것만을 의미하지 않습니다. 내부 Frame도 명확한 Layout 책임을 가져야 합니다. 대표적인 Button Component는 다음처럼 읽을 수 있습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Button [Component + Horizontal Auto Layout]
+├─ Leading Icon [Nested Instance, Optional]
+├─ Label [Text Property]
+└─ Trailing Icon [Nested Instance, Optional]
+
+Button이 소유: Height 또는 Vertical Padding, Horizontal Padding, Gap, Alignment
+Label이 소유: Content와 Text Style
+Icon Instance가 소유: Icon Geometry
+Parent Button이 소유: Icon의 배치
+</code></pre></div></div>
+
+<p>Label이 길어지면 Hug-width Button이 함께 커져야 합니다. Leading Icon을 숨기면 옆의 불필요한 Gap도 사라져야 합니다. Fill-width Button은 사용하는 Parent가 Width를 제공할 때만 확장되어야 합니다. 이는 손으로 따로 그린 Button 여러 개가 아니라 하나의 Component가 가져야 할 동작입니다.</p>
+
+<h2 id="92-property와-variant">9.2 Property와 Variant</h2>
+
+<p>Property는 의미 있는 선택만 노출합니다.</p>
+
+<ul>
+  <li>Text Property: Label 문구</li>
+  <li>Boolean Property: 선택적으로 보이는 보조 UI</li>
+  <li>Instance Swap: Icon이나 Nested Component 교체</li>
+  <li>Variant Property: Size, Hierarchy, State처럼 범위가 정해진 축</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">LargePrimaryHoverWithIcon</code>처럼 서로 독립적인 조건을 한 속성에 합치지 않습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hierarchy = Primary | Secondary | Tertiary
+Size      = Small | Medium | Large
+State     = Default | Hover | Pressed | Disabled
+Icon      = None | Leading | Trailing
+</code></pre></div></div>
+
+<p>가능한 모든 조합을 실제 Variant로 만들 필요는 없습니다. 제품 규칙에 맞지 않는 조합을 제거하지 않으면 팀이 검증할 수 있는 속도보다 Variant가 더 빠르게 늘어납니다.</p>
+
+<h2 id="93-거대한-component보다-composition">9.3 거대한 Component보다 Composition</h2>
+
+<p>Page Shell, Table, Form처럼 복잡한 구조는 수백 개의 Boolean Property 대신 Slot이나 Nested Component를 사용할 수 있습니다. Component는 하나의 일관된 Contract를 가져야 합니다. Property 하나를 바꿨는데 완전히 다른 Pattern이 된다면 추상화 범위가 너무 넓을 가능성이 큽니다.</p>
+
+<h1 id="part-10-디자인-시스템의-구성-요소">Part 10. 디자인 시스템의 구성 요소</h1>
+
+<p>UI Kit은 재사용할 수 있는 시각 Asset의 모음입니다. Design System은 Asset뿐 아니라 공동의 Decision, Usage Guideline, 접근성 규칙, Ownership과 Change Management까지 포함합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  F[Foundations] --&gt; T[Tokens]
+  T --&gt; C[Components]
+  C --&gt; P[Patterns]
+  P --&gt; M[Templates]
+  M --&gt; S[Product Screens]
+  G[Guidelines와 Governance] -. 관리 .-&gt; F
+  G -. 관리 .-&gt; C
+  G -. 관리 .-&gt; P
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>계층</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Foundations</td>
+      <td>Color, Typography, Spacing, Grid, Radius, Icon, Motion</td>
+    </tr>
+    <tr>
+      <td>Tokens</td>
+      <td>이름을 붙인 Platform-neutral Design Decision</td>
+    </tr>
+    <tr>
+      <td>Components</td>
+      <td>Button, Input, Checkbox, Dialog</td>
+    </tr>
+    <tr>
+      <td>Patterns</td>
+      <td>Search, Filtering, Form Validation, Navigation</td>
+    </tr>
+    <tr>
+      <td>Templates</td>
+      <td>반복되는 Page Structure</td>
+    </tr>
+    <tr>
+      <td>Governance</td>
+      <td>Contribution, Review, Release, Deprecation</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Atomic Design의 Atom, Molecule, Organism, Template, Page는 유용한 분류 관점 중 하나일 뿐 모든 팀의 Folder 구조는 아닙니다. 팀이 일관되게 이해할 수 있는 언어로 분류하는 것이 중요합니다.</p>
+
+<h1 id="part-11-token과-variable">Part 11. Token과 Variable</h1>
+
+<h2 id="111-style--token--variable의-차이">11.1 Style · Token · Variable의 차이</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>개념</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Style</td>
+      <td>Text, Color, Effect, Grid처럼 재사용하는 Figma Appearance</td>
+    </tr>
+    <tr>
+      <td>Design Token</td>
+      <td>Tool과 Platform을 넘어 전달하려고 이름 붙인 Design Decision</td>
+    </tr>
+    <tr>
+      <td>Variable</td>
+      <td>Binding, Alias, Scope, Mode 전환이 가능한 Figma 값</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Variable은 기능이고 Token은 Architecture 개념입니다. Variable Collection을 만들었다고 자동으로 좋은 Token System이 되는 것은 아닙니다.</p>
+
+<h2 id="112-세-단계-token-구조">11.2 세 단계 Token 구조</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Primitive:  color.blue.600 = #2563EB
+Semantic:   color.action.primary = {color.blue.600}
+Component:  button.primary.background.default = {color.action.primary}
+</code></pre></div></div>
+
+<p>Primitive Token은 원시 Scale을 보존합니다. Semantic Token은 목적을 표현합니다. Component Token은 특정 Component가 독립적으로 관리할 Decision이 있을 때 사용합니다. 모든 Property를 Component Token으로 만들면 오히려 UI보다 System이 이해하기 어려워질 수 있습니다.</p>
+
+<h2 id="113-collection--alias--mode">11.3 Collection · Alias · Mode</h2>
+
+<p>Collection은 관련 Variable을 묶습니다. Mode는 Light/Dark, Brand A/Brand B, Comfortable/Compact처럼 문맥별 값을 제공합니다. Alias는 계층을 연결하여 Theme이 바뀔 때 값을 하나씩 교체하지 않아도 전파되게 합니다.</p>
+
+<p>Mode를 임의 Mock Data나 서로 관련 없는 Product State를 담는 용도로 쓰지 않습니다. 하나의 Mode는 Collection 전체에서 일관된 문맥을 전환해야 합니다.</p>
+
+<h1 id="part-12-iconography--shape--divider--elevation">Part 12. Iconography · Shape · Divider · Elevation</h1>
+
+<h2 id="121-iconography">12.1 Iconography</h2>
+
+<p>하나의 Icon Family는 Grid, Stroke Width, Corner Treatment, Optical Size, Fill 방식을 공유합니다. 눈에 보이는 Icon이 20px이어도 Interactive Target은 40–48px일 수 있습니다. Hit Area는 Vector Path가 아니라 Component가 제공합니다.</p>
+
+<p>참고할 만한 Library로 <a href="https://fonts.google.com/icons">Material Symbols</a>, <a href="https://lucide.dev/icons/">Lucide</a>, <a href="https://heroicons.com/">Heroicons</a>, <a href="https://phosphoricons.com/">Phosphor</a>, 여러 Set을 탐색하는 <a href="https://icon-sets.iconify.design/">Iconify</a>가 있습니다. Primary Family 하나를 선택하는 편이 좋습니다. 여러 Library를 섞으면 Stroke, 비율, 시각적 무게가 흔들립니다.</p>
+
+<h2 id="122-radius와-shape">12.2 Radius와 Shape</h2>
+
+<p>Radius는 일관된 규칙이 있을 때 Hierarchy와 Brand Tone을 표현합니다. 작은 Scale을 정하고 어떤 Surface가 각 값을 사용하는지 정의합니다. Nested Surface에서는 바깥 Radius와 Padding을 고려해 안쪽 Radius를 결정해야 하며 같은 값을 기계적으로 반복하지 않습니다.</p>
+
+<h2 id="123-divider--space--surface">12.3 Divider · Space · Surface</h2>
+
+<p>Spacing과 Alignment만으로 영역 구분이 모호할 때 Divider를 사용합니다. 반복되는 선은 시각적 Noise가 되기 쉽습니다. Whitespace나 미묘한 Surface 변화가 Grouping을 더 명확하게 전달하기도 합니다.</p>
+
+<h2 id="124-elevation">12.4 Elevation</h2>
+
+<p>Elevation은 겹침과 Interaction 우선순위를 표현합니다. Shadow만이 아니라 Overlay Color, Border, Blur, Motion도 단서가 됩니다. Figma의 시각적 Elevation 값이 CSS의 <code class="language-plaintext highlighter-rouge">z-index</code>와 직접 대응한다고 생각하면 안 됩니다. 둘은 관련된 설계 개념이지만 서로 다른 Mechanism입니다.</p>
+
+<h1 id="part-13-navigation과-화면-구조">Part 13. Navigation과 화면 구조</h1>
+
+<h2 id="131-global-navigation과-local-navigation">13.1 Global Navigation과 Local Navigation</h2>
+
+<p>Global Navigation은 제품의 주요 목적지 사이를 이동합니다. Local Navigation은 한 영역 안에서 이동합니다. 두 계층을 구분하지 않으면 모든 Link가 똑같이 중요해 보입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>적합한 용도</th>
+      <th>반응형 고려사항</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Top Navigation</td>
+      <td>소수의 주요 목적지</td>
+      <td>좁은 화면에서는 축소보다 재우선화</td>
+    </tr>
+    <tr>
+      <td>Permanent Drawer</td>
+      <td>Navigation이 많은 Wide Application</td>
+      <td>좁은 화면에서는 Temporary로 전환 가능</td>
+    </tr>
+    <tr>
+      <td>Navigation Rail</td>
+      <td>중간 폭과 소수의 주요 목적지</td>
+      <td>Drawer로 확장하거나 Bottom Nav로 전환</td>
+    </tr>
+    <tr>
+      <td>Bottom Navigation</td>
+      <td>소수의 Mobile Top-level 목적지</td>
+      <td>Safe Area와 Label 명확성 확보</td>
+    </tr>
+    <tr>
+      <td>Tabs</td>
+      <td>하나의 Context 안에 있는 동급 View</td>
+      <td>Global Route처럼 사용하지 않기</td>
+    </tr>
+    <tr>
+      <td>Breadcrumb</td>
+      <td>계층적 현재 위치</td>
+      <td>축약해도 방향 감각은 유지</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="132-navigation-drawer의-종류">13.2 Navigation Drawer의 종류</h2>
+
+<ul>
+  <li><strong>Permanent:</strong> 항상 열려 있고 Layout 공간을 차지합니다.</li>
+  <li><strong>Persistent:</strong> 열고 닫을 수 있으며 인접 Content의 공간에도 영향을 줍니다.</li>
+  <li><strong>Temporary:</strong> Content 위에 Overlay되며 Dismiss와 Focus Management가 필요합니다.</li>
+</ul>
+
+<p>이는 같은 Rectangle의 Width Variant 세 개가 아니라 서로 다른 Interaction Contract입니다.</p>
+
+<h2 id="133-dialog--drawer--bottom-sheet">13.3 Dialog · Drawer · Bottom Sheet</h2>
+
+<p>Dialog는 집중된 판단을 위해 현재 작업을 중단시킵니다. Drawer는 화면 Edge에서 Navigation이나 Contextual Work를 드러냅니다. Bottom Sheet는 Mobile에서 간결한 Action이나 Content를 표시할 때 유용합니다. 유행하는 모양이 아니라 Task, Interruption Cost, 가용 공간, Focus, Dismiss 방식으로 선택합니다.</p>
+
+<h1 id="part-14-디자이너가-레퍼런스를-찾는-사이트">Part 14. 디자이너가 레퍼런스를 찾는 사이트</h1>
+
+<p>Reference 수집은 복사할 화면을 쇼핑하는 일이 아니라 조사입니다. <code class="language-plaintext highlighter-rouge">Onboarding</code>, <code class="language-plaintext highlighter-rouge">Filter</code>, <code class="language-plaintext highlighter-rouge">Empty State</code>, <code class="language-plaintext highlighter-rouge">Pricing Comparison</code>처럼 문제로 검색하고 여러 해결책을 비교합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>사이트</th>
+      <th>강점</th>
+      <th>주의할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://mobbin.com/">Mobbin</a></td>
+      <td>출시된 Mobile/Web Flow와 UI Pattern</td>
+      <td>일부 자료는 유료 Plan이 필요할 수 있음</td>
+    </tr>
+    <tr>
+      <td><a href="https://refero.design/">Refero</a></td>
+      <td>실제 Web Product Screen과 Pattern</td>
+      <td>Screenshot만으로 Product Constraint를 알 수 없음</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.awwwards.com/">Awwwards</a></td>
+      <td>표현력 높은 Website와 Interaction 방향</td>
+      <td>일상적 Usability보다 연출을 우선한 사례도 있음</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.siteinspire.com/">SiteInspire</a></td>
+      <td>Style과 주제별 Website 탐색</td>
+      <td>실제 Site의 반응형 동작도 확인해야 함</td>
+    </tr>
+    <tr>
+      <td><a href="https://land-book.com/">Land-book</a></td>
+      <td>Landing Page와 Marketing Site</td>
+      <td>Application UI와 Conversion 문맥이 다름</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.behance.net/">Behance</a></td>
+      <td>Case Study, Branding, Presentation</td>
+      <td>출시 결과와 Concept Presentation을 구분해야 함</td>
+    </tr>
+    <tr>
+      <td><a href="https://dribbble.com/">Dribbble</a></td>
+      <td>Visual Direction과 작은 UI 아이디어</td>
+      <td>예쁜 Shot에 Edge State와 Flow가 생략될 수 있음</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.figma.com/community">Figma Community</a></td>
+      <td>편집 가능한 System과 Template 구조 분석</td>
+      <td>품질과 유지보수 상태의 편차가 큼</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="141-레퍼런스를-제대로-분석하는-방법">14.1 레퍼런스를 제대로 분석하는 방법</h2>
+
+<p>각 Reference에서 다음 내용을 기록합니다.</p>
+
+<ol>
+  <li>어떤 User Problem을 해결하는가?</li>
+  <li>정보 Hierarchy와 Primary Action은 무엇인가?</li>
+  <li>Spacing, Type, Color가 어떤 원칙을 따르는가?</li>
+  <li>어떤 State와 Viewport가 생략되었는가?</li>
+  <li>우리 제품의 Constraint와 맞거나 충돌하는 부분은 무엇인가?</li>
+</ol>
+
+<p>막연한 <code class="language-plaintext highlighter-rouge">예쁜 것</code> Folder보다 <code class="language-plaintext highlighter-rouge">Navigation/Drawer</code>, <code class="language-plaintext highlighter-rouge">Forms/Validation</code>, <code class="language-plaintext highlighter-rouge">Commerce/Checkout</code>, <code class="language-plaintext highlighter-rouge">Visual/Editorial Type</code>처럼 주제별로 수집합니다. 관련 없는 Screenshot 50개보다 같은 문제를 해결한 Reference 3–5개가 Pattern을 찾는 데 효과적입니다.</p>
+
+<h1 id="part-15-검증된-design-system-참고자료">Part 15. 검증된 Design System 참고자료</h1>
+
+<p>Design System은 여러 곳에서 Component를 떼어오는 창고가 아닙니다. Decision과 Trade-off를 이해하는 학습 자료로 사용합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>시스템</th>
+      <th>특히 참고할 내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://m3.material.io/">Material Design 3</a></td>
+      <td>Color Role, 적응형 Component, Elevation, 대규모 Guideline</td>
+    </tr>
+    <tr>
+      <td><a href="https://developer.apple.com/design/human-interface-guidelines/">Apple Human Interface Guidelines</a></td>
+      <td>Apple Platform Convention, Input, Layout, 접근성</td>
+    </tr>
+    <tr>
+      <td><a href="https://fluent2.microsoft.design/">Microsoft Fluent 2</a></td>
+      <td>Cross-platform Enterprise Interface</td>
+    </tr>
+    <tr>
+      <td><a href="https://carbondesignsystem.com/">IBM Carbon</a></td>
+      <td>Data-dense Enterprise Component와 Contribution 규칙</td>
+    </tr>
+    <tr>
+      <td><a href="https://polaris.shopify.com/">Shopify Polaris</a></td>
+      <td>Commerce Task, Content Guideline, Admin Pattern</td>
+    </tr>
+    <tr>
+      <td><a href="https://atlassian.design/">Atlassian Design System</a></td>
+      <td>Collaboration Product Pattern과 Token</td>
+    </tr>
+    <tr>
+      <td><a href="https://design-system.service.gov.uk/">GOV.UK Design System</a></td>
+      <td>명확성, 접근성, Evidence-based 공공 서비스</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>같은 Component를 두세 개 System에서 비교해 보세요. Platform, Audience, Content Density, Governance의 어떤 차이가 서로 다른 Solution을 만들었는지 생각하는 것이 핵심입니다.</p>
+
+<h1 id="part-16-유용한-plugin과-보조-도구">Part 16. 유용한 Plugin과 보조 도구</h1>
+
+<p>Plugin은 반복 작업을 줄일 수 있지만 Design Judgment를 만들어주지는 않습니다. 유용한 범주는 다음과 같습니다.</p>
+
+<ul>
+  <li>Contrast와 Color Vision 검사</li>
+  <li>Layer Rename과 Cleanup</li>
+  <li>Icon 검색과 교체</li>
+  <li>실제와 비슷한 Text와 Image 채우기</li>
+  <li>Token Import, Export, Lint</li>
+  <li>Flow Arrow와 Review Annotation</li>
+</ul>
+
+<p>설치 전 Publisher, Permission, Update History, Privacy Policy, 최근 Review를 확인합니다. 기밀 Product Content를 처리하는 Plugin은 Data Handling이 승인되지 않았다면 사용하지 않습니다. 자동 Layer Rename, Palette Generation, 접근성 Scan은 불완전하거나 문맥을 이해하지 못할 수 있으므로 결과를 다시 검토합니다.</p>
+
+<p>Native Figma 기능으로 충분히 해결된다면 Native 기능을 우선합니다. Dependency가 적을수록 공동 File의 동작을 예측하기 쉽습니다.</p>
+
+<h1 id="part-17-디자이너의-레퍼런스-활용법과-꿀팁">Part 17. 디자이너의 레퍼런스 활용법과 꿀팁</h1>
+
+<h2 id="171-그리기-전에-조사한다">17.1 그리기 전에 조사한다</h2>
+
+<p>Style을 적용하기 전에 Content Hierarchy를 적고 유사한 Flow를 모읍니다. 장식부터 시작하면 정의되지 않은 문제에 아주 세련된 답을 만들기 쉽습니다.</p>
+
+<h2 id="172-pixel이-아니라-system을-관찰한다">17.2 Pixel이 아니라 System을 관찰한다</h2>
+
+<p>Reference가 좋아 보인다면 이유를 나누어 봅니다.</p>
+
+<ul>
+  <li>Primary Action이 분명한가?</li>
+  <li>Whitespace가 Group을 만드는가?</li>
+  <li>Typography가 Hierarchy의 중심 역할을 하는가?</li>
+  <li>Color에 Semantic이 있는가, 장식으로만 쓰였는가?</li>
+  <li>긴 Content, Error, Empty Data에서는 어떻게 되는가?</li>
+  <li>Mobile에서도 같은 우선순위를 보존하는가?</li>
+</ul>
+
+<h2 id="173-실제-content를-일찍-넣는다">17.3 실제 Content를 일찍 넣는다</h2>
+
+<p>실제 이름, 가격, 날짜, 번역된 Label, 긴 Error Message, Empty State는 약한 Layout을 빨리 드러냅니다. Placeholder Text는 디자이너가 원하는 만큼만 얌전하게 동작합니다.</p>
+
+<h2 id="174-grayscale과-애매한-폭에서-검토한다">17.4 Grayscale과 애매한 폭에서 검토한다</h2>
+
+<p>Grayscale은 Hierarchy가 Color에만 의존하는지 드러냅니다. 공식 Breakpoint 사이의 애매한 Width는 Showcase Size만 고려한 Layout을 드러냅니다. Zoom Out은 Page Rhythm을, 100% View는 Text와 Target Size 문제를 확인하는 데 좋습니다.</p>
+
+<h2 id="175-layers-panel을-읽는다">17.5 Layers Panel을 읽는다</h2>
+
+<p>Canvas를 가렸다고 생각하고 Tree만 살펴봅니다. 잘 설계된 File은 이름 없는 Rectangle을 수십 번 선택하지 않아도 Component, State, Region을 찾을 수 있습니다.</p>
+
+<h1 id="part-18-prototype으로-화면-연결하기">Part 18. Prototype으로 화면 연결하기</h1>
+
+<p>화면을 나열하면 상태가 보이고, Prototype으로 연결하면 사용자가 그 상태 사이를 이동할 수 있는지 확인할 수 있다. 전체 서비스를 한꺼번에 연결하기보다 <strong>목록 → 상세 → 완료</strong>, 그리고 메뉴 Overlay 하나로 시작하자. Figma는 상호작용을 트리거·동작·목적지로 설명한다. <a href="https://help.figma.com/hc/en-us/articles/360040315773-Connect-your-prototype">공식 Prototype 안내</a>를 참고했다.</p>
+
+<p>Interactive Component, 스크롤, 재생 점검까지 따라 하려면 <a href="/frontend/figma-prototyping-guide-ko/">Figma Prototype 실습 글</a>을 보자.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-prototype-connection.png" alt="Frame 1의 연결점을 Frame 2로 끌어가는 Figma Prototype 캔버스의 실제 화면" /></p>
+
+<p><em>실제 Figma 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/360040315773-Connect-your-prototype">Figma Learn — Connect your prototype</a>. 숫자는 연결의 시작점·연결선·목적지를 가리킨다.</em></p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[목록 Frame] --&gt;|항목: On click / Navigate to| B[상세 Frame]
+  B --&gt;|확인: On click / Navigate to| C[완료 Frame]
+  A --&gt;|메뉴: On click / Open overlay| D[메뉴 Frame]
+  D --&gt;|닫기: On click / Close overlay| A
+</code></pre>
+
+<h2 id="181-첫-화면-이동-연결하기">18.1 첫 화면 이동 연결하기</h2>
+
+<ol>
+  <li>목록, 상세, 완료 화면을 <strong>같은 Page의 서로 다른 최상위 Frame</strong>에 놓고 역할과 상태로 이름을 짓는다.</li>
+  <li>목록의 클릭할 항목을 선택하고 오른쪽 패널의 <strong>Prototype</strong> 탭을 연다.</li>
+  <li>선택한 항목의 Prototype 연결점을 상세 Frame으로 끌어간다. Interaction 설정에서 <strong>On click → Navigate to → 상세 화면</strong>을 지정하고 전환 효과를 고른다.</li>
+  <li>상세 화면의 확인 버튼을 완료 Frame에 연결한다. 목록에 시작점을 지정하고 <strong>Present</strong>로 직접 눌러 본다.</li>
+</ol>
+
+<p><img src="/assets/images/figma-ui-ux/figma-prototype-interaction-panel.png" alt="On click, Navigate to, 목적지 Frame과 전환 설정이 보이는 Figma Interaction 패널 실제 화면" /></p>
+
+<p><em>실제 Figma Interaction 설정 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/360040315773-Connect-your-prototype">Figma Learn — Connect your prototype</a>. A는 트리거, B는 동작, C는 목적지, D는 전환 설정이다.</em></p>
+
+<p>완료 화면에 도달한 뒤 나갈 방법이 없다면 흐름이 끝난 것이 아니다. 제품에서 제공할 다음 행동이나 돌아가기 버튼을 설계하자. Prototype 뷰어의 뒤로 가기를 제품 UI로 착각하지 않는다.</p>
+
+<h2 id="182-잠시-나타나는-overlay-만들기">18.2 잠시 나타나는 Overlay 만들기</h2>
+
+<p>메뉴 내용을 별도 Frame으로 만든다. 메뉴 버튼에서 그 Frame으로 연결선을 끌고 <strong>Open overlay</strong>를 선택한 뒤 위치와 배경 동작을 설정한다. Overlay 안의 닫기 버튼에는 <strong>Close overlay</strong>를 연결한다. 모달처럼 생긴 Frame을 <strong>Navigate to</strong>로 연결하면 화면 이동일 뿐 Overlay가 아니다. <a href="https://help.figma.com/hc/en-us/articles/360039818254-Create-overlays-in-your-prototypes">Figma Overlay 설명</a>에서 두 동작의 차이를 확인할 수 있다.</p>
+
+<p>반복되는 버튼은 Default, Hover, Pressed, Disabled 같은 Variant로 상태를 표현한다. 상태 변화가 실제 행동을 설명할 때만 Interaction을 붙인다. 비활성 버튼 위에 투명한 클릭 영역이 남아 화면이 이동하지 않는지도 확인한다.</p>
+
+<h2 id="183-캔버스가-아니라-흐름을-검토하기">18.3 캔버스가 아니라 흐름을 검토하기</h2>
+
+<p>의도한 기기 폭에서 Prototype을 실행한다. 보이는 컨트롤을 모두 눌러 보고, Overlay를 닫고, 긴 문구를 넣고, 앞뒤로 이동해 본다. 진행 중인 작업의 상태가 어느 이동에서 유지되고 어디서 초기화되는지도 적어 둔다. 도달할 수 없는 화면, 막힌 경로, 시작점 중복, 다음 행동을 가리는 Overlay를 찾는다. <a href="https://help.figma.com/hc/en-us/articles/360040318013-Play-your-prototypes">Prototype 실행 안내</a>도 참고할 수 있다.</p>
+
+<h1 id="part-19-개발자에게-설계-전달하기">Part 19. 개발자에게 설계 전달하기</h1>
+
+<p>설계 파일은 <strong>어떤 화면이 준비됐는지, 무엇을 재사용하는지, 어떤 값이 바뀌는지, 어떤 에셋이 필요한지</strong> 답할 수 있어야 한다. 전달할 Frame에는 경로·화면 폭·상태를 표시하고 Empty/Loading/Error 상태를 함께 둔다. 정적 화면에서 보이지 않는 동작은 짧게 주석을 붙인다.</p>
+
+<p><a href="/frontend/figma-dev-mode-handoff-guide-ko/">Dev Mode 인수인계 실습 글</a>에서는 Component 하나를 준비 상태부터 Inspect·Token·Asset·브라우저 검증까지 이어서 살핀다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>전달 항목</th>
+      <th>명시할 정보</th>
+      <th>개발자가 확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>화면</td>
+      <td>경로, 상태, 기준 폭, 반응형 변화</td>
+      <td>중간 폭에서도 맞는 배치와 동작</td>
+    </tr>
+    <tr>
+      <td>Component</td>
+      <td>원본, Variant와 Property 의미</td>
+      <td>코드베이스의 기존 컴포넌트와 prop</td>
+    </tr>
+    <tr>
+      <td>Variable</td>
+      <td>의미 이름, Collection, Mode</td>
+      <td>라이트·다크 등 토큰 매핑</td>
+    </tr>
+    <tr>
+      <td>Asset</td>
+      <td>원본 이미지 또는 내보낼 Vector</td>
+      <td>파일, 크기, 사용 위치</td>
+    </tr>
+    <tr>
+      <td>Prototype</td>
+      <td>트리거, 동작, 목적지</td>
+      <td>실제 상호작용과 키보드 경로</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="191-dev-mode에서-확인하기">19.1 Dev Mode에서 확인하기</h2>
+
+<p>파일에서 <strong>Dev Mode</strong>로 전환하거나 <strong>Shift+D</strong>를 누르고 Frame 또는 Component를 선택한다. Inspect 패널에서 크기, 간격, 글자, Variable, Interaction, Asset을 확인한다. 전달 뒤 Frame이 바뀌었다면 이전 버전과 비교한다. Dev Mode의 이용 가능 범위는 플랜과 좌석에 따라 다르므로 <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma 공식 안내</a>를 기준으로 확인한다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-dev-mode-inspect-panel.png" alt="Component 속성, Layout 측정값, Interaction과 Asset이 보이는 Figma Dev Mode Inspect 패널 실제 화면" /></p>
+
+<p><em>실제 Figma Inspect 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma Learn — Guide to Dev Mode</a>. Component 정보, 간격, Interaction, 내보낼 Asset의 위치를 볼 수 있다.</em></p>
+
+<p>자동 생성된 CSS를 통째로 복사하기보다 코드베이스의 의미 토큰, 기존 컴포넌트, 레이아웃 규칙과 대조한다. Variable은 화면에 보이는 색 값뿐 아니라 <strong>Mode와 Alias 연결</strong>까지 확인한다. <a href="https://help.figma.com/hc/en-us/articles/27882809912471-Variables-in-Dev-Mode">Variable 검사 안내</a>에서 이 과정을 설명한다.</p>
+
+<h2 id="192-디자인-component와-코드-연결하기">19.2 디자인 Component와 코드 연결하기</h2>
+
+<p>팀에서 <strong>Code Connect</strong>를 사용한다면 배포된 Figma Component를 실제 코드 Component에 연결해 Inspect에서 유지보수 중인 구현을 찾을 수 있게 한다. 디자인 Property가 어떤 코드 prop에 대응하는지 기록한다. 기본적인 인수인계에 Code Connect가 필수인 것은 아니다. 연결이 없다면 Component 이름과 상태를 정리한 작은 표라도 제공하자.</p>
+
+<h1 id="part-20-구현된-ui와-비교하기">Part 20. 구현된 UI와 비교하기</h1>
+
+<p>Figma 화면을 시각적 기준으로 삼고 같은 화면 폭·같은 콘텐츠를 넣은 실제 UI와 비교한다. 전체 Frame을 먼저 보고 간격·글자·에셋·상태로 내려간다. 동작은 별도로 검증한다. 모양이 같은 버튼도 클릭해 아무 일도 없다면 완성되지 않았다. 좁은 폭과 중간 폭을 하나씩 확인하고 키보드 Focus와 읽을 수 있는 대비도 살핀다. 차이가 발견되면 스크린샷과 기대 동작을 구체적으로 기록한 뒤 구현을 고칠지, 모호했던 설계를 수정할지 결정한다.</p>
+
+<h1 id="part-21-잘-정리된-figma-파일의-최종-점검">Part 21. 잘 정리된 Figma 파일의 최종 점검</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>건강한 신호</th>
+      <th>위험 신호</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>처음 보는 사람이 File을 탐색할 수 있는가?</td>
+      <td>목적별 Page, Section, Cover Guide</td>
+      <td>끝없이 이어진 하나의 Canvas</td>
+    </tr>
+    <tr>
+      <td>Layer Tree가 UI를 설명하는가?</td>
+      <td>역할 중심 이름과 적절한 Nesting</td>
+      <td><code class="language-plaintext highlighter-rouge">Frame 301</code>, <code class="language-plaintext highlighter-rouge">Group 52</code></td>
+    </tr>
+    <tr>
+      <td>Content가 Size를 결정하는가?</td>
+      <td>Hug/Fill과 Min/Max Decision</td>
+      <td>손으로 크기를 바꾼 복사본</td>
+    </tr>
+    <tr>
+      <td>값에 System이 있는가?</td>
+      <td>작은 Scale과 Semantic Alias</td>
+      <td>거의 같은 값이 다수 존재</td>
+    </tr>
+    <tr>
+      <td>재사용이 통제되는가?</td>
+      <td>명확한 Property를 가진 Component</td>
+      <td>Detach된 복사본이 곳곳에 존재</td>
+    </tr>
+    <tr>
+      <td>State가 표현되었는가?</td>
+      <td>Loading, Empty, Error, Disabled, Focus</td>
+      <td>이상적인 Default만 존재</td>
+    </tr>
+    <tr>
+      <td>반응형 동작이 의도적인가?</td>
+      <td>Reflow, Priority, Recomposition</td>
+      <td>Desktop을 비율로 축소</td>
+    </tr>
+    <tr>
+      <td>Reference를 비판적으로 사용했는가?</td>
+      <td>Problem 중심 비교</td>
+      <td>예쁜 Shot 하나를 복사</td>
+    </tr>
+    <tr>
+      <td>Prototype 흐름을 끝낼 수 있는가?</td>
+      <td>도달 가능한 목적지와 닫을 수 있는 Overlay</td>
+      <td>막힌 경로와 숨은 컨트롤</td>
+    </tr>
+    <tr>
+      <td>개발자가 구현할 수 있는가?</td>
+      <td>상태·토큰·에셋·동작 설명</td>
+      <td>행동 정보가 빠진 화면 이미지</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>차이를 간단히 정리하면 다음과 같습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>그림판식 File</th>
+      <th>System 중심 File</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Object가 보기에는 관련되어 있음</td>
+      <td>Hierarchy가 관계를 명시함</td>
+    </tr>
+    <tr>
+      <td>눈대중으로 Spacing 결정</td>
+      <td>소유자가 있는 Rule과 Token 사용</td>
+    </tr>
+    <tr>
+      <td>Screen을 계속 복사</td>
+      <td>Instance가 Component Contract 재사용</td>
+    </tr>
+    <tr>
+      <td>Viewport마다 별개의 그림</td>
+      <td>반응형 동작이 정보 우선순위 보존</td>
+    </tr>
+    <tr>
+      <td>값이 각 Layer에 흩어짐</td>
+      <td>Variable과 Alias가 공동 Decision 표현</td>
+    </tr>
+    <tr>
+      <td>설명을 들어야 Handoff 가능</td>
+      <td>구조 자체가 상당 부분을 설명</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="closing">Closing</h1>
+
+<p>Figma는 외형보다 더 많은 것을 기록할 때 프론트엔드 작업에도 가치가 있습니다. Frame은 포함 관계, Auto Layout은 Flow, Constraints는 고정 관계, Token은 공동 Decision, Component는 재사용, 반응형 구성은 달라지는 정보 우선순위를 표현합니다.</p>
+
+<p>Reference Library는 보는 눈을 기르는 데 도움을 줍니다. 그러나 성숙한 Design은 화면을 그대로 복사하는 데서 나오지 않습니다. 여러 Solution이 작동하는 이유를 비교하고, 실제 Content·접근성·Product Context·Team Constraint에 맞는지 검증해야 합니다. 목표는 완벽한 Canvas가 아니라 변화가 생겨도 Logic이 유지되는 File입니다.</p>
+
+<p>일반적인 화면 배치를 넘어 깊이와 원근감을 직접 연습하려면 <a href="/frontend/figma-3d-transform-guide-ko/">Figma 3D Transform 입문 글</a>로 이어서 볼 수 있습니다.</p>
+
+<p>디자인 전후의 작업은 <a href="/frontend/figjam-workshop-guide-ko/">FigJam 워크숍 실습</a>에서 관찰을 결정으로 정리하고, <a href="/frontend/figma-motion-guide-ko/">Figma Motion 실습</a>에서 타임라인 애니메이션을 만들어 개발에 인계하는 방법으로 이어집니다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>떠 있는 Shape와 이름 없는 Group 대신 의미 있는 Frame의 Parent–Child Hierarchy를 만드세요.</li>
+  <li>Auto Layout, Hug, Fill, Constraints, Grid로 Content와 Viewport가 바뀌어도 유지되어야 할 관계를 표현하세요.</li>
+  <li>Foundation Value와 Semantic Role을 분리하고 Variable과 Alias로 Theme과 Component까지 Decision을 전달하세요.</li>
+  <li>Typography, Color, Iconography, Spacing, Radius, Elevation은 작고 명확하며 접근 가능하고 목적이 있는 체계로 유지하세요.</li>
+  <li>Component는 일관된 Contract와 통제된 Property를 가져야 합니다. 잦은 Detach와 Variant Explosion은 유지보수 경고입니다.</li>
+  <li>Mobbin, Refero, Awwwards, Behance, Dribbble과 Design System 문서는 서로 다른 조사 목적에 사용하고 복사할 화면으로 취급하지 마세요.</li>
+  <li>좋은 Figma File은 다른 사람이 구조를 탐색하고 이해하며 변화시키고 구현할 수 있는 File입니다.</li>
+</ul>
+
+<h2 id="공식-문서와-추천-참고자료">공식 문서와 추천 참고자료</h2>
+
+<ul>
+  <li><a href="https://help.figma.com/hc/en-us/categories/360002051613-Design-with-Figma">Figma Learn</a></li>
+  <li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">W3C Web Content Accessibility Guidelines</a></li>
+  <li><a href="https://m3.material.io/">Material Design 3</a></li>
+  <li><a href="https://developer.apple.com/design/human-interface-guidelines/">Apple Human Interface Guidelines</a></li>
+  <li><a href="https://fluent2.microsoft.design/">Microsoft Fluent 2</a></li>
+  <li><a href="https://carbondesignsystem.com/">IBM Carbon Design System</a></li>
+  <li><a href="https://design-system.service.gov.uk/">GOV.UK Design System</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#design-reference" class="page__taxonomy-item p-category" rel="tag">design-reference</a><span class="sep">, </span>
+    
+      <a href="/tags/#design-system" class="page__taxonomy-item p-category" rel="tag">design-system</a><span class="sep">, </span>
+    
+      <a href="/tags/#design-tokens" class="page__taxonomy-item p-category" rel="tag">design-tokens</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a><span class="sep">, </span>
+    
+      <a href="/tags/#responsive-design" class="page__taxonomy-item p-category" rel="tag">responsive-design</a><span class="sep">, </span>
+    
+      <a href="/tags/#ui" class="page__taxonomy-item p-category" rel="tag">ui</a><span class="sep">, </span>
+    
+      <a href="/tags/#ux" class="page__taxonomy-item p-category" rel="tag">ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-27T21:00:00+09:00">August 27, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

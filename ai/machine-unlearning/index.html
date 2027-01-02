@@ -1,0 +1,1217 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Machine Learning] Machine Unlearning: How Models Forget Personal Data - ChemDev.ai</title>
+<meta name="description" content="A rigorous guide to exact, certified, and approximate machine unlearning, with evaluation metrics, an executable experiment, LLM benchmarks, system design, a...">
+<link rel="canonical" href="https://dukduk12.github.io/ai/machine-unlearning/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/machine-unlearning/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/machine-unlearning-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Machine Learning] Machine Unlearning: How Models Forget Personal Data">
+<meta property="og:url" content="https://dukduk12.github.io/ai/machine-unlearning/">
+<meta property="og:description" content="A rigorous guide to exact, certified, and approximate machine unlearning, with evaluation metrics, an executable experiment, LLM benchmarks, system design, a...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Machine Learning] Machine Unlearning: How Models Forget Personal Data">
+    <meta itemprop="description" content="A rigorous guide to exact, certified, and approximate machine unlearning, with evaluation metrics, an executable experiment, LLM benchmarks, system design, and a paper-reading roadmap.">
+    <meta itemprop="datePublished" content="2026-09-10T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/machine-unlearning/" itemprop="url">[Machine Learning] Machine Unlearning: How Models Forget Personal Data
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/machine-unlearning-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/machine-unlearning/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai-etc" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-why-a-model-must-forget">Part 0. Why a Model Must Forget</a></li><li><a href="#part-1-the-unlearning-target">Part 1. The Unlearning Target</a><ul><li><a href="#11-forget-set-retain-set-and-the-gold-standard">1.1 Forget Set, Retain Set, and the Gold Standard</a></li><li><a href="#12-levels-of-the-claim">1.2 Levels of the Claim</a></li><li><a href="#13-unlearning-is-not-model-editing">1.3 Unlearning Is Not Model Editing</a></li></ul></li><li><a href="#part-2-from-deletion-request-to-replacement-model">Part 2. From Deletion Request to Replacement Model</a><ul><li><a href="#21-resolve-the-correct-unit">2.1 Resolve the Correct Unit</a></li><li><a href="#22-trace-more-than-the-main-checkpoint">2.2 Trace More Than the Main Checkpoint</a></li><li><a href="#23-treat-the-result-as-a-new-version">2.3 Treat the Result as a New Version</a></li></ul></li><li><a href="#part-3-method-map">Part 3. Method Map</a><ul><li><a href="#31-full-retraining">3.1 Full Retraining</a></li><li><a href="#32-exact-and-partitioned-methods">3.2 Exact and Partitioned Methods</a></li><li><a href="#33-certified-and-approximate-methods">3.3 Certified and Approximate Methods</a></li></ul></li><li><a href="#part-4-a-small-deletion-experiment">Part 4. A Small Deletion Experiment</a></li><li><a href="#part-5-metrics-how-to-test-forgotten">Part 5. Metrics: How to Test “Forgotten”</a><ul><li><a href="#51-core-scorecard">5.1 Core Scorecard</a></li><li><a href="#52-forgetting-efficacy">5.2 Forgetting Efficacy</a></li><li><a href="#53-retain-utility">5.3 Retain Utility</a></li><li><a href="#54-predictive-distance-to-retraining">5.4 Predictive Distance to Retraining</a></li><li><a href="#55-privacy-leakage">5.5 Privacy Leakage</a></li><li><a href="#56-efficiency-and-robustness">5.6 Efficiency and Robustness</a></li><li><a href="#57-minimum-report">5.7 Minimum Report</a></li></ul></li><li><a href="#part-6-llm-unlearning">Part 6. LLM Unlearning</a><ul><li><a href="#61-why-it-is-harder">6.1 Why It Is Harder</a></li><li><a href="#62-benchmark-map">6.2 Benchmark Map</a></li><li><a href="#63-method-and-failure-modes">6.3 Method and Failure Modes</a></li></ul></li><li><a href="#part-7-designing-for-deletion">Part 7. Designing for Deletion</a><ul><li><a href="#71-before-training">7.1 Before Training</a></li><li><a href="#72-during-a-request">7.2 During a Request</a></li><li><a href="#73-escalate-to-retraining-when">7.3 Escalate to Retraining When</a></li></ul></li><li><a href="#part-8-paper-reading-roadmap">Part 8. Paper Reading Roadmap</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Deleting a row is an operation. Deleting its learned influence is a claim that needs evidence.”</em></p>
+</blockquote>
+
+<p>Machine unlearning modifies a trained model so that selected training data no longer influence its behavior. The target is not merely refusal, lower accuracy on selected examples, or deletion of the source file. The reference is the model that would have resulted had the deleted data never participated in training.</p>
+
+<figure>
+  <img src="/assets/images/ai/machine-unlearning-selective-forgetting.png" alt="A trained neural network selectively detaching a small red subset of data while retained blue connections remain intact" />
+  <figcaption>Conceptual image of selective forgetting. Whether influence was actually removed must be established with comparison and attack-based metrics.</figcaption>
+</figure>
+
+<h1 id="part-0-why-a-model-must-forget">Part 0. Why a Model Must Forget</h1>
+
+<p>Deletion requests arise from personal-data withdrawal, mislabeled or poisoned records, expired licenses, and content that should not have entered a dataset. Deleting a database row stops future use, but the row may already affect parameters, checkpoints, embeddings, caches, adapters, and derived datasets.</p>
+
+<p>Three operations must stay separate:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>What changes</th>
+      <th>What it does not prove</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source deletion</td>
+      <td>Raw record disappears</td>
+      <td>Existing model forgot it</td>
+    </tr>
+    <tr>
+      <td>Future exclusion</td>
+      <td>Record is blocked from later training</td>
+      <td>Current model forgot it</td>
+    </tr>
+    <tr>
+      <td>Machine unlearning</td>
+      <td>Learned influence is removed or bounded</td>
+      <td>Every downstream copy was deleted</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Differential Privacy (DP) limits the influence of any one record during training. Unlearning responds after a removal request. DP can make later removal easier to certify, but it is not the same operation.</p>
+
+<h1 id="part-1-the-unlearning-target">Part 1. The Unlearning Target</h1>
+
+<h2 id="11-forget-set-retain-set-and-the-gold-standard">1.1 Forget Set, Retain Set, and the Gold Standard</h2>
+
+<p>Let the original training data be</p>
+
+\[D = D_r \cup D_f, \qquad D_r \cap D_f = \varnothing,\]
+
+<p>where $D_f$ is the <strong>forget set</strong> and $D_r$ is the <strong>retain set</strong>. A randomized learner $A$ produces the original model</p>
+
+\[\theta_o \sim A(D).\]
+
+<p>The gold-standard reference is full retraining without the forget set:</p>
+
+\[\theta_r \sim A(D_r).\]
+
+<p>An unlearning mechanism $U$ instead computes</p>
+
+\[\theta_u \sim U(\theta_o, D_f, \text{state}).\]
+
+<p>The goal is for an observer to have difficulty distinguishing $\theta_u$ from $\theta_r$, while retaining useful behavior on data unrelated to the request. Because training is randomized and neural-network parameters have symmetries, literal parameter equality is usually the wrong universal target.</p>
+
+<h2 id="12-levels-of-the-claim">1.2 Levels of the Claim</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Claim</th>
+      <th>Meaning</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exact</td>
+      <td>Unlearned model has the same distribution as retraining</td>
+      <td>Algorithmic proof or model-specific equivalence</td>
+    </tr>
+    <tr>
+      <td>Certified</td>
+      <td>Distributions are close within a formal bound</td>
+      <td>$(\epsilon,\delta)$-style guarantee under assumptions</td>
+    </tr>
+    <tr>
+      <td>Approximate</td>
+      <td>Chosen empirical tests are close to retraining</td>
+      <td>Multi-metric evaluation; no universal proof</td>
+    </tr>
+    <tr>
+      <td>Behavioral suppression</td>
+      <td>Selected prompts no longer produce an answer</td>
+      <td>Insufficient alone; knowledge may remain recoverable</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://proceedings.mlr.press/v119/guo20c">Guo et al.</a> formalize certified removal by comparing the distributions of unlearned and retrained outputs. <a href="https://proceedings.mlr.press/v132/neel21a.html">Neel et al.</a> further distinguish indistinguishability of internal state from indistinguishability of the published output.</p>
+
+<h2 id="13-unlearning-is-not-model-editing">1.3 Unlearning Is Not Model Editing</h2>
+
+<p>Model editing tries to change a fact or behavior at selected inputs. Unlearning asks whether the influence of specified training data has been removed relative to retraining. The same parameter update may be used by both, but the counterfactual target and evidence differ.</p>
+
+<h1 id="part-2-from-deletion-request-to-replacement-model">Part 2. From Deletion Request to Replacement Model</h1>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["Authenticated deletion request"] --&gt; L["Resolve data lineage"]
+    L --&gt; F["Construct forget set"]
+    F --&gt; M{"Choose method"}
+    M --&gt;|High assurance| T["Retrain / exact / certified"]
+    M --&gt;|Bounded risk| A["Approximate unlearning"]
+    T --&gt; V["Verify against reference"]
+    A --&gt; V
+    V --&gt; G{"Thresholds pass?"}
+    G --&gt;|No| T
+    G --&gt;|Yes| P["Register and deploy new version"]
+    P --&gt; E["Audit evidence and purge derivatives"]
+</code></pre>
+
+<h2 id="21-resolve-the-correct-unit">2.1 Resolve the Correct Unit</h2>
+
+<p>A request may identify a user, row, document, class, time range, or concept. A user-level request must expand to every sample derived from that user. Deduplication, augmentation, chunking, and synthetic-data generation can turn one source into many training records.</p>
+
+<h2 id="22-trace-more-than-the-main-checkpoint">2.2 Trace More Than the Main Checkpoint</h2>
+
+<p>Check raw and processed datasets, feature stores, checkpoints, optimizer state, LoRA adapters, embeddings, vector indexes, caches, distilled models, evaluation fixtures, logs, and backups according to the system’s retention policy. Unlearning one checkpoint while serving an old replica is not completion.</p>
+
+<h2 id="23-treat-the-result-as-a-new-version">2.3 Treat the Result as a New Version</h2>
+
+<p>Record the request identifier, resolved forget-set hash, parent model, method and parameters, reference model, metric report, approval, deployment targets, and rollback decision. Evidence should establish what was tested, not promise metaphysical proof beyond the method’s assumptions.</p>
+
+<h1 id="part-3-method-map">Part 3. Method Map</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Core idea</th>
+      <th>Strength</th>
+      <th>Main cost or risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Full retraining</td>
+      <td>Train $A(D_r)$ from scratch</td>
+      <td>Strongest empirical reference</td>
+      <td>Highest compute and latency</td>
+    </tr>
+    <tr>
+      <td>SISA</td>
+      <td>Retrain only affected shard/slices</td>
+      <td>Efficient planned deletion</td>
+      <td>Storage, ensemble, shard-quality trade-offs</td>
+    </tr>
+    <tr>
+      <td>Model-specific exact</td>
+      <td>Maintain sufficient state for exact updates</td>
+      <td>Exact within supported model</td>
+      <td>Narrow model family</td>
+    </tr>
+    <tr>
+      <td>Certified update</td>
+      <td>Bound distance from retraining</td>
+      <td>Formal guarantee</td>
+      <td>Assumptions; noise or utility cost</td>
+    </tr>
+    <tr>
+      <td>Influence/Hessian</td>
+      <td>Approximate removal with curvature</td>
+      <td>Fast for small changes</td>
+      <td>Poor approximation far from optimum</td>
+    </tr>
+    <tr>
+      <td>Gradient ascent / NPO</td>
+      <td>Increase loss or preference against $D_f$</td>
+      <td>Simple and scalable</td>
+      <td>Collapse, collateral forgetting, shallow refusal</td>
+    </tr>
+    <tr>
+      <td>Distillation/scrubbing</td>
+      <td>Match a teacher on retained behavior</td>
+      <td>Can protect utility</td>
+      <td>Teacher and retain-data dependence</td>
+    </tr>
+    <tr>
+      <td>Representation editing</td>
+      <td>Redirect or erase selected representations</td>
+      <td>Useful for generative models</td>
+      <td>Knowledge may survive elsewhere</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="31-full-retraining">3.1 Full Retraining</h2>
+
+<p>Full retraining is not a failed unlearning method; it is the reference every shortcut must beat in cost while approaching in behavior. Reuse the original preprocessing, hyperparameters, randomness policy, and evaluation protocol. Otherwise differences may come from an uncontrolled training change.</p>
+
+<h2 id="32-exact-and-partitioned-methods">3.2 Exact and Partitioned Methods</h2>
+
+<p>SISA partitions data into <strong>Shards</strong>, trains each shard in <strong>Isolation</strong>, saves incremental <strong>Slices</strong>, and <strong>Aggregates</strong> shard models. A deletion retrains only the affected shard from the checkpoint before the deleted record. Its benefit is designed into training; it cannot be retrofitted without a compatible history. See <a href="https://arxiv.org/abs/1912.03817">Bourtoule et al., Machine Unlearning</a>.</p>
+
+<p>For Random Forests, DaRE stores additional tree state so instances can be removed exactly relative to the algorithm. This illustrates a core principle: efficient exact deletion is often obtained by changing how the model is trained and what state is retained. See <a href="https://proceedings.mlr.press/v139/brophy21a.html">Brophy and Lowd</a>.</p>
+
+<h2 id="33-certified-and-approximate-methods">3.3 Certified and Approximate Methods</h2>
+
+<p>A common certified form resembles differential-privacy bounds: for measurable output events $S$,</p>
+
+\[\Pr[U(A(D),D_f) \in S]
+\le e^\epsilon \Pr[A(D_r) \in S] + \delta.\]
+
+<p>Smaller $\epsilon$ and $\delta$ imply closer distributions, but only under the theorem’s model, optimizer, data, and randomness assumptions. Recent work extends certified unlearning to neural networks while making explicit the cost of repeated deletion requests; see <a href="https://proceedings.mlr.press/v267/koloskova25a.html">Koloskova et al. (ICML 2025)</a>.</p>
+
+<p>Approximate methods need no weaker engineering discipline: they need stronger empirical audits. A forget-set loss that rises rapidly can also destroy nearby retained concepts or merely teach refusal.</p>
+
+<h1 id="part-4-a-small-deletion-experiment">Part 4. A Small Deletion Experiment</h1>
+
+<p>The following runnable NumPy experiment compares three models: original training, full retraining after deleting one influential point, and a cheap negative-gradient approximation. It is a diagnostic example, not a certified algorithm.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">240</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">4.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">]),</span> <span class="mf">0.0</span>  <span class="c1"># influential record
+</span><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)),</span> <span class="n">X</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="p">.</span><span class="n">clip</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)))</span>
+
+<span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">2500</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">l2</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="bp">None</span> <span class="k">else</span> <span class="n">start</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">gradient</span> <span class="o">=</span> <span class="n">X</span><span class="p">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">+</span> <span class="n">l2</span> <span class="o">*</span> <span class="n">w</span>
+        <span class="n">w</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">gradient</span>
+    <span class="k">return</span> <span class="n">w</span>
+
+<span class="k">def</span> <span class="nf">log_loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">clip</span><span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">w</span><span class="p">),</span> <span class="mf">1e-9</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)))</span>
+
+<span class="n">w_original</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">w_retrained</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+
+<span class="c1"># Approximation: ascend on the forget point, then repair on retained data.
+</span><span class="n">w_unlearned</span> <span class="o">=</span> <span class="n">w_original</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+    <span class="n">forget_gradient</span> <span class="o">=</span> <span class="n">X</span><span class="p">[:</span><span class="mi">1</span><span class="p">].</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">@</span> <span class="n">w_unlearned</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">w_unlearned</span> <span class="o">+=</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">forget_gradient</span><span class="p">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">80</span><span class="p">):</span>
+    <span class="n">w_unlearned</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">steps</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">w_unlearned</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">{</span>
+    <span class="s">"original"</span><span class="p">:</span> <span class="n">w_original</span><span class="p">,</span>
+    <span class="s">"retrained"</span><span class="p">:</span> <span class="n">w_retrained</span><span class="p">,</span>
+    <span class="s">"unlearned"</span><span class="p">:</span> <span class="n">w_unlearned</span><span class="p">,</span>
+<span class="p">}.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{</span>
+        <span class="s">"retain_loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">log_loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:]),</span> <span class="mi">5</span><span class="p">),</span>
+        <span class="s">"forget_loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">log_loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">X</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">y</span><span class="p">[:</span><span class="mi">1</span><span class="p">]),</span> <span class="mi">5</span><span class="p">),</span>
+        <span class="s">"distance_to_retrain"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">w_retrained</span><span class="p">)),</span> <span class="mi">5</span><span class="p">),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+
+<p>Do not optimize this example until the forget loss is infinite. The target is the <strong>retrained model</strong>, not maximum failure on $D_f$. An unlearned model that performs worse than retraining on the forget point has overshot the counterfactual.</p>
+
+<h1 id="part-5-metrics-how-to-test-forgotten">Part 5. Metrics: How to Test “Forgotten”</h1>
+
+<p>No single metric proves unlearning. Report a vector covering deletion, preservation, privacy, similarity to retraining, cost, and robustness.</p>
+
+<h2 id="51-core-scorecard">5.1 Core Scorecard</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Example metric</th>
+      <th>Desired direction</th>
+      <th>Essential comparison</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Forgetting efficacy</td>
+      <td>Loss/accuracy on $D_f$</td>
+      <td>Match retrained model</td>
+      <td>Original and retrained</td>
+    </tr>
+    <tr>
+      <td>Retain utility</td>
+      <td>Accuracy, F1, RMSE, perplexity on held-out retain data</td>
+      <td>Match retrained/original</td>
+      <td>Retrained plus original</td>
+    </tr>
+    <tr>
+      <td>Retraining distance</td>
+      <td>KL/JS divergence or prediction disagreement</td>
+      <td>Toward zero</td>
+      <td>Unlearned vs. retrained</td>
+    </tr>
+    <tr>
+      <td>Privacy leakage</td>
+      <td>Membership-inference AUC, extraction success</td>
+      <td>Match retrained; attack near chance</td>
+      <td>Strong calibrated attack</td>
+    </tr>
+    <tr>
+      <td>Efficiency</td>
+      <td>Time, FLOPs, energy, peak memory</td>
+      <td>Lower than retraining</td>
+      <td>Same hardware and scope</td>
+    </tr>
+    <tr>
+      <td>Storage</td>
+      <td>Checkpoint and lineage overhead</td>
+      <td>Lower is better</td>
+      <td>Include SISA/state overhead</td>
+    </tr>
+    <tr>
+      <td>Robustness</td>
+      <td>Paraphrase extraction, relearning, sequential deletion</td>
+      <td>Low recovery/leakage</td>
+      <td>Multiple attack budgets</td>
+    </tr>
+    <tr>
+      <td>Fairness</td>
+      <td>Worst-group utility delta</td>
+      <td>Small and bounded</td>
+      <td>Groups in retain and forget sets</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="52-forgetting-efficacy">5.2 Forgetting Efficacy</h2>
+
+<p>For a task metric $m$, report the gap from retraining rather than raw degradation:</p>
+
+\[\Delta_f = \left|m(\theta_u,D_f)-m(\theta_r,D_f)\right|.\]
+
+<p>A low forget accuracy is not automatically good. If retraining still generalizes correctly to a forgotten sample, forcing the unlearned model to fail on it makes the model <strong>less</strong> like retraining.</p>
+
+<h2 id="53-retain-utility">5.3 Retain Utility</h2>
+
+<p>On an untouched test set $T_r$, measure</p>
+
+\[\Delta_r = m(\theta_u,T_r)-m(\theta_r,T_r).\]
+
+<p>Report the sign, confidence interval, and worst subgroup—not only the average. Include adjacent concepts because a narrow forget set can share features with retained data.</p>
+
+<h2 id="54-predictive-distance-to-retraining">5.4 Predictive Distance to Retraining</h2>
+
+<p>On an audit set $Q$, compare predictive distributions:</p>
+
+\[d_{KL} = \frac{1}{|Q|}\sum_{x\in Q}
+D_{KL}\!\left(p_{\theta_r}(\cdot|x)\,\|\,p_{\theta_u}(\cdot|x)\right).\]
+
+<p>Use symmetric JS divergence if neither model should define the reference direction. Parameter $L_2$ distance is useful only within a controlled model parameterization; permutations and scale symmetries can make functionally identical networks appear distant.</p>
+
+<h2 id="55-privacy-leakage">5.5 Privacy Leakage</h2>
+
+<p>Membership inference asks whether an attacker can tell that a record participated in training. Report ROC-AUC, advantage over random guessing, confidence intervals, attacker knowledge, and query budget. AUC near 0.5 is meaningful only for a balanced, competent attack; an AUC below 0.5 may simply be inverted.</p>
+
+<p>For generative models, also test verbatim extraction, canary exposure, semantic knowledge probes, and privacy leakage under paraphrases. MUSE explicitly separates verbatim memory, knowledge memory, privacy leakage, retain utility, scalability, and sequential sustainability; see <a href="https://arxiv.org/abs/2407.06460">MUSE</a>.</p>
+
+<h2 id="56-efficiency-and-robustness">5.6 Efficiency and Robustness</h2>
+
+<p>State speedup honestly:</p>
+
+\[\text{speedup} = \frac{t_{retrain}}{t_{unlearn}}, \qquad
+\text{total cost}=t_{unlearn}+t_{verification}+t_{redeployment}.\]
+
+<p>Measure warm and cold starts, storage overhead, and repeated requests. Then attempt recovery by lightweight fine-tuning, paraphrased prompts, adversarial prompts, checkpoint interpolation, and repeated deletion. Recent findings show that apparently erased concepts can reappear, so robustness is part of deletion evidence, not an optional red-team exercise. See <a href="https://proceedings.mlr.press/v267/du25d.html">Textual Unlearning Gives a False Sense of Unlearning</a> and <a href="https://proceedings.mlr.press/v300/gao26e.html">An Illusion of Unlearning?</a>.</p>
+
+<h2 id="57-minimum-report">5.7 Minimum Report</h2>
+
+<p>Never publish only “forget accuracy.” Include the original, retrained, and unlearned models; forget and retain distributions; at least one attack; cost; random seeds; request size; sequential-request count; and pass/fail thresholds chosen before viewing results.</p>
+
+<h1 id="part-6-llm-unlearning">Part 6. LLM Unlearning</h1>
+
+<h2 id="61-why-it-is-harder">6.1 Why It Is Harder</h2>
+
+<p>A fact may occur in thousands of documents, follow from retained facts, or be encoded across distributed representations. Refusing the exact deletion prompt can coexist with answering a paraphrase. The forget corpus may also be unavailable, leaving only an identity, topic, or small set of demonstrations.</p>
+
+<h2 id="62-benchmark-map">6.2 Benchmark Map</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Benchmark</th>
+      <th>Forget target</th>
+      <th>What it adds</th>
+      <th>Caution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2401.06121">TOFU</a></td>
+      <td>Synthetic author QA</td>
+      <td>Controlled forget/retain splits and Forget Quality</td>
+      <td>Synthetic knowledge; baselines did not achieve effective unlearning</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2407.06460">MUSE</a></td>
+      <td>Books and news</td>
+      <td>Six-way evaluation including privacy and sequential requests</td>
+      <td>Metric trade-offs remain method-dependent</td>
+    </tr>
+    <tr>
+      <td><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/b1f78dfc9ca0156498241012aec4efa0-Abstract-Datasets_and_Benchmarks_Track.html">RWKU</a></td>
+      <td>Real-world entities</td>
+      <td>Setting without accessible forget/retain corpus</td>
+      <td>Hard to define a complete counterfactual</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2403.03218">WMDP</a></td>
+      <td>Hazardous bio/cyber/chem knowledge</td>
+      <td>Capability-reduction benchmark and RMU baseline</td>
+      <td>Safety unlearning is not identical to personal-data deletion</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2506.12618">OpenUnlearning</a></td>
+      <td>TOFU, MUSE, WMDP</td>
+      <td>Unified algorithms, metrics, and 450+ checkpoints</td>
+      <td>A framework standardizes tests; it does not certify a method</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>TOFU’s Forget Quality compares distributions of truth ratios between the unlearned and retrained models using a statistical test; its broader utility score combines multiple retain and general-capability measures. Report the components as well as the aggregate, because a harmonic mean can hide the reason a method failed.</p>
+
+<h2 id="63-method-and-failure-modes">6.3 Method and Failure Modes</h2>
+
+<p>Gradient ascent raises loss on forgotten text; Negative Preference Optimization discourages forgotten answers relative to a reference; representation methods redirect internal activations; task-vector and weight-merging methods subtract learned directions. Each can create refusal, incoherence, or collateral damage without matching retraining.</p>
+
+<p>Test exact prompts, paraphrases, related facts, multilingual prompts, multi-hop questions, extraction prefixes, and light relearning. Behavioral silence is the beginning of evaluation, not its conclusion.</p>
+
+<h1 id="part-7-designing-for-deletion">Part 7. Designing for Deletion</h1>
+
+<h2 id="71-before-training">7.1 Before Training</h2>
+
+<ul>
+  <li>Assign stable provenance IDs before augmentation or chunking.</li>
+  <li>Version preprocessing code, datasets, splits, and randomness.</li>
+  <li>Map users and licenses to every derived sample.</li>
+  <li>Choose shards and checkpoints with expected deletion frequency in mind.</li>
+  <li>Define the retraining trigger and evidence thresholds before requests arrive.</li>
+</ul>
+
+<h2 id="72-during-a-request">7.2 During a Request</h2>
+
+<ul>
+  <li>Authenticate the requester and resolve scope without exposing other users.</li>
+  <li>Freeze the forget-set manifest and hash it.</li>
+  <li>Batch requests only within the promised deletion deadline.</li>
+  <li>Isolate the old model from new traffic after replacement.</li>
+  <li>Keep audit evidence separate from deleted personal content.</li>
+</ul>
+
+<h2 id="73-escalate-to-retraining-when">7.3 Escalate to Retraining When</h2>
+
+<ul>
+  <li>formal or contractual assurance exceeds the approximate method’s claim;</li>
+  <li>the forget set is large, influential, poisoned, or distribution-shifting;</li>
+  <li>repeated deletions accumulate utility loss;</li>
+  <li>lineage is incomplete;</li>
+  <li>verification thresholds fail; or</li>
+  <li>adversarial and relearning tests recover the target too easily.</li>
+</ul>
+
+<h1 id="part-8-paper-reading-roadmap">Part 8. Paper Reading Roadmap</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right">Order</th>
+      <th>Paper</th>
+      <th>Level</th>
+      <th>Read first</th>
+      <th>Why it matters</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">1</td>
+      <td><a href="https://arxiv.org/abs/1912.03817">Machine Unlearning — Bourtoule et al.</a></td>
+      <td>Intro–Intermediate</td>
+      <td>SISA design and evaluation</td>
+      <td>Establishes the influential sharded retraining architecture</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">2</td>
+      <td><a href="https://proceedings.mlr.press/v119/guo20c">Certified Data Removal — Guo et al.</a></td>
+      <td>Intermediate</td>
+      <td>Definition and theorem intuition</td>
+      <td>Makes “close to retraining” a formal claim</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">3</td>
+      <td><a href="https://proceedings.mlr.press/v132/neel21a.html">Descent-to-Delete — Neel et al.</a></td>
+      <td>Advanced</td>
+      <td>Deletion definitions</td>
+      <td>Separates internal-state and published-output guarantees</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">4</td>
+      <td><a href="https://proceedings.mlr.press/v139/brophy21a.html">Machine Unlearning for Random Forests — Brophy &amp; Lowd</a></td>
+      <td>Intermediate</td>
+      <td>DaRE construction</td>
+      <td>Concrete model-specific exact unlearning</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">5</td>
+      <td><a href="https://proceedings.neurips.cc/paper/2021/hash/87f7ee4fdb57bdfd52179947211b7ebb-Abstract.html">Remember What You Want to Forget — Sekhari et al.</a></td>
+      <td>Advanced</td>
+      <td>Accuracy–deletion trade-off</td>
+      <td>Fundamental limits and deletion-capacity framing</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">6</td>
+      <td><a href="https://arxiv.org/abs/2405.07406">Machine Unlearning: A Comprehensive Survey</a></td>
+      <td>Intro</td>
+      <td>Taxonomy figures</td>
+      <td>Broad map of centralized, federated, graph, verification, and security work</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">7</td>
+      <td><a href="https://arxiv.org/abs/2401.06121">TOFU</a></td>
+      <td>Intermediate</td>
+      <td>Metrics and baseline table</td>
+      <td>Controlled LLM benchmark showing simple baselines are insufficient</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">8</td>
+      <td><a href="https://arxiv.org/abs/2407.06460">MUSE</a></td>
+      <td>Intermediate</td>
+      <td>Six evaluation properties</td>
+      <td>Prevents one-dimensional LLM evaluation</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">9</td>
+      <td><a href="https://arxiv.org/abs/2506.12618">OpenUnlearning</a></td>
+      <td>Intermediate</td>
+      <td>Framework and meta-evaluation</td>
+      <td>Reproducible comparison across algorithms and benchmarks</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">10</td>
+      <td><a href="https://proceedings.mlr.press/v267/koloskova25a.html">Certified Unlearning for Neural Networks</a></td>
+      <td>Advanced</td>
+      <td>Guarantee and deletion sequence</td>
+      <td>Modern certified neural-network treatment</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">11</td>
+      <td><a href="https://proceedings.mlr.press/v267/du25d.html">Textual Unlearning Gives a False Sense of Unlearning</a></td>
+      <td>Intermediate</td>
+      <td>Attacks and findings</td>
+      <td>Shows why textual success can overstate removal</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">12</td>
+      <td><a href="https://proceedings.mlr.press/v300/gao26e.html">An Illusion of Unlearning?</a></td>
+      <td>Intermediate</td>
+      <td>Representation tests</td>
+      <td>Tests whether erased information persists internally</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For the shortest useful route, read <strong>1 → 2 → 7 → 8 → 11</strong>. For theory, add <strong>3 → 5 → 10</strong>. For an LLM experiment, start with <strong>7 → 8 → 9</strong>, then use <strong>11–12</strong> to design adversarial verification.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Machine unlearning targets learned influence; source deletion and future exclusion are separate obligations.</li>
+  <li>Full retraining on $D_r$ is the gold-standard reference, not merely a slow competitor.</li>
+  <li>Exact, certified, approximate, and behavioral-suppression claims require different language and evidence.</li>
+  <li>Forget-set failure alone is not success; an unlearned model should resemble retraining while retaining unrelated utility.</li>
+  <li>A minimum scorecard covers forgetting, retain utility, predictive distance, privacy attacks, efficiency, and robustness.</li>
+  <li>LLM refusal can mask recoverable knowledge, so paraphrase, extraction, and relearning tests are essential.</li>
+  <li>Deletion readiness begins before training with provenance, versioned data, checkpoints, thresholds, and an escalation path to retraining.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#llm" class="page__taxonomy-item p-category" rel="tag">llm</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-unlearning" class="page__taxonomy-item p-category" rel="tag">machine-unlearning</a><span class="sep">, </span>
+    
+      <a href="/tags/#model-governance" class="page__taxonomy-item p-category" rel="tag">model-governance</a><span class="sep">, </span>
+    
+      <a href="/tags/#privacy" class="page__taxonomy-item p-category" rel="tag">privacy</a><span class="sep">, </span>
+    
+      <a href="/tags/#right-to-be-forgotten" class="page__taxonomy-item p-category" rel="tag">right-to-be-forgotten</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai-etc" class="page__taxonomy-item p-category" rel="tag">ai-etc</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-10T20:00:00+09:00">September 10, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

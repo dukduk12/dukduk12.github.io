@@ -1,0 +1,811 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] Figma 3D Transforms: Tilt, Depth, Perspective, and a Card Flip - ChemDev.ai</title>
+<meta name="description" content="A hands-on Figma 3D guide: build editable cards, add a shared perspective, inspect depth, and plan a card-flip animation.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figma-3d-transform-guide/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figma-3d-transform-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figma-3d-transform-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] Figma 3D Transforms: Tilt, Depth, Perspective, and a Card Flip">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figma-3d-transform-guide/">
+<meta property="og:description" content="A hands-on Figma 3D guide: build editable cards, add a shared perspective, inspect depth, and plan a card-flip animation.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[UI/UX] Figma 3D Transforms: Tilt, Depth, Perspective, and a Card Flip">
+    <meta itemprop="description" content="A hands-on Figma 3D guide: build editable cards, add a shared perspective, inspect depth, and plan a card-flip animation.">
+    <meta itemprop="datePublished" content="2026-12-22T10:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figma-3d-transform-guide/" itemprop="url">[UI/UX] Figma 3D Transforms: Tilt, Depth, Perspective, and a Card Flip
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          6 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figma-3d-transform-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figma-3d-transform-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-what-does-3d-mean-in-figma">1. What Does “3D” Mean in Figma?</a></li><li><a href="#2-three-controls-to-understand">2. Three Controls to Understand</a></li><li><a href="#3-first-exercise-tilt-one-card">3. First Exercise: Tilt One Card</a></li><li><a href="#4-put-several-layers-in-one-space">4. Put Several Layers in One Space</a></li><li><a href="#5-add-a-card-flip-with-motion">5. Add a Card Flip with Motion</a></li><li><a href="#6-translate-the-design-to-code">6. Translate the Design to Code</a></li><li><a href="#7-limits-and-review-checklist">7. Limits and Review Checklist</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Depth becomes useful when it makes a relationship clearer, not merely when it makes a screen look dramatic.”</em></p>
+</blockquote>
+
+<p>Figma Design’s <strong>3D transform</strong> and <strong>Perspective</strong> effects let editable 2D layers occupy a scene with rotation and depth. They are not a mesh-modeling workflow like Blender. This feature is currently in <strong>open beta</strong>; Figma says it is available on all plans with a Full seat and edit access. Names and controls may change during beta. The steps below follow the <a href="https://help.figma.com/hc/en-us/articles/44568893374999-Use-3D-transform-and-perspective-effects-in-Figma-Design">current Figma help article</a> and its <a href="https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta">beta notice</a>.</p>
+
+<p>This is a reproducible exercise, not a screenshot of a reader’s private Figma file. The screenshots below show Figma’s actual interface from its official guide; the diagrams explain layer ownership. If you are new to frames and layer hierarchy, read the <a href="/frontend/figma-ui-ux-structured-design-guide/">Figma structure guide</a> first.</p>
+
+<h1 id="1-what-does-3d-mean-in-figma">1. What Does “3D” Mean in Figma?</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>What changes</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Ordinary 2D rotation</td>
+      <td>Angle within the canvas plane</td>
+      <td>Rotate an arrow clockwise</td>
+    </tr>
+    <tr>
+      <td>3D transform</td>
+      <td>X/Y/Z angle and depth of a flat layer</td>
+      <td>Tilt a card so one edge recedes</td>
+    </tr>
+    <tr>
+      <td>3D modeling</td>
+      <td>Geometry of a volumetric object</td>
+      <td>Sculpt a new mesh</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Figma retains the original editable vector, text, image, or frame beneath the effect. You can turn off or remove the effect without redrawing that content. A three-dimensional <em>appearance</em> does not automatically produce a physically complete model or an interactive animation.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  A[Parent Frame: scene] --&gt;|Perspective: shared viewpoint| B[Card 1: X/Y rotation + Depth]
+  A --&gt;|same viewpoint| C[Card 2: X/Y rotation + Depth]
+  A --&gt;|same viewpoint| D[Card 3: X/Y rotation + Depth]
+</code></pre>
+
+<h1 id="2-three-controls-to-understand">2. Three Controls to Understand</h1>
+
+<p><strong>Rotation</strong> changes orientation. X tilts a layer forward/backward; Y turns it left/right; Z spins it in the plane. <strong>Depth</strong> moves a transformed layer along the Z axis, closer to or farther from the viewer. <strong>Perspective</strong> belongs on a parent Frame: it determines how strongly near and far layers differ in apparent size. Without a transformed child, changing Perspective may show no visible result.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>You want to change…</th>
+      <th>Select…</th>
+      <th>Control in the right sidebar</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One card’s tilt or depth</td>
+      <td>Card layer</td>
+      <td>Effects → 3D transform</td>
+    </tr>
+    <tr>
+      <td>The shared camera-like view</td>
+      <td>Parent Frame</td>
+      <td>Effects → Perspective</td>
+    </tr>
+    <tr>
+      <td>The point a card rotates around</td>
+      <td>Transformed card</td>
+      <td>3D transform origin/pivot control</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Keep the viewpoint on the parent and each pose on its child. Figma’s <a href="https://developers.figma.com/docs/plugins/api/Scene3d/">plugin API description of a 3D scene</a> expresses the same parent/child distinction; the UI steps here require no code.</p>
+
+<h1 id="3-first-exercise-tilt-one-card">3. First Exercise: Tilt One Card</h1>
+
+<p>Create a fresh Figma Design file or an empty practice page. Do this in a copy when experimenting with an existing team file.</p>
+
+<ol>
+  <li>Press <strong>F</strong> to create a parent Frame, roughly 900 × 600. Name it <code class="language-plaintext highlighter-rouge">3D cards / scene</code> and give it a light background.</li>
+  <li>Inside it, create a 280 × 180 card Frame. Add a heading, a short label, and a contrasting fill. Name it <code class="language-plaintext highlighter-rouge">Card / front</code>. Keep these elements inside the card so they tilt together.</li>
+  <li>Select <code class="language-plaintext highlighter-rouge">Card / front</code>. In the right sidebar’s <strong>Effects</strong> section click <strong>+</strong>, then choose <strong>3D transform</strong>.</li>
+  <li>Drag the on-canvas 3D handles or open the effect settings and set a modest <strong>Y rotation</strong>, such as 15–25°, then a small <strong>X rotation</strong>. Start with Depth at zero so the tilt is easy to inspect.</li>
+  <li>Select the parent <code class="language-plaintext highlighter-rouge">3D cards / scene</code> Frame. In its <strong>Effects</strong> section click <strong>+ → Perspective</strong>. Adjust the perspective distance until the near/far edges are visible but the text stays readable.</li>
+  <li>Return to the card and change <strong>Depth</strong>. Compare before and after at 100% zoom. If Perspective seems inert, verify that the child actually has 3D transform enabled.</li>
+</ol>
+
+<p><img src="/assets/images/figma-ui-ux/figma-3d-transform-panel.png" alt="Actual Figma 3D transform settings showing X, Y, and Z rotation fields and the Depth field" /></p>
+
+<p><em>Actual Figma 3D transform panel from <a href="https://help.figma.com/hc/en-us/articles/44568893374999-Use-3D-transform-and-perspective-effects-in-Figma-Design">Figma Learn: Use 3D transform and perspective effects</a>. Change X/Y/Z under Rotation and move the layer with Depth.</em></p>
+
+<p>These are starting values for an exercise, not universally correct design tokens. The <a href="https://help.figma.com/hc/en-us/articles/44568893374999-Use-3D-transform-and-perspective-effects-in-Figma-Design">official effect walkthrough</a> includes images of the current settings panel and on-canvas handles.</p>
+
+<h1 id="4-put-several-layers-in-one-space">4. Put Several Layers in One Space</h1>
+
+<p>Duplicate the card twice inside the same parent Frame. Rename the copies <code class="language-plaintext highlighter-rouge">Card / middle</code> and <code class="language-plaintext highlighter-rouge">Card / back</code>. Give each a different short heading and color so the overlap is easy to read. Apply 3D transform to each: for example, use Y rotations near −15°, 0°, and +15°, then distinct Depth values. All three share the parent’s Perspective; separate unrelated parent perspectives can make the stack look inconsistent.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>3D cards / scene         ← Perspective belongs here
+├── Card / front          ← 3D transform, Y rotation, Depth
+├── Card / middle         ← 3D transform, Y rotation, Depth
+└── Card / back           ← 3D transform, Y rotation, Depth
+</code></pre></div></div>
+
+<p>Use the Layers panel to check which object owns each effect. For a composition inside another flat UI surface, Figma’s <strong>Turn into flat plane</strong> option ends that shared 3D space at the chosen Frame. If children cut through a filled parent or clipping behaves unexpectedly, separate the filled background from the 3D content and inspect which Frame is preserving the 3D scene. The <a href="https://help.figma.com/hc/en-us/articles/44568893374999-Use-3D-transform-and-perspective-effects-in-Figma-Design">official guide</a> explains shared space and flattening.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-3d-nested-layers-panel.png" alt="Actual Figma canvas and right sidebar showing a selected 3D space and the Keep nested layers 3D control" /></p>
+
+<p><em>Actual Figma interface from <a href="https://help.figma.com/hc/en-us/articles/44568893374999-Use-3D-transform-and-perspective-effects-in-Figma-Design">Figma Learn: Use 3D transform and perspective effects</a>. The right sidebar controls whether nested layers remain in one 3D space.</em></p>
+
+<h1 id="5-add-a-card-flip-with-motion">5. Add a Card Flip with Motion</h1>
+
+<p>A static 3D transform defines a <strong>pose</strong>. A card flip needs at least an initial and final pose plus a time-based transition. Set up distinct front and back artwork, move the rotation pivot to the intended hinge if the motion is not centered, and hide backfaces when a reverse side should not show through. Rotate the card around Y; test the halfway point so neither face appears mirrored or vanishes at the wrong time.</p>
+
+<p>Figma describes pairing 3D transforms with <strong>Figma Motion</strong> for keyframed flips and turns. Motion controls and access can change, so follow the <a href="https://www.figma.com/blog/introducing-figma-motion/">current Motion documentation</a> for the timeline UI. A normal clickable Prototype transition and a Motion timeline are different deliverables: first decide whether you need to test navigation or produce an editable animation. For a prototype, also verify that the click target remains reachable before and after the flip.</p>
+
+<h1 id="6-translate-the-design-to-code">6. Translate the Design to Code</h1>
+
+<p>Inspect the final design in Dev Mode if available, then implement the intended geometry with your project’s CSS conventions. A simplified web analogue shows the ownership of Perspective and transform; it is <strong>not</strong> a pixel-perfect export of the Figma scene:</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.card-scene</span> <span class="p">{</span> <span class="nl">perspective</span><span class="p">:</span> <span class="m">800px</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.card-stack</span> <span class="p">{</span> <span class="nl">transform-style</span><span class="p">:</span> <span class="n">preserve-3d</span><span class="p">;</span> <span class="p">}</span>
+<span class="nc">.card</span> <span class="p">{</span>
+  <span class="nl">transform</span><span class="p">:</span> <span class="n">translateZ</span><span class="p">(</span><span class="m">24px</span><span class="p">)</span> <span class="n">rotateX</span><span class="p">(</span><span class="m">8deg</span><span class="p">)</span> <span class="n">rotateY</span><span class="p">(</span><span class="m">18deg</span><span class="p">);</span>
+  <span class="nl">transform-origin</span><span class="p">:</span> <span class="nb">center</span><span class="p">;</span>
+  <span class="nl">backface-visibility</span><span class="p">:</span> <span class="nb">hidden</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Compare a browser screenshot with the Figma design at the same width. Check orientation, overlap, text readability, and whether the transform changes the element’s visual footprint without changing layout space. The <a href="https://developers.figma.com/docs/plugins/api/Transform3d/">Figma 3D API reference</a> likewise notes that a 3D transform changes the visual result rather than the layer’s layout size.</p>
+
+<h1 id="7-limits-and-review-checklist">7. Limits and Review Checklist</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>Why it matters</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Is the essential text still readable?</td>
+      <td>Extreme angles can make important information hard to scan.</td>
+    </tr>
+    <tr>
+      <td>Does the UI work without motion?</td>
+      <td>A spatial flourish should not be the only way to understand or complete a task.</td>
+    </tr>
+    <tr>
+      <td>Are the parent and child effects placed correctly?</td>
+      <td>Perspective on a parent gives the cards one coherent viewpoint.</td>
+    </tr>
+    <tr>
+      <td>Does the composition work at narrow widths?</td>
+      <td>Rotation can make layers visually overflow their layout bounds.</td>
+    </tr>
+    <tr>
+      <td>Did you test both sides of the flip?</td>
+      <td>Backface visibility and pivot errors often appear halfway through.</td>
+    </tr>
+    <tr>
+      <td>Are access and beta behavior confirmed?</td>
+      <td>Figma’s current access rules and controls can change.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For many product screens, a restrained tilt is enough. Use depth when it communicates grouping, priority, or transition. Compare the result at full size and on a real device before treating the canvas preview as the final experience.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Figma’s 3D effects transform editable flat layers; they are not a mesh modeler.</li>
+  <li>Put each layer’s rotation and Depth on that layer, and shared Perspective on a parent Frame.</li>
+  <li>Start with one readable tilted card before composing several layers.</li>
+  <li>A static pose and an animated flip require different work; verify the middle of the motion.</li>
+  <li>Translate spatial intent into code and compare the browser rendering at matching widths.</li>
+  <li>The feature is in open beta, so consult the current Figma help article when following UI steps.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#3d-transform" class="page__taxonomy-item p-category" rel="tag">3d-transform</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a><span class="sep">, </span>
+    
+      <a href="/tags/#motion" class="page__taxonomy-item p-category" rel="tag">motion</a><span class="sep">, </span>
+    
+      <a href="/tags/#perspective" class="page__taxonomy-item p-category" rel="tag">perspective</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-22T10:00:00+09:00">December 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

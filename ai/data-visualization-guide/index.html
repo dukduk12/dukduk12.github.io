@@ -1,0 +1,1335 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Data Understanding] Data Visualization: Choosing Charts That Support Decisions - ChemDev.ai</title>
+<meta name="description" content="A practical guide to choosing charts by data type, finding patterns and outliers, and avoiding visual distortion when communicating decisions.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/data-visualization-guide/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/data-visualization-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/data-visualization-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Data Understanding] Data Visualization: Choosing Charts That Support Decisions">
+<meta property="og:url" content="https://dukduk12.github.io/ai/data-visualization-guide/">
+<meta property="og:description" content="A practical guide to choosing charts by data type, finding patterns and outliers, and avoiding visual distortion when communicating decisions.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Data Understanding] Data Visualization: Choosing Charts That Support Decisions">
+    <meta itemprop="description" content="A practical guide to choosing charts by data type, finding patterns and outliers, and avoiding visual distortion when communicating decisions.">
+    <meta itemprop="datePublished" content="2026-08-20T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/data-visualization-guide/" itemprop="url">[Data Understanding] Data Visualization: Choosing Charts That Support Decisions
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          14 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/data-visualization-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/data-visualization-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-from-data-to-decisions">Part 0. From Data to Decisions</a></li><li><a href="#part-1-start-with-the-question">Part 1. Start with the Question</a><ul><li><a href="#a-identify-the-analytical-purpose">A. Identify the analytical purpose</a></li><li><a href="#b-identify-the-data-type">B. Identify the data type</a></li></ul></li><li><a href="#part-2-comparing-categories-and-composition">Part 2. Comparing Categories and Composition</a><ul><li><a href="#a-bar-chart">A. Bar chart</a></li><li><a href="#b-grouped-bar-chart">B. Grouped bar chart</a></li><li><a href="#c-stacked-and-100-stacked-bars">C. Stacked and 100% stacked bars</a></li><li><a href="#d-pie-chart">D. Pie chart</a></li></ul></li><li><a href="#part-3-showing-change-over-time">Part 3. Showing Change over Time</a><ul><li><a href="#a-line-chart">A. Line chart</a></li><li><a href="#b-area-chart">B. Area chart</a></li></ul></li><li><a href="#part-4-exploring-relationships-and-distributions">Part 4. Exploring Relationships and Distributions</a><ul><li><a href="#a-scatter-plot-and-correlation">A. Scatter plot and correlation</a></li><li><a href="#b-histogram">B. Histogram</a></li><li><a href="#c-box-plot">C. Box plot</a></li><li><a href="#d-violin-plot">D. Violin plot</a></li></ul></li><li><a href="#part-5-heatmaps-for-many-variables">Part 5. Heatmaps for Many Variables</a><ul><li><a href="#a-correlation-heatmap">A. Correlation heatmap</a></li><li><a href="#b-activity-and-clustered-heatmaps">B. Activity and clustered heatmaps</a></li></ul></li><li><a href="#part-6-notes-for-clear-and-objective-visuals">Part 6. Notes for Clear and Objective Visuals</a><ul><li><a href="#a-remove-decoration-that-competes-with-evidence">A. Remove decoration that competes with evidence</a></li><li><a href="#b-prevent-distortion">B. Prevent distortion</a></li><li><a href="#c-make-context-readable">C. Make context readable</a></li><li><a href="#d-use-color-intentionally">D. Use color intentionally</a></li><li><a href="#e-match-precision-to-the-decision">E. Match precision to the decision</a></li><li><a href="#f-show-uncertainty-and-sample-size">F. Show uncertainty and sample size</a></li><li><a href="#g-keep-comparisons-comparable">G. Keep comparisons comparable</a></li></ul></li><li><a href="#part-7-a-small-exploratory-analysis">Part 7. A Small Exploratory Analysis</a><ul><li><a href="#a-load-and-inspect">A. Load and inspect</a></li><li><a href="#b-inspect-distribution-and-outliers">B. Inspect distribution and outliers</a></li><li><a href="#c-inspect-relationships">C. Inspect relationships</a></li><li><a href="#d-build-a-decision-oriented-summary">D. Build a decision-oriented summary</a></li></ul></li><li><a href="#closing">Closing</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“The purpose of visualization is insight, not pictures.” — Ben Shneiderman</em></p>
+</blockquote>
+
+<p><img src="/assets/images/data-visualization-guide/hero.png" alt="A visual journey from raw data to charts and decisions" /></p>
+
+<nav class="series-path" aria-label="Data Understanding series">
+  <div class="series-path__header">
+    <span class="series-path__eyebrow">Related posts · recommended path</span>
+    <strong class="series-path__title">Data Understanding series</strong>
+    <p>Define the language of data, learn analysis and visualization, then integrate the evidence through EDA.</p>
+  </div>
+  <ol class="series-path__steps">
+    <li><a href="/ai/data-types-cheatsheet/"><span class="series-path__number" aria-hidden="true">01</span><span class="series-path__copy"><strong>Data types and definitions</strong><small>Scales and data types</small></span></a></li>
+    <li><a href="/ai/data-analysis-fundamentals/"><span class="series-path__number" aria-hidden="true">02</span><span class="series-path__copy"><strong>Data analysis fundamentals</strong><small>Questions, metrics, inference</small></span></a></li>
+    <li class="is-current" aria-current="step"><a href="/ai/data-visualization-guide/"><span class="series-path__number" aria-hidden="true">03</span><span class="series-path__copy"><strong>Data visualization</strong><small>Represent patterns faithfully · current post</small></span></a></li>
+    <li><a href="/ai/exploratory-data-analysis/"><span class="series-path__number" aria-hidden="true">04</span><span class="series-path__copy"><strong>Exploratory data analysis</strong><small>Evidence to decision</small></span></a></li>
+  </ol>
+</nav>
+
+<p>Data visualization turns values into spatial patterns that people can compare quickly. It supports exploratory data analysis (EDA), reveals trends and outliers, and communicates evidence for a decision. A beautiful chart is not automatically a useful chart: the useful one answers a defined question without distorting the data.</p>
+
+<h1 id="part-0-from-data-to-decisions">Part 0. From Data to Decisions</h1>
+
+<p>Visualization appears twice in a sound analysis. During <strong>exploration</strong>, it helps the analyst discover questions. During <strong>explanation</strong>, it helps an audience understand the answer.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Raw data"] --&gt; B["Clean and structure"]
+    B --&gt; C["Explore distributions"]
+    C --&gt; D["Find patterns and outliers"]
+    D --&gt; E["Test and interpret"]
+    E --&gt; F["Communicate evidence"]
+    F --&gt; G["Support a decision"]
+    D --&gt;|new question| C
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>Typical question</th>
+      <th>Useful charts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Comparison</td>
+      <td>Which category is larger?</td>
+      <td>Bar, grouped bar</td>
+    </tr>
+    <tr>
+      <td>Composition</td>
+      <td>What makes up the total?</td>
+      <td>Stacked bar, pie</td>
+    </tr>
+    <tr>
+      <td>Change</td>
+      <td>How did it evolve over time?</td>
+      <td>Line, area</td>
+    </tr>
+    <tr>
+      <td>Relationship</td>
+      <td>Do two variables move together?</td>
+      <td>Scatter, heatmap</td>
+    </tr>
+    <tr>
+      <td>Distribution</td>
+      <td>Where are values concentrated?</td>
+      <td>Histogram, box, violin</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-start-with-the-question">Part 1. Start with the Question</h1>
+
+<h2 id="a-identify-the-analytical-purpose">A. Identify the analytical purpose</h2>
+
+<p>Choose the visual encoding after stating the question. “Make a dashboard” is a deliverable; “Which acquisition channel retained customers best?” is an analytical question.</p>
+
+<h2 id="b-identify-the-data-type">B. Identify the data type</h2>
+
+<ul>
+  <li><strong>Categorical:</strong> product, region, experiment group</li>
+  <li><strong>Numerical:</strong> revenue, temperature, response time</li>
+  <li><strong>Temporal:</strong> day, month, timestamp</li>
+  <li><strong>Multivariate:</strong> several measurements for each observation</li>
+</ul>
+
+<p>Position on a common scale is usually easier to compare than angle or area. This is why a bar chart is often more precise than a pie chart.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    Q{"What is the question?"}
+    Q --&gt;|Compare categories| B["Bar chart"]
+    Q --&gt;|Show parts of a whole| C{"Few parts?"}
+    C --&gt;|Yes| P["Pie or 100% stacked bar"]
+    C --&gt;|No| S["Stacked bar"]
+    Q --&gt;|Change over time| L["Line or area chart"]
+    Q --&gt;|Relationship| R["Scatter plot or heatmap"]
+    Q --&gt;|Distribution| D["Histogram, box, or violin plot"]
+</code></pre>
+
+<blockquote>
+  <p><strong>Practical note:</strong> begin with the simplest chart that answers the question. Add encodings only when each one has a clear analytical role.</p>
+</blockquote>
+
+<h1 id="part-2-comparing-categories-and-composition">Part 2. Comparing Categories and Composition</h1>
+
+<h2 id="a-bar-chart">A. Bar chart</h2>
+
+<p>Use a bar chart for <strong>one categorical variable and one numerical measure</strong>. It works well for sales by product, population by region, or survey-response counts such as “very satisfied” through “dissatisfied.” A shared zero baseline makes category differences and ranks precise. It becomes crowded with too many categories and is not ideal for continuous time.</p>
+
+<p><img src="/assets/images/data-visualization-guide/01-bar-chart.png" alt="Bar chart comparing product sales" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">answers</span> <span class="o">=</span> <span class="p">[</span><span class="s">"Very satisfied"</span><span class="p">,</span> <span class="s">"Satisfied"</span><span class="p">,</span> <span class="s">"Neutral"</span><span class="p">,</span> <span class="s">"Dissatisfied"</span><span class="p">]</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">42</span><span class="p">,</span> <span class="mi">67</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">answers</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2A9D8F"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Most respondents report satisfaction"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"Responses"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Sort bars when rank matters. Keep the value axis at zero unless the visual explicitly explains a narrow analytical range. Use horizontal bars for long category names.</p>
+
+<h2 id="b-grouped-bar-chart">B. Grouped bar chart</h2>
+
+<p>Grouped bars combine <strong>two categorical variables and one numerical measure</strong>. They suit comparisons such as sales by region and year or survey responses by age group. Direct subgroup comparison is easy when groups are few, but colors and legends become difficult to track as groups multiply.</p>
+
+<p><img src="/assets/images/data-visualization-guide/02-grouped-bar-chart.png" alt="Grouped bar chart comparing regions across two years" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">regions</span> <span class="o">=</span> <span class="p">[</span><span class="s">"North"</span><span class="p">,</span> <span class="s">"South"</span><span class="p">,</span> <span class="s">"East"</span><span class="p">]</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">regions</span><span class="p">)),</span> <span class="mf">0.36</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">w</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">52</span><span class="p">],</span> <span class="n">w</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"2025"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="n">w</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[</span><span class="mi">48</span><span class="p">,</span> <span class="mi">39</span><span class="p">,</span> <span class="mi">61</span><span class="p">],</span> <span class="n">w</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"2026"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xticks</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">regions</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"Sales"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Practical note:</strong> too many groups create a color-identification task. With many periods, use a line chart or small multiples.</p>
+</blockquote>
+
+<h2 id="c-stacked-and-100-stacked-bars">C. Stacked and 100% stacked bars</h2>
+
+<p>A stacked bar shows <strong>category totals and subgroup composition</strong> together. It answers “How large is the whole, and what makes it up?” A 100% stacked bar removes total size and emphasizes proportions. Only the bottom segment has a stable baseline, so internal segments are hard to compare precisely.</p>
+
+<p><img src="/assets/images/data-visualization-guide/03-stacked-bar-chart.png" alt="Stacked and 100 percent stacked bar charts" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">mix</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s">"Store"</span><span class="p">:</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="s">"Web"</span><span class="p">:</span> <span class="p">[</span><span class="mi">25</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">45</span><span class="p">],</span>
+                    <span class="s">"Partner"</span><span class="p">:</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">]},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s">"2024"</span><span class="p">,</span> <span class="s">"2025"</span><span class="p">,</span> <span class="s">"2026"</span><span class="p">])</span>
+<span class="n">mix</span><span class="p">.</span><span class="n">plot</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">stacked</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Revenue total and channel mix"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"Revenue"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Only the bottom segment has a stable baseline. If exact comparison of every segment matters, use grouped bars or small multiples.</p>
+
+<h2 id="d-pie-chart">D. Pie chart</h2>
+
+<p>A pie chart shows <strong>the share of a whole held by one categorical variable</strong>. It works for budgets, market share, or traffic sources when all slices sum to 100% and there are roughly two to five categories. Large differences such as “more than half” are intuitive, but subtle angle and area differences are hard to compare. Use a sorted bar chart for many or similar values.</p>
+
+<p><img src="/assets/images/data-visualization-guide/04-pie-chart.png" alt="Pie chart showing traffic-source shares" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">pie</span><span class="p">([</span><span class="mi">52</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s">"Search"</span><span class="p">,</span> <span class="s">"Referral"</span><span class="p">,</span> <span class="s">"Direct"</span><span class="p">],</span>
+        <span class="n">autopct</span><span class="o">=</span><span class="s">"%1.0f%%"</span><span class="p">,</span> <span class="n">startangle</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Search generates over half of visits"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">axis</span><span class="p">(</span><span class="s">"equal"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Avoid 3D perspective, exploded slices without a reason, and many similarly sized slices. A sorted bar chart is clearer when exact differences matter.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Chart</th>
+      <th>Best for</th>
+      <th>Main limitation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bar</td>
+      <td>Exact category comparison</td>
+      <td>Does not directly show composition</td>
+    </tr>
+    <tr>
+      <td>Grouped bar</td>
+      <td>A few subgroups</td>
+      <td>Becomes crowded quickly</td>
+    </tr>
+    <tr>
+      <td>Stacked bar</td>
+      <td>Total plus composition</td>
+      <td>Middle segments are hard to compare</td>
+    </tr>
+    <tr>
+      <td>100% stacked bar</td>
+      <td>Proportions across groups</td>
+      <td>Hides total magnitude</td>
+    </tr>
+    <tr>
+      <td>Pie</td>
+      <td>Simple part-to-whole message</td>
+      <td>Angles are hard to compare precisely</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-3-showing-change-over-time">Part 3. Showing Change over Time</h1>
+
+<h2 id="a-line-chart">A. Line chart</h2>
+
+<p>Line charts relate an <strong>ordered variable, usually time, to a numerical variable</strong>. They reveal direction, rate of change, turning points, seasonality, and volatility in daily traffic or monthly sales. Connecting points implies continuity, so do not use a line for unordered categories or silently bridge missing periods.</p>
+
+<p><img src="/assets/images/data-visualization-guide/05-line-chart.png" alt="Line chart showing monthly active-user growth" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">monthly</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">120</span><span class="p">,</span> <span class="mi">132</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">145</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">172</span><span class="p">],</span>
+                    <span class="n">index</span><span class="o">=</span><span class="n">pd</span><span class="p">.</span><span class="n">date_range</span><span class="p">(</span><span class="s">"2026-01-01"</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s">"MS"</span><span class="p">))</span>
+<span class="n">monthly</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Monthly active users are trending upward"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s">"Users"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Ensure dates are parsed and sorted. Missing periods should not be silently connected because the line implies continuity.</p>
+
+<h2 id="b-area-chart">B. Area chart</h2>
+
+<p>Area charts emphasize the <strong>magnitude of a numerical variable over an ordered axis</strong>. Stacked areas show how components contribute to a changing total. Their visual weight makes totals clear, but upper series have moving baselines; use lines when individual trajectories require precise comparison.</p>
+
+<p><img src="/assets/images/data-visualization-guide/06-area-chart.png" alt="Stacked area chart showing traffic by device" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">months</span> <span class="o">=</span> <span class="p">[</span><span class="s">"Jan"</span><span class="p">,</span> <span class="s">"Feb"</span><span class="p">,</span> <span class="s">"Mar"</span><span class="p">,</span> <span class="s">"Apr"</span><span class="p">,</span> <span class="s">"May"</span><span class="p">]</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">stackplot</span><span class="p">(</span><span class="n">months</span><span class="p">,</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">42</span><span class="p">],</span> <span class="p">[</span><span class="mi">35</span><span class="p">,</span> <span class="mi">34</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="mi">33</span><span class="p">,</span> <span class="mi">31</span><span class="p">],</span>
+              <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s">"Mobile"</span><span class="p">,</span> <span class="s">"Desktop"</span><span class="p">],</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.85</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Mobile drives traffic growth"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">"upper left"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>The stacking order affects readability: only the bottom series has a common baseline. Use a line chart when individual trajectories matter more than the total.</p>
+
+<blockquote>
+  <p><strong>Practical note:</strong> a truncated vertical axis can exaggerate a small change. A non-zero baseline can be defensible for a line chart, but disclose it and consider whether the audience may misread the effect size.</p>
+</blockquote>
+
+<h1 id="part-4-exploring-relationships-and-distributions">Part 4. Exploring Relationships and Distributions</h1>
+
+<h2 id="a-scatter-plot-and-correlation">A. Scatter plot and correlation</h2>
+
+<p>A scatter plot places <strong>two continuous variables</strong> on the X and Y axes for every observation. It suits relationships such as height versus weight, advertising spend versus sales, or bill amount versus tip. It exposes direction, strength, clusters, nonlinear patterns, changing variance, and outliers. Dense data can overplot, and association alone does not establish causation.</p>
+
+<p><img src="/assets/images/data-visualization-guide/07-scatter-plot.png" alt="Scatter plot showing the relationship between bills and tips" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">tips</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"tips"</span><span class="p">)</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">regplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"tip"</span><span class="p">,</span>
+            <span class="n">scatter_kws</span><span class="o">=</span><span class="p">{</span><span class="s">"alpha"</span><span class="p">:</span> <span class="mf">0.55</span><span class="p">})</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Larger bills tend to receive larger tips"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Correlation summarizes association, not causation. A low Pearson correlation can also hide a strong nonlinear relationship. Inspect the plot before reducing it to one coefficient.</p>
+
+<h2 id="b-histogram">B. Histogram</h2>
+
+<p>A histogram describes <strong>one continuous variable</strong> by dividing its range into bins and counting observations. It reveals center, spread, skew, gaps, multiple modes, and tails in age, income, scores, or response time. Unlike categorical bars, histogram bars represent adjacent numerical intervals. Its main limitation is that bin origin and width can materially change the visible pattern.</p>
+
+<p><img src="/assets/images/data-visualization-guide/08-histogram.png" alt="Histograms showing how bin count changes the visible pattern" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"penguins"</span><span class="p">)</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">penguins</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"body_mass_g"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">kde</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Distribution of penguin body mass"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Practical note:</strong> bin width is an analytical choice. Too few bins hide structure; too many make sampling noise look meaningful.</p>
+</blockquote>
+
+<h2 id="c-box-plot">C. Box plot</h2>
+
+<p>A box plot compares <strong>a continuous distribution across one or more categorical groups</strong>. It compresses the median, quartiles, spread, and potential outliers into little space, making group comparison efficient. It can hide sample size and multimodality, so overlay raw points when samples are small.</p>
+
+<p><img src="/assets/images/data-visualization-guide/09-box-plot.png" alt="Box plots comparing distributions across groups" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">tips</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"tips"</span><span class="p">)</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"day"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Bill distributions by day"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Points outside 1.5 times the interquartile range are not automatically data errors. They are candidates for investigation; domain context determines whether they are valid rare events, measurement errors, or something else.</p>
+
+<h2 id="d-violin-plot">D. Violin plot</h2>
+
+<p>A violin plot compares <strong>the density of a continuous variable across categories</strong>. It reveals concentration and multiple modes hidden by a box plot. Because its shape is a kernel-density estimate rather than raw observations, a small sample or unsuitable bandwidth can imply structure that is not supported by the data.</p>
+
+<p><img src="/assets/images/data-visualization-guide/10-violin-plot.png" alt="Violin plots comparing distribution density across groups" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"penguins"</span><span class="p">).</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">violinplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">penguins</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"species"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"body_mass_g"</span><span class="p">,</span>
+               <span class="n">inner</span><span class="o">=</span><span class="s">"quartile"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Body-mass density by species"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Density shape depends on bandwidth and sample size. With small groups, overlay the raw points or report the sample count.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Chart</th>
+      <th>Shows best</th>
+      <th>What it can hide</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Histogram</td>
+      <td>Overall frequency shape</td>
+      <td>Group comparison; bin sensitivity</td>
+    </tr>
+    <tr>
+      <td>Box plot</td>
+      <td>Robust summaries and group comparison</td>
+      <td>Multimodality and detailed shape</td>
+    </tr>
+    <tr>
+      <td>Violin plot</td>
+      <td>Density shape and multimodality</td>
+      <td>Raw sample size and individual values</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-5-heatmaps-for-many-variables">Part 5. Heatmaps for Many Variables</h1>
+
+<h2 id="a-correlation-heatmap">A. Correlation heatmap</h2>
+
+<p>A heatmap maps <strong>a two-dimensional numerical matrix</strong> to color. It is good for finding relationships, repeated patterns, clusters, hot spots, and low-value regions across variable-by-variable correlations, weekday-by-hour activity, or user-by-feature usage. It compresses many cells effectively, but exact values are hard to compare by color and both normalization and color limits can change the message. Inspect important variable pairs with scatter plots.</p>
+
+<p><img src="/assets/images/data-visualization-guide/11-heatmap.png" alt="Correlation heatmap comparing several numerical variables" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"penguins"</span><span class="p">)</span>
+<span class="n">corr</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="s">"number"</span><span class="p">).</span><span class="n">corr</span><span class="p">()</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s">".2f"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"vlag"</span><span class="p">,</span>
+            <span class="n">center</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Correlation among measurements"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Use a diverging palette centered at zero for positive and negative deviations. Keep symmetric limits so equal magnitudes receive equal visual emphasis.</p>
+
+<h2 id="b-activity-and-clustered-heatmaps">B. Activity and clustered heatmaps</h2>
+
+<p>Scaling changes the question. Raw values compare magnitude; row or column standardization highlights relative patterns. State which transformation was used. Do not rely on color alone—provide a legend and, when space permits, annotations.</p>
+
+<h1 id="part-6-notes-for-clear-and-objective-visuals">Part 6. Notes for Clear and Objective Visuals</h1>
+
+<h2 id="a-remove-decoration-that-competes-with-evidence">A. Remove decoration that competes with evidence</h2>
+
+<p>Avoid 3D effects, heavy shadows, excessive grid lines, and redundant legends. These consume attention without adding information.</p>
+
+<p>For example, perspective makes rear bars in a 3D sales chart appear smaller and obscures their endpoints. A flat chart with a shared baseline and light horizontal grid lines makes comparison reliable. If series are labeled directly, a legend repeating the same information can be removed.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Weak design</th>
+      <th>Problem</th>
+      <th>Better choice</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3D bars or pie</td>
+      <td>Perspective and volume exaggerate differences</td>
+      <td>Use a 2D chart with a shared baseline</td>
+    </tr>
+    <tr>
+      <td>Every mark in a saturated color</td>
+      <td>Context and focus look equally important</td>
+      <td>Use gray for context and one accent</td>
+    </tr>
+    <tr>
+      <td>Heavy grids and borders</td>
+      <td>Decoration dominates the data</td>
+      <td>Retain only light major grid lines</td>
+    </tr>
+    <tr>
+      <td>Legend plus direct labels</td>
+      <td>Readers decode the same information twice</td>
+      <td>Label series directly where possible</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="b-prevent-distortion">B. Prevent distortion</h2>
+
+<ul>
+  <li>Keep bar-chart baselines at zero.</li>
+  <li>Avoid encoding one value simultaneously as radius, area, and volume.</li>
+  <li>Treat dual axes cautiously; they can manufacture apparent correlation.</li>
+  <li>Show a relevant time window, and disclose filters or exclusions.</li>
+  <li>Preserve equal map and matrix scales when comparisons depend on area.</li>
+</ul>
+
+<p>If sales rise from 98 to 100, a bar axis beginning at 97 can make the increase look several times larger even though it is roughly 2%. Start bars at zero. When a narrow change genuinely matters, use a line chart, disclose the axis range, and state the percentage change.</p>
+
+<p>Dual axes can also manufacture apparent correlation: changing either range can force advertising spend and sales lines to overlap. Prefer aligned small multiples or convert both measures to indexed change from a common baseline.</p>
+
+<blockquote>
+  <p><strong>Example:</strong> a defect rate rising from 1% to 2% is a 100% relative increase but a 1-percentage-point absolute increase. Report both to communicate impact fairly.</p>
+</blockquote>
+
+<h2 id="c-make-context-readable">C. Make context readable</h2>
+
+<p>A chart should normally include a message-led title, axis labels, units, a legend when needed, and the source or sample definition. Prefer “Mobile drove most traffic growth” to “Traffic by Device.”</p>
+
+<p>For a survey, state something like <code class="language-plaintext highlighter-rouge">1,024 adults nationwide, July 2026, nonresponses excluded</code>. For revenue, identify the currency, scale, time basis, and whether values are inflation-adjusted. If the mean may be pulled by extreme values, add the median and sample size.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Generic title</th>
+      <th>Message-led title</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Monthly users</td>
+      <td>New users increased for three consecutive months after April</td>
+    </tr>
+    <tr>
+      <td>Survey results</td>
+      <td>72% selected delivery speed as the top improvement priority</td>
+    </tr>
+    <tr>
+      <td>Sales by region</td>
+      <td>Capital-region sales grew while the southeast remained flat</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="d-use-color-intentionally">D. Use color intentionally</h2>
+
+<p>Use neutral colors for context and one accent for the important series. Sequential palettes fit low-to-high values; diverging palettes fit deviations around a meaningful midpoint. Ensure sufficient luminance contrast and combine color with shape, labels, or line styles.</p>
+
+<p>Use a sequential palette for one-directional magnitude, a diverging palette centered on zero for loss versus gain or negative versus positive correlation, and distinct categorical colors for unordered groups. Do not rely on red versus green alone: combine color with text labels, marker shapes, or line styles. Heatmaps need a visible color legend and benefit from numerical annotations for important cells.</p>
+
+<h2 id="e-match-precision-to-the-decision">E. Match precision to the decision</h2>
+
+<p>Do not print four decimal places when a whole-number difference drives the decision. Conversely, do not round away a small effect when that effect is operationally important.</p>
+
+<p>An executive tracking monthly orders usually needs <code class="language-plaintext highlighter-rouge">about 12.4K</code>, not <code class="language-plaintext highlighter-rouge">12,431.274</code>. A medicine dose or consequential model-performance difference may require more decimals and an uncertainty interval. Display precision should never exceed the measurement precision of the source data.</p>
+
+<h2 id="f-show-uncertainty-and-sample-size">F. Show uncertainty and sample size</h2>
+
+<p>Means alone hide variation. For experiments and group comparisons, add confidence intervals, error bars, or raw observations. An 80% satisfaction result from 10 respondents is visually identical to one from 10,000 respondents in a plain bar chart, but the evidence is not equally stable.</p>
+
+<p>State whether error bars represent standard deviation, standard error, or a 95% confidence interval. Overlapping intervals alone do not determine statistical significance; use an analysis appropriate to the study design.</p>
+
+<h2 id="g-keep-comparisons-comparable">G. Keep comparisons comparable</h2>
+
+<p>Across panels and periods, preserve axis ranges, category order, and color meaning. If blue means mobile in Q1, it should still mean mobile in Q2. Small multiples with different vertical scales cannot support direct magnitude comparison unless that difference is explicitly disclosed.</p>
+
+<blockquote>
+  <p><strong>Final note:</strong> before publishing, ask which decision the chart supports, whether the conclusion survives reasonable axis and color choices, whether sample, period, units, and uncertainty are visible, and whether unhighlighted data remain fairly represented.</p>
+</blockquote>
+
+<h1 id="part-7-a-small-exploratory-analysis">Part 7. A Small Exploratory Analysis</h1>
+
+<p>Suppose a team wants to understand restaurant bills and tips. The workflow begins broadly and narrows toward a communication chart.</p>
+
+<h2 id="a-load-and-inspect">A. Load and inspect</h2>
+
+<p>Check the unit of analysis, missing values, category labels, time range, and sample size. This prevents a visually convincing chart from answering the wrong question.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+
+<span class="n">tips</span> <span class="o">=</span> <span class="n">sns</span><span class="p">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s">"tips"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">tips</span><span class="p">.</span><span class="n">info</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="n">tips</span><span class="p">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s">"all"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h2 id="b-inspect-distribution-and-outliers">B. Inspect distribution and outliers</h2>
+
+<p>The histogram shows right skew; the box plot identifies unusually large bills without declaring them invalid.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"day"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="c-inspect-relationships">C. Inspect relationships</h2>
+
+<p>Use a scatter plot to see whether larger bills tend to accompany larger tips, then check whether meal time or party size explains part of that pattern.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">sns</span><span class="p">.</span><span class="n">scatterplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">tips</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"total_bill"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"tip"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s">"time"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Tips rise with bill size, with substantial variation"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="d-build-a-decision-oriented-summary">D. Build a decision-oriented summary</h2>
+
+<p>The final chart is simpler than the exploratory views because it carries one message. Before acting, the team should still examine sample size, uncertainty, staffing, and whether day is confounded with meal time.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">tip_rate</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">tips</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">tip_rate</span><span class="o">=</span><span class="n">tips</span><span class="p">[</span><span class="s">"tip"</span><span class="p">]</span> <span class="o">/</span> <span class="n">tips</span><span class="p">[</span><span class="s">"total_bill"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">)</span>
+        <span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"day"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="bp">True</span><span class="p">)[</span><span class="s">"tip_rate"</span><span class="p">].</span><span class="n">mean</span><span class="p">().</span><span class="n">sort_values</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="n">tip_rate</span><span class="p">.</span><span class="n">plot</span><span class="p">.</span><span class="n">barh</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s">"#2A9D8F"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Average tip rate by day"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s">"Average tip rate (%)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h1 id="closing">Closing</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>If you need to…</th>
+      <th>Start with…</th>
+      <th>Consider next…</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Compare categories</td>
+      <td>Bar</td>
+      <td>Grouped bar, dot plot</td>
+    </tr>
+    <tr>
+      <td>Compare composition</td>
+      <td>Stacked bar</td>
+      <td>100% stacked bar, pie for very few parts</td>
+    </tr>
+    <tr>
+      <td>Track time</td>
+      <td>Line</td>
+      <td>Area for magnitude or composition</td>
+    </tr>
+    <tr>
+      <td>Examine association</td>
+      <td>Scatter</td>
+      <td>Regression, faceting, correlation heatmap</td>
+    </tr>
+    <tr>
+      <td>Examine one distribution</td>
+      <td>Histogram</td>
+      <td>ECDF, density plot</td>
+    </tr>
+    <tr>
+      <td>Compare distributions</td>
+      <td>Box</td>
+      <td>Violin plus raw points</td>
+    </tr>
+    <tr>
+      <td>Scan a matrix</td>
+      <td>Heatmap</td>
+      <td>Clustered heatmap</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Begin with the analytical question, not a preferred chart type.</li>
+  <li>Use bars for categorical comparison, lines for ordered change, scatter plots for relationships, and distribution plots for shape and outliers.</li>
+  <li>A stacked chart emphasizes composition but makes internal segments harder to compare.</li>
+  <li>Bin width, axis limits, normalization, and color scales are analytical decisions—not cosmetic settings.</li>
+  <li>Treat visual outliers as investigation targets, not automatic errors.</li>
+  <li>Design the final visual around one defensible insight and provide enough context for a sound decision.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#data-visualization" class="page__taxonomy-item p-category" rel="tag">data-visualization</a><span class="sep">, </span>
+    
+      <a href="/tags/#exploratory-data-analysis" class="page__taxonomy-item p-category" rel="tag">exploratory-data-analysis</a><span class="sep">, </span>
+    
+      <a href="/tags/#matplotlib" class="page__taxonomy-item p-category" rel="tag">matplotlib</a><span class="sep">, </span>
+    
+      <a href="/tags/#seaborn" class="page__taxonomy-item p-category" rel="tag">seaborn</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-20T20:00:00+09:00">August 20, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

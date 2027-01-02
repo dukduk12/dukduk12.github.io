@@ -1,0 +1,2054 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[데이터 이해] 데이터 유형: 데이터를 올바르게 정의하는 법 - ChemDev.ai</title>
+<meta name="description" content="데이터가 무엇을 관측하고 어떤 의미를 가지는지 살펴보고 측정 척도, 표현 형식과 데이터 제약을 구분합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/data-types-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/data-types-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/data-types-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[데이터 이해] 데이터 유형: 데이터를 올바르게 정의하는 법">
+<meta property="og:url" content="https://dukduk12.github.io/ai/data-types-cheatsheet-ko/">
+<meta property="og:description" content="데이터가 무엇을 관측하고 어떤 의미를 가지는지 살펴보고 측정 척도, 표현 형식과 데이터 제약을 구분합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[데이터 이해] 데이터 유형: 데이터를 올바르게 정의하는 법">
+    
+    <meta itemprop="datePublished" content="2026-08-17T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/data-types-cheatsheet-ko/" itemprop="url">[데이터 이해] 데이터 유형: 데이터를 올바르게 정의하는 법
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/data-types-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/data-types-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-data-types-at-a-glance">Part 0. Data Types at a Glance</a><ul><li><a href="#01-the-first-table-to-read">0.1 The first table to read</a><ul><li><a href="#additional-classification-axes">Additional classification axes</a></li></ul></li><li><a href="#02-core-vocabulary">0.2 Core vocabulary</a></li><li><a href="#03-the-map">0.3 The map</a></li></ul></li><li><a href="#part-1-what-is-data">Part 1. What Is Data?</a><ul><li><a href="#11-data-and-datum">1.1 Data and datum</a></li><li><a href="#12-from-reality-to-record">1.2 From reality to record</a></li><li><a href="#13-dataset-anatomy">1.3 Dataset anatomy</a></li></ul></li><li><a href="#part-2-the-multiple-axes-of-data-classification">Part 2. The Multiple Axes of Data Classification</a><ul><li><a href="#21-classification-is-multidimensional">2.1 Classification is multidimensional</a></li><li><a href="#22-crossing-axes">2.2 Crossing axes</a></li></ul></li><li><a href="#part-3-numerical-data--continuous-and-discrete">Part 3. Numerical Data — Continuous and Discrete</a><ul><li><a href="#31-numerical-data">3.1 Numerical data</a></li><li><a href="#32-continuous-and-discrete">3.2 Continuous and discrete</a></li><li><a href="#33-measurement-and-computation">3.3 Measurement and computation</a></li><li><a href="#34-units-and-resolution">3.4 Units and resolution</a></li></ul></li><li><a href="#part-4-categorical-data--nominal-binary-and-ordinal">Part 4. Categorical Data — Nominal, Binary, and Ordinal</a><ul><li><a href="#41-categorical-data">4.1 Categorical data</a></li><li><a href="#42-binary-is-not-always-symmetric">4.2 Binary is not always symmetric</a></li><li><a href="#43-category-class-and-cardinality">4.3 Category, class, and cardinality</a></li></ul></li><li><a href="#part-5-measurement-scales">Part 5. Measurement Scales</a><ul><li><a href="#51-four-familiar-scales">5.1 Four familiar scales</a></li><li><a href="#52-zero-matters">5.2 Zero matters</a></li><li><a href="#53-general-and-scientific-examples">5.3 General and scientific examples</a></li></ul></li><li><a href="#part-6-quantitative-and-qualitative-data">Part 6. Quantitative and Qualitative Data</a><ul><li><a href="#61-two-styles-of-description">6.1 Two styles of description</a></li><li><a href="#62-everyday-and-domain-example">6.2 Everyday and domain example</a></li></ul></li><li><a href="#part-7-structured-semi-structured-and-unstructured-data">Part 7. Structured, Semi-Structured, and Unstructured Data</a><ul><li><a href="#71-a-spectrum-of-explicitness">7.1 A spectrum of explicitness</a></li><li><a href="#72-domain-example">7.2 Domain example</a></li></ul></li><li><a href="#part-8-text-image-audio-and-video-data">Part 8. Text, Image, Audio, and Video Data</a><ul><li><a href="#81-media-describe-representation">8.1 Media describe representation</a></li><li><a href="#82-multimodal-data">8.2 Multimodal data</a></li></ul></li><li><a href="#part-9-sequence-time-series-event-spatial-and-graph-data">Part 9. Sequence, Time-Series, Event, Spatial, and Graph Data</a><ul><li><a href="#91-dependency-bearing-data">9.1 Dependency-bearing data</a></li><li><a href="#92-sequence-and-graph-example">9.2 Sequence and graph example</a></li></ul></li><li><a href="#part-10-data-object-observation-record-and-sample">Part 10. Data Object, Observation, Record, and Sample</a><ul><li><a href="#101-the-represented-unit">10.1 The represented unit</a></li><li><a href="#102-entity-and-observation-example">10.2 Entity and observation example</a></li></ul></li><li><a href="#part-11-attribute-variable-and-feature">Part 11. Attribute, Variable, and Feature</a><ul><li><a href="#111-three-perspectives">11.1 Three perspectives</a></li><li><a href="#112-property-field-identifier-metadata">11.2 Property, field, identifier, metadata</a></li><li><a href="#113-feature-related-vocabulary">11.3 Feature-related vocabulary</a></li></ul></li><li><a href="#part-12-target-label-metadata-and-identifier">Part 12. Target, Label, Metadata, and Identifier</a><ul><li><a href="#121-roles-are-contextual">12.1 Roles are contextual</a></li><li><a href="#122-identifier-is-not-identity-itself">12.2 Identifier is not identity itself</a></li></ul></li><li><a href="#part-13-the-internal-structure-of-a-data-attribute">Part 13. The Internal Structure of a Data Attribute</a><ul><li><a href="#131-an-attribute-is-more-than-a-name-and-type">13.1 An attribute is more than a name and type</a></li></ul></li><li><a href="#part-14-physical-logical-and-semantic-data-types">Part 14. Physical, Logical, and Semantic Data Types</a><ul><li><a href="#141-three-layers">14.1 Three layers</a></li><li><a href="#142-same-storage-different-meaning">14.2 Same storage, different meaning</a></li></ul></li><li><a href="#part-15-raw-data-derived-data-and-representation">Part 15. Raw Data, Derived Data, and Representation</a><ul><li><a href="#151-provenance-categories">15.1 Provenance categories</a></li><li><a href="#152-selection-and-extraction">15.2 Selection and extraction</a></li></ul></li><li><a href="#part-16-missing-unknown-invalid-and-not-applicable">Part 16. Missing, Unknown, Invalid, and Not Applicable</a><ul><li><a href="#161-absence-has-semantics">16.1 Absence has semantics</a></li></ul></li><li><a href="#part-17-schema-data-dictionary-and-ontology">Part 17. Schema, Data Dictionary, and Ontology</a><ul><li><a href="#171-four-complementary-artifacts">17.1 Four complementary artifacts</a></li></ul></li><li><a href="#part-18-common-data-type-misconceptions">Part 18. Common Data-Type Misconceptions</a></li><li><a href="#part-19-one-page-data-types-cheat-sheet">Part 19. One-Page Data Types Cheat Sheet</a><ul><li><a href="#191-classification-checklist">19.1 Classification checklist</a></li><li><a href="#192-attribute-definition-template">19.2 Attribute definition template</a></li><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#primary-references">Primary References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        
+<nav class="series-path" aria-label="데이터 이해 시리즈">
+  <div class="series-path__header">
+    <span class="series-path__eyebrow">연관 포스팅 · 추천 학습 순서</span>
+    <strong class="series-path__title">데이터 이해 시리즈</strong>
+    <p>데이터의 언어를 정의한 뒤 분석과 시각화를 거쳐, 마지막에 EDA로 근거를 통합합니다.</p>
+  </div>
+  <ol class="series-path__steps">
+    <li class="is-current" aria-current="step"><a href="/ai/data-types-cheatsheet-ko/"><span class="series-path__number" aria-hidden="true">01</span><span class="series-path__copy"><strong>데이터 유형과 정의</strong><small>측정 척도와 자료형 · 현재 글</small></span></a></li>
+    <li><a href="/ai/data-analysis-fundamentals-ko/"><span class="series-path__number" aria-hidden="true">02</span><span class="series-path__copy"><strong>데이터 분석의 기초</strong><small>질문, 지표, 추론</small></span></a></li>
+    <li><a href="/ai/data-visualization-guide-ko/"><span class="series-path__number" aria-hidden="true">03</span><span class="series-path__copy"><strong>데이터 시각화</strong><small>패턴을 정확하게 표현하기</small></span></a></li>
+    <li><a href="/ai/exploratory-data-analysis-ko/"><span class="series-path__number" aria-hidden="true">04</span><span class="series-path__copy"><strong>탐색적 데이터 분석</strong><small>근거에서 의사결정까지</small></span></a></li>
+  </ol>
+</nav>
+
+<blockquote>
+  <p><em>“무엇을 관측했고, 어떻게 표현했으며, 그 값이 무엇을 뜻하는지 알 때 비로소 하나의 값은 쓸 수 있는 데이터가 된다.”</em></p>
+</blockquote>
+
+<p>데이터를 저장하고 조회하고 학습하기 전에 먼저 정확하게 이름 붙여야 한다. <code class="language-plaintext highlighter-rouge">integer</code>, <code class="language-plaintext highlighter-rouge">text</code>, <code class="language-plaintext highlighter-rouge">unstructured</code>는 서로 다른 관점의 용어이므로 어느 하나가 나머지를 대신할 수 없다.</p>
+
+<p>이 글은 데이터의 정의와 분류에만 집중한다. 전처리, 통계 분석, 시각화, 모델 선택 방법은 다루지 않는다.</p>
+
+<hr />
+
+<h1 id="part-0-data-types-at-a-glance">Part 0. Data Types at a Glance</h1>
+
+<h2 id="01-the-first-table-to-read">0.1 The first table to read</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>큰 구분</th>
+      <th>세부 구분</th>
+      <th>정의</th>
+      <th>일반 예시</th>
+      <th>대표 분석 기법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>정량적</td>
+      <td>연속형</td>
+      <td>일정 범위의 연속선 위에서 측정되는 양</td>
+      <td>키, 체온, 소요 시간, 매출액</td>
+      <td>회귀분석, t-test, 분산분석</td>
+    </tr>
+    <tr>
+      <td>정량적</td>
+      <td>이산형</td>
+      <td>서로 구분되며 셀 수 있는 값</td>
+      <td>방문 횟수, 상품 개수, 결함 건수, 원자 수</td>
+      <td>빈도 분석, 이항·포아송 같은 이산확률분포</td>
+    </tr>
+    <tr>
+      <td>정성적</td>
+      <td>명목형</td>
+      <td>순서 없이 종류나 소속만 구분</td>
+      <td>지역, 혈액형, 상품 종류, 원소 종류</td>
+      <td>빈도 분석, 교차표, 카이제곱 검정</td>
+    </tr>
+    <tr>
+      <td>정성적</td>
+      <td>순서형</td>
+      <td>순서는 있지만 단계 사이의 간격은 보장되지 않음</td>
+      <td>만족도, 학점, 위험 등급, 독성 등급</td>
+      <td>비모수 통계, 순위 기반 분석</td>
+    </tr>
+    <tr>
+      <td>정형</td>
+      <td>테이블·레코드</td>
+      <td>정해진 column과 schema에 맞춰 반복되는 record</td>
+      <td>고객 표, 주문 DB, 센서 측정표</td>
+      <td>column·relation 기반 질의와 집계</td>
+    </tr>
+    <tr>
+      <td>반정형</td>
+      <td>key·tag 기반 record</td>
+      <td>key, tag, delimiter로 구조가 드러나지만 record가 일정하지 않을 수 있음</td>
+      <td>JSON, XML, YAML, log, SDF</td>
+      <td>key·path·event 단위 탐색</td>
+    </tr>
+    <tr>
+      <td>비정형</td>
+      <td>문서·미디어</td>
+      <td>의미 대부분이 고정 field로 분리되어 있지 않음</td>
+      <td>문서, 이메일, 사진, 음성, 동영상</td>
+      <td>내용·주제·객체·구간 단위 해석</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 표는 빠른 이해를 위한 대표적 연결이며 완전한 일대일 분류는 아니다. 연속형·이산형은 값의 연속성, 명목형·순서형은 측정 척도나 범주 구조, 정량적·정성적은 표현하는 정보의 성격을 설명한다. 이 축들은 서로 배타적이지 않다. 고객 나이는 <code class="language-plaintext highlighter-rouge">정량적·연속형·정형 데이터</code>일 수 있고, 만족도 등급은 <code class="language-plaintext highlighter-rouge">정성적·순서형·정형 데이터</code>일 수 있다. 분자량은 화학 분야에서 사용하는 정량적 예시 중 하나일 뿐 글 전체의 기준 사례는 아니다.</p>
+
+<h3 id="additional-classification-axes">Additional classification axes</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>분류 축</th>
+      <th>유형</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Measurement scale(측정 척도)</td>
+      <td>Nominal(명목), ordinal(순서), interval(등간), ratio(비율)</td>
+      <td>지역, 등급, 섭씨온도, 질량</td>
+    </tr>
+    <tr>
+      <td>Medium(표현 매체)</td>
+      <td>Text(텍스트), image(이미지), audio(오디오), video(비디오)</td>
+      <td>문서, 사진, 음성, 영상</td>
+    </tr>
+    <tr>
+      <td>Dependency(의존 관계)</td>
+      <td>Sequence(순차), time-series(시계열), event(이벤트), spatial(공간), graph(그래프)</td>
+      <td>문장, 센서값, 클릭, 지도, 소셜 관계</td>
+    </tr>
+    <tr>
+      <td>System role(시스템 역할)</td>
+      <td>Feature(특징), target(목표), identifier(식별자), metadata(메타데이터)</td>
+      <td>입력 변수, 정답, 고객 ID, 생성 시각</td>
+    </tr>
+    <tr>
+      <td>Representation layer(표현 계층)</td>
+      <td>Physical(물리적), logical(논리적), semantic(의미적)</td>
+      <td>string, date, 가입일</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="02-core-vocabulary">0.2 Core vocabulary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>간단한 정의</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Data(데이터)</strong></td>
+      <td>관측, 설명 또는 파생된 주장을 기록한 표현</td>
+    </tr>
+    <tr>
+      <td><strong>Datum(데이터 한 항목)</strong></td>
+      <td>데이터 한 항목을 가리키는 data의 문법적 단수형</td>
+    </tr>
+    <tr>
+      <td><strong>Data object(데이터 객체)</strong></td>
+      <td>데이터가 표현하는 대상이나 단위</td>
+    </tr>
+    <tr>
+      <td><strong>Observation(관측)</strong></td>
+      <td>정해진 맥락에서 대상을 관찰하거나 측정한 기록</td>
+    </tr>
+    <tr>
+      <td><strong>Attribute(속성)</strong></td>
+      <td>객체와 연결된 이름 있는 성질</td>
+    </tr>
+    <tr>
+      <td><strong>Variable(변수)</strong></td>
+      <td>관측 대상에 따라 값이 달라질 수 있는 속성</td>
+    </tr>
+    <tr>
+      <td><strong>Feature(특징)</strong></td>
+      <td>시스템 입력으로 지정된 변수 또는 파생 표현</td>
+    </tr>
+    <tr>
+      <td><strong>Metadata(메타데이터)</strong></td>
+      <td>다른 데이터와 그 맥락을 설명하는 데이터</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="03-the-map">0.3 The map</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+  D[Data] --&gt; V[Value nature]
+  D --&gt; S[Structure]
+  D --&gt; M[Medium]
+  D --&gt; R[Relations and order]
+  D --&gt; E[Meaning]
+  D --&gt; L[Representation layer]
+  V --&gt; N[Numerical]
+  V --&gt; C[Categorical]
+  N --&gt; CO[Continuous]
+  N --&gt; DI[Discrete]
+  S --&gt; ST[Structured]
+  S --&gt; SS[Semi-structured]
+  S --&gt; US[Unstructured]
+  M --&gt; T[Text]
+  M --&gt; I[Image]
+  M --&gt; A[Audio]
+  M --&gt; VD[Video]
+  R --&gt; SQ[Sequence]
+  R --&gt; TS[Time-series]
+  R --&gt; G[Graph]
+  L --&gt; P[Physical]
+  L --&gt; LG[Logical]
+  L --&gt; SE[Semantic]
+</code></pre>
+
+<hr />
+
+<h1 id="part-1-what-is-data">Part 1. What Is Data?</h1>
+
+<h2 id="11-data-and-datum">1.1 Data and datum</h2>
+
+<p>영어 문법에서 <strong>data</strong>는 전통적으로 <strong>datum</strong>의 복수형이지만, 현대에는 셀 수 없는 집합 명사처럼 쓰기도 한다. 문법보다 중요한 구분은 데이터 전체와 그 안의 기록 한 건이 같지 않다는 점이다.</p>
+
+<p>데이터는 현실의 대상 자체가 아니다. 온도값은 열이 아니고, 분자 그래프는 분자가 아니며, 사진은 촬영된 장면 자체가 아니다. 데이터는 일정한 규칙과 관례를 거쳐 만든 표현이다.</p>
+
+<h2 id="12-from-reality-to-record">1.2 From reality to record</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  R[Real object or event] --&gt; O[Observation]
+  O --&gt; M[Measurement or description]
+  M --&gt; E[Encoding]
+  E --&gt; V[Stored value]
+  V --&gt; C[Context and meaning]
+</code></pre>
+
+<p>IUPAC Gold Book은 measurement를 정해진 규칙에 따라 어떤 property를 특정한 값의 scale에 대응시키는 설명으로 정의한다. 따라서 숫자 하나만으로는 충분하지 않다. 무엇의 값인지, 어떤 척도와 단위인지, 어떤 절차로 얻었는지가 함께 있어야 한다.</p>
+
+<h2 id="13-dataset-anatomy">1.3 Dataset anatomy</h2>
+
+<p>이 절에서 설명하는 row(행)와 column(열)은 <strong>tabular data(테이블형 데이터)</strong>의 구조다. 모든 dataset(데이터셋)이 표인 것은 아니다. 이미지 dataset은 image file과 label·metadata의 연결로, graph dataset은 node와 edge의 집합으로 구성될 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구성요소</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Row/record(행·레코드)</td>
+      <td>테이블에서 하나의 관측 단위를 표현한 기록</td>
+    </tr>
+    <tr>
+      <td>Column/variable(열·변수)</td>
+      <td>여러 행에서 같은 의미의 값을 담는 세로 축</td>
+    </tr>
+    <tr>
+      <td>Field name(필드명)</td>
+      <td>column이나 record field를 참조하는 이름</td>
+    </tr>
+    <tr>
+      <td>Value(값)</td>
+      <td>특정 row와 column이 만나는 cell에 기록된 내용</td>
+    </tr>
+    <tr>
+      <td>Schema(스키마)</td>
+      <td>record의 구조, type, constraint를 선언한 것</td>
+    </tr>
+    <tr>
+      <td>Dataset(데이터셋)</td>
+      <td>서로 관련된 data object나 observation의 범위가 정해진 집합</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/assets/images/data-types/tabular-data-anatomy.png" alt="테이블형 데이터에서 데이터셋, 행과 레코드, 열과 변수, 필드명, 값의 위치를 설명한 그림" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p>고객 표의 한 행은 고객 한 명을, 주문 표의 한 행은 주문 한 건을 뜻할 수 있다. 화학 분야에서도 화합물 표의 한 행과 assay(분석 시험) 표의 한 행은 각각 chemical entity(화학 개체)와 measurement event(측정 사건)로 관측 단위가 다르다.</p>
+
+<hr />
+
+<h1 id="part-2-the-multiple-axes-of-data-classification">Part 2. The Multiple Axes of Data Classification</h1>
+
+<h2 id="21-classification-is-multidimensional">2.1 Classification is multidimensional</h2>
+
+<p><code class="language-plaintext highlighter-rouge">categorical</code>, <code class="language-plaintext highlighter-rouge">JSON</code>, <code class="language-plaintext highlighter-rouge">image</code>, <code class="language-plaintext highlighter-rouge">time-series</code>는 서로 다른 질문에 답한다.</p>
+
+<ul>
+  <li>Categorical은 값의 성질을 설명한다.</li>
+  <li>JSON은 serialization과 구조 표현 관례를 설명한다.</li>
+  <li>Image는 정보를 담은 표현 매체를 설명한다.</li>
+  <li>Time-series는 시간 순서에 따른 의존성을 설명한다.</li>
+</ul>
+
+<p>따라서 이 용어들은 서로 경쟁하는 분류가 아니다. 하나의 JSON 문서 안에 categorical value, image metadata, time-series가 함께 들어갈 수 있다.</p>
+
+<h2 id="22-crossing-axes">2.2 Crossing axes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>예시</th>
+      <th>값의 성질</th>
+      <th>구조</th>
+      <th>매체·의존성</th>
+      <th>의미상 역할</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>고객 나이 <code class="language-plaintext highlighter-rouge">34</code></td>
+      <td>numerical(수치형), continuous(연속형)</td>
+      <td>structured field(정형 필드)</td>
+      <td>measurement(측정)</td>
+      <td>관측된 attribute(속성)</td>
+    </tr>
+    <tr>
+      <td>만족도 <code class="language-plaintext highlighter-rouge">매우 만족</code></td>
+      <td>categorical(범주형), ordinal(순서형)</td>
+      <td>structured field(정형 필드)</td>
+      <td>label(라벨)</td>
+      <td>평가 결과</td>
+    </tr>
+    <tr>
+      <td>제품 설명문</td>
+      <td>symbolic(기호적)</td>
+      <td>unstructured(비정형)</td>
+      <td>text(텍스트)</td>
+      <td>qualitative description(정성적 설명)</td>
+    </tr>
+    <tr>
+      <td>GPS 이동 경로</td>
+      <td>numerical coordinates(수치 좌표)</td>
+      <td>semi-structured(반정형)</td>
+      <td>spatial sequence(공간 순차)</td>
+      <td>위치 기록</td>
+    </tr>
+    <tr>
+      <td>소셜 관계망</td>
+      <td>node·edge properties(노드·엣지 속성)</td>
+      <td>graph-structured(그래프 구조)</td>
+      <td>relational(관계형)</td>
+      <td>관계 표현</td>
+    </tr>
+    <tr>
+      <td>SMILES <code class="language-plaintext highlighter-rouge">CCO</code></td>
+      <td>symbolic string(기호 문자열)</td>
+      <td>formal notation(형식 표기법)</td>
+      <td>sequence(순차)</td>
+      <td>화학 구조 표현</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  X[One datum] --&gt; A1[Value axis]
+  X --&gt; A2[Scale axis]
+  X --&gt; A3[Structure axis]
+  X --&gt; A4[Medium axis]
+  X --&gt; A5[Dependency axis]
+  X --&gt; A6[Role axis]
+  X --&gt; A7[Meaning axis]
+</code></pre>
+
+<hr />
+
+<h1 id="part-3-numerical-data--continuous-and-discrete">Part 3. Numerical Data — Continuous and Discrete</h1>
+
+<h2 id="31-numerical-data">3.1 Numerical data</h2>
+
+<p>Numerical data는 quantity, magnitude, count, distance, duration처럼 산술 연산에 정의된 의미가 있는 값을 표현한다. 숫자가 들어 있다고 모두 numerical data는 아니다. 우편번호와 CAS Registry Number는 숫자를 포함해도 크기를 나타내지 않는 identifier다.</p>
+
+<h2 id="32-continuous-and-discrete">3.2 Continuous and discrete</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>유형</th>
+      <th>정의</th>
+      <th>대표 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Continuous</td>
+      <td>일정 범위의 연속선 위에서 값을 갖는 것으로 개념화한 데이터</td>
+      <td>길이, 질량, 경과 시간, 농도</td>
+    </tr>
+    <tr>
+      <td>Discrete</td>
+      <td>서로 구분되며 셀 수 있는 값을 갖는 데이터</td>
+      <td>원자 수, 결합 수, 사건 수</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 차이는 property가 가질 수 있는 값의 영역에 관한 것이지 저장 type에 관한 것이 아니다. Continuous measurement도 반올림하면 integer로 저장할 수 있다. 파일 형식이 하나의 numeric type만 제공하면 discrete count가 float로 저장될 수도 있다.</p>
+
+<h2 id="33-measurement-and-computation">3.3 Measurement and computation</h2>
+
+<p>Measured value는 관측 절차와 연결된다. Computed value는 다른 표현과 규칙에서 계산된다. 둘 다 numerical data지만 provenance가 다르다. 실험으로 얻은 질량, 분자식에서 계산한 molar mass, software가 계산한 descriptor는 같은 주장이 아니다.</p>
+
+<h2 id="34-units-and-resolution">3.4 Units and resolution</h2>
+
+<ul>
+  <li><strong>Unit</strong>은 kelvin, gram, mole per litre 같은 기준량을 나타낸다.</li>
+  <li><strong>Precision</strong>은 반복 측정값의 일치 정도나 시스템이 보고하는 세밀함과 관련된다.</li>
+  <li><strong>Resolution</strong>은 특정 환경에서 감지하거나 표현할 수 있는 최소 변화다.</li>
+  <li><strong>Significant figures</strong>는 측정 관례에서 정당화할 수 있는 숫자의 세부 정도를 전달한다.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>화학 예시</th>
+      <th>데이터 유형</th>
+      <th>함께 정의할 내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>이동 거리</td>
+      <td>continuous numerical(연속 수치형)</td>
+      <td>거리 unit(단위)과 측정 기준</td>
+    </tr>
+    <tr>
+      <td>구매 횟수</td>
+      <td>discrete numerical(이산 수치형)</td>
+      <td>집계 기간과 event(사건)의 정의</td>
+    </tr>
+    <tr>
+      <td>시험 점수</td>
+      <td>numerical(수치형)</td>
+      <td>점수 범위와 산정 기준</td>
+    </tr>
+    <tr>
+      <td>분자량</td>
+      <td>continuous numerical(연속 수치형)</td>
+      <td>mass convention(질량 관례)과 unit(단위)</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="part-4-categorical-data--nominal-binary-and-ordinal">Part 4. Categorical Data — Nominal, Binary, and Ordinal</h1>
+
+<h2 id="41-categorical-data">4.1 Categorical data</h2>
+
+<p>Categorical data는 이름이 있는 상태나 class의 집합에 속한다는 사실을 기록한다. Category를 숫자로 코딩할 수 있지만 그 코드에 대한 산술 연산이 자동으로 의미를 갖지는 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>유형</th>
+      <th>정의</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nominal(명목형)</td>
+      <td>category의 정체성만 있고 고유한 순서는 없음</td>
+      <td>지역, 상품 종류, 원소 기호</td>
+    </tr>
+    <tr>
+      <td>Binary(이진형)</td>
+      <td>domain에 두 상태만 존재</td>
+      <td>가입/미가입, 검출/미검출</td>
+    </tr>
+    <tr>
+      <td>Ordinal(순서형)</td>
+      <td>category의 순서는 있지만 간격은 정의되지 않음</td>
+      <td>낮음/보통/높음 만족도</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="42-binary-is-not-always-symmetric">4.2 Binary is not always symmetric</h2>
+
+<p>Symmetric binary에서는 두 상태의 지위가 비슷하다. Asymmetric binary에서는 한 상태가 주목할 조건의 존재를 나타내고 다른 상태는 부재나 배경을 묶는다. <code class="language-plaintext highlighter-rouge">has_alert=true</code>는 <code class="language-plaintext highlighter-rouge">false</code>보다 더 구체적인 정보를 전달할 수 있다.</p>
+
+<h2 id="43-category-class-and-cardinality">4.3 Category, class, and cardinality</h2>
+
+<p><strong>Category</strong>는 허용되는 소속값이다. <strong>Class</strong>는 outcome이나 ontology concept로 쓰인 category를 뜻하는 경우가 많다. <strong>Cardinality</strong>는 domain이나 관측 데이터에 존재하는 서로 다른 category 수다.</p>
+
+<p>Cardinality가 높다고 numerical data가 되지는 않는다. 서로 다른 화합물 ID가 백만 개 있어도 여전히 nominal identifier다.</p>
+
+<hr />
+
+<h1 id="part-5-measurement-scales">Part 5. Measurement Scales</h1>
+
+<h2 id="51-four-familiar-scales">5.1 Four familiar scales</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>척도</th>
+      <th style="text-align: right">동일성</th>
+      <th style="text-align: right">순서</th>
+      <th style="text-align: right">동일한 차이</th>
+      <th style="text-align: right">의미 있는 비율</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nominal</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">없음</td>
+      <td style="text-align: right">없음</td>
+      <td style="text-align: right">없음</td>
+      <td>원소 종류</td>
+    </tr>
+    <tr>
+      <td>Ordinal</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">없음</td>
+      <td style="text-align: right">없음</td>
+      <td>독성 등급</td>
+    </tr>
+    <tr>
+      <td>Interval</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">없음</td>
+      <td>섭씨온도</td>
+    </tr>
+    <tr>
+      <td>Ratio</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">있음</td>
+      <td>질량, 기간, 절대온도</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>네 척도 분류는 개념 모델이지 programming language의 type에서 자동으로 알아낼 수 있는 속성이 아니다.</p>
+
+<h2 id="52-zero-matters">5.2 Zero matters</h2>
+
+<p>Interval scale의 원점은 관례에 따라 정한다. <code class="language-plaintext highlighter-rouge">20 °C</code>를 <code class="language-plaintext highlighter-rouge">10 °C</code>보다 두 배 뜨겁다고 말할 수 없다. Ratio scale에서는 quantity의 0이 의미를 가지므로 측정 모델 안에서 비율 표현이 가능하다.</p>
+
+<h2 id="53-general-and-scientific-examples">5.3 General and scientific examples</h2>
+
+<ul>
+  <li>의류 사이즈 S·M·L은 순서는 있지만 간격이 같다고 할 수 없는 ordinal scale이다.</li>
+  <li>달력의 연도는 차이를 비교할 수 있지만 임의적 원점을 사용한다.</li>
+  <li>Kelvin은 절대영도를 기준으로 하는 ratio scale이다.</li>
+  <li>섭씨온도는 일반적으로 interval scale로 다룬다.</li>
+  <li>농도는 정의상 0이 부재를 의미할 때 보통 ratio scale이다.</li>
+  <li>pH는 logarithmic quantity다. pH 값의 차이는 hydrogen ion activity의 비율과 관련되므로 pH 숫자를 단순한 비율처럼 말하면 오해가 생긴다.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart LR
+  N[Nominal: same or different] --&gt; O[Ordinal: ordered]
+  O --&gt; I[Interval: equal differences]
+  I --&gt; R[Ratio: meaningful zero and ratios]
+</code></pre>
+
+<hr />
+
+<h1 id="part-6-quantitative-and-qualitative-data">Part 6. Quantitative and Qualitative Data</h1>
+
+<h2 id="61-two-styles-of-description">6.1 Two styles of description</h2>
+
+<p><strong>Quantitative data</strong>는 양, 크기, 빈도, 정도를 설명한다. <strong>Qualitative data</strong>는 종류, 상태, 의미, 경험, 관찰된 성질을 설명한다.</p>
+
+<p>두 구분은 numerical/categorical과 겹치지만 완전히 같은 말은 아니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>초점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Numerical vs categorical</td>
+      <td>값의 형식적 성질</td>
+    </tr>
+    <tr>
+      <td>Quantitative vs qualitative</td>
+      <td>표현하는 정보의 종류</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Count는 quantitative이며 discrete다. Controlled category는 qualitative이면서 structured일 수 있다. 실험 서술문은 qualitative text다. 그 문장에서 추출한 annotation은 qualitative evidence에서 유래했지만 categorical data로 표현될 수 있다.</p>
+
+<h2 id="62-everyday-and-domain-example">6.2 Everyday and domain example</h2>
+
+<p>“배송이 빨랐지만 포장이 불편했다”는 qualitative observation(정성적 관측)이고 별점 <code class="language-plaintext highlighter-rouge">4점</code>은 quantitative record(정량적 기록)다. 화학 실험에서도 “침전이 생겼다”는 정성적 관찰과 고체 질량 <code class="language-plaintext highlighter-rouge">23.4 mg</code>이라는 정량적 기록이 함께 존재한다.</p>
+
+<hr />
+
+<h1 id="part-7-structured-semi-structured-and-unstructured-data">Part 7. Structured, Semi-Structured, and Unstructured Data</h1>
+
+<h2 id="71-a-spectrum-of-explicitness">7.1 A spectrum of explicitness</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>유형</th>
+      <th>정의</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Structured</td>
+      <td>field와 relation이 명시적이고 규칙적인 schema를 따름</td>
+      <td>relational table, typed compound registry</td>
+    </tr>
+    <tr>
+      <td>Semi-structured</td>
+      <td>marker가 hierarchy나 field를 드러내지만 record별 구성이 달라질 수 있음</td>
+      <td>JSON, XML, YAML, event log, SDF record</td>
+    </tr>
+    <tr>
+      <td>Unstructured</td>
+      <td>고정된 application field schema가 의미 대부분을 표현하지 못함</td>
+      <td>자유 서술문, 현미경 이미지, 음성 기록</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Unstructured는 “구조가 전혀 없다”는 뜻이 아니다. 언어에는 문법이 있고, 이미지에는 pixel grid가 있으며, audio에는 순서 있는 waveform이 있다. Application이 의미 대부분을 명시적인 field로 표현하지 않았다는 뜻에 가깝다.</p>
+
+<h2 id="72-domain-example">7.2 Domain example</h2>
+
+<p>일반적인 고객 CSV는 structured data(정형 데이터), API가 반환한 JSON은 semi-structured data(반정형 데이터), 상담 녹취와 사진은 unstructured data(비정형 데이터)로 볼 수 있다. 화학 분야에서도 화합물 CSV, SDF record, scan한 실험 노트가 각각 이 구분을 보여 주는 보조 사례가 된다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U[Weakly explicit schema] --&gt;|laboratory prose or image| S1[Unstructured]
+  S1 --&gt;|tags, keys, delimiters| S2[Semi-structured]
+  S2 --&gt;|fixed fields and constraints| S3[Structured]
+</code></pre>
+
+<hr />
+
+<h1 id="part-8-text-image-audio-and-video-data">Part 8. Text, Image, Audio, and Video Data</h1>
+
+<h2 id="81-media-describe-representation">8.1 Media describe representation</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>매체</th>
+      <th>기본 구성</th>
+      <th>대표 metadata</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Text</td>
+      <td>character sequence, token, document boundary</td>
+      <td>encoding, language, author, timestamp</td>
+    </tr>
+    <tr>
+      <td>Image</td>
+      <td>공간상 sample/pixel과 channel의 배열</td>
+      <td>resolution, color space, capture device</td>
+    </tr>
+    <tr>
+      <td>Audio</td>
+      <td>순서 있는 waveform sample과 channel</td>
+      <td>sample rate, bit depth, duration</td>
+    </tr>
+    <tr>
+      <td>Video</td>
+      <td>순서 있는 frame과 보통 audio·timing</td>
+      <td>frame rate, codec, resolution, timestamp</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Media category는 정보의 표현 방식을 말할 뿐 content가 qualitative인지 quantitative인지 정하지 않는다. Image는 물리적으로 numerical array지만 의미상 cell, spectrum, handwritten note를 나타낼 수 있다.</p>
+
+<h2 id="82-multimodal-data">8.2 Multimodal data</h2>
+
+<p>Multimodal data는 둘 이상의 표현 양식을 하나의 object나 event 주변에 연결한 데이터다. 반응 기록 하나가 procedure text, vessel image, temperature series, audio note, product structure를 포함할 수 있다. 이때 서로를 연결하는 식별자와 동기화 정보도 데이터 정의의 일부다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  E[Shared experiment entity] --&gt; T[Procedure text]
+  E --&gt; I[Reaction image]
+  E --&gt; A[Audio note]
+  E --&gt; V[Video]
+  E --&gt; TS[Temperature series]
+  E --&gt; MD[Provenance metadata]
+</code></pre>
+
+<hr />
+
+<h1 id="part-9-sequence-time-series-event-spatial-and-graph-data">Part 9. Sequence, Time-Series, Event, Spatial, and Graph Data</h1>
+
+<h2 id="91-dependency-bearing-data">9.1 Dependency-bearing data</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>유형</th>
+      <th>정의하는 성질</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sequence</td>
+      <td>위치와 순서가 의미를 바꿈</td>
+      <td>text, DNA, SMILES token</td>
+    </tr>
+    <tr>
+      <td>Time-series</td>
+      <td>observation이 시간으로 index됨</td>
+      <td>반응기 온도 측정값</td>
+    </tr>
+    <tr>
+      <td>Event</td>
+      <td>발생 유형, 시각, actor/entity, payload를 가진 사건</td>
+      <td>sample 등록, run 완료</td>
+    </tr>
+    <tr>
+      <td>Spatial</td>
+      <td>위치, geometry, 좌표계가 핵심 의미를 가짐</td>
+      <td>시료 채취 위치, 분자 좌표</td>
+    </tr>
+    <tr>
+      <td>Graph</td>
+      <td>entity와 명시적인 관계가 node와 edge를 이룸</td>
+      <td>molecular graph, knowledge graph</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Sequence에는 순서가 있지만 반드시 clock이 있는 것은 아니다. Time-series는 time index가 필요하다. Event stream도 사건의 sequence지만 불규칙한 시각과 event identity가 핵심이다. Spatial data에는 coordinate model이 필요하고, graph data에서는 relationship 자체가 first-class data다.</p>
+
+<h2 id="92-sequence-and-graph-example">9.2 Sequence and graph example</h2>
+
+<p>버스가 방문한 정류장 목록은 sequence(순차 데이터)지만, 도시의 전체 대중교통망은 정류장을 node(노드), 연결 구간을 edge(엣지)로 표현한 graph(그래프 데이터)다. 하나의 이동 순서는 전체 network(네트워크)와 동일하지 않다. 화학에서도 SMILES string과 그것이 나타내는 molecular graph 사이에 비슷한 차이가 있다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  S[Visited stops&lt;br/&gt;방문 정류장 순서] --&gt; P[Route interpretation&lt;br/&gt;경로 해석]
+  P --&gt; G[Transport graph&lt;br/&gt;교통 그래프]
+  G --&gt; A[Stops as nodes&lt;br/&gt;정류장 노드]
+  G --&gt; B[Connections as edges&lt;br/&gt;연결 구간 엣지]
+</code></pre>
+
+<hr />
+
+<h1 id="part-10-data-object-observation-record-and-sample">Part 10. Data Object, Observation, Record, and Sample</h1>
+
+<h2 id="101-the-represented-unit">10.1 The represented unit</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data object</td>
+      <td>표현되는 대상을 가리키는 일반 용어</td>
+    </tr>
+    <tr>
+      <td>Entity</td>
+      <td>지속적인 identity로 구분할 수 있는 대상</td>
+    </tr>
+    <tr>
+      <td>Observation</td>
+      <td>특정 맥락에서 기록한 상태나 measurement</td>
+    </tr>
+    <tr>
+      <td>Record</td>
+      <td>여러 field를 묶어 encoding한 행 또는 document</td>
+    </tr>
+    <tr>
+      <td>Sample/instance</td>
+      <td>dataset이나 학습 맥락에서 제공되는 단위</td>
+    </tr>
+    <tr>
+      <td>Event</td>
+      <td>유형과 시점으로 경계 지어진 사건</td>
+    </tr>
+    <tr>
+      <td>Transaction</td>
+      <td>업무 또는 system interaction의 기록</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>각각 한 행에 나타난다고 이 용어들이 같아지지는 않는다. 고객 한 명에게 주문 observation(관측)이 여러 개 있을 수 있고, 주문 하나에서 payment·delivery record(결제·배송 레코드)가 각각 생길 수 있다. 반대로 record 하나가 observation 여러 개를 집계할 수도 있다.</p>
+
+<h2 id="102-entity-and-observation-example">10.2 Entity and observation example</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+  C[Customer entity&lt;br/&gt;고객 개체] --&gt; O1[Order observation 1&lt;br/&gt;주문 관측 1]
+  C --&gt; O2[Order observation 2&lt;br/&gt;주문 관측 2]
+  O1 --&gt; R1[Payment record&lt;br/&gt;결제 레코드]
+  O2 --&gt; R2[Payment record&lt;br/&gt;결제 레코드]
+</code></pre>
+
+<p>Identity(정체성), observation(관측), serialization(직렬화)은 따로 이름 붙여야 한다. 화학 데이터에서도 compound entity(화합물 개체), physical sample(물리 시료), assay observation(시험 관측)을 같은 대상으로 보면 안 된다.</p>
+
+<hr />
+
+<h1 id="part-11-attribute-variable-and-feature">Part 11. Attribute, Variable, and Feature</h1>
+
+<h2 id="111-three-perspectives">11.1 Three perspectives</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>한국어</th>
+      <th>정의</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Attribute</td>
+      <td>속성</td>
+      <td>데이터를 구성하는 개별 요소가 지닌 성질이나 특징</td>
+      <td>고객에게 가입일이라는 속성이 있음</td>
+    </tr>
+    <tr>
+      <td>Variable</td>
+      <td>변수</td>
+      <td>통계학과 데이터 분석에서 관찰 대상의 속성이나 특성을 나타내며, 대상에 따라 값이 변할 수 있는 요소</td>
+      <td>고객마다 나이와 거주 지역이 다름</td>
+    </tr>
+    <tr>
+      <td>Feature</td>
+      <td>특징</td>
+      <td>AI에서 모델 학습에 입력으로 사용되는 변수 또는 파생 표현</td>
+      <td>나이, 최근 30일 구매 횟수, 텍스트 embedding</td>
+    </tr>
+    <tr>
+      <td>Characteristic</td>
+      <td>특성</td>
+      <td>대상이 본래 지닌 성질이나 두드러진 특질을 뜻하는 일반 개념</td>
+      <td>색상, 크기, 상태, 구성</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Attribute는 데이터 구조의 관점, variable은 통계와 데이터 분석의 관점, feature는 AI 모델 입력의 관점을 강조한다. 이 글에서는 혼동을 줄이기 위해 <strong>feature는 특징</strong>, <strong>characteristic은 특성</strong>으로 구분해 쓴다.</p>
+
+<h2 id="112-property-field-identifier-metadata">11.2 Property, field, identifier, metadata</h2>
+
+<ul>
+  <li><strong>Property</strong>는 대상이 지닌 성질이나 관계를 뜻하는 넓은 용어다.</li>
+  <li><strong>Field</strong>는 record나 schema 안에 이름이 붙은 위치다.</li>
+  <li><strong>Identifier</strong>는 object를 구분한다. 안에 든 숫자는 크기를 뜻하지 않는다.</li>
+  <li><strong>Metadata</strong>는 출처, 형식, 소유자, 맥락을 설명한다.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart LR
+  O[Data object] --&gt; A[Attribute or property]
+  A --&gt; V[Variable across observations]
+  V --&gt; F[Selected or derived feature]
+  O --&gt; ID[Identifier]
+  A --&gt; MD[Metadata and provenance]
+</code></pre>
+
+<p>일반 고객 데이터에서는 가입일이 attribute, 고객별 가입일 값이 variable, 가입 후 경과 일수가 derived feature가 될 수 있다. 화학 예시로는 molecular formula(분자식)가 attribute이면서 symbolic representation(기호 표현)이고, fingerprint(지문)는 derived feature representation(파생 특징 표현)이다.</p>
+
+<h2 id="113-feature-related-vocabulary">11.3 Feature-related vocabulary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>한국어</th>
+      <th>정의</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Feature</td>
+      <td>특징</td>
+      <td>모델이나 시스템 입력으로 사용하는 개별 표현</td>
+    </tr>
+    <tr>
+      <td>Feature set</td>
+      <td>특징 집합</td>
+      <td>하나의 task에 사용하는 feature들의 모음</td>
+    </tr>
+    <tr>
+      <td>Feature engineering</td>
+      <td>특징 공학</td>
+      <td>raw variable에서 task에 맞는 feature definition을 설계하는 활동</td>
+    </tr>
+    <tr>
+      <td>Feature selection</td>
+      <td>특징 선택</td>
+      <td>이미 정의된 feature 중 일부를 선택하는 것</td>
+    </tr>
+    <tr>
+      <td>Feature extraction</td>
+      <td>특징 추출</td>
+      <td>원본 data나 여러 variable에서 새로운 representation을 정의하는 것</td>
+    </tr>
+    <tr>
+      <td>Feature representation</td>
+      <td>특징 표현</td>
+      <td>object를 feature vector, embedding 등으로 나타낸 형식</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TB
+  A[Data attributes&lt;br/&gt;데이터 속성] --&gt; V[Variables&lt;br/&gt;변수]
+  V --&gt; N[Numerical variables&lt;br/&gt;수치형 변수]
+  V --&gt; C[Categorical variables&lt;br/&gt;범주형 변수]
+  N --&gt; F[Candidate features&lt;br/&gt;후보 특징]
+  C --&gt; F
+  F --&gt; FE[Feature engineering&lt;br/&gt;특징 공학]
+  F --&gt; FS[Feature selection&lt;br/&gt;특징 선택]
+  F --&gt; FX[Feature extraction&lt;br/&gt;특징 추출]
+  FE --&gt; FR[Feature representation or set&lt;br/&gt;특징 표현 또는 집합]
+  FS --&gt; FR
+  FX --&gt; FR
+</code></pre>
+
+<p>이 그림은 개념 관계를 단순화한 것이다. Feature engineering은 selection과 extraction을 포괄하는 넓은 말로 쓰이기도 하므로 세 활동이 항상 서로 배타적인 pipeline 단계인 것은 아니다.</p>
+
+<hr />
+
+<h1 id="part-12-target-label-metadata-and-identifier">Part 12. Target, Label, Metadata, and Identifier</h1>
+
+<h2 id="121-roles-are-contextual">12.1 Roles are contextual</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>역할</th>
+      <th>정의</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Feature</td>
+      <td>system 또는 task에 제공되는 input representation</td>
+    </tr>
+    <tr>
+      <td>Target</td>
+      <td>task가 예측하거나 설명하도록 정의한 quantity 또는 state</td>
+    </tr>
+    <tr>
+      <td>Label</td>
+      <td>할당된 category, annotation 또는 target value</td>
+    </tr>
+    <tr>
+      <td>Response/outcome</td>
+      <td>condition이나 input과 연결된 관측 결과</td>
+    </tr>
+    <tr>
+      <td>Identifier</td>
+      <td>entity를 구분하거나 참조하기 위한 symbol</td>
+    </tr>
+    <tr>
+      <td>Metadata</td>
+      <td>origin, context, format, ownership, lifecycle을 설명하는 data</td>
+    </tr>
+    <tr>
+      <td>Annotation</td>
+      <td>사람이나 system이 부여한 descriptive marking</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Role은 column에 영구적으로 붙어 있는 성질이 아니다. Temperature가 어떤 task에서는 feature이고 다른 task에서는 target일 수 있다. Timestamp가 일반 dataset에서는 metadata이고 time-series에서는 primary index일 수 있다.</p>
+
+<h2 id="122-identifier-is-not-identity-itself">12.2 Identifier is not identity itself</h2>
+
+<p>Identifier는 특정 identification system 안에서 쓰는 symbol이다. 서로 다른 system이 같은 entity에 다른 identifier를 줄 수 있고, 재사용된 identifier 하나가 실수로 여러 entity를 가리킬 수도 있다. Identity에는 그럴듯하게 unique한 string보다 scope와 governance가 필요하다.</p>
+
+<hr />
+
+<h1 id="part-13-the-internal-structure-of-a-data-attribute">Part 13. The Internal Structure of a Data Attribute</h1>
+
+<h2 id="131-an-attribute-is-more-than-a-name-and-type">13.1 An attribute is more than a name and type</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구성요소</th>
+      <th>답해야 할 질문</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Name</td>
+      <td>이 attribute를 어떻게 참조하는가?</td>
+    </tr>
+    <tr>
+      <td>Definition</td>
+      <td>정확히 무엇을 의미하는가?</td>
+    </tr>
+    <tr>
+      <td>Domain</td>
+      <td>개념적으로 어떤 value가 허용되는가?</td>
+    </tr>
+    <tr>
+      <td>Physical type</td>
+      <td>값을 어떻게 encoding하거나 배치하는가?</td>
+    </tr>
+    <tr>
+      <td>Logical type</td>
+      <td>어떤 application-level type rule을 적용하는가?</td>
+    </tr>
+    <tr>
+      <td>Unit/scale</td>
+      <td>어떤 quantity convention에 따라 표현하는가?</td>
+    </tr>
+    <tr>
+      <td>Precision/resolution</td>
+      <td>어느 정도의 세부 표현이 의미 있거나 가능한가?</td>
+    </tr>
+    <tr>
+      <td>Null semantics</td>
+      <td>값의 부재와 적용 불가가 무엇을 뜻하는가?</td>
+    </tr>
+    <tr>
+      <td>Constraints</td>
+      <td>어떤 range, pattern, uniqueness, relation이 성립해야 하는가?</td>
+    </tr>
+    <tr>
+      <td>Provenance</td>
+      <td>어디에서 어떤 방법으로 만들어졌는가?</td>
+    </tr>
+    <tr>
+      <td>Timestamp/version</td>
+      <td>언제 어떤 정의 아래에서 유효했는가?</td>
+    </tr>
+    <tr>
+      <td>Owner</td>
+      <td>정의와 변경을 누가 관리하는가?</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TB
+  A[Attribute definition] --&gt; N[Name and description]
+  A --&gt; D[Domain and allowed values]
+  A --&gt; T[Physical, logical, semantic type]
+  A --&gt; Q[Unit, scale, precision]
+  A --&gt; C[Constraints and null semantics]
+  A --&gt; P[Provenance and timestamp]
+  A --&gt; G[Owner and version]
+</code></pre>
+
+<p>따라서 <code class="language-plaintext highlighter-rouge">mass: float</code>만으로는 정의가 끝나지 않는다. 무엇의 mass인지, measured인지 computed인지, 어떤 method와 unit을 썼는지, precision은 얼마인지, 어느 entity와 version에 속하는지까지 필요하다.</p>
+
+<hr />
+
+<h1 id="part-14-physical-logical-and-semantic-data-types">Part 14. Physical, Logical, and Semantic Data Types</h1>
+
+<h2 id="141-three-layers">14.1 Three layers</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>계층</th>
+      <th>정의</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Physical</td>
+      <td>machine-level representation 또는 memory/storage layout</td>
+      <td>64-bit integer, UTF-8 bytes</td>
+    </tr>
+    <tr>
+      <td>Logical</td>
+      <td>application-facing type과 유효한 operation</td>
+      <td>timestamp, decimal, category, UUID</td>
+    </tr>
+    <tr>
+      <td>Semantic</td>
+      <td>값에 붙은 domain meaning</td>
+      <td>가입 시각, 고객 ID, 결제 금액</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Apache Arrow는 physical layout과 application-facing data type을 구분하고, 더 풍부한 의미를 위한 extension metadata도 제공한다. 다른 type system에서는 physical과 logical을 다르게 정의할 수 있으므로 어느 system의 용어인지 밝혀야 한다.</p>
+
+<h2 id="142-same-storage-different-meaning">14.2 Same storage, different meaning</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>저장된 값</th>
+      <th>겉으로 보이는 type</th>
+      <th>가능한 semantic meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">20260818</code></td>
+      <td>integer</td>
+      <td>date code, batch ID, counter</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SEOUL-01</code></td>
+      <td>UTF-8 string</td>
+      <td>지점 ID, 배송 권역, 임의 code</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2026-08-18</code></td>
+      <td>UTF-8 string</td>
+      <td>날짜, document label, 문자열</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">7.0</code></td>
+      <td>floating point</td>
+      <td>score, pH, mass, calibrated signal</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  B[Bytes or physical layout] --&gt; L[Logical type rules]
+  L --&gt; S[Domain semantic meaning]
+  S --&gt; C[Context, provenance, and constraints]
+</code></pre>
+
+<p>예를 들어 <code class="language-plaintext highlighter-rouge">2026-08-18</code>은 물리적으로 UTF-8 string일 수 있지만 logical date로 선언되어야 날짜 규칙을 갖고, semantic layer에서는 가입일·배송일처럼 업무 의미가 정해진다. 화학의 SMILES도 string이 carrier이고 표기법 문법과 분자 구조 의미가 별도로 존재하는 사례다.</p>
+
+<hr />
+
+<h1 id="part-15-raw-data-derived-data-and-representation">Part 15. Raw Data, Derived Data, and Representation</h1>
+
+<h2 id="151-provenance-categories">15.1 Provenance categories</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>정의</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Raw data</td>
+      <td>원래 acquisition 또는 source representation에 가깝게 보존한 data</td>
+    </tr>
+    <tr>
+      <td>Recorded data</td>
+      <td>observation 또는 information system이 기록으로 확정한 값</td>
+    </tr>
+    <tr>
+      <td>Derived data</td>
+      <td>다른 data와 선언된 rule로부터 만든 data</td>
+    </tr>
+    <tr>
+      <td>Aggregated data</td>
+      <td>여러 observation이나 entity를 요약한 data</td>
+    </tr>
+    <tr>
+      <td>Representation</td>
+      <td>object, relation, signal을 나타내기 위해 사용하는 형식</td>
+    </tr>
+    <tr>
+      <td>High-dimensional representation</td>
+      <td>많은 coordinate/component로 object를 표현한 것</td>
+    </tr>
+    <tr>
+      <td>Low-dimensional representation</td>
+      <td>압축하거나 추상화한 coordinate representation</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Raw는 절대적인 상태가 아니라 상대적인 표현이다. Sensor file은 analyst에게 raw data일 수 있지만 이미 voltage, calibration, firmware, encoding을 거친 derived result다.</p>
+
+<h2 id="152-selection-and-extraction">15.2 Selection and extraction</h2>
+
+<p>Feature <strong>selection</strong>은 이미 있는 feature 중 일부를 고른다는 뜻이다. Feature <strong>extraction</strong>은 기존 data에서 새로운 representation을 만든다는 뜻이며 차원과 의미가 달라질 수 있다. 여기서는 처리 방법이 아니라 두 용어의 정의만 구분한다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  R[Real customer or event&lt;br/&gt;현실의 고객·사건] --&gt; SR[Recorded data&lt;br/&gt;기록 데이터]
+  SR --&gt; D[Derived variables&lt;br/&gt;파생 변수]
+  SR --&gt; F[Selected fields&lt;br/&gt;선택 필드]
+  SR --&gt; E[Embedding or representation&lt;br/&gt;임베딩·표현]
+  D --&gt; X[Task feature set&lt;br/&gt;작업 특징 집합]
+  F --&gt; X
+  E --&gt; X
+</code></pre>
+
+<p>현실의 고객, 고객 record, 집계된 구매 횟수, text embedding은 연결되어 있지만 서로 다른 data object(데이터 객체)다. 같은 원칙이 화학 분야의 molecule, molecular graph, SMILES, fingerprint에도 적용된다.</p>
+
+<hr />
+
+<h1 id="part-16-missing-unknown-invalid-and-not-applicable">Part 16. Missing, Unknown, Invalid, and Not Applicable</h1>
+
+<h2 id="161-absence-has-semantics">16.1 Absence has semantics</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>상태</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Missing</td>
+      <td>예상되는 value가 record에 존재하지 않음</td>
+    </tr>
+    <tr>
+      <td>Unknown</td>
+      <td>개념상 value가 있지만 현재 알지 못함</td>
+    </tr>
+    <tr>
+      <td>Not measured</td>
+      <td>측정하지 않았거나 측정값을 보존하지 않음</td>
+    </tr>
+    <tr>
+      <td>Not applicable</td>
+      <td>해당 attribute가 이 object에는 적용되지 않음</td>
+    </tr>
+    <tr>
+      <td>Redacted</td>
+      <td>알고 있는 value를 의도적으로 숨김</td>
+    </tr>
+    <tr>
+      <td>Invalid</td>
+      <td>입력된 value가 정의나 constraint를 위반함</td>
+    </tr>
+    <tr>
+      <td>Empty string</td>
+      <td>길이가 0인 string value가 실제로 존재함</td>
+    </tr>
+    <tr>
+      <td>Zero</td>
+      <td>수치적 의미가 있는 numerical value가 존재함</td>
+    </tr>
+    <tr>
+      <td>Null</td>
+      <td>type system에서 값이 없음을 나타내는 formal marker</td>
+    </tr>
+    <tr>
+      <td>Sentinel</td>
+      <td>특별한 상태를 나타내도록 예약한 일반 value 형태</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 상태들을 개념적으로 합쳐서는 안 된다. <code class="language-plaintext highlighter-rouge">0</code>, <code class="language-plaintext highlighter-rouge">""</code>, <code class="language-plaintext highlighter-rouge">null</code>은 서로 다른 주장을 한다. Melting point가 unknown일 수도, not measured일 수도, 물질이 분해되기 때문에 not applicable일 수도 있다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  NV[No ordinary value] --&gt; M[Missing record value]
+  NV --&gt; U[Unknown]
+  NV --&gt; NM[Not measured]
+  NV --&gt; NA[Not applicable]
+  NV --&gt; R[Redacted]
+  NV --&gt; IV[Invalid supplied value]
+</code></pre>
+
+<hr />
+
+<h1 id="part-17-schema-data-dictionary-and-ontology">Part 17. Schema, Data Dictionary, and Ontology</h1>
+
+<h2 id="171-four-complementary-artifacts">17.1 Four complementary artifacts</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>산출물</th>
+      <th>주된 책임</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Schema</td>
+      <td>machine-checkable structure, type, required field, constraint</td>
+    </tr>
+    <tr>
+      <td>Data dictionary</td>
+      <td>사람이 읽는 field meaning, unit, ownership, example</td>
+    </tr>
+    <tr>
+      <td>Taxonomy</td>
+      <td>통제된 계층형 또는 faceted classification</td>
+    </tr>
+    <tr>
+      <td>Ontology</td>
+      <td>domain concept, identity, relation, axiom의 형식적 정의</td>
+    </tr>
+    <tr>
+      <td>Vocabulary</td>
+      <td>허용되는 term과 definition의 집합</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>JSON Schema는 JSON instance의 구조와 constraint를 설명한다. 하지만 domain meaning 전체까지 자동으로 정해 주지는 않는다. Data dictionary는 <code class="language-plaintext highlighter-rouge">activity_value</code>가 nanomolar 단위의 assay result임을 설명할 수 있고, ontology는 compound, target, assay, measurement concept 사이의 관계를 나타낼 수 있다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  S[Schema: shape and constraints] --&gt; D[Data instance]
+  DD[Data dictionary: field meaning] --&gt; D
+  TX[Taxonomy: classification] --&gt; D
+  O[Ontology: concepts and relations] --&gt; D
+  V[Vocabulary: controlled terms] --&gt; DD
+  V --&gt; TX
+  V --&gt; O
+</code></pre>
+
+<p>어느 하나도 나머지 전체를 대체하지는 못한다.</p>
+
+<hr />
+
+<h1 id="part-18-common-data-type-misconceptions">Part 18. Common Data-Type Misconceptions</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>오해</th>
+      <th>정확한 설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>숫자는 모두 numerical data다</td>
+      <td>Identifier와 category code는 숫자여도 magnitude를 표현하지 않을 수 있다</td>
+    </tr>
+    <tr>
+      <td>String은 모두 text data다</td>
+      <td>String이 date, UUID, SMILES, enum, binary-to-text payload를 담을 수 있다</td>
+    </tr>
+    <tr>
+      <td>Unstructured data에는 구조가 없다</td>
+      <td>의미 대부분을 위한 고정 application schema가 없다는 뜻이지 모든 조직이 없다는 뜻은 아니다</td>
+    </tr>
+    <tr>
+      <td>JSON에는 schema가 없다</td>
+      <td>JSON instance도 JSON Schema나 application contract의 지배를 받을 수 있다</td>
+    </tr>
+    <tr>
+      <td>Ordinal category 사이 간격은 같다</td>
+      <td>순서만 정의되며 동일한 거리는 보장되지 않는다</td>
+    </tr>
+    <tr>
+      <td>Null, zero, empty는 같다</td>
+      <td>값의 부재, 수치값, 비어 있는 현재 string으로 서로 다르다</td>
+    </tr>
+    <tr>
+      <td>Attribute와 feature는 동의어다</td>
+      <td>각각 object modeling과 task input 관점을 강조한다</td>
+    </tr>
+    <tr>
+      <td>Metadata는 중요하지 않은 부가 정보다</td>
+      <td>Identity, provenance, time, unit, interpretation을 담을 수 있다</td>
+    </tr>
+    <tr>
+      <td>SMILES가 곧 molecule이다</td>
+      <td>Molecular structure의 일부 측면을 표현하는 line notation이다</td>
+    </tr>
+    <tr>
+      <td>파일 확장자가 data type을 결정한다</td>
+      <td>Format, schema, semantic type, role은 서로 다른 계층이다</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>가장 안전한 교정 질문은 다섯 가지다. 무엇에 관한 데이터인가? 무엇을 관측했는가? 값의 domain은 무엇인가? 어떻게 표현했는가? 이 맥락에서 무엇을 의미하는가?</p>
+
+<hr />
+
+<h1 id="part-19-one-page-data-types-cheat-sheet">Part 19. One-Page Data Types Cheat Sheet</h1>
+
+<h2 id="191-classification-checklist">19.1 Classification checklist</h2>
+
+<ol>
+  <li><strong>Object:</strong> 이 datum은 어떤 현실 또는 개념상의 entity에 관한 것인가?</li>
+  <li><strong>Observation:</strong> 측정, 서술, 할당, 파생 중 어떤 방식으로 만들어졌는가?</li>
+  <li><strong>Nature:</strong> 크기, count, category, state, relation 중 무엇을 나타내는가?</li>
+  <li><strong>Scale:</strong> 동일성, 순서, 차이, 비율 중 어디까지 의미가 있는가?</li>
+  <li><strong>Structure:</strong> Field, hierarchy, constraint가 얼마나 명시되어 있는가?</li>
+  <li><strong>Medium:</strong> Text, image, audio, video, multimodal 중 무엇인가?</li>
+  <li><strong>Dependency:</strong> 순서, 시간, 공간, graph relation이 의미를 갖는가?</li>
+  <li><strong>Role:</strong> Feature, target, identifier, annotation, metadata 중 어떤 역할인가?</li>
+  <li><strong>Layers:</strong> Physical, logical, semantic type은 각각 무엇인가?</li>
+  <li><strong>Context:</strong> Unit, provenance, version, null meaning 중 어떤 정보가 정의를 완성하는가?</li>
+</ol>
+
+<h2 id="192-attribute-definition-template">19.2 Attribute definition template</h2>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">customer_age</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">기준일 현재 고객의 만 나이</span>
+<span class="na">object_type</span><span class="pi">:</span> <span class="s">customer</span>
+<span class="na">physical_type</span><span class="pi">:</span> <span class="s">int32</span>
+<span class="na">logical_type</span><span class="pi">:</span> <span class="s">non_negative_integer</span>
+<span class="na">semantic_type</span><span class="pi">:</span> <span class="s">age_at_reference_date</span>
+<span class="na">unit</span><span class="pi">:</span> <span class="s">year</span>
+<span class="na">value_domain</span><span class="pi">:</span>
+  <span class="na">minimum</span><span class="pi">:</span> <span class="m">0</span>
+<span class="na">null_states</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">unknown</span>
+  <span class="pi">-</span> <span class="s">not_provided</span>
+<span class="na">provenance</span><span class="pi">:</span>
+  <span class="na">source</span><span class="pi">:</span> <span class="s">verified-profile</span>
+  <span class="na">reference_date</span><span class="pi">:</span> <span class="s">required</span>
+<span class="na">version</span><span class="pi">:</span> <span class="s2">"</span><span class="s">1.0"</span>
+<span class="na">owner</span><span class="pi">:</span> <span class="s">customer-data-team</span>
+</code></pre></div></div>
+
+<p>이 template은 설명을 위한 예시다. 실제 정의에서는 해당 domain이 채택한 terminology와 scientific convention을 따라야 한다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Data는 object, observation, description, derived claim의 표현이지 현실의 대상 자체가 아니다.</li>
+  <li>Numerical/categorical, structured/unstructured, text/image는 서로 다른 분류 축이다.</li>
+  <li>Continuous와 discrete는 값의 domain을 설명하며, float나 integer 같은 저장 type을 뜻하지 않는다.</li>
+  <li>Nominal, ordinal, interval, ratio scale은 어떤 비교에 의미가 있는지 나타낸다.</li>
+  <li>Attribute, variable, feature는 각각 object, observation, computational perspective를 강조한다.</li>
+  <li>Physical encoding, logical type, semantic meaning은 따로 문서화해야 한다.</li>
+  <li>Missing, unknown, not measured, not applicable, redacted, invalid, zero, empty, null은 서로 다른 상태다.</li>
+</ul>
+
+<h2 id="primary-references">Primary References</h2>
+
+<ul>
+  <li><a href="https://goldbook.iupac.org/terms/view/M03794">IUPAC Gold Book: measurement</a></li>
+  <li><a href="https://arrow.apache.org/docs/format/Columnar.html">Apache Arrow Columnar Format and type terminology</a></li>
+  <li><a href="https://json-schema.org/specification">JSON Schema specification</a></li>
+  <li><a href="https://opensmiles.org/opensmiles.html">OpenSMILES specification</a></li>
+  <li>S. S. Stevens, “On the Theory of Scales of Measurement,” <em>Science</em>, 1946.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#data-attributes" class="page__taxonomy-item p-category" rel="tag">data-attributes</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-definition" class="page__taxonomy-item p-category" rel="tag">data-definition</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-schema" class="page__taxonomy-item p-category" rel="tag">data-schema</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-types" class="page__taxonomy-item p-category" rel="tag">data-types</a><span class="sep">, </span>
+    
+      <a href="/tags/#features" class="page__taxonomy-item p-category" rel="tag">features</a><span class="sep">, </span>
+    
+      <a href="/tags/#multimodal-data" class="page__taxonomy-item p-category" rel="tag">multimodal-data</a><span class="sep">, </span>
+    
+      <a href="/tags/#structured-data" class="page__taxonomy-item p-category" rel="tag">structured-data</a><span class="sep">, </span>
+    
+      <a href="/tags/#unstructured-data" class="page__taxonomy-item p-category" rel="tag">unstructured-data</a><span class="sep">, </span>
+    
+      <a href="/tags/#variables" class="page__taxonomy-item p-category" rel="tag">variables</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-17T20:00:00+09:00">August 17, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

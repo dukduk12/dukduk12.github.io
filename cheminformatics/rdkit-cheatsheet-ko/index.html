@@ -1,0 +1,1697 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[화학 정보학] RDKit 치트시트: SMILES·InChI부터 2D/3D, Descriptor와 반응까지 - ChemDev.ai</title>
+<meta name="description" content="RDKit으로 SMILES와 InChI를 읽고, 2D·3D 구조, 분자 지표, 부분 구조 검색과 반응을 다루는 방법을 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[화학 정보학] RDKit 치트시트: SMILES·InChI부터 2D/3D, Descriptor와 반응까지">
+<meta property="og:url" content="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet-ko/">
+<meta property="og:description" content="RDKit으로 SMILES와 InChI를 읽고, 2D·3D 구조, 분자 지표, 부분 구조 검색과 반응을 다루는 방법을 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[화학 정보학] RDKit 치트시트: SMILES·InChI부터 2D/3D, Descriptor와 반응까지">
+    
+    <meta itemprop="datePublished" content="2026-07-23T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet-ko/" itemprop="url">[화학 정보학] RDKit 치트시트: SMILES·InChI부터 2D/3D, Descriptor와 반응까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cheminformatics/rdkit-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cheminformatics/rdkit-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="cheminformatics" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#rdkit-치트시트">RDKit 치트시트</a><ul><li><a href="#먼저-보는-핵심-화학-정보학-용어">먼저 보는 핵심 화학 정보학 용어</a></li><li><a href="#전체-작업-흐름">전체 작업 흐름</a></li><li><a href="#0-설치와-최소-점검">0. 설치와 최소 점검</a></li></ul></li><li><a href="#1-smiles-smarts-inchi를-구분하기">1. SMILES, SMARTS, InChI를 구분하기</a><ul><li><a href="#smiles-읽기와-쓰기">SMILES 읽기와 쓰기</a></li><li><a href="#inchi와-inchikey">InChI와 InChIKey</a></li></ul></li><li><a href="#2-파일-입출력">2. 파일 입출력</a><ul><li><a href="#sdf-읽고-쓰기">SDF 읽고 쓰기</a></li><li><a href="#csv의-smiles-처리">CSV의 SMILES 처리</a></li></ul></li><li><a href="#3-2d-시각화">3. 2D 시각화</a><ul><li><a href="#한-분자와-여러-분자">한 분자와 여러 분자</a></li><li><a href="#svg-원자-번호-입체-주석">SVG, 원자 번호, 입체 주석</a></li><li><a href="#부분-구조-강조">부분 구조 강조</a></li></ul></li><li><a href="#4-3d-conformer-생성과-최적화">4. 3D conformer 생성과 최적화</a><ul><li><a href="#여러-conformer-만들기">여러 conformer 만들기</a></li></ul></li><li><a href="#5-descriptor-분자를-숫자로-요약하기">5. Descriptor: 분자를 숫자로 요약하기</a><ul><li><a href="#자주-쓰는-descriptor의-화학적-뜻">자주 쓰는 descriptor의 화학적 뜻</a></li><li><a href="#등록된-2d-descriptor를-한-번에">등록된 2D descriptor를 한 번에</a></li><li><a href="#3d-descriptor">3D descriptor</a></li></ul></li><li><a href="#6-fingerprint와-분자-유사도">6. Fingerprint와 분자 유사도</a></li><li><a href="#7-smarts-부분-구조-검색">7. SMARTS 부분 구조 검색</a></li><li><a href="#8-화학-반응-정의와-실행">8. 화학 반응 정의와 실행</a><ul><li><a href="#아마이드-생성-예제">아마이드 생성 예제</a></li><li><a href="#반응-시각화와-저장">반응 시각화와 저장</a></li></ul></li><li><a href="#9-구조-표준화-분석-전에-가장-중요한-단계">9. 구조 표준화: 분석 전에 가장 중요한 단계</a></li><li><a href="#10-알아두면-좋은-기능들">10. 알아두면 좋은 기능들</a><ul><li><a href="#bemismurcko-scaffold">Bemis–Murcko scaffold</a></li><li><a href="#최대-공통-부분-구조mcs">최대 공통 부분 구조(MCS)</a></li><li><a href="#분자-hash">분자 hash</a></li><li><a href="#brics-분해">BRICS 분해</a></li><li><a href="#입체-중심-확인">입체 중심 확인</a></li><li><a href="#원자-편집">원자 편집</a></li><li><a href="#png-안에-구조-metadata-보존">PNG 안에 구조 metadata 보존</a></li></ul></li><li><a href="#11-help-docstring-공식-문서-찾는-법">11. help(), docstring, 공식 문서 찾는 법</a><ul><li><a href="#python-안에서-탐색">Python 안에서 탐색</a></li><li><a href="#문서-선택-기준">문서 선택 기준</a></li></ul></li><li><a href="#12-실패하기-쉬운-지점">12. 실패하기 쉬운 지점</a></li><li><a href="#13-분석용-최소-파이프라인">13. 분석용 최소 파이프라인</a></li><li><a href="#마무리">마무리</a><ul><li><a href="#공식-참고-자료">공식 참고 자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“RDKit을 잘 쓴다는 것은 함수를 많이 외우는 것이 아니라, 화학 구조를 언제 읽고·정규화하고·표현하고·비교해야 하는지 아는 것입니다.”</em></p>
+</blockquote>
+
+<h1 id="rdkit-치트시트">RDKit 치트시트</h1>
+
+<p><a href="https://www.rdkit.org/">RDKit</a>은 분자를 그래프로 읽고 쓰며, 2D/3D 구조 생성, 물성 계산, 부분 구조 검색, 분자 지문, 화학 반응 처리를 수행하는 오픈 소스 화학 정보학 툴킷입니다. 이 글은 Python 사용자가 자주 찾는 작업을 한곳에 모은 실전 참고서입니다.</p>
+
+<p>예제의 기본 분자는 아스피린입니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span><span class="p">,</span> <span class="n">rdBase</span>
+
+<span class="n">SMILES</span> <span class="o">=</span> <span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span>
+<span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">SMILES</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>공식 자료는 <a href="https://www.rdkit.org/docs/GettingStartedInPython.html">Python 입문서</a>, <a href="https://www.rdkit.org/docs/RDKit_Book.html">RDKit Book</a>, <a href="https://www.rdkit.org/docs/Cookbook.html">Cookbook</a>, <a href="https://www.rdkit.org/docs/api-docs.html">Python API Reference</a> 순으로 찾아보면 편합니다.</p>
+
+<h2 id="먼저-보는-핵심-화학-정보학-용어">먼저 보는 핵심 화학 정보학 용어</h2>
+
+<p>RDKit 함수 이름을 외우기 전에 아래 개념을 구분하면 각 계산이 왜 필요한지 이해하기 쉽습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>쉬운 설명</th>
+      <th>화학적·계산적 의미</th>
+      <th>해석할 때 주의할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>분자 그래프(molecular graph)</td>
+      <td>원자를 점, 결합을 선으로 나타낸 구조</td>
+      <td>원소, 전하, 방향족성, 결합 차수와 입체 정보를 가진 그래프</td>
+      <td>일반적인 그래프에는 전자 상태와 3D 배치가 전부 표현되지 않음</td>
+    </tr>
+    <tr>
+      <td>원자가(valence)</td>
+      <td>한 원자가 형성하는 결합의 허용 범위</td>
+      <td>입력 구조가 화학적으로 가능한지 검사하는 핵심 조건</td>
+      <td>금속, 고전하 화합물, 특수 결합은 기본 규칙과 맞지 않을 수 있음</td>
+    </tr>
+    <tr>
+      <td>방향족성(aromaticity)</td>
+      <td>고리 전자가 비편재화된 상태</td>
+      <td>RDKit의 aromatic atom/bond 표기와 kekulization에 영향</td>
+      <td>방향족성은 모델에 따라 인식 결과가 달라질 수 있음</td>
+    </tr>
+    <tr>
+      <td>형식 전하(formal charge)</td>
+      <td>특정 Lewis 구조에서 원자에 배정한 전하</td>
+      <td>protonation, salt 처리와 descriptor에 직접 영향</td>
+      <td>실제 부분 전하나 측정 pH에서의 존재 비율과 같지 않음</td>
+    </tr>
+    <tr>
+      <td>입체화학(stereochemistry)</td>
+      <td>같은 연결 구조의 3차원 배열 차이</td>
+      <td>R/S 중심, E/Z 이중 결합, atropisomer 등을 구분</td>
+      <td>stereo가 미지정된 구조와 racemate를 같은 뜻으로 보면 안 됨</td>
+    </tr>
+    <tr>
+      <td>토토머(tautomer)</td>
+      <td>수소와 이중 결합 위치가 이동한 구조들</td>
+      <td>keto–enol처럼 빠르게 전환 가능한 표현을 묶어 다룸</td>
+      <td>어떤 canonical tautomer가 실험 조건의 주종이라는 뜻은 아님</td>
+    </tr>
+    <tr>
+      <td>양성자화 상태(protonation state)</td>
+      <td>산·염기에 따라 H와 전하가 달라진 상태</td>
+      <td>pH에 따라 결합, 용해도와 fingerprint가 달라질 수 있음</td>
+      <td>RDKit만으로 특정 pH의 우세 종을 자동 보장하지 않음</td>
+    </tr>
+    <tr>
+      <td>염·fragment</td>
+      <td>점(<code class="language-plaintext highlighter-rouge">.</code>)으로 분리된 여러 성분</td>
+      <td>약물 본체, counterion, 용매 등이 한 레코드에 존재</td>
+      <td>가장 큰 fragment가 언제나 원하는 활성 성분은 아님</td>
+    </tr>
+    <tr>
+      <td>sanitization</td>
+      <td>valence·방향족성·고리 등을 일관되게 정리·검사</td>
+      <td>문자열을 RDKit 분자 객체로 바꾸는 핵심 검증 단계</td>
+      <td>실패를 억지로 우회하면 이후 계산이 잘못될 수 있음</td>
+    </tr>
+    <tr>
+      <td>canonicalization</td>
+      <td>여러 표현 중 일관된 대표 표현을 선택</td>
+      <td>중복 제거와 색인을 돕는 결정적 규칙</td>
+      <td>“유일한 화학적 진실”이 아니라 도구와 옵션에 의존하는 규칙</td>
+    </tr>
+    <tr>
+      <td>conformer</td>
+      <td>연결은 같지만 공간 배치가 다른 3D 구조</td>
+      <td>회전 가능한 결합 때문에 한 분자가 여러 형태를 가짐</td>
+      <td>최저 force-field 에너지 conformer가 생체 활성 구조라는 보장은 없음</td>
+    </tr>
+    <tr>
+      <td>descriptor</td>
+      <td>분자를 하나 이상의 수치로 요약한 값</td>
+      <td>분자량, LogP, TPSA처럼 구조–물성 분석에 쓰는 특징</td>
+      <td>계산값은 실험값이 아니며 입력 구조와 계산 정의에 의존</td>
+    </tr>
+    <tr>
+      <td>fingerprint</td>
+      <td>구조 패턴을 bit/count 벡터로 바꾼 표현</td>
+      <td>유사도 검색, 군집화, 머신러닝 입력에 사용</td>
+      <td>설정이 다른 fingerprint의 유사도 점수를 직접 비교하면 안 됨</td>
+    </tr>
+    <tr>
+      <td>scaffold</td>
+      <td>치환기를 제외한 중심 고리와 linker 골격</td>
+      <td>화학 계열 분류와 scaffold split에 사용</td>
+      <td>서로 다른 치환기가 활성과 물성을 크게 바꿀 수 있음</td>
+    </tr>
+    <tr>
+      <td>SMARTS</td>
+      <td>원자와 결합 조건을 표현하는 질의 언어</td>
+      <td>작용기, 반응 부위, 제외 조건을 부분 구조로 정의</td>
+      <td>하나의 SMARTS가 화학적 개념의 모든 예외를 포괄하지는 않음</td>
+    </tr>
+    <tr>
+      <td>atom mapping</td>
+      <td>반응 전후 동일 원자를 번호로 대응</td>
+      <td>끊기고 생성된 결합과 reaction center를 추적</td>
+      <td>map 번호가 있다고 반응 타당성이나 원자 균형이 보장되지는 않음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="전체-작업-흐름">전체 작업 흐름</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMILES·InChI·SDF 입력
+→ parsing과 sanitization
+→ 염·전하·토토머 표준화
+→ 2D depiction 또는 3D conformer 생성
+→ descriptor·fingerprint 계산
+→ 부분 구조·유사도·반응 분석
+→ 사용한 RDKit 버전과 옵션을 함께 저장
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>핵심 질문</th>
+      <th>대표 RDKit 기능</th>
+      <th>잘못했을 때 생기는 문제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>입력</td>
+      <td>문자열을 유효한 분자로 읽었는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromSmiles</code>, <code class="language-plaintext highlighter-rouge">MolFromInchi</code></td>
+      <td><code class="language-plaintext highlighter-rouge">None</code>, valence 오류, 입체 정보 손실</td>
+    </tr>
+    <tr>
+      <td>표준화</td>
+      <td>무엇을 같은 화합물로 볼 것인가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Cleanup</code>, <code class="language-plaintext highlighter-rouge">FragmentParent</code>, <code class="language-plaintext highlighter-rouge">Uncharger</code></td>
+      <td>중복·유사도·학습 label 오염</td>
+    </tr>
+    <tr>
+      <td>표현</td>
+      <td>2D 그림인가, 가능한 3D 상태인가?</td>
+      <td><code class="language-plaintext highlighter-rouge">MolDraw2D</code>, <code class="language-plaintext highlighter-rouge">ETKDGv3</code></td>
+      <td>3D 후보를 결정 구조로 오해</td>
+    </tr>
+    <tr>
+      <td>수치화</td>
+      <td>물성을 설명할까, 구조 패턴을 비교할까?</td>
+      <td>descriptor, fingerprint</td>
+      <td>목적에 맞지 않는 특징 사용</td>
+    </tr>
+    <tr>
+      <td>탐색</td>
+      <td>정확 구조·부분 구조·유사도 중 무엇인가?</td>
+      <td>SMILES/InChIKey, SMARTS, Tanimoto</td>
+      <td>서로 다른 검색 문제를 혼동</td>
+    </tr>
+    <tr>
+      <td>반응</td>
+      <td>어떤 결합 변화 규칙을 적용하는가?</td>
+      <td>Reaction SMARTS, <code class="language-plaintext highlighter-rouge">RunReactants</code></td>
+      <td>비현실적·중복 생성물 폭증</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="0-설치와-최소-점검">0. 설치와 최소 점검</h2>
+
+<p>공식 설치 문서는 pip와 conda-forge를 모두 안내합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 가벼운 시작</span>
+python <span class="nt">-m</span> pip <span class="nb">install </span>rdkit
+
+<span class="c"># 독립 환경을 선호할 때</span>
+conda create <span class="nt">-c</span> conda-forge <span class="nt">-n</span> rdkit-env rdkit
+conda activate rdkit-env
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span><span class="p">,</span> <span class="n">rdBase</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCO"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span>
+</code></pre></div></div>
+
+<p>재현 가능한 분석에서는 <code class="language-plaintext highlighter-rouge">requirements.txt</code>나 <code class="language-plaintext highlighter-rouge">environment.yml</code>에 버전을 고정하고, 결과 파일에도 <code class="language-plaintext highlighter-rouge">rdBase.rdkitVersion</code>을 기록하는 편이 좋습니다. RDKit 버전에 따라 sanitization, descriptor, depiction 결과가 달라질 수 있기 때문입니다.</p>
+
+<h1 id="1-smiles-smarts-inchi를-구분하기">1. SMILES, SMARTS, InChI를 구분하기</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>표현</th>
+      <th>주된 목적</th>
+      <th>RDKit의 대표 함수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SMILES</td>
+      <td>한 분자 구조를 문자열로 표현</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromSmiles</code>, <code class="language-plaintext highlighter-rouge">MolToSmiles</code></td>
+    </tr>
+    <tr>
+      <td>SMARTS</td>
+      <td>원자·결합 조건을 포함한 부분 구조 질의</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromSmarts</code>, <code class="language-plaintext highlighter-rouge">HasSubstructMatch</code></td>
+    </tr>
+    <tr>
+      <td>InChI</td>
+      <td>표준화된 층별 화학 구조 식별 문자열</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromInchi</code>, <code class="language-plaintext highlighter-rouge">MolToInchi</code></td>
+    </tr>
+    <tr>
+      <td>InChIKey</td>
+      <td>검색·색인을 위한 고정 길이 해시</td>
+      <td><code class="language-plaintext highlighter-rouge">MolToInchiKey</code></td>
+    </tr>
+    <tr>
+      <td>Mol/SDF</td>
+      <td>좌표와 속성을 포함할 수 있는 레코드</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromMolFile</code>, <code class="language-plaintext highlighter-rouge">SDMolSupplier</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SMILES는 이름이나 영구 식별자가 아닙니다. 같은 분자도 여러 유효 SMILES로 쓸 수 있습니다. <code class="language-plaintext highlighter-rouge">canonical=True</code>는 <strong>RDKit 규칙 안에서</strong> 일관된 문자열을 만드는 옵션이지, 모든 소프트웨어가 공유하는 보편적 식별자를 보장하지 않습니다.</p>
+
+<h2 id="smiles-읽기와-쓰기">SMILES 읽기와 쓰기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"C[C@H](O)C(=O)O"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">mol</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"SMILES를 해석하지 못했습니다"</span><span class="p">)</span>
+
+<span class="n">canonical</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">canonical</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">isomeric</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">isomericSmiles</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>  <span class="c1"># 입체 정보 포함
+</span><span class="n">cxsmiles</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToCXSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>                    <span class="c1"># 확장 정보 포함 가능
+</span>
+<span class="k">print</span><span class="p">(</span><span class="n">canonical</span><span class="p">,</span> <span class="n">isomeric</span><span class="p">,</span> <span class="n">cxsmiles</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">MolFromSmiles()</code>는 잘못된 입력에 예외 대신 <code class="language-plaintext highlighter-rouge">None</code>을 반환할 수 있으므로 대량 처리에서는 반드시 검사합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">parse_smiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">mol</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">None</span>
+    <span class="k">return</span> <span class="n">mol</span>
+
+<span class="n">mols</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">smiles_list</span> <span class="k">if</span> <span class="p">(</span><span class="n">m</span> <span class="p">:</span><span class="o">=</span> <span class="n">parse_smiles</span><span class="p">(</span><span class="n">s</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">]</span>
+</code></pre></div></div>
+
+<h2 id="inchi와-inchikey">InChI와 InChIKey</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">inchi</span>
+
+<span class="n">inchi_text</span> <span class="o">=</span> <span class="n">inchi</span><span class="p">.</span><span class="n">MolToInchi</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">inchi_key</span> <span class="o">=</span> <span class="n">inchi</span><span class="p">.</span><span class="n">MolToInchiKey</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">inchi</span><span class="p">.</span><span class="n">MolFromInchi</span><span class="p">(</span><span class="n">inchi_text</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">inchi_text</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">inchi_key</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">restored</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">InChIKey</code>는 원래 구조를 복원할 수 없는 해시입니다. 데이터베이스 JOIN이나 웹 검색 키에는 편하지만 구조 데이터 자체를 대신하지는 못합니다. 염, 토토머, 양성자화, 금속 배위, 입체화학 처리 규칙도 확인해야 합니다. 자세한 함수 인자는 공식 <a href="https://www.rdkit.org/docs/source/rdkit.Chem.inchi.html"><code class="language-plaintext highlighter-rouge">rdkit.Chem.inchi</code> API</a>에서 볼 수 있습니다.</p>
+
+<h1 id="2-파일-입출력">2. 파일 입출력</h1>
+
+<h2 id="sdf-읽고-쓰기">SDF 읽고 쓰기</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">valid_mols</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">with</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SDMolSupplier</span><span class="p">(</span><span class="s">"input.sdf"</span><span class="p">,</span> <span class="n">removeHs</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">supplier</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">mol</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">supplier</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">mol</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"invalid record: </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">valid_mols</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+
+<span class="n">writer</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SDWriter</span><span class="p">(</span><span class="s">"output.sdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">mol</span> <span class="ow">in</span> <span class="n">valid_mols</span><span class="p">:</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>분자 속성은 SDF의 property field로 저장할 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mol</span><span class="p">.</span><span class="n">SetProp</span><span class="p">(</span><span class="s">"compound_id"</span><span class="p">,</span> <span class="s">"CMP-001"</span><span class="p">)</span>
+<span class="n">mol</span><span class="p">.</span><span class="n">SetDoubleProp</span><span class="p">(</span><span class="s">"measured_pIC50"</span><span class="p">,</span> <span class="mf">7.2</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">GetProp</span><span class="p">(</span><span class="s">"compound_id"</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">GetPropsAsDict</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>큰 파일을 순차 처리할 때는 <code class="language-plaintext highlighter-rouge">ForwardSDMolSupplier</code>, 대용량 SMILES/SDF를 병렬로 읽을 때는 <code class="language-plaintext highlighter-rouge">MultithreadedSmilesMolSupplier</code>와 <code class="language-plaintext highlighter-rouge">MultithreadedSDMolSupplier</code>도 유용합니다. 단, multithreaded supplier의 출력 순서는 원본 순서와 다를 수 있습니다.</p>
+
+<h2 id="csv의-smiles-처리">CSV의 SMILES 처리</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">"molecules.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"mol"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"smiles"</span><span class="p">].</span><span class="nb">map</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">)</span>
+
+<span class="n">bad</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"mol"</span><span class="p">].</span><span class="n">isna</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"invalid:"</span><span class="p">,</span> <span class="n">bad</span><span class="p">.</span><span class="nb">sum</span><span class="p">())</span>
+
+<span class="n">clean</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">bad</span><span class="p">].</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">clean</span><span class="p">[</span><span class="s">"canonical_smiles"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s">"mol"</span><span class="p">].</span><span class="nb">map</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="3-2d-시각화">3. 2D 시각화</h1>
+
+<h2 id="한-분자와-여러-분자">한 분자와 여러 분자</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Draw</span>
+
+<span class="n">Draw</span><span class="p">.</span><span class="n">MolToFile</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="s">"aspirin.png"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">))</span>
+
+<span class="n">smiles</span> <span class="o">=</span> <span class="p">[</span><span class="s">"CCO"</span><span class="p">,</span> <span class="s">"CC(=O)O"</span><span class="p">,</span> <span class="s">"c1ccccc1"</span><span class="p">]</span>
+<span class="n">mols</span> <span class="o">=</span> <span class="p">[</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">smiles</span><span class="p">]</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">Draw</span><span class="p">.</span><span class="n">MolsToGridImage</span><span class="p">(</span>
+    <span class="n">mols</span><span class="p">,</span>
+    <span class="n">molsPerRow</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">subImgSize</span><span class="o">=</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span>
+    <span class="n">legends</span><span class="o">=</span><span class="p">[</span><span class="s">"ethanol"</span><span class="p">,</span> <span class="s">"acetic acid"</span><span class="p">,</span> <span class="s">"benzene"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">img</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"molecule_grid.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Jupyter Notebook에서는 셀 마지막 줄에 <code class="language-plaintext highlighter-rouge">mol</code>만 놓아도 기본 구조 그림이 표시됩니다.</p>
+
+<h2 id="svg-원자-번호-입체-주석">SVG, 원자 번호, 입체 주석</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.Draw</span> <span class="kn">import</span> <span class="n">rdMolDraw2D</span>
+
+<span class="n">drawer</span> <span class="o">=</span> <span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">MolDraw2DSVG</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="n">opts</span> <span class="o">=</span> <span class="n">drawer</span><span class="p">.</span><span class="n">drawOptions</span><span class="p">()</span>
+<span class="n">opts</span><span class="p">.</span><span class="n">addAtomIndices</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">opts</span><span class="p">.</span><span class="n">addStereoAnnotation</span> <span class="o">=</span> <span class="bp">True</span>
+
+<span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">PrepareAndDrawMolecule</span><span class="p">(</span><span class="n">drawer</span><span class="p">,</span> <span class="n">mol</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">FinishDrawing</span><span class="p">()</span>
+
+<span class="n">svg</span> <span class="o">=</span> <span class="n">drawer</span><span class="p">.</span><span class="n">GetDrawingText</span><span class="p">()</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"indexed.svg"</span><span class="p">,</span> <span class="s">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">svg</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="부분-구조-강조">부분 구조 강조</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">query</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"C(=O)O"</span><span class="p">)</span>
+<span class="n">match</span> <span class="o">=</span> <span class="n">mol</span><span class="p">.</span><span class="n">GetSubstructMatch</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+
+<span class="n">Draw</span><span class="p">.</span><span class="n">MolToFile</span><span class="p">(</span>
+    <span class="n">mol</span><span class="p">,</span>
+    <span class="s">"highlight.png"</span><span class="p">,</span>
+    <span class="n">highlightAtoms</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">match</span><span class="p">),</span>
+    <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">GetSubstructMatch()</code>는 첫 매치 하나, <code class="language-plaintext highlighter-rouge">GetSubstructMatches()</code>는 모든 매치를 반환합니다.</p>
+
+<h1 id="4-3d-conformer-생성과-최적화">4. 3D conformer 생성과 최적화</h1>
+
+<p>3D 작업의 기본 순서는 <strong>명시적 수소 추가 → 좌표 생성 → force field 최적화 → 필요하면 수소 제거</strong>입니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">AllChem</span>
+
+<span class="n">mol3d</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">Mol</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+
+<span class="n">params</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">ETKDGv3</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">randomSeed</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">status</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMolecule</span><span class="p">(</span><span class="n">mol3d</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">RuntimeError</span><span class="p">(</span><span class="s">"3D embedding failed"</span><span class="p">)</span>
+
+<span class="c1"># MMFF parameter가 없으면 UFF를 대안으로 사용
+</span><span class="k">if</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">MMFFHasAllMoleculeParams</span><span class="p">(</span><span class="n">mol3d</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">MMFFOptimizeMolecule</span><span class="p">(</span><span class="n">mol3d</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">UFFOptimizeMolecule</span><span class="p">(</span><span class="n">mol3d</span><span class="p">)</span>
+
+<span class="n">Chem</span><span class="p">.</span><span class="n">MolToMolFile</span><span class="p">(</span><span class="n">mol3d</span><span class="p">,</span> <span class="s">"aspirin_3d.mol"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">EmbedMolecule()</code>의 성공 반환값은 <code class="language-plaintext highlighter-rouge">0</code>입니다. <code class="language-plaintext highlighter-rouge">randomSeed</code>를 고정해야 실행 간 재현성이 좋아집니다.</p>
+
+<h2 id="여러-conformer-만들기">여러 conformer 만들기</h2>
+
+<p>유연한 분자는 3D 구조 하나로 충분하지 않습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mol_conf</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">Mol</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">ETKDGv3</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">randomSeed</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">params</span><span class="p">.</span><span class="n">pruneRmsThresh</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+<span class="n">conf_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMultipleConfs</span><span class="p">(</span><span class="n">mol_conf</span><span class="p">,</span> <span class="n">numConfs</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">))</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">MMFFOptimizeMoleculeConfs</span><span class="p">(</span><span class="n">mol_conf</span><span class="p">,</span> <span class="n">numThreads</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># (수렴 여부, 에너지)
+</span><span class="n">energies</span> <span class="o">=</span> <span class="p">{</span><span class="n">cid</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">cid</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">conf_ids</span><span class="p">)}</span>
+<span class="n">best_cid</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">energies</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">energies</span><span class="p">.</span><span class="n">get</span><span class="p">)</span>
+
+<span class="n">writer</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SDWriter</span><span class="p">(</span><span class="s">"conformers.sdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">cid</span> <span class="ow">in</span> <span class="n">conf_ids</span><span class="p">:</span>
+    <span class="n">mol_conf</span><span class="p">.</span><span class="n">SetDoubleProp</span><span class="p">(</span><span class="s">"MMFF_energy"</span><span class="p">,</span> <span class="n">energies</span><span class="p">[</span><span class="n">cid</span><span class="p">])</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">mol_conf</span><span class="p">,</span> <span class="n">confId</span><span class="o">=</span><span class="n">cid</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>주의할 점은 다음과 같습니다.</p>
+
+<ul>
+  <li>생성된 conformer는 가능한 후보이지 결정 구조가 아닙니다.</li>
+  <li>MMFF/UFF 에너지는 해당 force field 안에서의 값입니다.</li>
+  <li>용매, pH, 결정 환경, 단백질 결합 상태는 별도 문제입니다.</li>
+  <li>서로 다른 protonation/tautomer 상태를 먼저 정의해야 비교가 의미 있습니다.</li>
+</ul>
+
+<h1 id="5-descriptor-분자를-숫자로-요약하기">5. Descriptor: 분자를 숫자로 요약하기</h1>
+
+<p>Descriptor는 분자량, 소수성, 극성, 회전 가능 결합 수처럼 분자 구조에서 계산한 수치입니다.</p>
+
+<h2 id="자주-쓰는-descriptor의-화학적-뜻">자주 쓰는 descriptor의 화학적 뜻</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Descriptor</th>
+      <th>무엇을 나타내나</th>
+      <th>보통 어떻게 해석하나</th>
+      <th>한계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MolWt</code></td>
+      <td>동위원소 자연 존재비를 반영한 평균 분자량</td>
+      <td>질량, 확산, 투과성과 관련된 기본 크기 지표</td>
+      <td>염을 포함했는지에 따라 크게 변함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ExactMolWt</code></td>
+      <td>가장 흔한 동위원소 조합의 단일동위원소 질량</td>
+      <td>고분해능 질량분석의 이론 질량과 비교</td>
+      <td>실제 spectrum의 isotope envelope 전체가 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MolLogP</code></td>
+      <td>중성형의 octanol/water 분배계수에 대한 RDKit 계산값</td>
+      <td>클수록 일반적으로 지용성이 큰 경향</td>
+      <td>실험 LogP가 아니며 이온화 화합물의 LogD와 다름</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TPSA</code></td>
+      <td>N, O 등 극성 원자의 기여로 계산한 위상학적 극성 표면적</td>
+      <td>수소 결합과 막 투과 경향을 요약</td>
+      <td>실제 3D solvent-accessible surface가 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HBD</code></td>
+      <td>수소 결합을 제공할 수 있는 donor 수</td>
+      <td>주로 O–H, N–H의 상호작용 가능성</td>
+      <td>분자 내 수소 결합과 환경 효과를 직접 반영하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HBA</code></td>
+      <td>수소 결합을 받을 수 있는 acceptor 수</td>
+      <td>lone pair를 통한 상호작용 가능성</td>
+      <td>protonation과 공명 상태에 따라 달라짐</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RotB</code></td>
+      <td>회전 가능한 단일 결합 수</td>
+      <td>많을수록 대체로 유연성과 conformational entropy가 큼</td>
+      <td>회전 장벽과 고리 유연성을 정밀하게 표현하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RingCount</code></td>
+      <td>인식된 고리의 수</td>
+      <td>골격 복잡도와 강직성의 거친 지표</td>
+      <td>fused/spiro ring을 세는 정의에 유의해야 함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FractionCSP3</code></td>
+      <td>탄소 중 sp3 탄소의 비율</td>
+      <td>3차원성·포화도에 대한 간단한 지표</td>
+      <td>실제 분자 형태나 합성 난이도를 직접 나타내지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FormalCharge</code></td>
+      <td>분자 전체 형식 전하</td>
+      <td>이온 상태와 salt 처리 확인</td>
+      <td>부분 전하와 다름</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">QED</code></td>
+      <td>여러 drug-like 물성을 결합한 경험적 점수</td>
+      <td>후보의 전반적 drug-likeness를 0–1 범위로 요약</td>
+      <td>효능, 안전성, 개발 성공 확률을 의미하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SAScore</code> 계열</td>
+      <td>구조 복잡성과 fragment 빈도로 합성 난이도를 근사</td>
+      <td>상대적으로 합성하기 어려운 후보를 거르는 데 도움</td>
+      <td>RDKit core descriptor가 아니며 구현·학습 자료에 의존</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">LogP</code>와 <code class="language-plaintext highlighter-rouge">LogD</code>는 특히 자주 혼동합니다. <code class="language-plaintext highlighter-rouge">LogP</code>는 중성 종의 분배를, <code class="language-plaintext highlighter-rouge">LogD(pH)</code>는 특정 pH에서 여러 이온화 상태를 합한 분배를 뜻합니다. RDKit의 <code class="language-plaintext highlighter-rouge">MolLogP</code> 하나로 pH별 <code class="language-plaintext highlighter-rouge">LogD</code>를 얻는 것은 아닙니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span><span class="p">,</span> <span class="n">Lipinski</span><span class="p">,</span> <span class="n">rdMolDescriptors</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"MolWt"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">MolWt</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"ExactMolWt"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">ExactMolWt</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"MolLogP"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">MolLogP</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"TPSA"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcTPSA</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"HBD"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHDonors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"HBA"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHAcceptors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"RotB"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumRotatableBonds</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"RingCount"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">RingCount</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"FractionCSP3"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcFractionCSP3</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"Formula"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcMolFormula</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"FormalCharge"</span><span class="p">:</span> <span class="n">Chem</span><span class="p">.</span><span class="n">GetFormalCharge</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="k">print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="등록된-2d-descriptor를-한-번에">등록된 2D descriptor를 한 번에</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span>
+
+<span class="n">all_desc</span> <span class="o">=</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">CalcMolDescriptors</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">missingVal</span><span class="o">=</span><span class="bp">None</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">all_desc</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">all_desc</span><span class="p">[</span><span class="s">"MolWt"</span><span class="p">],</span> <span class="n">all_desc</span><span class="p">[</span><span class="s">"TPSA"</span><span class="p">])</span>
+
+<span class="c1"># 어떤 descriptor가 등록되어 있는가?
+</span><span class="k">print</span><span class="p">([</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">_descList</span><span class="p">][:</span><span class="mi">20</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">_descList</code>는 내부 속성에 가까우므로 탐색 용도로만 사용하고, 오래 유지할 코드에서는 필요한 descriptor 이름을 명시하는 편이 안전합니다.</p>
+
+<h2 id="3d-descriptor">3D descriptor</h2>
+
+<p>3D conformer가 있는 분자에만 계산해야 합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdMolDescriptors</span>
+
+<span class="n">shape</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"PMI1"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcPMI1</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"PMI2"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcPMI2</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"PMI3"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcPMI3</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"NPR1"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcNPR1</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"NPR2"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcNPR2</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"RadiusOfGyration"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcRadiusOfGyration</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"Asphericity"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcAsphericity</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>3D descriptor는 선택한 conformer에 의존합니다. 여러 conformer의 최솟값·평균·분포를 사용할지 분석 목적에 맞춰 결정해야 합니다.</p>
+
+<h1 id="6-fingerprint와-분자-유사도">6. Fingerprint와 분자 유사도</h1>
+
+<p>Fingerprint는 구조 패턴을 bit 또는 count 벡터로 바꿉니다. Descriptor가 해석 가능한 물성 요약이라면 fingerprint는 구조 유사성 검색과 머신러닝에 자주 쓰입니다.</p>
+
+<p>최신 코드에서는 통합 generator API가 편리합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">DataStructs</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdFingerprintGenerator</span>
+
+<span class="n">morgan_gen</span> <span class="o">=</span> <span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fpSize</span><span class="o">=</span><span class="mi">2048</span><span class="p">)</span>
+
+<span class="n">m1</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCO"</span><span class="p">)</span>
+<span class="n">m2</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCCO"</span><span class="p">)</span>
+<span class="n">fp1</span> <span class="o">=</span> <span class="n">morgan_gen</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">m1</span><span class="p">)</span>
+<span class="n">fp2</span> <span class="o">=</span> <span class="n">morgan_gen</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">m2</span><span class="p">)</span>
+
+<span class="n">similarity</span> <span class="o">=</span> <span class="n">DataStructs</span><span class="p">.</span><span class="n">TanimotoSimilarity</span><span class="p">(</span><span class="n">fp1</span><span class="p">,</span> <span class="n">fp2</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">similarity</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>여러 기준 분자와 한 번에 비교할 때는 bulk 함수가 빠릅니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">query_fp</span> <span class="o">=</span> <span class="n">morgan_gen</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">query_mol</span><span class="p">)</span>
+<span class="n">db_fps</span> <span class="o">=</span> <span class="p">[</span><span class="n">morgan_gen</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">database_mols</span><span class="p">]</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">DataStructs</span><span class="p">.</span><span class="n">BulkTanimotoSimilarity</span><span class="p">(</span><span class="n">query_fp</span><span class="p">,</span> <span class="n">db_fps</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fingerprint</th>
+      <th>함수</th>
+      <th>잘 맞는 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Morgan/ECFP 계열</td>
+      <td><code class="language-plaintext highlighter-rouge">GetMorganGenerator</code></td>
+      <td>국소 원자 환경, 유사도, ML</td>
+    </tr>
+    <tr>
+      <td>RDKit topological</td>
+      <td><code class="language-plaintext highlighter-rouge">GetRDKitFPGenerator</code></td>
+      <td>결합 경로 기반 비교</td>
+    </tr>
+    <tr>
+      <td>Atom Pair</td>
+      <td><code class="language-plaintext highlighter-rouge">GetAtomPairGenerator</code></td>
+      <td>원자 쌍과 위상 거리</td>
+    </tr>
+    <tr>
+      <td>Topological Torsion</td>
+      <td><code class="language-plaintext highlighter-rouge">GetTopologicalTorsionGenerator</code></td>
+      <td>연속 원자 환경</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>유사도 점수에는 절대적인 “비슷함” 기준이 없습니다. fingerprint 종류, radius, bit 수, count/bit 여부, similarity metric이 바뀌면 점수도 바뀝니다. 모델과 데이터셋에는 이 설정을 함께 저장해야 합니다.</p>
+
+<h1 id="7-smarts-부분-구조-검색">7. SMARTS 부분 구조 검색</h1>
+
+<p>SMARTS는 “이 분자인가?”가 아니라 “이 조건의 부분 구조가 있는가?”를 묻습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">amide</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"[C;X3](=[O;X1])[N;X3]"</span><span class="p">)</span>
+<span class="n">nitrile</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"[C]#[N]"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">HasSubstructMatch</span><span class="p">(</span><span class="n">amide</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">GetSubstructMatches</span><span class="p">(</span><span class="n">amide</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>원자 조건의 예:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SMARTS</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[#6]</code></td>
+      <td>원자 번호 6, 탄소</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[C]</code> / <code class="language-plaintext highlighter-rouge">[c]</code></td>
+      <td>지방족 탄소 / 방향족 탄소</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[N,O]</code></td>
+      <td>질소 또는 산소</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[!#6]</code></td>
+      <td>탄소가 아닌 원자</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[R]</code></td>
+      <td>고리에 포함된 원자</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[nH]</code></td>
+      <td>수소를 가진 방향족 질소</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C(=O)N</code></td>
+      <td>아마이드형 연결 패턴</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SMILES와 SMARTS의 문법은 닮았지만 역할이 다릅니다. 너무 넓은 SMARTS는 거짓 양성을, 너무 좁은 SMARTS는 거짓 음성을 만들 수 있으므로 양성·음성 예제에 대한 테스트를 작성하는 것이 좋습니다.</p>
+
+<h1 id="8-화학-반응-정의와-실행">8. 화학 반응 정의와 실행</h1>
+
+<p>Reaction SMARTS의 기본 형태는 다음과 같습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>반응물 패턴 &gt; 시약/agent 패턴 &gt; 생성물 패턴
+반응물 패턴 &gt;&gt; 생성물 패턴
+</code></pre></div></div>
+
+<p>atom map 번호(<code class="language-plaintext highlighter-rouge">:1</code>, <code class="language-plaintext highlighter-rouge">:2</code>)는 반응 전후에 어떤 원자가 대응하는지를 나타냅니다.</p>
+
+<h2 id="아마이드-생성-예제">아마이드 생성 예제</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdChemReactions</span>
+
+<span class="n">rxn</span> <span class="o">=</span> <span class="n">rdChemReactions</span><span class="p">.</span><span class="n">ReactionFromSmarts</span><span class="p">(</span>
+    <span class="s">"[C:1](=[O:2])[O;H1,-:3].[N;H1,H2:4]&gt;&gt;[C:1](=[O:2])[N:4]"</span>
+<span class="p">)</span>
+
+<span class="n">acid</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)O"</span><span class="p">)</span>
+<span class="n">amine</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CN"</span><span class="p">)</span>
+
+<span class="n">warnings</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">rxn</span><span class="p">.</span><span class="n">Validate</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"errors:"</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="s">"warnings:"</span><span class="p">,</span> <span class="n">warnings</span><span class="p">)</span>
+
+<span class="n">product_sets</span> <span class="o">=</span> <span class="n">rxn</span><span class="p">.</span><span class="n">RunReactants</span><span class="p">((</span><span class="n">acid</span><span class="p">,</span> <span class="n">amine</span><span class="p">))</span>
+<span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">product_tuple</span> <span class="ow">in</span> <span class="n">product_sets</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">product</span> <span class="ow">in</span> <span class="n">product_tuple</span><span class="p">:</span>
+        <span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeMol</span><span class="p">(</span><span class="n">product</span><span class="p">)</span>
+        <span class="n">products</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">product</span><span class="p">)</span>
+
+<span class="n">unique_smiles</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">products</span><span class="p">})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">unique_smiles</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">RunReactants()</code>의 결과는 <code class="language-plaintext highlighter-rouge">tuple[tuple[Mol, ...], ...]</code> 형태입니다. 여러 위치가 매치되면 여러 생성물이 생길 수 있으며, 대칭성 때문에 중복도 생깁니다. canonical SMILES나 InChIKey로 중복 제거하되, 입체화학과 토토머를 구분할지 먼저 정해야 합니다.</p>
+
+<p>위 예제는 구조 변환 규칙의 시연입니다. 실제 합성 가능성, 선택성, 수율, 보호기, 촉매와 반응 조건을 판정하지 않습니다.</p>
+
+<h2 id="반응-시각화와-저장">반응 시각화와 저장</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Draw</span>
+
+<span class="n">drawer</span> <span class="o">=</span> <span class="n">Draw</span><span class="p">.</span><span class="n">MolDraw2DCairo</span><span class="p">(</span><span class="mi">900</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">DrawReaction</span><span class="p">(</span><span class="n">rxn</span><span class="p">,</span> <span class="n">highlightByReactant</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">FinishDrawing</span><span class="p">()</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">WriteDrawingText</span><span class="p">(</span><span class="s">"reaction.png"</span><span class="p">)</span>
+
+<span class="n">reaction_smarts</span> <span class="o">=</span> <span class="n">rdChemReactions</span><span class="p">.</span><span class="n">ReactionToSmarts</span><span class="p">(</span><span class="n">rxn</span><span class="p">)</span>
+<span class="n">reaction_smiles</span> <span class="o">=</span> <span class="n">rdChemReactions</span><span class="p">.</span><span class="n">ReactionToSmiles</span><span class="p">(</span><span class="n">rxn</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">reaction_smarts</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>반응 API 전체는 공식 <a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdChemReactions.html"><code class="language-plaintext highlighter-rouge">rdChemReactions</code> 문서</a>를 참고합니다.</p>
+
+<h1 id="9-구조-표준화-분석-전에-가장-중요한-단계">9. 구조 표준화: 분석 전에 가장 중요한 단계</h1>
+
+<p>실제 데이터에는 염, 혼합물, 다른 전하 표현, 토토머가 섞여 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.MolStandardize</span> <span class="kn">import</span> <span class="n">rdMolStandardize</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)[O-].[Na+]"</span><span class="p">)</span>
+
+<span class="n">clean</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">Cleanup</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">parent</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">FragmentParent</span><span class="p">(</span><span class="n">clean</span><span class="p">)</span>
+<span class="n">uncharged</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">Uncharger</span><span class="p">().</span><span class="n">uncharge</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+<span class="n">tautomer</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">TautomerEnumerator</span><span class="p">().</span><span class="n">Canonicalize</span><span class="p">(</span><span class="n">uncharged</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">tautomer</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>여기서 중요한 것은 함수를 모두 적용하는 것이 아니라 <strong>프로젝트의 동일성 규칙을 먼저 정하는 것</strong>입니다.</p>
+
+<ul>
+  <li>염을 제거할 것인가, 제형 그대로 보존할 것인가?</li>
+  <li>중성화할 것인가, 측정 pH의 전하 상태를 보존할 것인가?</li>
+  <li>토토머를 하나로 canonicalize할 것인가?</li>
+  <li>원본 구조와 표준화 구조를 모두 저장할 것인가?</li>
+</ul>
+
+<p>권장 패턴은 <code class="language-plaintext highlighter-rouge">raw_structure</code>, <code class="language-plaintext highlighter-rouge">standardized_structure</code>, <code class="language-plaintext highlighter-rouge">standardization_version</code>, <code class="language-plaintext highlighter-rouge">rules_applied</code>를 함께 보존하는 것입니다. 표준화 함수는 공식 <a href="https://www.rdkit.org/docs/source/rdkit.Chem.MolStandardize.rdMolStandardize.html"><code class="language-plaintext highlighter-rouge">MolStandardize</code> API</a>에 정리되어 있습니다.</p>
+
+<h1 id="10-알아두면-좋은-기능들">10. 알아두면 좋은 기능들</h1>
+
+<h2 id="bemismurcko-scaffold">Bemis–Murcko scaffold</h2>
+
+<p>분자의 치환기를 걷어 내고 핵심 ring/linker 골격을 비교합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.Scaffolds</span> <span class="kn">import</span> <span class="n">MurckoScaffold</span>
+
+<span class="n">scaffold</span> <span class="o">=</span> <span class="n">MurckoScaffold</span><span class="p">.</span><span class="n">GetScaffoldForMol</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">generic</span> <span class="o">=</span> <span class="n">MurckoScaffold</span><span class="p">.</span><span class="n">MakeScaffoldGeneric</span><span class="p">(</span><span class="n">scaffold</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">scaffold</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">generic</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>무작위 분할보다 scaffold split이 화학 공간 밖 일반화 성능을 더 엄격하게 평가하는 데 자주 사용됩니다.</p>
+
+<h2 id="최대-공통-부분-구조mcs">최대 공통 부분 구조(MCS)</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdFMCS</span>
+
+<span class="n">mols</span> <span class="o">=</span> <span class="p">[</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"CCOc1ccccc1"</span><span class="p">,</span> <span class="s">"CCNc1ccccc1"</span><span class="p">]]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rdFMCS</span><span class="p">.</span><span class="n">FindMCS</span><span class="p">(</span><span class="n">mols</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">mcs</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">smartsString</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">smartsString</span><span class="p">,</span> <span class="n">result</span><span class="p">.</span><span class="n">canceled</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>MCS는 분자 수와 옵션에 따라 계산량이 매우 커질 수 있으므로 <code class="language-plaintext highlighter-rouge">timeout</code>을 두는 편이 안전합니다.</p>
+
+<h2 id="분자-hash">분자 hash</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdMolHash</span>
+
+<span class="k">for</span> <span class="n">fn</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">CanonicalSmiles</span><span class="p">,</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">MurckoScaffold</span><span class="p">,</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">MolFormula</span><span class="p">,</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">HetAtomTautomer</span><span class="p">,</span>
+<span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">fn</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="n">rdMolHash</span><span class="p">.</span><span class="n">MolHash</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">fn</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>동일성 관점을 바꾸어 그룹화할 때 유용합니다. 가능한 hash 종류는 공식 <a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdMolHash.html"><code class="language-plaintext highlighter-rouge">rdMolHash</code> API</a>에서 확인할 수 있습니다.</p>
+
+<h2 id="brics-분해">BRICS 분해</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">BRICS</span>
+
+<span class="n">fragments</span> <span class="o">=</span> <span class="n">BRICS</span><span class="p">.</span><span class="n">BRICSDecompose</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">fragments</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>규칙 기반 결합 절단으로 합성적으로 의미 있는 fragment 후보를 얻거나 라이브러리를 설계할 때 유용합니다.</p>
+
+<h2 id="입체-중심-확인">입체 중심 확인</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">stereo_mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"C[C@H](O)C(=O)O"</span><span class="p">)</span>
+<span class="n">centers</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">FindMolChiralCenters</span><span class="p">(</span>
+    <span class="n">stereo_mol</span><span class="p">,</span>
+    <span class="n">includeUnassigned</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="n">includeCIP</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">centers</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">?</code>가 나오면 지정되지 않은 입체 중심입니다. canonical SMILES가 같아 보이는지보다 <code class="language-plaintext highlighter-rouge">isomericSmiles=True</code>와 stereo assignment를 명시적으로 확인해야 합니다.</p>
+
+<h2 id="원자-편집">원자 편집</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">editable</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">RWMol</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCO"</span><span class="p">))</span>
+<span class="n">new_idx</span> <span class="o">=</span> <span class="n">editable</span><span class="p">.</span><span class="n">AddAtom</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">Atom</span><span class="p">(</span><span class="s">"F"</span><span class="p">))</span>
+<span class="n">editable</span><span class="p">.</span><span class="n">AddBond</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">new_idx</span><span class="p">,</span> <span class="n">Chem</span><span class="p">.</span><span class="n">BondType</span><span class="p">.</span><span class="n">SINGLE</span><span class="p">)</span>
+<span class="n">edited</span> <span class="o">=</span> <span class="n">editable</span><span class="p">.</span><span class="n">GetMol</span><span class="p">()</span>
+<span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeMol</span><span class="p">(</span><span class="n">edited</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">edited</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">RWMol</code>로 수정한 뒤에는 valence, aromaticity, ring 정보를 다시 계산하기 위해 sanitization이 필요할 수 있습니다.</p>
+
+<h2 id="png-안에-구조-metadata-보존">PNG 안에 구조 metadata 보존</h2>
+
+<p>RDKit의 <code class="language-plaintext highlighter-rouge">MolDraw2DCairo</code>가 만든 PNG에는 분자 metadata가 포함될 수 있어 다시 구조를 읽을 수 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">drawer</span> <span class="o">=</span> <span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">MolDraw2DCairo</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+<span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">PrepareAndDrawMolecule</span><span class="p">(</span><span class="n">drawer</span><span class="p">,</span> <span class="n">mol</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">FinishDrawing</span><span class="p">()</span>
+<span class="n">png</span> <span class="o">=</span> <span class="n">drawer</span><span class="p">.</span><span class="n">GetDrawingText</span><span class="p">()</span>
+
+<span class="n">restored</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromPNGString</span><span class="p">(</span><span class="n">png</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">restored</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>단, 이미지 최적화 도구나 웹 업로드 과정에서 metadata가 제거될 수 있으므로 원본 구조 파일도 별도로 보관해야 합니다.</p>
+
+<h1 id="11-help-docstring-공식-문서-찾는-법">11. <code class="language-plaintext highlighter-rouge">help()</code>, docstring, 공식 문서 찾는 법</h1>
+
+<h2 id="python-안에서-탐색">Python 안에서 탐색</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdFingerprintGenerator</span>
+
+<span class="n">help</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">)</span>
+<span class="n">help</span><span class="p">(</span><span class="n">Descriptors</span><span class="p">.</span><span class="n">MolWt</span><span class="p">)</span>
+<span class="n">help</span><span class="p">(</span><span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">.</span><span class="n">__doc__</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">dir</span><span class="p">(</span><span class="n">rdFingerprintGenerator</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Jupyter/IPython에서는 다음 단축 문법도 편리합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="err">?</span>
+<span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="err">??</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">?</code>는 signature와 docstring, <code class="language-plaintext highlighter-rouge">??</code>는 가능한 경우 구현 정보까지 보여 줍니다.</p>
+
+<h2 id="문서-선택-기준">문서 선택 기준</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>궁금한 것</th>
+      <th>먼저 볼 곳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>처음부터 흐름을 배우기</td>
+      <td><a href="https://www.rdkit.org/docs/GettingStartedInPython.html">Getting Started in Python</a></td>
+    </tr>
+    <tr>
+      <td>SMILES/SMARTS, aromaticity, reaction 규칙</td>
+      <td><a href="https://www.rdkit.org/docs/RDKit_Book.html">The RDKit Book</a></td>
+    </tr>
+    <tr>
+      <td>짧은 실전 레시피</td>
+      <td><a href="https://www.rdkit.org/docs/Cookbook.html">RDKit Cookbook</a></td>
+    </tr>
+    <tr>
+      <td>정확한 함수 signature와 인자</td>
+      <td><a href="https://www.rdkit.org/docs/api-docs.html">Python API Reference</a></td>
+    </tr>
+    <tr>
+      <td>버전별 변경과 예제</td>
+      <td><a href="https://github.com/rdkit/rdkit">RDKit GitHub</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>검색할 때는 모듈의 전체 경로를 함께 넣으면 정확합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rdkit.Chem.rdMolDescriptors CalcTPSA
+rdkit.Chem.rdFingerprintGenerator GetMorganGenerator
+rdkit.Chem.rdChemReactions ReactionFromSmarts
+</code></pre></div></div>
+
+<p>내 환경의 버전과 웹 문서의 버전이 같은지도 확인합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">rdBase</span>
+<span class="k">print</span><span class="p">(</span><span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="12-실패하기-쉬운-지점">12. 실패하기 쉬운 지점</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>흔한 원인</th>
+      <th>확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mol is None</code></td>
+      <td>잘못된 SMILES, valence 오류</td>
+      <td>입력 문자열과 RDKit log</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">KekulizeException</code></td>
+      <td>방향족/결합 표현 불일치</td>
+      <td>aromatic atom과 bond 표기</td>
+    </tr>
+    <tr>
+      <td>3D embedding 실패</td>
+      <td>어려운 고리, 잘못된 구조</td>
+      <td>sanitization, H 추가, ETKDG 옵션</td>
+    </tr>
+    <tr>
+      <td>descriptor 계산 오류</td>
+      <td>필요한 conformer가 없음</td>
+      <td>2D/3D descriptor 구분</td>
+    </tr>
+    <tr>
+      <td>반응 생성물 폭증</td>
+      <td>반응 SMARTS가 너무 넓음</td>
+      <td>원자 조건, map, 중복 매치</td>
+    </tr>
+    <tr>
+      <td>유사도가 기대와 다름</td>
+      <td>fingerprint 설정 차이</td>
+      <td>종류, radius, fpSize, metric</td>
+    </tr>
+    <tr>
+      <td>중복 제거가 이상함</td>
+      <td>염·전하·토토머·입체 규칙 차이</td>
+      <td>표준화 및 동일성 정책</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>디버깅 중 RDKit log를 잠시 조절할 수도 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">RDLogger</span>
+
+<span class="n">RDLogger</span><span class="p">.</span><span class="n">DisableLog</span><span class="p">(</span><span class="s">"rdApp.warning"</span><span class="p">)</span>
+<span class="c1"># 작업
+</span><span class="n">RDLogger</span><span class="p">.</span><span class="n">EnableLog</span><span class="p">(</span><span class="s">"rdApp.warning"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>경고를 무조건 끄기보다 원인을 먼저 기록하고, 필요한 범위에서만 숨기는 것이 좋습니다.</p>
+
+<h1 id="13-분석용-최소-파이프라인">13. 분석용 최소 파이프라인</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span><span class="p">,</span> <span class="n">DataStructs</span><span class="p">,</span> <span class="n">rdBase</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span><span class="p">,</span> <span class="n">rdFingerprintGenerator</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem.MolStandardize</span> <span class="kn">import</span> <span class="n">rdMolStandardize</span>
+
+<span class="n">morgan</span> <span class="o">=</span> <span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fpSize</span><span class="o">=</span><span class="mi">2048</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">prepare</span><span class="p">(</span><span class="n">smiles</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">None</span>
+
+    <span class="n">clean</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">Cleanup</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">FragmentParent</span><span class="p">(</span><span class="n">clean</span><span class="p">)</span>
+    <span class="n">canonical</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">isomericSmiles</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s">"rdkit_version"</span><span class="p">:</span> <span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">,</span>
+        <span class="s">"canonical_smiles"</span><span class="p">:</span> <span class="n">canonical</span><span class="p">,</span>
+        <span class="s">"mol"</span><span class="p">:</span> <span class="n">parent</span><span class="p">,</span>
+        <span class="s">"descriptors"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">CalcMolDescriptors</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">missingVal</span><span class="o">=</span><span class="bp">None</span><span class="p">),</span>
+        <span class="s">"fingerprint"</span><span class="p">:</span> <span class="n">morgan</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">parent</span><span class="p">),</span>
+    <span class="p">}</span>
+
+<span class="n">record</span> <span class="o">=</span> <span class="n">prepare</span><span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"invalid structure"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s">"canonical_smiles"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s">"descriptors"</span><span class="p">][</span><span class="s">"MolWt"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>실무에서는 여기에 원본 문자열, 오류 사유, 표준화 규칙 버전, descriptor/fingerprint 설정, 입력 데이터 출처를 함께 저장합니다. 그래야 나중에 같은 결과를 재현하고 서로 다른 파이프라인을 비교할 수 있습니다.</p>
+
+<h1 id="마무리">마무리</h1>
+
+<p>RDKit 작업은 다음 순서로 기억하면 좋습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>입력 검증
+→ 화학 구조 해석과 sanitization
+→ 프로젝트 규칙에 따른 표준화
+→ 2D/3D 표현 생성
+→ descriptor 또는 fingerprint 계산
+→ 검색·비교·반응·모델링
+→ 버전과 설정을 포함해 결과 저장
+</code></pre></div></div>
+
+<p>가장 중요한 습관은 세 가지입니다. <code class="language-plaintext highlighter-rouge">MolFromSmiles()</code>의 실패를 검사하고, 3D·유사도·표준화 결과를 절대값처럼 해석하지 않으며, RDKit 버전과 계산 옵션을 데이터와 함께 기록하는 것입니다. 이 원칙을 지키면 작은 노트북 예제를 재현 가능한 화학 정보학 파이프라인으로 확장하기가 훨씬 쉬워집니다.</p>
+
+<h2 id="공식-참고-자료">공식 참고 자료</h2>
+
+<ul>
+  <li><a href="https://www.rdkit.org/docs/Install.html">RDKit 설치 문서</a></li>
+  <li><a href="https://www.rdkit.org/docs/GettingStartedInPython.html">Getting Started with the RDKit in Python</a></li>
+  <li><a href="https://www.rdkit.org/docs/RDKit_Book.html">The RDKit Book</a></li>
+  <li><a href="https://www.rdkit.org/docs/Cookbook.html">RDKit Cookbook</a></li>
+  <li><a href="https://www.rdkit.org/docs/api-docs.html">Python API Reference</a></li>
+  <li><a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdFingerprintGenerator.html"><code class="language-plaintext highlighter-rouge">rdFingerprintGenerator</code> API</a></li>
+  <li><a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdChemReactions.html"><code class="language-plaintext highlighter-rouge">rdChemReactions</code> API</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#chemical-reaction" class="page__taxonomy-item p-category" rel="tag">chemical-reaction</a><span class="sep">, </span>
+    
+      <a href="/tags/#inchi" class="page__taxonomy-item p-category" rel="tag">inchi</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-descriptor" class="page__taxonomy-item p-category" rel="tag">molecular-descriptor</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-fingerprint" class="page__taxonomy-item p-category" rel="tag">molecular-fingerprint</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-visualization" class="page__taxonomy-item p-category" rel="tag">molecular-visualization</a><span class="sep">, </span>
+    
+      <a href="/tags/#rdkit" class="page__taxonomy-item p-category" rel="tag">rdkit</a><span class="sep">, </span>
+    
+      <a href="/tags/#smarts" class="page__taxonomy-item p-category" rel="tag">smarts</a><span class="sep">, </span>
+    
+      <a href="/tags/#smiles" class="page__taxonomy-item p-category" rel="tag">smiles</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#cheminformatics" class="page__taxonomy-item p-category" rel="tag">cheminformatics</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-23T21:00:00+09:00">July 23, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1343 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Project] Live Translation 개발 회고 - ChemDev.ai</title>
+<meta name="description" content="[Project] Live Translation 개발 회고">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Project] Live Translation 개발 회고">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/live-translation-retrospective-ko/">
+<meta property="og:description" content="[Project] Live Translation 개발 회고">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Project] Live Translation 개발 회고">
+    
+    <meta itemprop="datePublished" content="2026-12-30T23:20:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective-ko/" itemprop="url">[Project] Live Translation 개발 회고
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/live-translation-retrospective-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/live-translation-retrospective/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="project" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-시스템-아키텍처">1. 시스템 아키텍처</a><ul><li><a href="#11-서비스-구성">1.1 서비스 구성</a></li><li><a href="#12-음성-데이터와-자막-이벤트">1.2 음성 데이터와 자막 이벤트</a><ul><li><a href="#마이크에서-이중-자막까지">마이크에서 이중 자막까지</a></li></ul></li><li><a href="#13-컴포넌트-역할">1.3 컴포넌트 역할</a></li></ul></li><li><a href="#2-websocket-통신과-재시도">2. WebSocket 통신과 재시도</a><ul><li><a href="#21-소켓별-메시지-계약">2.1 소켓별 메시지 계약</a><ul><li><a href="#방-단위-1n-자막-송출">방 단위 1:N 자막 송출</a></li></ul></li><li><a href="#22-연결-수립과-인증">2.2 연결 수립과 인증</a></li><li><a href="#23-애플리케이션-heartbeat">2.3 애플리케이션 Heartbeat</a></li><li><a href="#24-지수-백오프와-종료-조건">2.4 지수 백오프와 종료 조건</a></li><li><a href="#25-자막-시퀀스와-재전송">2.5 자막 시퀀스와 재전송</a></li></ul></li><li><a href="#3-백엔드-아키텍처와-저장-구조">3. 백엔드 아키텍처와 저장 구조</a><ul><li><a href="#31-발화-큐와-역압">3.1 발화 큐와 역압</a></li><li><a href="#32-모델-워커-http-호출">3.2 모델 워커 HTTP 호출</a></li><li><a href="#33-sqlite-erd">3.3 SQLite ERD</a></li><li><a href="#34-방-상태와-재시작-복구">3.4 방 상태와 재시작 복구</a></li><li><a href="#35-방-관리와-자막-내보내기">3.5 방 관리와 자막 내보내기</a></li></ul></li><li><a href="#4-음성-인식과-번역-모델">4. 음성 인식과 번역 모델</a><ul><li><a href="#41-whisper-transformer-구조">4.1 Whisper Transformer 구조</a></li><li><a href="#42-whisper-모델-계열">4.2 Whisper 모델 계열</a></li><li><a href="#43-faster-whisper-실행-파라미터">4.3 faster-whisper 실행 파라미터</a></li><li><a href="#44-발화-분할과-silero-vad">4.4 발화 분할과 Silero VAD</a></li><li><a href="#45-번역-모델과-방향별-구성">4.5 번역 모델과 방향별 구성</a></li></ul></li><li><a href="#5-평가-기록과-운영-대시보드">5. 평가 기록과 운영 대시보드</a><ul><li><a href="#51-모델-비교-실험">5.1 모델 비교 실험</a></li><li><a href="#52-mlflow-tracking">5.2 MLflow Tracking</a></li><li><a href="#53-grafana-패널과-판단-기준">5.3 Grafana 패널과 판단 기준</a></li><li><a href="#54-자막-누락-진단">5.4 자막 누락 진단</a></li><li><a href="#55-검증-방법과-서비스-범위">5.5 검증 방법과 서비스 범위</a></li><li><a href="#56-모델-후보-승인과-입력-분포-검사">5.6 모델 후보 승인과 입력 분포 검사</a></li><li><a href="#핵심-정리">핵심 정리</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <p>해당 서비스는 발표자가 마이크로 말하면 같은 방의 시청자에게 한/영 자막을 보내는 서비스이다.</p>
+
+<h1 id="1-시스템-아키텍처">1. 시스템 아키텍처</h1>
+
+<p><a href="https://github.com/dukduk12/live-translation">Live Translation GitHub 저장소</a> · <a href="https://github.com/dukduk12/live-translation/tree/625246f">회고에서 참고한 코드 버전</a></p>
+
+<h2 id="11-서비스-구성">1.1 서비스 구성</h2>
+
+<p><img src="/assets/images/live-translation/docker-architecture.png" alt="브라우저는 Docker 밖에서 8080 포트로 Nginx에 접속한다. Compose 안에서 Nginx는 API에, API는 모델 워커에 연결한다. Prometheus와 Grafana, MLflow 및 볼륨을 별도로 표시했다." /></p>
+
+<p><strong>브라우저는 Docker 밖에서 실행됩니다.</strong> 호스트의 <code class="language-plaintext highlighter-rouge">:8080</code>으로 요청하면 Docker 안의 <code class="language-plaintext highlighter-rouge">web:80</code>에서 Nginx가 React 파일을 내보냅니다. <code class="language-plaintext highlighter-rouge">/api/</code> HTTP 요청과 WebSocket 업그레이드는 Nginx가 <code class="language-plaintext highlighter-rouge">api:8000</code>으로 전달합니다. API는 발화마다 내부 주소 <code class="language-plaintext highlighter-rouge">model-worker:9000/infer</code>를 호출합니다. 모델 워커 포트는 호스트에 공개하지 않습니다. API 8000, Prometheus 9090, Grafana 3000, MLflow 5000은 호스트의 <code class="language-plaintext highlighter-rouge">127.0.0.1</code>에만 매핑합니다.</p>
+
+<p>Prometheus는 API의 <code class="language-plaintext highlighter-rouge">/metrics</code>를 읽고 Grafana는 Prometheus를 조회합니다. Grafana 대시보드 JSON은 별도 읽기 전용 바인드 마운트로 공급되고, <code class="language-plaintext highlighter-rouge">grafana_data</code>는 Grafana 자체 상태를 담습니다. MLflow는 평가 보고서 내보내기를 받을 때 쓰며, 실시간 자막 경로와는 별도입니다. 선택형 <code class="language-plaintext highlighter-rouge">model-eval</code> 컨테이너는 Compose 프로필을 켤 때 실행됩니다. 평가 보고서는 호스트에 마운트되며 별도 내보내기 명령으로 MLflow에 보냅니다. 그림에서 네트워크 요청은 화살표로, 저장소 연결은 컨테이너와 볼륨 양쪽의 같은 Mount 문자로 표시했습니다. SQLite는 별도 DB 서버가 아니라 API가 <code class="language-plaintext highlighter-rouge">room_data</code>에서 여는 데이터베이스 파일입니다. 이 그림은 <code class="language-plaintext highlighter-rouge">625246f</code>의 Compose 파일을 기준으로 그렸습니다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/compose.yaml">compose.yaml</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/nginx.conf">Nginx proxy</a> · <a href="https://docs.docker.com/compose/how-tos/networking/">Docker Compose networking</a> · <a href="https://simpleicons.org/">Simple Icons</a></p>
+
+<h2 id="12-음성-데이터와-자막-이벤트">1.2 음성 데이터와 자막 이벤트</h2>
+
+<p>서버가 받는 오디오는 <strong>일정한 간격으로 측정한 소리의 크기를 이어 붙인 숫자 배열</strong>입니다. 그림은 원리를 보여주기 위해 샘플 수를 줄이고 진폭 눈금을 과장한 예시입니다.</p>
+
+<p><img src="/assets/images/live-translation/pcm-sampling.png" alt="파형을 일정 간격으로 읽고 샘플 수를 조정한 뒤 각 진폭을 정수로 저장한다." /></p>
+
+<blockquote class="notice--info">
+  <p><strong>16 kHz mono PCM16 읽는 법</strong></p>
+
+  <p><strong>16 kHz</strong>는 초당 16,000개의 점을 읽는다는 뜻입니다. 입력이 48 kHz라면 프로젝트의 리샘플러가 16 kHz 간격으로 다시 값을 구합니다.</p>
+
+  <p><strong>Mono</strong>는 채널이 하나라는 뜻입니다. 이 코드는 입력 버퍼의 첫 채널을 읽습니다.</p>
+
+  <p><strong>PCM16</strong>은 각 점의 진폭을 16비트 정수로 기록합니다. 예를 들어 브라우저의 실수 진폭 <code class="language-plaintext highlighter-rouge">0.5</code>는 약 <code class="language-plaintext highlighter-rouge">16384</code>로 바뀝니다. 1초에 샘플 16,000개 × 2바이트이므로 PCM 본문은 <strong>32,000바이트</strong>입니다.</p>
+</blockquote>
+
+<p>브라우저는 먼저 16 kHz 오디오 컨텍스트를 요청합니다. 실제 입력 빈도가 다르면 <code class="language-plaintext highlighter-rouge">StreamingResampler</code>가 샘플 사이를 선형 보간합니다. 입력 블록이 바뀌어도 다음 샘플을 읽을 위치를 이어서 유지합니다. WebSocket으로 보내는 값은 WAV 파일 전체가 아니라 PCM 바이트입니다.</p>
+
+<p>서버는 PCM 블록을 발화 단위로 모으고, 워커가 한·영 텍스트를 반환하면 방 시청자에게 확정 자막을 보냅니다. 전체 지연에는 <strong>발화 경계 대기, 큐 대기, 추론, 네트워크 전송</strong>이 포함됩니다.</p>
+
+<p><strong>Whisper가 말을 알아듣는 과정</strong>은 PCM 파형을 시간별 주파수 지도로 바꾸고, 그 패턴을 바탕으로 텍스트 토큰을 하나씩 예측하는 것이다.</p>
+
+<h3 id="마이크에서-이중-자막까지">마이크에서 이중 자막까지</h3>
+
+<p>발표자가 “회의를 시작하겠습니다”라고 말하면 API는 발화 경계를 기준으로 오디오 블록을 모은다. 워커 안에서 Whisper가 먼저 한국어 문장을 받아쓰고, 그 문장만 번역 모델에 들어간다. 영어 발표도 같은 순서로 처리하며 번역 모델만 방향에 맞춰 바뀐다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>쓰는 도구</th>
+      <th>다음 단계에 넘기는 값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>마이크 수신과 변환</td>
+      <td>브라우저 Web Audio API, <code class="language-plaintext highlighter-rouge">StreamingResampler</code></td>
+      <td>첫 채널을 16 kHz PCM16으로 변환한 <code class="language-plaintext highlighter-rouge">ArrayBuffer</code>. <code class="language-plaintext highlighter-rouge">/audio</code> WebSocket으로 전송</td>
+    </tr>
+    <tr>
+      <td>발화 분할과 워커 호출</td>
+      <td>FastAPI <code class="language-plaintext highlighter-rouge">AudioSegmenter</code>, 발화 큐</td>
+      <td>발화 단위 PCM을 Base64로 넣은 HTTP <code class="language-plaintext highlighter-rouge">/infer</code> JSON과 방에서 선택한 발화 언어</td>
+    </tr>
+    <tr>
+      <td>발화 확인과 받아쓰기</td>
+      <td>Silero VAD, Whisper small을 실행하는 faster-whisper / CTranslate2</td>
+      <td>VAD가 발화를 확인하면 원래 PCM을 <code class="language-plaintext highlighter-rouge">float32</code>로 바꿔 인식. 결과는 원어 문자열</td>
+    </tr>
+    <tr>
+      <td>문장 번역</td>
+      <td>한국어 → 영어는 OPUS-MT / Transformers, 영어 → 한국어는 HPLT Marian / PyMarian</td>
+      <td>원문과 번역문을 각각 담은 <code class="language-plaintext highlighter-rouge">ko</code>·<code class="language-plaintext highlighter-rouge">en</code> 문자열</td>
+    </tr>
+    <tr>
+      <td>자막 저장과 송출</td>
+      <td>FastAPI <code class="language-plaintext highlighter-rouge">RoomService</code>, SQLite, <code class="language-plaintext highlighter-rouge">/events</code> WebSocket</td>
+      <td>순번이 붙은 자막을 저장하고 같은 방의 시청자에게 JSON으로 전달</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>마이크 소켓에는 PCM 블록, 워커 요청에는 한 발화, 시청자 소켓에는 확정 자막</strong>이 흐른다. PCM·이미지·채팅을 WebSocket 메시지로 만드는 원리는 별도 글에서 다룬다. <a href="/network/websocket-connection-and-recovery-ko/#websocket-payloads">WebSocket 페이로드</a></p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/features/microphone/model/useMicrophone.ts">Microphone capture</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/features/microphone/model/resample.ts">StreamingResampler</a></p>
+
+<h2 id="13-컴포넌트-역할">1.3 컴포넌트 역할</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>컴포넌트</th>
+      <th>입력</th>
+      <th>출력</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>브라우저</td>
+      <td>마이크와 방 ID</td>
+      <td>PCM 블록, 자막 화면</td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>PCM, 방 요청, WebSocket</td>
+      <td>발화별 추론 요청, 방 스냅샷</td>
+    </tr>
+    <tr>
+      <td>모델 워커</td>
+      <td>발화 PCM과 언어</td>
+      <td>전사·번역 텍스트</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td>방 상태와 최근 자막</td>
+      <td>재시작 후 다시 읽는 방 기록</td>
+    </tr>
+    <tr>
+      <td>Prometheus·Grafana</td>
+      <td>서비스 메트릭</td>
+      <td>연결·지연 패널</td>
+    </tr>
+    <tr>
+      <td>MLflow</td>
+      <td>오프라인 평가 보고서</td>
+      <td>실행 간 설정과 결과 비교</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/compose.yaml">Compose</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/main.py">API</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Worker</a></p>
+
+<h1 id="2-websocket-통신과-재시도">2. WebSocket 통신과 재시도</h1>
+
+<p><a href="/network/websocket-connection-and-recovery-ko/">별도 글 · WebSocket 핸드셰이크·프레임·Heartbeat</a></p>
+
+<h2 id="21-소켓별-메시지-계약">2.1 소켓별 메시지 계약</h2>
+
+<p>호스트는 마이크를 보내는 연결과 연결 상태를 확인하는 연결을 별도로 갖는다. 방 자막을 받는 연결은 화면의 역할에 따라 호스트나 시청자가 열 수 있다. 아래 경로의 공통 접두사는 <code class="language-plaintext highlighter-rouge">/api/rooms/{room_id}</code>다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>경로</th>
+      <th>클라이언트 → API</th>
+      <th>API → 클라이언트</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/host-events</code></td>
+      <td>첫 메시지로 호스트 토큰, 이후 텍스트 <code class="language-plaintext highlighter-rouge">ping</code></td>
+      <td><code class="language-plaintext highlighter-rouge">connected: true</code>, JSON <code class="language-plaintext highlighter-rouge">pong</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/audio</code></td>
+      <td>첫 메시지로 토큰, PCM 바이너리와 텍스트 <code class="language-plaintext highlighter-rouge">flush</code></td>
+      <td><code class="language-plaintext highlighter-rouge">audio_ready</code>, <code class="language-plaintext highlighter-rouge">flush_done</code>, <code class="language-plaintext highlighter-rouge">inference_error</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/events</code></td>
+      <td>URL에 <code class="language-plaintext highlighter-rouge">after</code>·<code class="language-plaintext highlighter-rouge">role</code>, 이후 텍스트 <code class="language-plaintext highlighter-rouge">ping</code></td>
+      <td>초기·갱신 방 스냅샷, JSON <code class="language-plaintext highlighter-rouge">pong</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="방-단위-1n-자막-송출">방 단위 1:N 자막 송출</h3>
+
+<p><strong>방마다 발표자 1명의 음성을 받고, 시청자 N명에게 자막을 보낸다.</strong> 서버는 방 ID별로 호스트 세션 하나와 마이크 세션 하나만 허용한다. 시청자는 각자 <code class="language-plaintext highlighter-rouge">/events</code> WebSocket을 열며, 발표자 화면도 자신의 자막을 보려고 이 경로를 구독할 수 있다.</p>
+
+<p>자막이 완성되면 API가 방에 한 번 저장하고, <code class="language-plaintext highlighter-rouge">MemoryEvents.publish(room)</code>이 같은 방의 구독자 큐마다 갱신된 방 스냅샷을 넣는다. 각 연결의 핸들러가 자기 큐에서 꺼내 <code class="language-plaintext highlighter-rouge">send_json()</code>으로 보낸다. <strong>1:N은 앱의 송출 구조</strong>이고 연결마다 소켓과 큐는 따로 있다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/room_service.py#L85-L124">방 세션 처리</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/adapters/memory.py#L22-L38">방별 구독 큐</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/tests/smoke.mjs">두 시청자 송출 테스트</a></p>
+
+<h2 id="22-연결-수립과-인증">2.2 연결 수립과 인증</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant H as Host
+    participant A as FastAPI
+    participant W as Worker
+    participant V as Viewer
+    H-&gt;&gt;A: WS /host-events
+    H-&gt;&gt;A: host token
+    A--&gt;&gt;H: connected true
+    V-&gt;&gt;A: WS /events?after=17
+    A--&gt;&gt;V: Room snapshot
+    H-&gt;&gt;A: HTTP PATCH room status=live
+    A--&gt;&gt;H: Updated room state
+    H-&gt;&gt;A: WS /audio + host token
+    A--&gt;&gt;H: audio_ready
+    H-&gt;&gt;A: Binary PCM blocks
+    A-&gt;&gt;W: HTTP POST /infer
+    W--&gt;&gt;A: Korean and English text
+    A--&gt;&gt;V: Updated room snapshot
+</code></pre>
+
+<p>브라우저의 <code class="language-plaintext highlighter-rouge">onopen</code>은 전송 연결이 열렸다는 뜻이다. 호스트는 토큰을 보낸 뒤 <code class="language-plaintext highlighter-rouge">connected: true</code>를 받아야 방에 연결된 상태로 표시된다. 서버의 첫 토큰 대기는 5초다. 오디오 전송은 별도 연결에서 <code class="language-plaintext highlighter-rouge">audio_ready</code>를 받은 뒤 시작한다.</p>
+
+<h2 id="23-애플리케이션-heartbeat">2.3 애플리케이션 Heartbeat</h2>
+
+<p>RFC 6455의 Ping/Pong은 제어 프레임이다. 이 코드의 <code class="language-plaintext highlighter-rouge">socket.send("ping")</code>은 애플리케이션 텍스트 메시지이고 FastAPI 핸들러가 <code class="language-plaintext highlighter-rouge">{"type":"pong"}</code>을 보낸다. 따라서 이 검사는 해당 라우트가 메시지를 읽고 응답할 수 있는지까지 확인한다. 모델 워커가 응답할 수 있는지는 별도로 확인해야 한다.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant B as Browser
+    participant A as FastAPI
+    B-&gt;&gt;A: Text ping
+    Note over B: Start 10 s response timer
+    alt JSON pong arrives
+        A--&gt;&gt;B: type pong
+        Note over B: Clear timer and await next tick
+    else No pong in 10 s
+        Note over B: Record heartbeat_timeout
+        B-&gt;&gt;A: Close 4001
+        Note over B: onclose schedules reconnect
+    end
+</code></pre>
+
+<p><strong>왜 polling과 다를까?</strong> Polling은 새 자막이 있는지 확인하려고 HTTP 요청을 반복한다. 이 heartbeat는 이미 열려 있는 WebSocket에 “응답할 수 있나?”를 묻는다. 새 자막은 서버가 준비됐을 때 같은 연결로 보낸다. TCP ACK는 바이트 수신, 프로토콜 Pong은 WebSocket 연결의 반응, 이 JSON pong은 방 API 핸들러의 응답을 확인하는 신호다.</p>
+
+<p>간격은 15초다. 소켓이 <code class="language-plaintext highlighter-rouge">OPEN</code>이 아니거나 이미 pong을 기다리는 중이면 다음 ping을 보내지 않는다. pong이 오면 응답 타이머를 취소한다. 호스트는 서버 확인 직후 <code class="language-plaintext highlighter-rouge">pingNow()</code>도 호출한다. 연결이 닫히면 interval과 timeout을 같이 정리해 이전 소켓의 타이머가 다음 연결에 영향을 주지 않게 한다.</p>
+
+<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-5.5">RFC 6455 §5.5</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/entities/room/api/roomGateway.ts#L24-L39">roomGateway.ts</a></p>
+
+<h2 id="24-지수-백오프와-종료-조건">2.4 지수 백오프와 종료 조건</h2>
+
+<p>재시도는 상태용 <code class="language-plaintext highlighter-rouge">/events</code>와 <code class="language-plaintext highlighter-rouge">/host-events</code>에 적용된다. <code class="language-plaintext highlighter-rouge">/audio</code>가 끊기면 녹음을 멈추고 방을 <code class="language-plaintext highlighter-rouge">ready</code>로 되돌린다. 발표자가 마이크를 다시 켜야 한다.</p>
+
+<div class="language-typescript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">retries</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">];</span>
+<span class="kd">const</span> <span class="nx">delaysMs</span> <span class="o">=</span> <span class="nx">retries</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">attempt</span> <span class="o">=&gt;</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="nx">attempt</span><span class="p">,</span> <span class="mi">10000</span><span class="p">));</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">delaysMs</span><span class="p">);</span> <span class="c1">// [1000, 2000, 4000, 8000, 10000, 10000]</span>
+</code></pre></div></div>
+
+<p>위 식이 실제 재시도 간격이다. 연결을 열 때는 10초짜리 별도 타이머가 시작된다. 오프닝 시간 초과와 heartbeat 시간 초과는 각각 다른 원인으로 기록된다. 시청자는 유효한 방 스냅샷, 호스트는 서버의 연결 확인을 받은 뒤 재시도 번호를 0으로 돌린다. 코드의 대기 시간에는 jitter가 없다. 여러 클라이언트가 동시에 끊기면 같은 간격에 재접속이 몰릴 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>코드의 처리</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>일시적 연결 끊김</td>
+      <td>소켓을 닫고 백오프 후 새 연결 생성</td>
+    </tr>
+    <tr>
+      <td>구독자 <code class="language-plaintext highlighter-rouge">4404</code></td>
+      <td>방 없음으로 표시하고 재시도 종료</td>
+    </tr>
+    <tr>
+      <td>호스트 <code class="language-plaintext highlighter-rouge">4403</code></td>
+      <td>권한·방 없음·방 상태 거부를 포함. 전체 연속 재시도 카운터가 3 이상이면 중단</td>
+    </tr>
+    <tr>
+      <td>사용자가 화면 이탈</td>
+      <td>예약된 재시도와 heartbeat를 취소하고 정상 종료</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="25-자막-시퀀스와-재전송">2.5 자막 시퀀스와 재전송</h2>
+
+<p><code class="language-plaintext highlighter-rouge">historyGap</code>은 첫 스냅샷에서 계산한다. 이후에도 방 상태와 보관 자막 전체를 보낸다. 구독자 큐가 16개로 차면 가장 오래된 스냅샷을 빼고 최신 상태를 넣는다.</p>
+
+<p>17번까지 읽은 시청자가 돌아오면 <code class="language-plaintext highlighter-rouge">after=17</code>을 보낸다. <strong>응답은 18번부터 잘라낸 이벤트 목록이 아니라, 서버에 남아 있는 방 스냅샷</strong>이다. 예를 들어 가장 오래된 자막이 15번이면 스냅샷에 18번 이후도 들어 있다. 가장 오래된 값이 20번이면 18·19번은 복구하지 못하고 <code class="language-plaintext highlighter-rouge">historyGap=true</code>가 표시된다. 앱은 방마다 최근 200개를 저장하고, 브라우저는 마지막 시퀀스를 <code class="language-plaintext highlighter-rouge">sessionStorage</code>에 기록한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">history_gap</span><span class="p">(</span><span class="n">after</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">oldest</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">after</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">oldest</span> <span class="o">&gt;</span> <span class="n">after</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">history_gap</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">oldest</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">history_gap</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">oldest</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/entities/room/api/roomGateway.ts#L55-L149">roomGateway.ts</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/room_service.py">RoomService</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/tests/reconnect-smoke.mjs">Reconnect smoke test</a></p>
+
+<h1 id="3-백엔드-아키텍처와-저장-구조">3. 백엔드 아키텍처와 저장 구조</h1>
+
+<h2 id="31-발화-큐와-역압">3.1 발화 큐와 역압</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["WS receive"] --&gt; B["AudioSegmenter"]
+    B --&gt;|"Complete utterance"| Q["asyncio.Queue · 8 pending"]
+    Q --&gt; C["One consumer"]
+    C --&gt; W["HTTP /infer"]
+    W --&gt; D["Save caption and publish"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">asyncio.Queue(maxsize=8)</code>에는 아직 소비되지 않은 발화가 최대 8개 들어간다. 소비자 하나가 발화를 순서대로 꺼내므로, 한 건을 추론하는 중에도 수신 루프는 다음 음성을 받을 수 있다. 큐가 가득 차면 <code class="language-plaintext highlighter-rouge">await pending.put()</code>에서 수신 루프가 기다리므로 더 읽는 속도가 제한된다. <code class="language-plaintext highlighter-rouge">flush</code>는 남은 버퍼를 큐에 넣고 <code class="language-plaintext highlighter-rouge">pending.join()</code>으로 처리 완료를 기다린 후 <code class="language-plaintext highlighter-rouge">flush_done</code>을 보낸다. 소켓이 그냥 끊기면 소비자는 취소되므로 이 완료 응답을 받은 경우와 다르다.</p>
+
+<h2 id="32-모델-워커-http-호출">3.2 모델 워커 HTTP 호출</h2>
+
+<p><strong>프로세스, 스레드, 비동기 태스크는 여기서 각각 다른 역할을 맡는다.</strong> <code class="language-plaintext highlighter-rouge">api</code>와 <code class="language-plaintext highlighter-rouge">model-worker</code>는 서로 다른 컨테이너에서 별도 Uvicorn 프로세스로 실행된다. 워커는 시작할 때 모델을 메모리에 올리고 HTTP 요청이 들어오면 추론한다. API는 모델 객체를 메모리에서 직접 호출하는 대신 HTTP로 PCM을 넘긴다. 프로세스를 분리했으므로 워커를 재시작하면 모델을 다시 로드하며, CPU와 메모리 같은 자원은 여전히 같은 호스트에서 경쟁할 수 있다.</p>
+
+<p>API 프로세스 안에서는 오디오를 받는 코루틴과 큐를 소비하는 태스크가 같은 이벤트 루프에서 번갈아 실행된다. 소비자가 모델 응답을 기다리는 동안 수신 코루틴은 다음 오디오를 읽을 수 있다. 다만 <code class="language-plaintext highlighter-rouge">urlopen()</code> 자체는 동기 I/O라, 이벤트 루프에서 그대로 부르면 그 스레드를 멈춘다. 이 구현은 <code class="language-plaintext highlighter-rouge">asyncio.to_thread()</code>로 HTTP 요청을 API 프로세스의 별도 스레드에 맡긴다. <strong>그 스레드는 네트워크 응답을 기다리고, 모델 계산은 워커 프로세스에서 진행된다.</strong> 한 오디오 연결의 큐에는 소비자가 하나라 그 연결의 발화는 순서대로 처리된다.</p>
+
+<p>API는 PCM을 Base64로 바꿔 언어와 함께 JSON으로 보낸다. 워커는 PCM 검증 → VAD → ASR → 번역 순서로 처리하고 <code class="language-plaintext highlighter-rouge">ko</code>·<code class="language-plaintext highlighter-rouge">en</code>을 반환한다. HTTP 호출의 timeout 설정은 60초다. 어댑터에는 자동 재시도가 없고, 실패는 발화 결과 카운터와 호스트의 <code class="language-plaintext highlighter-rouge">inference_error</code>에 반영된다. 워커의 무발화 또는 빈 전사 응답은 일반 오류와 구분한다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/main.py#L288-L360">Audio WebSocket</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/adapters/inference_http.py">InferenceHTTP</a> · <a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread">Python asyncio.to_thread</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Worker</a></p>
+
+<p>워커의 잘못된 입력은 HTTP <code class="language-plaintext highlighter-rouge">400</code>, 무발화·빈 전사·빈 번역은 <code class="language-plaintext highlighter-rouge">422</code>다. API는 <code class="language-plaintext highlighter-rouge">No speech detected</code>와 <code class="language-plaintext highlighter-rouge">No transcript</code>만 <code class="language-plaintext highlighter-rouge">no_speech</code>로 분류한다. 빈 번역과 타임아웃은 일반 <code class="language-plaintext highlighter-rouge">error</code>다. 추론 중 방이 <code class="language-plaintext highlighter-rouge">live</code>를 벗어나거나 발화 언어가 바뀌면 결과는 <code class="language-plaintext highlighter-rouge">discarded</code>로 기록한다.</p>
+
+<h2 id="33-sqlite-erd">3.3 SQLite ERD</h2>
+
+<p><img src="/assets/images/live-translation/sqlite-erd.png" alt="SQLite rooms 테이블의 7개 컬럼, 자료형, 키와 필수 여부" /></p>
+
+<h2 id="34-방-상태와-재시작-복구">3.4 방 상태와 재시작 복구</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["ready"] --&gt;|"Host PATCH status=live"| L["live"]
+    L --&gt;|"Stop, host detach, or API restart"| R
+    R --&gt;|"End room"| E["ended"]
+    L --&gt;|"End room"| E
+</code></pre>
+
+<p>SQLite는 방과 자막을 보존한다. WebSocket 연결, 구독 큐, 호스트와 오디오 세션은 프로세스 메모리에 있다. 따라서 SQLite를 여는 코드가 시작 시 <code class="language-plaintext highlighter-rouge">live → ready</code>를 적용한다. 서버가 다시 떠도 이전 마이크 연결은 살아나지 않지만, 이미 저장된 자막은 다시 읽을 수 있다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/adapters/sqlite_rooms.py">SQLiteRooms</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/room_service.py">RoomService</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/tests/restart-smoke.mjs">Restart smoke test</a></p>
+
+<h2 id="35-방-관리와-자막-내보내기">3.5 방 관리와 자막 내보내기</h2>
+
+<p>방을 만들면 브라우저는 발표자 토큰을 해당 탭의 <code class="language-plaintext highlighter-rouge">sessionStorage</code>에 보관하고, 초대 링크와 QR에는 시청 경로만 넣는다. 관리자 화면은 별도 HttpOnly 세션 쿠키로 방 목록을 조회하거나 발표자 권한을 다시 받아 방을 열고 종료할 수 있다. 관리자 세션도 메모리에 있어 API를 재시작하면 다시 로그인해야 한다. 발표자와 시청자의 자막 다운로드는 선택한 시간대의 보관 자막에서 브라우저가 텍스트 파일을 만든다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/main.py#L118-L178">방 관리 API</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/features/room-share/ui/ShareRoom.tsx">초대 링크와 QR</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/entities/caption/ui/TranscriptHistory.tsx">자막 내보내기</a></p>
+
+<h1 id="4-음성-인식과-번역-모델">4. 음성 인식과 번역 모델</h1>
+
+<p><a href="/ai-engineering/whisper-model-architecture-ko/">별도 글 · Whisper 모델 구조와 추론</a></p>
+
+<h2 id="41-whisper-transformer-구조">4.1 Whisper Transformer 구조</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    X["16 kHz waveform"] --&gt; M["Log-Mel spectrogram"]
+    M --&gt; C["Two convolution layers"]
+    C --&gt; E["Transformer encoder"]
+    E --&gt;|"Audio features · cross-attention"| D["Transformer decoder"]
+    P["Language, task and prior text tokens"] --&gt; D
+    D --&gt; T["Text and optional timestamp tokens"]
+</code></pre>
+
+<p>파형은 시간에 따른 진폭이다. log-Mel 스펙트로그램은 짧은 구간마다 주파수별 강도를 계산해 시간과 주파수의 배열로 바꾼다. 원 논문의 모델은 16 kHz 입력과 80개 Mel 채널을 사용하며, 25 ms 창을 10 ms씩 이동한다. 합성곱 층 두 개를 지난 특성을 인코더가 읽고, 디코더는 이 오디오 특성에 교차 어텐션하면서 이전 토큰 다음에 올 토큰을 예측한다. 언어·작업 토큰으로 전사나 번역을 지정하고, 타임스탬프 토큰도 출력할 수 있다.</p>
+
+<p>이 프로젝트의 워커는 Whisper에 원 언어 전사를 맡기고 결과 텍스트를 별도 번역 모델에 보낸다. 이렇게 하면 전사 오류와 번역 오류를 구분해 살필 수 있다.</p>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a.html">Radford et al. · Whisper paper</a> · <a href="https://github.com/openai/whisper">OpenAI · Model and usage</a></p>
+
+<h2 id="42-whisper-모델-계열">4.2 Whisper 모델 계열</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>모델</th>
+      <th style="text-align: right">인코더/디코더 층 각각</th>
+      <th style="text-align: right">폭</th>
+      <th style="text-align: right">파라미터</th>
+      <th>프로젝트</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>tiny</td>
+      <td style="text-align: right">4</td>
+      <td style="text-align: right">384</td>
+      <td style="text-align: right">39M</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><strong>base</strong></td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">512</td>
+      <td style="text-align: right">74M</td>
+      <td>비교 기준</td>
+    </tr>
+    <tr>
+      <td><strong>small</strong></td>
+      <td style="text-align: right">12</td>
+      <td style="text-align: right">768</td>
+      <td style="text-align: right">244M</td>
+      <td>비교 후 PoC 기본값</td>
+    </tr>
+    <tr>
+      <td>medium</td>
+      <td style="text-align: right">24</td>
+      <td style="text-align: right">1024</td>
+      <td style="text-align: right">769M</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>large</td>
+      <td style="text-align: right">32</td>
+      <td style="text-align: right">1280</td>
+      <td style="text-align: right">약 1.55B</td>
+      <td>—</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>표는 원 논문의 모델 계열이다. 공식 목록에는 후속 <code class="language-plaintext highlighter-rouge">large-v3</code>와 전사 속도를 개선한 <code class="language-plaintext highlighter-rouge">turbo</code>도 있다. 위 파라미터 수는 모델에 학습된 가중치의 수다. 다음 절의 <code class="language-plaintext highlighter-rouge">int8</code>과 <code class="language-plaintext highlighter-rouge">beam_size</code>는 그 가중치를 사용해 추론하는 방식의 설정이다.</p>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf">Whisper Table 1</a> · <a href="https://github.com/openai/whisper#available-models-and-languages">Official model list</a></p>
+
+<h2 id="43-faster-whisper-실행-파라미터">4.3 faster-whisper 실행 파라미터</h2>
+
+<p>faster-whisper는 CTranslate2 위에서 Whisper를 실행한다. 이 레포에서는 Compose의 <code class="language-plaintext highlighter-rouge">LIVE_ASR_MODEL=asr_small</code>이 모델 파일을 선택하고, 어댑터가 실행·디코딩 옵션을 정한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>설정</th>
+      <th>코드 값</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">device</code>, <code class="language-plaintext highlighter-rouge">compute_type</code></td>
+      <td><code class="language-plaintext highlighter-rouge">cpu</code>, <code class="language-plaintext highlighter-rouge">int8</code></td>
+      <td>CPU에서 양자화된 계산 경로 사용</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cpu_threads</code></td>
+      <td><code class="language-plaintext highlighter-rouge">EVAL_ASR_THREADS</code>, 기본 4</td>
+      <td>ASR 런타임의 CPU 스레드 설정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">language</code></td>
+      <td>방의 입력 언어</td>
+      <td>전사할 언어를 워커에 명시</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">beam_size</code></td>
+      <td>5</td>
+      <td>디코딩 중 최대 다섯 후보 경로를 비교</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vad_filter</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>faster-whisper 내부 VAD 필터를 생략</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">condition_on_previous_text</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>여러 디코딩 창에서 이전 전사로 조건을 주지 않음. 이 서비스의 짧은 발화는 보통 한 창에 들어감</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Minimal equivalent of the adapter call. Requires a local converted model
+# and a raw 16 kHz signed little-endian PCM16 mono recording.
+</span><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">faster_whisper</span> <span class="kn">import</span> <span class="n">WhisperModel</span>
+
+<span class="n">pcm</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"utterance.pcm"</span><span class="p">).</span><span class="n">read_bytes</span><span class="p">()</span>
+<span class="n">waveform</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s">"&lt;i2"</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">WhisperModel</span><span class="p">(</span><span class="s">"/models/asr_small"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s">"cpu"</span><span class="p">,</span> <span class="n">compute_type</span><span class="o">=</span><span class="s">"int8"</span><span class="p">,</span> <span class="n">cpu_threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">segments</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">transcribe</span><span class="p">(</span>
+    <span class="n">waveform</span><span class="p">,</span>
+    <span class="n">language</span><span class="o">=</span><span class="s">"ko"</span><span class="p">,</span>
+    <span class="n">beam_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">vad_filter</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+    <span class="n">condition_on_previous_text</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">" "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">segment</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">segments</code>를 순회할 때 실제 전사가 진행된다. 따라서 이 호출만 하고 시간을 멈추면 전체 전사 시간을 재지 못한다. 프로젝트 코드는 텍스트를 합치는 시점에 iterator를 소비한다.</p>
+
+<p><a href="https://github.com/SYSTRAN/faster-whisper#usage">faster-whisper · Usage</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">Model adapter</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/compose.yaml">Compose</a></p>
+
+<h2 id="44-발화-분할과-silero-vad">4.4 발화 분할과 Silero VAD</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>라이브 경로의 역할</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>API <code class="language-plaintext highlighter-rouge">AudioSegmenter</code></td>
+      <td>약 1초 침묵 또는 최대 12초 조건으로 발화를 끊음</td>
+    </tr>
+    <tr>
+      <td>워커의 Silero VAD</td>
+      <td>발화가 감지되는지 검사. 음성이 없으면 추론 종료</td>
+    </tr>
+    <tr>
+      <td>faster-whisper</td>
+      <td>잘라낸 VAD 구간 대신 API가 넘긴 원래 발화 PCM 전사</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>기록된 한 문장 실험에서 small은 VAD 경계로 PCM을 잘라 넣었을 때 일부 단어를 잘못 인식했다. 라이브 경로는 이 사례를 바탕으로 VAD 판정은 사용하되 원래 구간을 유지했다. 같은 녹음을 WebSocket에 재생했을 때 600 ms 침묵 설정은 문장을 세 조각으로 나눴고, 1,000 ms에서는 한 구간으로 처리됐다. 더 긴 침묵을 기다리는 비용과 문맥을 보존하는 효과를 같은 파일에서 볼 수 있다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/audio.py">AudioSegmenter</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Worker</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/ASR_SMALL_RESULT.md">ASR comparison</a></p>
+
+<h2 id="45-번역-모델과-방향별-구성">4.5 번역 모델과 방향별 구성</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방향</th>
+      <th>라이브 모델·런타임</th>
+      <th>디코딩</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>한국어 → 영어</td>
+      <td><code class="language-plaintext highlighter-rouge">Helsinki-NLP/opus-mt-ko-en</code>, Transformers</td>
+      <td><code class="language-plaintext highlighter-rouge">num_beams=4</code>, <code class="language-plaintext highlighter-rouge">max_new_tokens=256</code></td>
+    </tr>
+    <tr>
+      <td>영어 → 한국어</td>
+      <td><code class="language-plaintext highlighter-rouge">HPLT/translate-en-ko-v2.0-hplt_opus</code>, PyMarian</td>
+      <td><code class="language-plaintext highlighter-rouge">--beam-size 4</code></td>
+    </tr>
+    <tr>
+      <td>평가 대안</td>
+      <td>M2M100을 영어 → 한국어에만 적용</td>
+      <td>영어 입력, 한국어 출력 토큰 지정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>영→한 번역기를 바꿀 때 전사 출력이 함께 바뀌면 개선 원인을 구분하기 어렵다. 같은 원문이나 같은 ASR 출력으로 비교하면 번역 단계가 바뀐 효과를 따로 볼 수 있다. 레포의 비교 기록은 반복된 문장뿐 아니라 숫자·부정처럼 의미를 바꾸는 오류도 별도로 살핀다.</p>
+
+<p><strong>두 모델의 연결점은 원어 문자열이다.</strong> Whisper의 오디오 인코더는 log-Mel 특징에서 벡터를 만든다. 별도 번역기는 받은 문장을 토큰 ID로 바꾼 뒤 학습된 임베딩을 읽는다. 임베딩은 각 모델의 계산 안에서 쓰이므로 서비스에 별도 임베딩 모델이나 벡터 DB를 붙일 필요가 없다. 예를 들어 Whisper가 “세 시”를 “네 시”로 받아쓰면 번역기는 “네 시”라는 텍스트를 입력받는다.</p>
+
+<p><a href="https://huggingface.co/Helsinki-NLP/opus-mt-ko-en">한국어 → 영어 모델 카드</a> · <a href="https://huggingface.co/HPLT/translate-en-ko-v2.0-hplt_opus">영어 → 한국어 모델 카드</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">모델 어댑터</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_specs.py">모델 버전</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/HPLT_RESULT.md">번역 비교 실험</a></p>
+
+<p>합성 WAV와 Whisper 전사를 고정한 CPU 비교에서 영→한 번역 p95는 M2M100 <strong>4,279 ms</strong>, HPLT <strong>1,396 ms</strong>였다. HPLT도 “3시가 아니라 4시” 같은 부정 표현에서 의미를 잃는 사례가 있었다. 당시 보고서는 후보 비교이고, 회고의 코드 버전에서는 HPLT가 라이브 워커에 연결되어 있다. <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/HPLT_RESULT.md">영→한 비교 보고서</a></p>
+
+<h1 id="5-평가-기록과-운영-대시보드">5. 평가 기록과 운영 대시보드</h1>
+
+<h2 id="51-모델-비교-실험">5.1 모델 비교 실험</h2>
+
+<p>CER와 WER는 기준 전사와 예측을 맞춰 보며 교체·삭제·삽입 오류를 센다. CER의 단위는 문자, WER의 단위는 단어다. 이 프로젝트는 한국어 CER와 영어 WER에 서로 다른 텍스트 정리 규칙을 적용한다. p50은 중앙값이고 p95는 느린 쪽을 보는 분위수다. 표의 처리 시간은 평가 경로의 전체 시간이며 브라우저에 자막이 뜨는 시간은 아니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>error rate = (substitutions + deletions + insertions) / reference units
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>입력·지표</th>
+      <th style="text-align: right">base</th>
+      <th style="text-align: right">small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>합성 음성 20개 · 성공</td>
+      <td style="text-align: right">20/20</td>
+      <td style="text-align: right">20/20</td>
+    </tr>
+    <tr>
+      <td>합성 · 한국어 CER p50 / p95</td>
+      <td style="text-align: right">0.0069 / 0.1614</td>
+      <td style="text-align: right">0 / 0.0872</td>
+    </tr>
+    <tr>
+      <td>합성 · 영어 WER p50 / p95</td>
+      <td style="text-align: right">0 / 0.2450</td>
+      <td style="text-align: right">0 / 0.2450</td>
+    </tr>
+    <tr>
+      <td>합성 · 처리 시간 p50 / p95</td>
+      <td style="text-align: right">868 / 2,137 ms</td>
+      <td style="text-align: right">1,674 / 3,282 ms</td>
+    </tr>
+    <tr>
+      <td>실제 음성 한 문장 · 한국어 CER</td>
+      <td style="text-align: right">0.2000</td>
+      <td style="text-align: right">0.1333</td>
+    </tr>
+    <tr>
+      <td>실제 음성 한 문장 · 처리 시간 중앙값</td>
+      <td style="text-align: right">1,180 ms</td>
+      <td style="text-align: right">2,628 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>비교에서는 CPU int8·beam size·번역기를 고정했다. 실제 음성은 같은 파일을 세 번 실행해 시간의 중앙값을 구했으며, 화자는 한 명이다. small이 이 문장에서 오류를 줄였지만 처리 시간은 약 2.2배였다. 숫자를 한글로 쓰느냐 숫자 기호로 쓰느냐도 CER에 영향을 주기 때문에 의미 보존은 전사와 번역을 직접 읽어 확인한다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/ASR_SMALL_RESULT.md">ASR results</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/README.ko.md">Evaluation README</a></p>
+
+<p>오프라인 <code class="language-plaintext highlighter-rouge">total_ms</code>는 WAV를 읽은 뒤 VAD·ASR·번역에 걸린 시간이다. WebSocket 수신, API 큐 대기, 화면 표시는 포함하지 않는다. 반복 실행의 p50·p95는 샘플별 중앙값을 모아 계산한다.</p>
+
+<h2 id="52-mlflow-tracking">5.2 MLflow Tracking</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기록 단위</th>
+      <th>프로젝트 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>파라미터</td>
+      <td>어댑터, 데이터셋 유형, 샘플 수·반복 수, 모델과 리비전, ASR 연산 타입</td>
+    </tr>
+    <tr>
+      <td>태그</td>
+      <td>평가 run ID, 데이터셋 manifest 해시, 품질 평가 가능 여부</td>
+    </tr>
+    <tr>
+      <td>메트릭</td>
+      <td>성공·실패·음성 길이. 품질 평가 가능한 run에는 오류율·지연, 리뷰가 있으면 중대 오류 등 집계</td>
+    </tr>
+    <tr>
+      <td>아티팩트</td>
+      <td>라이브러리 버전과 디코딩 설정이 담긴 <code class="language-plaintext highlighter-rouge">config.json</code>, 요약·리뷰·게이트·비교 보고서</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>평가 자체는 MLflow 없이도 실행된다. 내보내기 스크립트가 보고서 폴더를 읽어 <code class="language-plaintext highlighter-rouge">log_params()</code>, <code class="language-plaintext highlighter-rouge">log_metric()</code>, <code class="language-plaintext highlighter-rouge">log_artifact()</code>를 호출한다. 같은 평가 run ID가 이미 있으면 기존 Tracking run을 다시 열어 검토 결과를 덧붙인다. 원본 WAV는 업로드하지 않고 문장별 결과 CSV는 기본 제외한다. <code class="language-plaintext highlighter-rouge">--include-results</code>는 CSV를 명시적으로 포함하는 옵션이다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> evaluation.mlflow_export evaluation/reports/EXAMPLE_RUN_ID <span class="se">\</span>
+  <span class="nt">--tracking-uri</span> http://127.0.0.1:5000
+</code></pre></div></div>
+
+<p><a href="https://mlflow.org/docs/latest/ml/tracking/">MLflow Tracking</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/mlflow_export.py">Exporter</a></p>
+
+<h2 id="53-grafana-패널과-판단-기준">5.3 Grafana 패널과 판단 기준</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>패널</th>
+      <th>데이터</th>
+      <th>확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>활성 방·현재 연결</td>
+      <td><code class="language-plaintext highlighter-rouge">lt_active_rooms</code>, <code class="language-plaintext highlighter-rouge">lt_host_connections</code>, <code class="language-plaintext highlighter-rouge">lt_room_subscriptions</code></td>
+      <td>방과 소켓의 현재 수</td>
+    </tr>
+    <tr>
+      <td>종료·재접속·거부</td>
+      <td>WS 카운터, <code class="language-plaintext highlighter-rouge">role</code>·<code class="language-plaintext highlighter-rouge">reason</code></td>
+      <td>어느 연결 유형에서 어떤 실패가 늘었는지</td>
+    </tr>
+    <tr>
+      <td>자막 복구 누락</td>
+      <td><code class="language-plaintext highlighter-rouge">lt_ws_replay_gaps_total</code>의 5분 증가량</td>
+      <td>최근 복구 중 보관 범위를 넘긴 경우</td>
+    </tr>
+    <tr>
+      <td>모델 요청 지연</td>
+      <td><code class="language-plaintext highlighter-rouge">lt_inference_duration_seconds_bucket</code>의 p50·p95</td>
+      <td>발화 추론·게시 경로의 지연</td>
+    </tr>
+    <tr>
+      <td>음성 처리 결과와 수신량</td>
+      <td><code class="language-plaintext highlighter-rouge">lt_audio_segments_total</code>, <code class="language-plaintext highlighter-rouge">lt_audio_bytes_total</code></td>
+      <td>무발화·오류·게시, PCM 유입 여부</td>
+    </tr>
+    <tr>
+      <td>API 응답</td>
+      <td>경로별 HTTP 요청량·지연 p95</td>
+      <td>HTTP 경로에서 응답이 느려지는지</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-promql">histogram_quantile(
+  0.95,
+  sum by (le) (rate(lt_inference_duration_seconds_bucket[5m]))
+)
+</code></pre>
+
+<p>이 쿼리는 Grafana 패널에서 쓰는 5분 창의 히스토그램 p95다. API가 발화에 대한 처리를 시작한 뒤 측정하므로, 앞서 기다린 큐 시간이나 브라우저 표시 시간은 포함하지 않는다. 이 히스토그램은 무발화와 실패도 포함한다. 가장 큰 유한 버킷이 10초라 초과 버킷에 든 분위수는 10초로 반환된다. 따라서 MLflow 평가 p95와 직접 비교하기 전에 측정 범위와 버킷을 확인해야 한다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/observability/grafana/dashboards/live-translation.json">Dashboard JSON</a> · <a href="https://prometheus.io/docs/concepts/metric_types/">Prometheus metric types</a></p>
+
+<h2 id="54-자막-누락-진단">5.4 자막 누락 진단</h2>
+
+<p>“말했는데 자막이 안 뜬다”면 먼저 <strong>PCM 수신량이 늘어나는지</strong> 본다. PCM은 오지만 발화 결과가 없다면 구간 경계나 큐를 확인한다. <code class="language-plaintext highlighter-rouge">no_speech</code>가 늘면 VAD 경로, <code class="language-plaintext highlighter-rouge">error</code>와 추론 지연이 늘면 워커를 본다. <code class="language-plaintext highlighter-rouge">published</code>가 늘었는데 화면이 비어 있다면 방 이벤트 연결·재접속을 확인한다. <code class="language-plaintext highlighter-rouge">historyGap</code>이 증가하면 브라우저가 재접속했지만 이전 자막 일부가 보관 범위를 벗어난 경우다.</p>
+
+<h2 id="55-검증-방법과-서비스-범위">5.5 검증 방법과 서비스 범위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>저장소에서 검증하거나 구현한 범위</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CI</td>
+      <td>API 단위 테스트, 웹 단위 테스트와 프로덕션 빌드, 웹 컨테이너 빌드를 실행한다. 오프라인 평가 CI는 ASR·번역 모델 없이 정답 데이터로 평가 흐름과 결과 형식을 검사한다.</td>
+    </tr>
+    <tr>
+      <td>통합 확인</td>
+      <td>로컬 스모크 테스트에서 평가용 WAV의 실제 모델 처리, WebSocket 재연결·이력 재생, API 재시작 후 방 복원을 각각 확인한다.</td>
+    </tr>
+    <tr>
+      <td>라이브 서비스 범위</td>
+      <td>발화 구간을 잘라 한 번 처리한 뒤 확정 자막을 송출한다. SQLite에는 방별 최근 자막 200개를 보관하고 원시 마이크 음성은 저장하지 않는다. 방 구독 상태는 API 프로세스가 관리하며 Compose 구성은 단일 호스트 기준이다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/.github/workflows/api-ci.yml">API CI</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/.github/workflows/web-ci.yml">웹 CI</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/.github/workflows/offline-evaluation.yml">오프라인 평가 CI</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/README.ko.md">서비스 범위와 스모크 테스트</a></p>
+
+<h2 id="56-모델-후보-승인과-입력-분포-검사">5.6 모델 후보 승인과 입력 분포 검사</h2>
+
+<p>실제 동의 음성으로 기준 모델과 후보를 같은 데이터에서 돌리고, 사람이 결과의 의미·중대 오류·VAD 경계를 검토한다. <code class="language-plaintext highlighter-rouge">gate.py</code>는 데이터 해시와 리뷰 완성 여부를 확인한 뒤 CER·WER 회귀, 짧은 발화의 p95, 의미 오류를 비교한다. 여기서 통과하면 <strong>수동 승인 후보</strong>가 된다. <code class="language-plaintext highlighter-rouge">drift.py</code>는 언어 비율, 발화 길이, RMS 음량 분포를 비교하며 합성 음성을 실제 기준선으로 받지 않는다. MLflow에는 이 검토 결과를 기존 평가 run에 덧붙일 수 있다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/README.ko.md">평가 실행 안내</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/gate.py">품질 게이트</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/drift.py">입력 분포 검사</a></p>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>heartbeat는 방 소켓의 응답을 확인하고, 시퀀스와 스냅샷은 자막 이어받기 범위를 정한다.</li>
+  <li>웹소켓 재접속에는 지수 백오프가 있지만 발화별 HTTP 추론에는 자동 재시도가 없다.</li>
+  <li>발화 분할, VAD 판정, ASR, 번역의 설정은 각각 다른 결과를 바꾼다.</li>
+  <li>SQLite는 방과 최근 자막을 보존하고, 연결과 세션은 프로세스가 다시 만든다.</li>
+  <li>MLflow는 재현 가능한 평가 실행을, Grafana는 운영 중의 시간 흐름을 읽는 데 쓴다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#fastapi" class="page__taxonomy-item p-category" rel="tag">fastapi</a><span class="sep">, </span>
+    
+      <a href="/tags/#heartbeat" class="page__taxonomy-item p-category" rel="tag">heartbeat</a><span class="sep">, </span>
+    
+      <a href="/tags/#mlflow" class="page__taxonomy-item p-category" rel="tag">mlflow</a><span class="sep">, </span>
+    
+      <a href="/tags/#prometheus" class="page__taxonomy-item p-category" rel="tag">prometheus</a><span class="sep">, </span>
+    
+      <a href="/tags/#websocket" class="page__taxonomy-item p-category" rel="tag">websocket</a><span class="sep">, </span>
+    
+      <a href="/tags/#whisper" class="page__taxonomy-item p-category" rel="tag">whisper</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#project" class="page__taxonomy-item p-category" rel="tag">project</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T23:20:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

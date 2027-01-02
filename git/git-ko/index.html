@@ -1,0 +1,1949 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[기초] Git: 로컬 이력부터 팀 브랜치 전략까지 - ChemDev.ai</title>
+<meta name="description" content="Git의 커밋과 브랜치부터 원격 저장소, Pull Request, Git Flow와 팀 배포 전략까지 설명합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/git/git-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/git/git/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/git/git-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[기초] Git: 로컬 이력부터 팀 브랜치 전략까지">
+<meta property="og:url" content="https://dukduk12.github.io/git/git-ko/">
+<meta property="og:description" content="Git의 커밋과 브랜치부터 원격 저장소, Pull Request, Git Flow와 팀 배포 전략까지 설명합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[기초] Git: 로컬 이력부터 팀 브랜치 전략까지">
+    
+    <meta itemprop="datePublished" content="2026-07-10T18:30:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/git/git-ko/" itemprop="url">[기초] Git: 로컬 이력부터 팀 브랜치 전략까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/git/git-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/git/git/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="git" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-git의-동작-구조">Part 0. Git의 동작 구조</a><ul><li><a href="#git의-로컬-3단계-데이터-저장">Git의 로컬 3단계 데이터 저장</a></li></ul></li><li><a href="#part-1-자주-사용하는-실전-흐름">Part 1. 자주 사용하는 실전 흐름</a><ul><li><a href="#일상적인-저장과-푸시">일상적인 저장과 푸시</a></li><li><a href="#최신-변경-가져오기">최신 변경 가져오기</a></li><li><a href="#기존-저장소에서-시작하기">기존 저장소에서 시작하기</a></li><li><a href="#기능-브랜치에서-작업하기">기능 브랜치에서 작업하기</a></li><li><a href="#기능-브랜치를-main에-합치기">기능 브랜치를 main에 합치기</a></li><li><a href="#변경을-잠시-보관한-뒤-pull하기">변경을 잠시 보관한 뒤 pull하기</a></li><li><a href="#커밋-전-변경-확인">커밋 전 변경 확인</a></li><li><a href="#새-저장소를-만들고-github에-push하기">새 저장소를 만들고 GitHub에 push하기</a></li><li><a href="#기능-브랜치-만들기">기능 브랜치 만들기</a></li><li><a href="#push-전에-원격-변경을-pull하기">Push 전에 원격 변경을 pull하기</a></li><li><a href="#기능-브랜치를-main-최신-상태로-유지하기">기능 브랜치를 main 최신 상태로 유지하기</a></li><li><a href="#파일을-stage-전-상태로-되돌리기">파일을 stage 전 상태로 되돌리기</a></li><li><a href="#stage-취소하기">Stage 취소하기</a></li><li><a href="#마지막-commit-message-수정하기">마지막 commit message 수정하기</a></li><li><a href="#마지막-commit에-변경-추가하기">마지막 commit에 변경 추가하기</a></li><li><a href="#마지막-local-commit을-취소하고-변경-유지하기">마지막 local commit을 취소하고 변경 유지하기</a></li><li><a href="#push한-commit을-안전하게-되돌리기">Push한 commit을 안전하게 되돌리기</a></li><li><a href="#완료한-branch-삭제하기">완료한 branch 삭제하기</a></li><li><a href="#다른-branch의-commit-하나-가져오기">다른 branch의 commit 하나 가져오기</a></li><li><a href="#rebase-또는-amend-뒤-push하기">Rebase 또는 amend 뒤 push하기</a></li></ul></li><li><a href="#part-2-저장소와-사용자-설정">Part 2. 저장소와 사용자 설정</a><ul><li><a href="#저장소-시작">저장소 시작</a></li><li><a href="#사용자-설정">사용자 설정</a></li></ul></li><li><a href="#part-3-상태변경이력-확인">Part 3. 상태·변경·이력 확인</a><ul><li><a href="#status-의미">Status 의미</a></li><li><a href="#짧은-커밋-해시와-전체-커밋-해시">짧은 커밋 해시와 전체 커밋 해시</a><ul><li><a href="#pr-번호와-커밋-sha">PR 번호와 커밋 SHA</a></li></ul></li></ul></li><li><a href="#part-4-스테이징과-커밋">Part 4. 스테이징과 커밋</a><ul><li><a href="#add">Add</a></li><li><a href="#commit">Commit</a></li><li><a href="#commit-message-예시">Commit message 예시</a></li><li><a href="#commit-전략-하나의-논리적-변경만-기록하기">Commit 전략: 하나의 논리적 변경만 기록하기</a></li></ul></li><li><a href="#part-5-원격-저장소와-동기화">Part 5. 원격 저장소와 동기화</a><ul><li><a href="#push">Push</a></li><li><a href="#pull과-fetch">Pull과 fetch</a></li></ul></li><li><a href="#part-6-브랜치와-팀-전략">Part 6. 브랜치와 팀 전략</a><ul><li><a href="#작업-유형별-브랜치-접두사">작업 유형별 브랜치 접두사</a></li><li><a href="#브랜치는-복사된-폴더가-아니라-이동하는-포인터다">브랜치는 복사된 폴더가 아니라 이동하는 포인터다</a></li><li><a href="#브랜치-전략은-배포-정책이다">브랜치 전략은 배포 정책이다</a></li><li><a href="#github에서-develop과-release-브랜치-운영하기">GitHub에서 develop과 release 브랜치 운영하기</a><ul><li><a href="#1-기능-develop--작업-브랜치--develop-pull-request">1. 기능: develop → 작업 브랜치 → develop Pull Request</a></li><li><a href="#2-릴리스-develop--releasexyz--main과-develop">2. 릴리스: develop → release/x.y.z → main과 develop</a></li><li><a href="#3-핫픽스-main--hotfixxyz---두-보호-브랜치에-반영">3. 핫픽스: main → hotfix/x.y.z-* → 두 보호 브랜치에 반영</a></li><li><a href="#기본-권장안-수명이-짧은-pull-request-브랜치">기본 권장안: 수명이 짧은 Pull Request 브랜치</a></li><li><a href="#trunk-based-development가-맞는-경우">Trunk-based development가 맞는 경우</a></li><li><a href="#git-flow가-필요한-경우">Git Flow가 필요한 경우</a></li></ul></li><li><a href="#운영-조건으로-전략-선택하기">운영 조건으로 전략 선택하기</a></li><li><a href="#pull-request를-merge-squash-rebase하는-기준">Pull Request를 merge, squash, rebase하는 기준</a></li></ul></li><li><a href="#part-7-merge와-rebase">Part 7. Merge와 rebase</a><ul><li><a href="#merge-중단">Merge 중단</a></li></ul></li><li><a href="#part-8-충돌-해결">Part 8. 충돌 해결</a><ul><li><a href="#충돌-marker">충돌 marker</a></li><li><a href="#merge-충돌-절차">Merge 충돌 절차</a></li><li><a href="#rebase-충돌-절차">Rebase 충돌 절차</a></li><li><a href="#충돌-작업-취소">충돌 작업 취소</a></li></ul></li><li><a href="#part-9-실행-취소와-복구">Part 9. 실행 취소와 복구</a><ul><li><a href="#working-directory-변경-복구">Working directory 변경 복구</a></li><li><a href="#stage된-변경-취소">Stage된 변경 취소</a></li><li><a href="#마지막-local-commit-취소">마지막 local commit 취소</a></li><li><a href="#push된-commit-되돌리기">Push된 commit 되돌리기</a></li></ul></li><li><a href="#part-10-작업-임시-보관">Part 10. 작업 임시 보관</a></li><li><a href="#part-11-파일-정리와-무시">Part 11. 파일 정리와 무시</a><ul><li><a href="#추적하지-않는-파일-제거">추적하지 않는 파일 제거</a></li><li><a href="#파일-무시하기">파일 무시하기</a></li></ul></li><li><a href="#release-to-production">Part 12. 태그와 릴리스에서 운영 배포까지</a><ul><li><a href="#브랜치태그산출물환경">브랜치·태그·산출물·환경</a></li><li><a href="#스테이징-검증과-산출물-승격">스테이징 검증과 산출물 승격</a></li><li><a href="#github-오른쪽의-releases">GitHub 오른쪽의 Releases</a></li><li><a href="#rollingblue-greencanary-운영-배포">Rolling·Blue-Green·Canary 운영 배포</a></li><li><a href="#배포-확인과-롤백">배포 확인과 롤백</a></li></ul></li><li><a href="#part-13-자주-만나는-문제">Part 13. 자주 만나는 문제</a><ul><li><a href="#커밋하거나-stash하라는-오류">커밋하거나 stash하라는 오류</a></li><li><a href="#원격에-새로운-작업이-있어-push가-거절됨">원격에 새로운 작업이 있어 push가 거절됨</a></li><li><a href="#detached-head">Detached HEAD</a></li><li><a href="#upstream-브랜치가-없음">upstream 브랜치가 없음</a></li><li><a href="#merge-conflict">Merge conflict</a></li></ul></li><li><a href="#part-14-상황별-git-판단-공식">Part 14. 상황별 Git 판단 공식</a></li><li><a href="#part-15-안전한-팀-작업-습관">Part 15. 안전한 팀 작업 습관</a></li><li><a href="#더-알아보기">더 알아보기</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Git은 단순한 저장 버튼이 아니라 변경 이력을 추적하고, 작업을 분리하고, 검토하고, 안전하게 공유하는 시스템입니다.”</em></p>
+</blockquote>
+
+<blockquote>
+  <p><strong>선수 글:</strong> 버전 관리 구조가 처음이라면 <a href="/git/version-control-systems-ko/">버전 관리 시스템: 로컬 revision에서 분산 저장소까지</a>를 먼저 읽어보세요.</p>
+</blockquote>
+
+<h1 id="part-0-git의-동작-구조">Part 0. Git의 동작 구조</h1>
+
+<h2 id="git의-로컬-3단계-데이터-저장">Git의 로컬 3단계 데이터 저장</h2>
+
+<p>Git의 핵심 저장 흐름은 <strong>로컬의 세 단계</strong>로 이루어집니다. 원격 저장소는 네 번째 로컬 단계가 아니라 커밋을 동기화하는 별도의 목적지입니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    subgraph LOCAL["로컬 3단계"]
+        WD["1. Working tree&lt;br/&gt;파일 편집"] --&gt;|git add| SA["2. Staging area / index&lt;br/&gt;다음 snapshot 선택"]
+        SA --&gt;|git commit| LR["3. Local repository&lt;br/&gt;영구 commit 저장"]
+    end
+    LR -.-&gt;|git push: commit 동기화| RR["원격 저장소&lt;br/&gt;GitHub"]
+    RR --&gt;|git pull / git fetch| LR
+    LR --&gt;|git restore / git switch| WD
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>로컬 단계</th>
+      <th>저장되는 내용</th>
+      <th>상태</th>
+      <th>확인 명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Working tree</strong></td>
+      <td>현재 checkout하여 편집하는 파일</td>
+      <td><strong>Modified</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">git diff</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. Staging area(index)</strong></td>
+      <td>다음 commit에 넣기로 선택한 정확한 snapshot</td>
+      <td><strong>Staged</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">git diff --staged</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. Local repository</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">.git</code>에 저장된 commit과 reference</td>
+      <td><strong>Committed</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">git log</code>, <code class="language-plaintext highlighter-rouge">git show</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">git add</code>는 단순히 “업로드를 준비”하는 명령이 아니라 선택한 내용을 index에 복사합니다. <code class="language-plaintext highlighter-rouge">git commit</code>은 staged snapshot을 로컬 commit으로 만들고, <code class="language-plaintext highlighter-rouge">git push</code>를 실행해야 비로소 GitHub와 commit이 동기화됩니다.</p>
+
+<h1 id="part-1-자주-사용하는-실전-흐름">Part 1. 자주 사용하는 실전 흐름</h1>
+
+<h2 id="일상적인-저장과-푸시">일상적인 저장과 푸시</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Update content"</span>
+git push origin main
+</code></pre></div></div>
+
+<h2 id="최신-변경-가져오기">최신 변경 가져오기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+</code></pre></div></div>
+
+<h2 id="기존-저장소에서-시작하기">기존 저장소에서 시작하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/user/repository.git
+<span class="nb">cd </span>repository
+git status
+</code></pre></div></div>
+
+<h2 id="기능-브랜치에서-작업하기">기능 브랜치에서 작업하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+git switch <span class="nt">-c</span> feature/login
+
+<span class="c"># 파일 수정 후</span>
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Add login form"</span>
+git push <span class="nt">-u</span> origin feature/login
+</code></pre></div></div>
+
+<h2 id="기능-브랜치를-main에-합치기">기능 브랜치를 main에 합치기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+git merge feature/login
+git push origin main
+</code></pre></div></div>
+
+<h2 id="변경을-잠시-보관한-뒤-pull하기">변경을 잠시 보관한 뒤 pull하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash <span class="nt">-u</span>
+git pull origin main
+git stash pop
+</code></pre></div></div>
+
+<h2 id="커밋-전-변경-확인">커밋 전 변경 확인</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git diff
+git diff <span class="nt">--staged</span>
+</code></pre></div></div>
+
+<h2 id="새-저장소를-만들고-github에-push하기">새 저장소를 만들고 GitHub에 push하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git init <span class="o">&amp;&amp;</span> git add <span class="nb">.</span> <span class="o">&amp;&amp;</span> git commit <span class="nt">-m</span> <span class="s2">"Initial commit"</span>
+git remote add origin &lt;url&gt;
+git push <span class="nt">-u</span> origin main
+</code></pre></div></div>
+
+<h2 id="기능-브랜치-만들기">기능 브랜치 만들기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git switch -c feature/login</code>으로 생성과 이동을 한 번에 수행합니다.</p>
+
+<h2 id="push-전에-원격-변경을-pull하기">Push 전에 원격 변경을 pull하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git pull --rebase origin main</code>으로 원격 commit 위에 로컬 commit을 다시 놓은 뒤 push합니다.</p>
+
+<h2 id="기능-브랜치를-main-최신-상태로-유지하기">기능 브랜치를 main 최신 상태로 유지하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git rebase origin/main
+</code></pre></div></div>
+
+<h2 id="파일을-stage-전-상태로-되돌리기">파일을 stage 전 상태로 되돌리기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git restore path/to/file</code>은 working tree 변경을 버리므로 diff를 먼저 확인합니다.</p>
+
+<h2 id="stage-취소하기">Stage 취소하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git restore --staged path/to/file</code>은 파일 내용은 보존하고 index에서만 제거합니다.</p>
+
+<h2 id="마지막-commit-message-수정하기">마지막 commit message 수정하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git commit --amend -m "Correct message"</code>는 commit ID를 바꿉니다.</p>
+
+<h2 id="마지막-commit에-변경-추가하기">마지막 commit에 변경 추가하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git add &lt;files&gt;</code> 후 <code class="language-plaintext highlighter-rouge">git commit --amend --no-edit</code>를 사용합니다.</p>
+
+<h2 id="마지막-local-commit을-취소하고-변경-유지하기">마지막 local commit을 취소하고 변경 유지하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git reset --soft HEAD~1</code>은 변경을 staged 상태로 보존합니다.</p>
+
+<h2 id="push한-commit을-안전하게-되돌리기">Push한 commit을 안전하게 되돌리기</h2>
+
+<p>공유 history에서는 <code class="language-plaintext highlighter-rouge">git revert &lt;commit&gt;</code>으로 반대 변경을 새 commit으로 기록합니다.</p>
+
+<h2 id="완료한-branch-삭제하기">완료한 branch 삭제하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git branch -d feature/login</code> 후 필요하면 <code class="language-plaintext highlighter-rouge">git push origin --delete feature/login</code>을 실행합니다.</p>
+
+<h2 id="다른-branch의-commit-하나-가져오기">다른 branch의 commit 하나 가져오기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git cherry-pick &lt;commit&gt;</code>은 선택한 commit의 diff를 현재 branch에 적용합니다.</p>
+
+<h2 id="rebase-또는-amend-뒤-push하기">Rebase 또는 amend 뒤 push하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git push --force-with-lease</code>를 사용합니다. 다른 사람의 새 원격 commit이 있으면 실패하므로 <code class="language-plaintext highlighter-rouge">--force</code>보다 안전합니다.</p>
+
+<h1 id="part-2-저장소와-사용자-설정">Part 2. 저장소와 사용자 설정</h1>
+
+<h2 id="저장소-시작">저장소 시작</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git init</code>은 현재 directory에 <code class="language-plaintext highlighter-rouge">.git</code> 저장소를 만듭니다. <code class="language-plaintext highlighter-rouge">git clone &lt;url&gt;</code>은 원격 history와 working tree를 함께 가져옵니다.</p>
+
+<h2 id="사용자-설정">사용자 설정</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git config <span class="nt">--global</span> user.name <span class="s2">"Your Name"</span>
+git config <span class="nt">--global</span> user.email <span class="s2">"you@example.com"</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git init</code></td>
+      <td>현재 폴더를 Git 저장소로 초기화</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git clone URL</code></td>
+      <td>원격 저장소 복제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git remote -v</code></td>
+      <td>연결된 원격 저장소 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git remote add origin URL</code></td>
+      <td>원격 저장소 연결</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git config --global user.name "Name"</code></td>
+      <td>사용자 이름 설정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git config --global user.email "email"</code></td>
+      <td>이메일 설정</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-3-상태변경이력-확인">Part 3. 상태·변경·이력 확인</h1>
+
+<h2 id="status-의미">Status 의미</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git status --short</code>, <code class="language-plaintext highlighter-rouge">git diff</code>, <code class="language-plaintext highlighter-rouge">git diff --staged</code>, <code class="language-plaintext highlighter-rouge">git log --oneline --graph --decorate --all</code>을 함께 사용하면 working tree, index와 history를 구분할 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git status</code></td>
+      <td>현재 파일 상태 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git status -s</code></td>
+      <td>간단한 상태 표시</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git diff</code></td>
+      <td>스테이징되지 않은 변경 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git diff --staged</code></td>
+      <td>스테이징된 변경 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git log --oneline</code></td>
+      <td>간단한 커밋 이력</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git log --oneline --graph --all</code></td>
+      <td>모든 브랜치의 이력 그래프</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git show commit_id</code></td>
+      <td>특정 커밋의 내용 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git blame file.txt</code></td>
+      <td>각 줄의 마지막 변경 커밋 확인</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="짧은-커밋-해시와-전체-커밋-해시">짧은 커밋 해시와 전체 커밋 해시</h2>
+
+<p>커밋 ID는 커밋을 식별하는 해시입니다. <code class="language-plaintext highlighter-rouge">git log --oneline</code>에 나오는 짧은 해시는 그 해시의 앞부분입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>사용할 해시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>이력을 훑거나 <code class="language-plaintext highlighter-rouge">git show</code>로 커밋 내용 확인</td>
+      <td>저장소에서 그 앞부분으로 객체 하나를 특정할 수 있으면 짧은 해시로 충분합니다.</td>
+    </tr>
+    <tr>
+      <td>배포 기록에 소스 커밋을 남기거나, CI에서 체크아웃할 커밋을 고정하거나, 전체 ID를 요구하는 API에 전달</td>
+      <td>전체 해시를 사용합니다. 지금은 유일한 짧은 해시도 저장소에 객체가 늘어나면 둘 이상과 일치할 수 있습니다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git rev-parse <span class="nt">--short</span> HEAD  <span class="c"># Short hash of the current commit</span>
+git rev-parse HEAD          <span class="c"># Full hash of the current commit</span>
+</code></pre></div></div>
+
+<p>Git이 유일한 앞부분을 고르는 방식은 <a href="https://git-scm.com/docs/git-rev-parse">Git <code class="language-plaintext highlighter-rouge">rev-parse</code> 문서</a>에서 확인할 수 있습니다.</p>
+
+<h3 id="pr-번호와-커밋-sha">PR 번호와 커밋 SHA</h3>
+
+<p>GitHub는 저장소마다 PR 번호를 매깁니다. 예를 들어 <code class="language-plaintext highlighter-rouge">acme/web#42</code>는 로그인 화면을 고치는 PR이고, <code class="language-plaintext highlighter-rouge">acme/api#42</code>는 상태 확인 API를 추가하는 PR일 수 있습니다. 리뷰 대화를 공유할 때는 번호에 <code class="language-plaintext highlighter-rouge">owner/repo</code>를 붙이거나 PR 링크를 보냅니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">acme/web#42</code>를 리뷰할 때 마지막 커밋(PR head)이 <code class="language-plaintext highlighter-rouge">a85691ed0f9698cca6c2aa83a52a4462eed40ff0</code>이었다고 가정해 봅시다. 그 커밋이 있는 로컬 저장소에서는 <code class="language-plaintext highlighter-rouge">a85691e</code>로 커밋 하나를 특정할 수 있는 동안 <code class="language-plaintext highlighter-rouge">git show a85691e</code>로 변경 내용을 볼 수 있습니다. 작성자가 새 커밋을 푸시하면 PR 번호는 여전히 <code class="language-plaintext highlighter-rouge">acme/web#42</code>이고, head SHA는 새 커밋의 SHA로 바뀝니다.</p>
+
+<p>병합 자동화에서는 두 값이 각각 필요할 수 있습니다. GitHub 병합 API는 저장소와 PR 번호로 병합할 PR을 찾습니다. 선택 항목인 <code class="language-plaintext highlighter-rouge">sha</code>에 리뷰 당시 head의 전체 SHA를 넣으면, 그 사이에 새 커밋이 올라왔을 때 병합 요청이 거절됩니다. <a href="https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request">GitHub 병합 API 문서</a></p>
+
+<h1 id="part-4-스테이징과-커밋">Part 4. 스테이징과 커밋</h1>
+
+<h2 id="add">Add</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git add -p</code>는 변경 hunk를 골라 stage하므로 서로 다른 의도의 수정이 한 commit에 섞이는 것을 막습니다.</p>
+
+<h2 id="commit">Commit</h2>
+
+<p>Commit은 파일 snapshot과 parent, 작성자, message를 저장합니다. 작은 논리 단위로 만들고 build 가능한 상태를 유지합니다.</p>
+
+<h2 id="commit-message-예시">Commit message 예시</h2>
+
+<p><code class="language-plaintext highlighter-rouge">feat: add login validation</code>, <code class="language-plaintext highlighter-rouge">fix: avoid null dereference</code>, <code class="language-plaintext highlighter-rouge">docs: explain setup</code>처럼 명령형으로 이유가 드러나게 씁니다.</p>
+
+<h2 id="commit-전략-하나의-논리적-변경만-기록하기">Commit 전략: 하나의 논리적 변경만 기록하기</h2>
+
+<p>Atomic commit은 기능의 작은 단위, 버그 수정 하나, 리팩터링 한 단계처럼 하나의 논리적 변경을 담습니다. 리뷰할 수 있는 크기여야 하며 가능하면 각 commit이 build와 test를 통과해야 합니다. 의존성 업데이트, 무관한 파일의 formatting, 동작 변경을 한 commit에 섞지 않습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nt">-p</span>
+git diff <span class="nt">--staged</span>
+git commit <span class="nt">-m</span> <span class="s2">"fix(auth): reject expired refresh tokens"</span>
+</code></pre></div></div>
+
+<p>메시지는 <code class="language-plaintext highlighter-rouge">&lt;type&gt;(&lt;scope&gt;): &lt;명령형 요약&gt;</code> 구조를 사용할 수 있습니다. type은 변경 의도를, branch 이름은 작업 흐름을 나타냅니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>의도</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feat</code></td>
+      <td>사용자가 체감하는 기능</td>
+      <td><code class="language-plaintext highlighter-rouge">feat(auth): add password reset</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fix</code></td>
+      <td>결함 수정</td>
+      <td><code class="language-plaintext highlighter-rouge">fix(nav): preserve active link</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docs</code></td>
+      <td>문서만 변경</td>
+      <td><code class="language-plaintext highlighter-rouge">docs(api): add authentication example</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">test</code></td>
+      <td>테스트 추가 또는 수정</td>
+      <td><code class="language-plaintext highlighter-rouge">test(auth): cover expired token</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">refactor</code></td>
+      <td>의도한 동작 변화 없는 내부 개선</td>
+      <td><code class="language-plaintext highlighter-rouge">refactor(search): extract query parser</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">chore</code></td>
+      <td>유지보수, 도구, 의존성</td>
+      <td><code class="language-plaintext highlighter-rouge">chore(ci): update test matrix</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Pull Request를 열기 전 필요하다면 아직 공유하지 않은 자신의 브랜치만 interactive rebase로 정리합니다. <code class="language-plaintext highlighter-rouge">main</code>, <code class="language-plaintext highlighter-rouge">develop</code>, <code class="language-plaintext highlighter-rouge">release/*</code> 또는 다른 사람이 사용하는 브랜치의 이력은 다시 쓰지 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add file.txt</code></td>
+      <td>파일 하나를 스테이징</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add .</code></td>
+      <td>현재 폴더 아래 변경을 스테이징</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add -A</code></td>
+      <td>삭제를 포함한 모든 변경 스테이징</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add -p</code></td>
+      <td>변경 덩어리를 선택해서 스테이징</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit -m "message"</code></td>
+      <td>스테이징된 변경을 커밋</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit --amend</code></td>
+      <td>마지막 커밋 수정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit --amend --no-edit</code></td>
+      <td>메시지를 유지하며 변경 추가</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>좋은 커밋 메시지는 “수정함”보다 무엇이 바뀌었는지를 말합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git commit <span class="nt">-m</span> <span class="s2">"Add Git workflow guide"</span>
+git commit <span class="nt">-m</span> <span class="s2">"Fix navbar link"</span>
+git commit <span class="nt">-m</span> <span class="s2">"Refactor search component"</span>
+</code></pre></div></div>
+
+<h1 id="part-5-원격-저장소와-동기화">Part 5. 원격 저장소와 동기화</h1>
+
+<h2 id="push">Push</h2>
+
+<p>첫 push는 <code class="language-plaintext highlighter-rouge">git push -u origin branch</code>로 upstream을 설정하고 이후에는 <code class="language-plaintext highlighter-rouge">git push</code>를 사용합니다.</p>
+
+<h2 id="pull과-fetch">Pull과 fetch</h2>
+
+<p><code class="language-plaintext highlighter-rouge">fetch</code>는 원격 추적 branch만 갱신합니다. <code class="language-plaintext highlighter-rouge">pull</code>은 fetch 뒤 merge 또는 rebase까지 수행하므로 변경을 검토하려면 fetch를 먼저 사용합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git fetch origin</code></td>
+      <td>원격 변경을 내려받되 현재 브랜치는 변경하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git pull origin main</code></td>
+      <td>원격 변경을 가져와 현재 브랜치에 병합</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git pull --rebase origin main</code></td>
+      <td>원격 변경 위에 로컬 커밋을 다시 적용</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push origin main</code></td>
+      <td>로컬 커밋을 원격에 업로드</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push -u origin branch</code></td>
+      <td>푸시하고 추적 브랜치 설정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push --force-with-lease</code></td>
+      <td>원격 상태를 확인하며 강제 푸시</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">--force-with-lease</code>도 이력을 다시 쓰므로 자신이 관리하는 브랜치에서 합의된 경우에만 사용합니다.</p>
+
+<h1 id="part-6-브랜치와-팀-전략">Part 6. 브랜치와 팀 전략</h1>
+
+<h2 id="작업-유형별-브랜치-접두사">작업 유형별 브랜치 접두사</h2>
+
+<p>기본 형식은 <code class="language-plaintext highlighter-rouge">&lt;작업유형&gt;/&lt;간단한-작업내용&gt;</code>입니다. Jira 또는 GitHub Issues와 연결된 작업이라면 <code class="language-plaintext highlighter-rouge">&lt;작업유형&gt;/&lt;이슈번호&gt;-&lt;작업내용&gt;</code>을 권장합니다. 예를 들어 123번 이슈의 로그인 페이지 작업은 <code class="language-plaintext highlighter-rouge">feature/123-login-page</code>로 표현할 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업 유형</th>
+      <th>접두사</th>
+      <th>예시</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>기능 개발</td>
+      <td><code class="language-plaintext highlighter-rouge">feature/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">feature/user-authentication</code></td>
+      <td>새로운 기능 추가</td>
+    </tr>
+    <tr>
+      <td>버그 수정</td>
+      <td><code class="language-plaintext highlighter-rouge">bugfix/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">bugfix/fix-navbar</code></td>
+      <td>긴급하지 않은 버그 수정</td>
+    </tr>
+    <tr>
+      <td>핫픽스</td>
+      <td><code class="language-plaintext highlighter-rouge">hotfix/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">hotfix/security-vulnerability</code></td>
+      <td>운영 환경의 긴급 문제 수정</td>
+    </tr>
+    <tr>
+      <td>개선 작업</td>
+      <td><code class="language-plaintext highlighter-rouge">enhancement/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">enhancement/improve-login-performance</code></td>
+      <td>기존 기능이나 성능 개선</td>
+    </tr>
+    <tr>
+      <td>문서 작업</td>
+      <td><code class="language-plaintext highlighter-rouge">docs/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docs/add-api-docs</code></td>
+      <td>문서 작성 및 수정</td>
+    </tr>
+    <tr>
+      <td>테스트 작업</td>
+      <td><code class="language-plaintext highlighter-rouge">test/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">test/login-api-tests</code></td>
+      <td>테스트 코드 작성 및 수정</td>
+    </tr>
+    <tr>
+      <td>기타 작업</td>
+      <td><code class="language-plaintext highlighter-rouge">chore/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">chore/update-dependencies</code></td>
+      <td>설정, CI/CD, 의존성 변경</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이름은 소문자로 쓰고 단어는 hyphen으로 구분합니다. 개인 이름은 넣지 않으며, 문장처럼 길게 만들기보다 작업을 식별할 만큼만 구체적으로 작성합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch                         <span class="c"># 목록</span>
+git switch <span class="nt">-c</span> feature/login        <span class="c"># 생성 후 이동</span>
+git switch main                    <span class="c"># 이동</span>
+git branch <span class="nt">-m</span> new-name             <span class="c"># 이름 변경</span>
+git branch <span class="nt">-d</span> feature/login        <span class="c"># 병합된 브랜치 삭제</span>
+</code></pre></div></div>
+
+<p>브랜치는 기능, 버그 수정, 실험을 다른 작업과 분리합니다. <code class="language-plaintext highlighter-rouge">feature/login</code>, <code class="language-plaintext highlighter-rouge">fix/navbar-link</code>, <code class="language-plaintext highlighter-rouge">docs/readme-update</code>처럼 목적이 드러나는 이름을 사용하면 좋습니다.</p>
+
+<h2 id="브랜치는-복사된-폴더가-아니라-이동하는-포인터다">브랜치는 복사된 폴더가 아니라 이동하는 포인터다</h2>
+
+<p>Git 브랜치는 특정 커밋을 가리키는 가벼운 이름입니다. 브랜치를 생성해도 저장소 전체가 복사되지 않습니다. 새 커밋을 만들면 현재 브랜치의 포인터가 앞으로 이동합니다. 이 구조를 이해하면 브랜치 생성이 가벼운 이유와 merge와 rebase가 이력을 다르게 바꾸는 이유를 함께 이해할 수 있습니다.</p>
+
+<pre><code class="language-mermaid">gitGraph
+    commit id: "A"
+    commit id: "B"
+    branch feature/login
+    checkout feature/login
+    commit id: "C"
+    commit id: "D"
+    checkout main
+    commit id: "E"
+</code></pre>
+
+<h2 id="브랜치-전략은-배포-정책이다">브랜치 전략은 배포 정책이다</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    F["feature/*"] --&gt;|PR · 기능 검토| D["develop"]
+    D --&gt;|릴리스 브랜치 생성| R["release/1.4.0"]
+    R --&gt;|후보 커밋 빌드| B["CI · 이미지 한 번 빌드"]
+    B --&gt;|후보 이미지 배포| S["스테이징 · 동작 검증"]
+    R --&gt;|PR · 스테이징 통과 후 병합| M["main"]
+    S -.-&gt;|검증 결과| M
+    M --&gt;|버전 태그 생성| T["v1.4.0"]
+    T --&gt; P["운영 · 검증한 이미지를 같은 digest로 배포"]
+    T --&gt; G["GitHub Releases · 변경 내역과 다운로드 게시"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">develop</code>은 코드를 모으는 <strong>브랜치</strong>, 스테이징은 빌드한 앱을 실행하는 <strong>환경</strong>입니다. Git Flow를 쓰더라도 스테이징이 어느 브랜치를 따라가는지는 팀의 CI/CD 설정에 달려 있습니다. 그림은 릴리스 후보를 스테이징에 올리고, <strong>검증한 산출물 그대로</strong> 운영으로 넘기는 예입니다. <a href="#release-to-production">Part 12에서 산출물, Releases, 운영 배포 방식 비교하기</a>.</p>
+
+<p>브랜치 전략은 이름 규칙만 정하는 것이 아닙니다. 브랜치를 얼마나 오래 유지하는지, 어디에서 통합하는지, 릴리스를 어떻게 만드는지, 어떤 검사가 main을 보호하는지, 누가 이력을 다시 쓸 수 있는지를 정하는 팀 정책입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>전략</th>
+      <th>핵심 흐름</th>
+      <th>잘 맞는 환경</th>
+      <th>주요 비용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GitHub Flow</td>
+      <td>단기 브랜치 → Pull Request → 검사와 리뷰 → <code class="language-plaintext highlighter-rouge">main</code> → 배포</td>
+      <td>웹 서비스, 라이브러리, 중소 규모 팀</td>
+      <td><code class="language-plaintext highlighter-rouge">main</code>을 항상 릴리스 가능한 상태로 유지해야 함</td>
+    </tr>
+    <tr>
+      <td>Trunk-based development</td>
+      <td>직접 커밋 또는 매우 짧은 브랜치 → 최소 하루 한 번 trunk에 통합</td>
+      <td>빠른 CI, 자동화 테스트, feature flag, 잦은 배포가 가능한 팀</td>
+      <td>자동화가 약하거나 변경이 크면 trunk가 불안정해짐</td>
+    </tr>
+    <tr>
+      <td>Git Flow</td>
+      <td><code class="language-plaintext highlighter-rouge">main</code> 주변에 <code class="language-plaintext highlighter-rouge">develop</code>, feature, release, hotfix 브랜치 운용</td>
+      <td>정기 릴리스와 여러 지원 버전을 운영하는 제품</td>
+      <td>장기 브랜치로 병합 지연과 절차 비용이 증가함</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>어떤 유명한 전략도 나쁜 통합 습관을 대신 해결해 주지는 않습니다. 대체로 전략의 이름보다 작은 변경, 자동화된 테스트, 보호된 기본 브랜치, 빠른 리뷰가 더 중요합니다.</p>
+
+<h2 id="github에서-develop과-release-브랜치-운영하기">GitHub에서 <code class="language-plaintext highlighter-rouge">develop</code>과 <code class="language-plaintext highlighter-rouge">release</code> 브랜치 운영하기</h2>
+
+<p>팀에 별도의 통합 기간과 정기 릴리스 과정이 있다면 <code class="language-plaintext highlighter-rouge">develop</code>을 다음 릴리스의 통합 브랜치로, <code class="language-plaintext highlighter-rouge">main</code>을 실제 운영 이력으로 사용합니다. GitHub Pull Request가 각 브랜치 사이의 이동을 통제합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    M["main&lt;br/&gt;운영"] --&gt;|분기| D["develop&lt;br/&gt;다음 릴리스"]
+    D --&gt;|분기| F["feature/123-login-page"]
+    F --&gt;|PR: feature → develop| D
+    D --&gt;|feature freeze 시점| R["release/1.4.0"]
+    R --&gt;|안정화 수정만 허용| R
+    R --&gt;|PR: release → main| M
+    M --&gt;|tag v1.4.0| T["GitHub Release"]
+    R --&gt;|PR: release → develop| D
+    M --&gt;|운영 긴급 수정 분기| H["hotfix/1.4.1-security"]
+    H --&gt;|PR: hotfix → main, tag| M
+    H --&gt;|back-merge PR| D
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>브랜치</th>
+      <th>생성 기준</th>
+      <th>Pull Request 대상</th>
+      <th>허용 작업</th>
+      <th>완료 후</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature/*</code>, <code class="language-plaintext highlighter-rouge">bugfix/*</code>, <code class="language-plaintext highlighter-rouge">enhancement/*</code></td>
+      <td>최신 <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td><code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>계획된 작업 하나</td>
+      <td>병합 후 삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">release/x.y.z</code></td>
+      <td>feature freeze 시점의 <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>먼저 <code class="language-plaintext highlighter-rouge">main</code>, 이후 <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>버전, changelog, 문서, 릴리스 차단 버그</td>
+      <td><code class="language-plaintext highlighter-rouge">main</code>에 tag 후 삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">hotfix/x.y.z-*</code></td>
+      <td>현재 운영 중인 <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td><code class="language-plaintext highlighter-rouge">main</code>, 이후 <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>긴급 운영 수정만</td>
+      <td>patch tag 후 삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>처음에는 <code class="language-plaintext highlighter-rouge">main</code>에서 생성</td>
+      <td>—</td>
+      <td>다음 릴리스의 통합 상태</td>
+      <td>장기 유지 및 보호</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">main</code></td>
+      <td>운영 이력</td>
+      <td>—</td>
+      <td>릴리스된 코드만</td>
+      <td>장기 유지, 보호, tag 부여</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="1-기능-develop--작업-브랜치--develop-pull-request">1. 기능: <code class="language-plaintext highlighter-rouge">develop</code> → 작업 브랜치 → <code class="language-plaintext highlighter-rouge">develop</code> Pull Request</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git switch develop
+git pull <span class="nt">--ff-only</span> origin develop
+git switch <span class="nt">-c</span> feature/123-login-page
+
+<span class="c"># 변경을 commit하고 test</span>
+git push <span class="nt">-u</span> origin feature/123-login-page
+</code></pre></div></div>
+
+<p>GitHub에서 <code class="language-plaintext highlighter-rouge">base: develop</code>, <code class="language-plaintext highlighter-rouge">compare: feature/123-login-page</code>로 Pull Request를 엽니다. CI와 리뷰를 필수로 설정하고 <code class="language-plaintext highlighter-rouge">develop</code>에 직접 push하지 않습니다.</p>
+
+<h3 id="2-릴리스-develop--releasexyz--main과-develop">2. 릴리스: <code class="language-plaintext highlighter-rouge">develop</code> → <code class="language-plaintext highlighter-rouge">release/x.y.z</code> → <code class="language-plaintext highlighter-rouge">main</code>과 <code class="language-plaintext highlighter-rouge">develop</code></h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch develop
+git pull <span class="nt">--ff-only</span> origin develop
+git switch <span class="nt">-c</span> release/1.4.0
+git push <span class="nt">-u</span> origin release/1.4.0
+</code></pre></div></div>
+
+<p>release 브랜치에서는 새 기능을 동결하고 안정화 수정, 버전 변경, 릴리스 노트만 반영합니다. <code class="language-plaintext highlighter-rouge">release/1.4.0</code>에서 <code class="language-plaintext highlighter-rouge">main</code>으로 Pull Request를 열고 승인 후 병합합니다. 이어서 <code class="language-plaintext highlighter-rouge">main</code>의 병합 commit에 tag를 만들고 GitHub Release를 발행합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull <span class="nt">--ff-only</span> origin main
+git tag <span class="nt">-a</span> v1.4.0 <span class="nt">-m</span> <span class="s2">"Release 1.4.0"</span>
+git push origin v1.4.0
+</code></pre></div></div>
+
+<p>release 과정에서 수정한 내용이 사라지지 않도록 <code class="language-plaintext highlighter-rouge">release/1.4.0</code>에서 <code class="language-plaintext highlighter-rouge">develop</code>으로 두 번째 Pull Request를 열어 back-merge합니다. 두 경로가 동기화되면 release 브랜치를 삭제합니다.</p>
+
+<h3 id="3-핫픽스-main--hotfixxyz---두-보호-브랜치에-반영">3. 핫픽스: <code class="language-plaintext highlighter-rouge">main</code> → <code class="language-plaintext highlighter-rouge">hotfix/x.y.z-*</code> → 두 보호 브랜치에 반영</h3>
+
+<p>긴급 수정은 <code class="language-plaintext highlighter-rouge">develop</code>이 아니라 현재 배포된 <code class="language-plaintext highlighter-rouge">main</code>에서 분기합니다. <code class="language-plaintext highlighter-rouge">main</code>에 병합하고 patch tag를 만든 다음 즉시 <code class="language-plaintext highlighter-rouge">develop</code>에도 back-merge합니다. 활성 release 브랜치가 있다면 팀 정책에 따라 검토된 hotfix commit을 merge하거나 cherry-pick하여 그쪽에도 반영합니다.</p>
+
+<p>GitHub에서는 <code class="language-plaintext highlighter-rouge">main</code>과 <code class="language-plaintext highlighter-rouge">develop</code> 모두에 branch protection을 설정합니다. Pull Request, 통과한 status check, 해결된 대화, force push 제한을 요구하고, release 기간에는 <code class="language-plaintext highlighter-rouge">release/*</code>에도 같은 규칙을 적용합니다.</p>
+
+<h3 id="기본-권장안-수명이-짧은-pull-request-브랜치">기본 권장안: 수명이 짧은 Pull Request 브랜치</h3>
+
+<p>대부분의 팀은 단순한 GitHub Flow 방식에서 시작하는 것이 좋습니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    I["Issue 또는 작은 작업"] --&gt; B["단기 브랜치 생성"]
+    B --&gt; C["작은 단위로 커밋"]
+    C --&gt; P["Pull Request 생성"]
+    P --&gt; CI["CI·리뷰·논의"]
+    CI --&gt;|수정 요청| C
+    CI --&gt;|승인| M["보호된 main에 병합"]
+    M --&gt; D["배포 또는 릴리스"]
+    D --&gt; X["브랜치 삭제"]
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull <span class="nt">--ff-only</span> origin main
+git switch <span class="nt">-c</span> feature/login
+
+<span class="c"># 수정하고 테스트한 뒤 커밋</span>
+git add src/login.py tests/test_login.py
+git commit <span class="nt">-m</span> <span class="s2">"Add login validation"</span>
+git push <span class="nt">-u</span> origin feature/login
+</code></pre></div></div>
+
+<p>Pull Request를 열고 필수 검사와 리뷰를 통과한 뒤 저장소에서 합의한 방식으로 병합하고 브랜치를 삭제합니다. 브랜치 수명은 몇 주보다 몇 시간 또는 며칠에 가깝게 유지합니다.</p>
+
+<h3 id="trunk-based-development가-맞는-경우">Trunk-based development가 맞는 경우</h3>
+
+<p>Trunk-based development는 적어도 하루에 한 번 통합해 브랜치 간 차이를 최소화합니다. 작은 팀은 페어 리뷰를 거쳐 보호된 trunk에 직접 반영할 수 있고, 큰 팀은 보통 하루 이내에 끝나는 브랜치를 사용합니다. 완성되지 않은 기능은 장기 브랜치보다 feature flag로 사용자에게 숨깁니다.</p>
+
+<p>빠르고 신뢰할 수 있는 CI, 충분한 자동화 테스트, 작은 변경 단위, trunk 장애를 즉시 해결할 역량이 있을 때 적합합니다. 모든 사람이 큰 미완성 변경을 <code class="language-plaintext highlighter-rouge">main</code>에 바로 push하는 것은 trunk-based development가 아닙니다.</p>
+
+<h3 id="git-flow가-필요한-경우">Git Flow가 필요한 경우</h3>
+
+<p>Git Flow는 진행 중인 개발, 릴리스 안정화, 운영 hotfix를 별도 이력으로 분리합니다. 릴리스 주기가 길거나 여러 운영 버전을 병렬로 지원하거나 규제 검증 때문에 별도의 릴리스 단계가 필요할 때 도움이 될 수 있습니다.</p>
+
+<p>지속적으로 배포하는 서비스에 <code class="language-plaintext highlighter-rouge">develop</code>, <code class="language-plaintext highlighter-rouge">release/*</code>, <code class="language-plaintext highlighter-rouge">hotfix/*</code>를 습관적으로 추가하지는 않아야 합니다. 장기 브랜치 하나마다 새로운 통합 경계가 생기고 하나의 수정 사항을 여러 이력에 반복 병합할 가능성이 커집니다.</p>
+
+<h2 id="운영-조건으로-전략-선택하기">운영 조건으로 전략 선택하기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>그렇다면</th>
+      <th>유력한 방향</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>병합된 모든 변경을 안전하게 배포할 수 있는가?</td>
+      <td>예</td>
+      <td>GitHub Flow 또는 trunk-based development</td>
+    </tr>
+    <tr>
+      <td>CI가 빠르고 안정적으로 끝나는가?</td>
+      <td>예</td>
+      <td>더 짧은 브랜치와 더 잦은 통합</td>
+    </tr>
+    <tr>
+      <td>미완성 기능을 사용자에게 숨겨야 하는가?</td>
+      <td>예</td>
+      <td>장기 브랜치보다 feature flag 우선</td>
+    </tr>
+    <tr>
+      <td>릴리스를 별도 기간에 안정화하는가?</td>
+      <td>예</td>
+      <td>release branch를 고려</td>
+    </tr>
+    <tr>
+      <td>여러 운영 버전을 동시에 유지하는가?</td>
+      <td>예</td>
+      <td>version 또는 release branch를 고려</td>
+    </tr>
+    <tr>
+      <td>팀이 작거나 자동화를 구축하는 중인가?</td>
+      <td>예</td>
+      <td>단순한 단기 PR 브랜치부터 시작</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>결정한 내용은 기본 브랜치, 브랜치 수명, 이름 규칙, 필수 검사, 리뷰 인원, 병합 방식, 릴리스 태그, hotfix 경로, 삭제 규칙을 포함한 저장소 정책으로 문서화합니다.</p>
+
+<h2 id="pull-request를-merge-squash-rebase하는-기준">Pull Request를 merge, squash, rebase하는 기준</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>통합 방식</th>
+      <th>결과</th>
+      <th>적합한 경우</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Merge commit</td>
+      <td>브랜치 구조와 모든 커밋을 보존</td>
+      <td>브랜치 이력이 의미 있고 추적성이 중요한 경우</td>
+    </tr>
+    <tr>
+      <td>Squash merge</td>
+      <td>Pull Request 전체를 커밋 하나로 통합</td>
+      <td>중간 커밋이 정리되지 않았고 변경을 한 단위로 되돌리고 싶은 경우</td>
+    </tr>
+    <tr>
+      <td>Rebase and merge</td>
+      <td>각 커밋을 선형 이력 위에 다시 적용</td>
+      <td>커밋이 이미 정돈되어 있고 각각 독립적인 의미가 있는 경우</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>예측 가능한 이력을 위해 기본 방식을 하나 정합니다. 어떤 방식을 사용하더라도 여러 사람이 공유하는 브랜치는 모든 참여자가 커밋 ID 변경을 예상하지 않는 한 rebase하지 않습니다.</p>
+
+<h1 id="part-7-merge와-rebase">Part 7. Merge와 rebase</h1>
+
+<p>Merge와 rebase는 목적이 다릅니다. <strong>Merge는 기존 commit을 바꾸지 않고 이력을 통합하고, rebase는 현재 브랜치의 commit을 새로운 기준점 위에 다시 만들어 이력을 재작성합니다.</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>권장 방식</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>검토된 feature를 <code class="language-plaintext highlighter-rouge">develop</code>에 반영</td>
+      <td>Merge commit 또는 squash merge</td>
+      <td>공유 이력을 다시 쓰지 않으면서 Pull Request 경계를 기록</td>
+    </tr>
+    <tr>
+      <td>개인 feature 브랜치를 최신 <code class="language-plaintext highlighter-rouge">develop</code> 위로 갱신</td>
+      <td><code class="language-plaintext highlighter-rouge">origin/develop</code> 위로 rebase</td>
+      <td>리뷰 전 자신의 commit을 선형으로 정리</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">release/*</code>의 수정 사항을 <code class="language-plaintext highlighter-rouge">develop</code>에 되돌려 반영</td>
+      <td>Merge</td>
+      <td>릴리스 경계를 보존하고 공유 commit의 중복·재작성을 방지</td>
+    </tr>
+    <tr>
+      <td>hotfix를 <code class="language-plaintext highlighter-rouge">main</code>과 <code class="language-plaintext highlighter-rouge">develop</code>에 반영</td>
+      <td>Merge 또는 명시된 정책에 따른 cherry-pick</td>
+      <td>운영 수정의 흐름을 보호 브랜치 사이에서 추적 가능하게 유지</td>
+    </tr>
+    <tr>
+      <td>공유 전 <code class="language-plaintext highlighter-rouge">fixup</code> commit 정리</td>
+      <td>Interactive rebase</td>
+      <td>개인 브랜치이므로 안전하며 리뷰하기 쉬워짐</td>
+    </tr>
+    <tr>
+      <td>동료가 이미 사용하는 commit 변경</td>
+      <td>Rebase 금지</td>
+      <td>commit ID가 바뀌어 협업자의 이력이 갈라짐</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="merge-중단">Merge 중단</h2>
+
+<p>충돌 해결을 시작하지 않기로 했다면 <code class="language-plaintext highlighter-rouge">git merge --abort</code>로 merge 직전 상태로 돌아갑니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git merge feature/login
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">merge</code>는 두 이력을 합치며 필요하면 병합 커밋을 만듭니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch feature/login
+git fetch origin
+git rebase origin/main
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">rebase</code>는 현재 브랜치의 커밋을 다른 기준점 위에 다시 적용해 선형 이력을 만듭니다. 이미 여러 사람이 사용하는 브랜치는 함부로 rebase하지 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>계속</th>
+      <th>취소</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>merge 충돌</td>
+      <td>수정 후 <code class="language-plaintext highlighter-rouge">git add .</code>, <code class="language-plaintext highlighter-rouge">git commit</code></td>
+      <td><code class="language-plaintext highlighter-rouge">git merge --abort</code></td>
+    </tr>
+    <tr>
+      <td>rebase 충돌</td>
+      <td>수정 후 <code class="language-plaintext highlighter-rouge">git add .</code>, <code class="language-plaintext highlighter-rouge">git rebase --continue</code></td>
+      <td><code class="language-plaintext highlighter-rouge">git rebase --abort</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-8-충돌-해결">Part 8. 충돌 해결</h1>
+
+<h2 id="충돌-marker">충돌 marker</h2>
+
+<p><code class="language-plaintext highlighter-rouge">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="language-plaintext highlighter-rouge">=======</code>, <code class="language-plaintext highlighter-rouge">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 사이에서 양쪽 의도를 읽고 최종 내용만 남깁니다.</p>
+
+<h2 id="merge-충돌-절차">Merge 충돌 절차</h2>
+
+<p>파일 수정 → test → <code class="language-plaintext highlighter-rouge">git add</code> → <code class="language-plaintext highlighter-rouge">git commit</code> 순서로 완료합니다.</p>
+
+<h2 id="rebase-충돌-절차">Rebase 충돌 절차</h2>
+
+<p>파일 수정 → <code class="language-plaintext highlighter-rouge">git add</code> → <code class="language-plaintext highlighter-rouge">git rebase --continue</code>를 반복합니다. 중단은 <code class="language-plaintext highlighter-rouge">git rebase --abort</code>입니다.</p>
+
+<h2 id="충돌-작업-취소">충돌 작업 취소</h2>
+
+<p>진행 중인 명령에 맞춰 <code class="language-plaintext highlighter-rouge">merge --abort</code>, <code class="language-plaintext highlighter-rouge">rebase --abort</code>, <code class="language-plaintext highlighter-rouge">cherry-pick --abort</code>를 선택합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+현재 브랜치 내용
+=======
+들어오는 브랜치 내용
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/login
+</code></pre></div></div>
+
+<p>충돌 파일을 열어 최종 내용을 선택하고 위 표시를 모두 제거합니다. 그다음 <code class="language-plaintext highlighter-rouge">git add</code>로 해결됐음을 표시하고 merge 또는 rebase를 계속합니다.</p>
+
+<h1 id="part-9-실행-취소와-복구">Part 9. 실행 취소와 복구</h1>
+
+<h2 id="working-directory-변경-복구">Working directory 변경 복구</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git restore &lt;file&gt;</code>은 아직 commit하지 않은 변경을 제거합니다.</p>
+
+<h2 id="stage된-변경-취소">Stage된 변경 취소</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git restore --staged &lt;file&gt;</code>은 working tree를 유지합니다.</p>
+
+<h2 id="마지막-local-commit-취소">마지막 local commit 취소</h2>
+
+<p>변경을 보존하려면 <code class="language-plaintext highlighter-rouge">reset --soft</code>, unstaged로 보존하려면 <code class="language-plaintext highlighter-rouge">reset --mixed</code>를 사용합니다.</p>
+
+<h2 id="push된-commit-되돌리기">Push된 commit 되돌리기</h2>
+
+<p>공유 branch에서는 history를 재작성하지 않고 <code class="language-plaintext highlighter-rouge">git revert</code>를 사용합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>명령어</th>
+      <th>결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>스테이징 전 파일 변경 취소</td>
+      <td><code class="language-plaintext highlighter-rouge">git restore file.txt</code></td>
+      <td>작업 내용 제거</td>
+    </tr>
+    <tr>
+      <td>스테이징 취소</td>
+      <td><code class="language-plaintext highlighter-rouge">git restore --staged file.txt</code></td>
+      <td>변경은 유지</td>
+    </tr>
+    <tr>
+      <td>마지막 커밋 취소, 스테이징 유지</td>
+      <td><code class="language-plaintext highlighter-rouge">git reset --soft HEAD~1</code></td>
+      <td>커밋만 취소</td>
+    </tr>
+    <tr>
+      <td>마지막 커밋 취소, 변경 유지</td>
+      <td><code class="language-plaintext highlighter-rouge">git reset --mixed HEAD~1</code></td>
+      <td>변경을 작업 폴더에 유지</td>
+    </tr>
+    <tr>
+      <td>공유된 커밋 되돌리기</td>
+      <td><code class="language-plaintext highlighter-rouge">git revert commit_id</code></td>
+      <td>반대 변경을 새 커밋으로 생성</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>공유 저장소에 이미 올라간 커밋은 이력을 삭제하는 reset보다 <code class="language-plaintext highlighter-rouge">git revert</code>로 되돌리는 편이 안전합니다.</p>
+
+<h1 id="part-10-작업-임시-보관">Part 10. 작업 임시 보관</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash</code></td>
+      <td>추적 중인 변경 임시 저장</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash -u</code></td>
+      <td>추적되지 않은 파일도 함께 저장</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash list</code></td>
+      <td>목록 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash pop</code></td>
+      <td>최신 stash 적용 후 목록에서 제거</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash apply</code></td>
+      <td>적용하되 목록에 유지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash drop</code></td>
+      <td>최신 stash 삭제</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-11-파일-정리와-무시">Part 11. 파일 정리와 무시</h1>
+
+<h2 id="추적하지-않는-파일-제거">추적하지 않는 파일 제거</h2>
+
+<p>먼저 <code class="language-plaintext highlighter-rouge">git clean -nd</code>로 대상을 미리 보고, 확실할 때만 <code class="language-plaintext highlighter-rouge">git clean -fd</code>를 사용합니다.</p>
+
+<h2 id="파일-무시하기">파일 무시하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">.gitignore</code>는 아직 추적하지 않는 파일에 적용됩니다. 이미 추적 중이면 <code class="language-plaintext highlighter-rouge">git rm --cached &lt;file&gt;</code> 후 commit해야 합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clean <span class="nt">-n</span>   <span class="c"># 삭제될 항목 미리 보기</span>
+git clean <span class="nt">-f</span>   <span class="c"># 추적되지 않은 파일 삭제</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">git clean -f</code>는 복구가 어려우므로 반드시 <code class="language-plaintext highlighter-rouge">-n</code>으로 먼저 확인합니다.</p>
+
+<pre><code class="language-gitignore">node_modules/
+_site/
+.env
+*.log
+</code></pre>
+
+<p>이미 추적 중인 파일은 <code class="language-plaintext highlighter-rouge">.gitignore</code>에 추가하는 것만으로 제외되지 않습니다. 필요하면 <code class="language-plaintext highlighter-rouge">git rm --cached file.txt</code>로 인덱스에서 제거합니다.</p>
+
+<p><span id="part-12-태그와-릴리스"></span></p>
+
+<h1 id="release-to-production">Part 12. 태그와 릴리스에서 운영 배포까지</h1>
+
+<h2 id="브랜치태그산출물환경">브랜치·태그·산출물·환경</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>예시</th>
+      <th>무엇을 확인하는가</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>브랜치</td>
+      <td><code class="language-plaintext highlighter-rouge">release/1.4.0</code></td>
+      <td>릴리스 후보에 어떤 커밋이 들어갔나</td>
+    </tr>
+    <tr>
+      <td>Git 태그</td>
+      <td><code class="language-plaintext highlighter-rouge">v1.4.0</code></td>
+      <td>어떤 커밋을 이 버전으로 표시했나</td>
+    </tr>
+    <tr>
+      <td>빌드 산출물</td>
+      <td>컨테이너 이미지의 <code class="language-plaintext highlighter-rouge">sha256:…</code> digest</td>
+      <td>실제로 실행할 이미지가 무엇인가</td>
+    </tr>
+    <tr>
+      <td>GitHub Release</td>
+      <td>저장소 오른쪽 <strong>Releases</strong>의 <code class="language-plaintext highlighter-rouge">v1.4.0</code></td>
+      <td>변경 내역과 다운로드를 어디서 보나</td>
+    </tr>
+    <tr>
+      <td>실행 환경</td>
+      <td><code class="language-plaintext highlighter-rouge">staging</code>, <code class="language-plaintext highlighter-rouge">production</code></td>
+      <td>어떤 버전이 어디서 실행되나</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">git add</code>의 <strong>스테이징 영역</strong>은 다음 커밋에 넣을 변경을 고르는 Git 내부 영역입니다. <strong>스테이징 환경</strong>은 빌드한 앱에 실제 요청을 보내 검증하는 곳입니다. 예를 들어 <code class="language-plaintext highlighter-rouge">develop</code>의 최신 빌드는 개발 환경에 두고, 출시할 <code class="language-plaintext highlighter-rouge">release/1.4.0</code> 빌드는 스테이징에서 검증할 수 있습니다.</p>
+
+<h2 id="스테이징-검증과-산출물-승격">스테이징 검증과 산출물 승격</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>v1.4.0 예시</th>
+      <th>통과 기준</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CI 빌드</td>
+      <td>릴리스 후보 커밋에서 이미지 생성, digest 기록</td>
+      <td>자동 테스트 통과, 커밋과 이미지의 대응 확인</td>
+    </tr>
+    <tr>
+      <td>스테이징</td>
+      <td>같은 digest 배포, 검증 환경 설정 적용</td>
+      <td>로그인·핵심 API 동작, DB 마이그레이션 호환성 확인</td>
+    </tr>
+    <tr>
+      <td>운영 승인</td>
+      <td>검증한 digest를 운영 배포 대상으로 지정</td>
+      <td>검증 결과 승인, 직전 정상 이미지 기록</td>
+    </tr>
+    <tr>
+      <td>운영 확인</td>
+      <td>새 버전의 오류율과 응답 시간 관찰</td>
+      <td>배포 전 기준과 비교해 계속할지 중단할지 결정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>승격은 검증을 마친 이미지의 digest를 운영 배포에도 그대로 사용하는 단계입니다.</strong> DB 주소나 시크릿 같은 설정은 환경별로 주입합니다. 스테이징 검증 뒤 병합에서 소스가 달라졌다면 새 후보를 빌드하고 다시 검증합니다. 태그가 가리키는 소스와 배포한 이미지의 출처도 기록합니다. GitHub Actions의 environment에 승인 규칙이나 시크릿을 둘 수 있지만, 실행할 서버와 배포 명령은 워크플로에서 연결해야 합니다. <a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments">GitHub Docs · 배포 환경</a></p>
+
+<h2 id="github-오른쪽의-releases">GitHub 오른쪽의 Releases</h2>
+
+<p>저장소 오른쪽 <strong>Releases</strong>는 버전별 변경 내역과 다운로드를 보여주는 GitHub 기능입니다. <strong>Git 태그</strong>를 기준으로 릴리스 제목과 설명을 쓰고, 설치 파일이나 체크섬을 첨부할 수 있습니다. GitHub가 제공하는 소스 압축 파일은 태그의 소스 스냅샷입니다. 별도로 올린 실행 파일과 구분해서 보면 됩니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>확인하려는 것</th>
+      <th>볼 곳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>버전이 가리키는 커밋</td>
+      <td><strong>Tags</strong> 또는 Release에서 연결된 태그</td>
+    </tr>
+    <tr>
+      <td>변경 내용과 설치 파일</td>
+      <td><strong>Releases</strong>의 본문과 <strong>Assets</strong></td>
+    </tr>
+    <tr>
+      <td>테스트와 배포 작업이 성공했는지</td>
+      <td><strong>Actions</strong>의 해당 워크플로 실행</td>
+    </tr>
+    <tr>
+      <td>운영에 어떤 버전이 올라갔는지</td>
+      <td>배포 기록과 서비스가 보고하는 버전 또는 이미지 digest</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git tag
+git tag <span class="nt">-a</span> v1.4.0 <span class="nt">-m</span> <span class="s2">"Release v1.4.0"</span>
+git push origin v1.4.0
+</code></pre></div></div>
+
+<p>다른 태그 명령은 <code class="language-plaintext highlighter-rouge">git tag v1.4.0</code>(경량 태그 생성), <code class="language-plaintext highlighter-rouge">git push origin --tags</code>(로컬 태그 전체 푸시), <code class="language-plaintext highlighter-rouge">git tag -d v1.4.0</code>(로컬 태그 삭제)입니다.</p>
+
+<p>이 명령은 태그를 원격에 등록합니다. 그 태그를 골라 GitHub Release를 게시할 수 있고, 태그 푸시나 Release 게시로 배포를 시작하려면 해당 이벤트를 CI/CD에 연결합니다. 실제 예시는 Mole Studio 저장소 오른쪽 Releases에서 열 수 있습니다. <a href="https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases">GitHub Docs · Releases</a> · <a href="https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0">Mole Studio v1.0.0 Release</a></p>
+
+<h2 id="rollingblue-greencanary-운영-배포">Rolling·Blue-Green·Canary 운영 배포</h2>
+
+<p>검증한 v1.4.0 이미지를 운영에 올린다고 가정합니다. <strong>Rolling은 인스턴스 교체 순서</strong>, <strong>Blue-Green은 환경 전환</strong>, <strong>Canary는 새 버전이 받는 트래픽 비중</strong>을 중심으로 보면 구분이 쉽습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>방식</th>
+      <th>첫 단계</th>
+      <th>다음 단계</th>
+      <th>실패하면</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rolling</td>
+      <td>인스턴스 10대 중 일부만 새 버전으로 교체</td>
+      <td>새 인스턴스가 준비되면 다음 묶음 교체</td>
+      <td>진행 중단, 교체된 인스턴스를 직전 버전으로 복구</td>
+    </tr>
+    <tr>
+      <td>Blue-Green</td>
+      <td>기존 Blue 옆에 새 Green 환경을 준비하고 내부 검증</td>
+      <td>운영 트래픽을 Green으로 전환</td>
+      <td>Blue가 살아 있고 데이터가 호환되면 트래픽을 Blue로 되돌림</td>
+    </tr>
+    <tr>
+      <td>Canary</td>
+      <td>예를 들어 운영 트래픽 5%를 새 버전으로 전달</td>
+      <td>지표를 비교한 뒤 25%, 50%, 100%로 확대</td>
+      <td>새 버전 트래픽을 0%로 줄이고 상태 확인</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>선택 기준</th>
+      <th>Rolling</th>
+      <th>Blue-Green</th>
+      <th>Canary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>필요한 구조</td>
+      <td>여러 인스턴스, 준비 상태 검사, 교체 중 여유 용량</td>
+      <td>한동안 함께 유지할 두 환경과 트래픽 전환점</td>
+      <td>버전별 라우팅과 별도 모니터링</td>
+    </tr>
+    <tr>
+      <td>사용자에게 노출되는 방식</td>
+      <td>교체가 진행되며 구·신 버전이 함께 응답</td>
+      <td>전환 시점에 새 환경으로 이동</td>
+      <td>소수 트래픽에 먼저 노출</td>
+    </tr>
+    <tr>
+      <td>특히 확인할 것</td>
+      <td>구·신 버전이 같은 DB와 API를 함께 쓸 수 있는지</td>
+      <td>되돌릴 이전 환경과 공유 데이터의 호환성</td>
+      <td>새 버전 표본이 충분한지, 버전별 오류율·지연이 보이는지</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Canary의 비율은 예시입니다. 사용자 수와 관측 기간에 따라 정합니다. 구현에서는 초반에 Canary로 검증한 뒤 나머지 인스턴스를 Rolling으로 교체하는 식으로 두 방식을 함께 쓸 수 있습니다. <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment">Kubernetes · Rolling Update</a> · <a href="https://docs.aws.amazon.com/whitepapers/latest/introduction-devops-aws/deployment-strategies.html">AWS · Deployment Strategies</a></p>
+
+<h2 id="배포-확인과-롤백">배포 확인과 롤백</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>먼저 할 일</th>
+      <th>확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>새 버전에서만 오류가 증가</td>
+      <td>배포 확대 중단, 이전 버전으로 트래픽 복원</td>
+      <td>버전별 오류율과 핵심 기능이 정상으로 돌아왔는지</td>
+    </tr>
+    <tr>
+      <td>배포 이미지 자체가 잘못됨</td>
+      <td>기록해 둔 직전 정상 digest 재배포</td>
+      <td>실제 인스턴스에 그 digest가 적용됐는지</td>
+    </tr>
+    <tr>
+      <td>소스 수정도 되돌려야 함</td>
+      <td><code class="language-plaintext highlighter-rouge">git revert</code>로 취소 커밋을 만들고 CI 실행</td>
+      <td>취소 커밋으로 만든 새 이미지가 검증·배포됐는지</td>
+    </tr>
+    <tr>
+      <td>DB 변경이 이미 적용됨</td>
+      <td>구버전 앱이 현재 스키마를 읽고 쓸 수 있는지 확인</td>
+      <td>호환성이 깨졌다면 앱만 롤백하기 전에 별도 복구 계획 실행</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>운영 롤백은 <strong>지금 실행 중인 버전을 복구하는 조치</strong>입니다. Git에서 취소 커밋을 만든 것과 운영에서 이전 이미지가 다시 실행되는 것은 다른 시점이므로 둘 다 확인해야 합니다.</p>
+
+<h1 id="part-13-자주-만나는-문제">Part 13. 자주 만나는 문제</h1>
+
+<h2 id="커밋하거나-stash하라는-오류">커밋하거나 stash하라는 오류</h2>
+
+<p>로컬 변경이 pull이나 브랜치 이동으로 덮일 수 있다는 뜻입니다. 변경을 커밋하거나 <code class="language-plaintext highlighter-rouge">git stash -u</code>로 보관한 뒤 다시 시도합니다.</p>
+
+<h2 id="원격에-새로운-작업이-있어-push가-거절됨">원격에 새로운 작업이 있어 push가 거절됨</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull origin main
+git push origin main
+</code></pre></div></div>
+
+<p>먼저 원격 작업을 통합하고 충돌이 있다면 해결한 뒤 푸시합니다.</p>
+
+<h2 id="detached-head">Detached HEAD</h2>
+
+<p>브랜치가 아니라 특정 커밋을 직접 보고 있는 상태입니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+<span class="c"># 현재 작업을 보존하려면</span>
+git switch <span class="nt">-c</span> new-branch-name
+</code></pre></div></div>
+
+<h2 id="upstream-브랜치가-없음">upstream 브랜치가 없음</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git push -u origin HEAD</code>로 현재 branch와 같은 이름의 원격 branch를 만들고 upstream을 설정합니다.</p>
+
+<h2 id="merge-conflict">Merge conflict</h2>
+
+<p><code class="language-plaintext highlighter-rouge">git status</code>에서 충돌 파일을 확인하고 marker를 제거한 뒤 stage합니다. 자동으로 한쪽을 선택하기 전에 두 변경의 의도를 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git push <span class="nt">-u</span> origin branch_name
+</code></pre></div></div>
+
+<h1 id="part-14-상황별-git-판단-공식">Part 14. 상황별 Git 판단 공식</h1>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>현재 상태는?        → git status / git branch
+무엇이 바뀌었나?    → git diff
+무엇을 저장할까?    → git add
+로컬에 기록할까?    → git commit
+공유할까?           → git push
+원격 작업을 받을까? → git fetch / git pull
+작업을 분리할까?    → git switch -c
+이력을 합칠까?      → git merge / git rebase
+되돌릴까?           → git restore / git revert
+잠시 보관할까?      → git stash
+</code></pre></div></div>
+
+<h1 id="part-15-안전한-팀-작업-습관">Part 15. 안전한 팀 작업 습관</h1>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">git status</code>를 자주 확인합니다.</li>
+  <li>커밋 전에 <code class="language-plaintext highlighter-rouge">git diff</code>와 <code class="language-plaintext highlighter-rouge">git diff --staged</code>를 봅니다.</li>
+  <li>작고 한 가지 목적에 집중된 커밋을 만듭니다.</li>
+  <li>공유된 커밋은 <code class="language-plaintext highlighter-rouge">revert</code>로 되돌립니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">clean</code>, <code class="language-plaintext highlighter-rouge">reset --hard</code>, 강제 푸시 전에는 영향 범위를 다시 확인합니다.</li>
+</ul>
+
+<h1 id="더-알아보기">더 알아보기</h1>
+
+<ul>
+  <li><a href="https://git-scm.com/doc">Git 공식 문서</a></li>
+  <li><a href="https://git-scm.com/book/ko/v2">Pro Git Book</a></li>
+  <li><a href="https://docs.github.com/ko/get-started/using-git">GitHub Docs</a></li>
+  <li><a href="https://learngitbranching.js.org/?locale=ko">Learn Git Branching</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#git" class="page__taxonomy-item p-category" rel="tag">git</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-10T18:30:00+09:00">July 10, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

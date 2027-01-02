@@ -1,0 +1,2050 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Python] Matplotlib 치트시트: Figure, Axes, Canvas, show()와 차트 종류 - ChemDev.ai</title>
+<meta name="description" content="Figure–Axes–Canvas 객체 모델부터 렌더링과 show(), 차트 선택, 레이아웃, 스타일, 주석, 이미지, 저장, 애니메이션과 디버깅까지 정리한 Matplotlib 실전 참고서.">
+<link rel="canonical" href="https://dukduk12.github.io/python/matplotlib-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/python/matplotlib-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/python/matplotlib-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Python] Matplotlib 치트시트: Figure, Axes, Canvas, show()와 차트 종류">
+<meta property="og:url" content="https://dukduk12.github.io/python/matplotlib-cheatsheet-ko/">
+<meta property="og:description" content="Figure–Axes–Canvas 객체 모델부터 렌더링과 show(), 차트 선택, 레이아웃, 스타일, 주석, 이미지, 저장, 애니메이션과 디버깅까지 정리한 Matplotlib 실전 참고서.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Python] Matplotlib 치트시트: Figure, Axes, Canvas, show()와 차트 종류">
+    <meta itemprop="description" content="Figure–Axes–Canvas 객체 모델부터 렌더링과 show(), 차트 선택, 레이아웃, 스타일, 주석, 이미지, 저장, 애니메이션과 디버깅까지 정리한 Matplotlib 실전 참고서.">
+    <meta itemprop="datePublished" content="2026-09-27T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/python/matplotlib-cheatsheet-ko/" itemprop="url">[Python] Matplotlib 치트시트: Figure, Axes, Canvas, show()와 차트 종류
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/python/matplotlib-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/python/matplotlib-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="python" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#matplotlib-치트시트">Matplotlib 치트시트</a></li><li><a href="#part-0-matplotlib-한눈에-보기">Part 0. Matplotlib 한눈에 보기</a></li><li><a href="#part-1-matplotlib-객체-구조">Part 1. Matplotlib 객체 구조</a><ul><li><a href="#11-figure-canvas-axes-axis-artist">1.1 Figure, Canvas, Axes, Axis, Artist</a></li><li><a href="#12-figure-하나에-여러-axes">1.2 Figure 하나에 여러 Axes</a></li><li><a href="#13-pyplot-방식과-객체지향-방식">1.3 Pyplot 방식과 객체지향 방식</a></li><li><a href="#14-backend-canvas-renderer">1.4 Backend, Canvas, Renderer</a></li></ul></li><li><a href="#part-2-figure와-axes-만들기">Part 2. Figure와 Axes 만들기</a><ul><li><a href="#21-figure-axes-subplots">2.1 figure, axes, subplots</a></li><li><a href="#22-figsize-dpi와-pixel">2.2 figsize, DPI와 pixel</a></li><li><a href="#23-grid-mosaic-gridspec">2.3 Grid, mosaic, GridSpec</a></li><li><a href="#24-axes-추가삭제조회">2.4 Axes 추가·삭제·조회</a></li><li><a href="#25-보조축-twin-axis-inset">2.5 보조축, twin axis, inset</a></li></ul></li><li><a href="#part-3-draw-show와-notebook-출력">Part 3. draw(), show()와 Notebook 출력</a><ul><li><a href="#31-객체가-화면이-되는-과정">3.1 객체가 화면이 되는 과정</a></li><li><a href="#32-pltshow가-하는-일">3.2 plt.show()가 하는 일</a></li><li><a href="#33-script-jupyter-ide-차이">3.3 Script, Jupyter, IDE 차이</a></li><li><a href="#34-draw-draw_idle-pause">3.4 draw, draw_idle, pause</a></li><li><a href="#35-저장과-표시-순서">3.5 저장과 표시 순서</a></li><li><a href="#36-figure-수명과-close">3.6 Figure 수명과 close</a></li></ul></li><li><a href="#part-4-차트-종류-선택">Part 4. 차트 종류 선택</a><ul><li><a href="#41-범주-비교">4.1 범주 비교</a></li><li><a href="#42-시간순서-변화">4.2 시간·순서 변화</a></li><li><a href="#43-분포">4.3 분포</a></li><li><a href="#44-변수-관계">4.4 변수 관계</a></li><li><a href="#45-행렬과-연속장">4.5 행렬과 연속장</a></li><li><a href="#46-구성비와-polar-plot">4.6 구성비와 polar plot</a></li><li><a href="#47-구간-불확실성과-이벤트">4.7 구간, 불확실성과 이벤트</a></li><li><a href="#48-3d-plot">4.8 3D plot</a></li><li><a href="#49-차트-선택표">4.9 차트 선택표</a></li></ul></li><li><a href="#part-5-정확한-축-설계">Part 5. 정확한 축 설계</a><ul><li><a href="#51-limit-tick과-tick-label">5.1 Limit, tick과 tick label</a></li><li><a href="#52-linear-log-symlog-logit">5.2 Linear, log, symlog, logit</a></li><li><a href="#53-날짜와-category">5.3 날짜와 category</a></li><li><a href="#54-formatter와-locator">5.4 Formatter와 Locator</a></li><li><a href="#55-aspect-ratio와-방향">5.5 Aspect ratio와 방향</a></li><li><a href="#56-정직한-baseline">5.6 정직한 baseline</a></li></ul></li><li><a href="#part-6-제목-범례-주석과-표">Part 6. 제목, 범례, 주석과 표</a><ul><li><a href="#61-figure-제목과-axes-제목">6.1 Figure 제목과 Axes 제목</a></li><li><a href="#62-text-annotation과-좌표계">6.2 Text, annotation과 좌표계</a></li><li><a href="#63-legend">6.3 Legend</a></li><li><a href="#64-colorbar">6.4 Colorbar</a></li><li><a href="#65-figure-안의-표">6.5 Figure 안의 표</a></li></ul></li><li><a href="#part-7-색-선-marker와-style">Part 7. 색, 선, marker와 style</a><ul><li><a href="#71-color와-alpha">7.1 Color와 alpha</a></li><li><a href="#72-line-marker-hatch">7.2 Line, marker, hatch</a></li><li><a href="#73-colormap-계열">7.3 Colormap 계열</a></li><li><a href="#74-normalization">7.4 Normalization</a></li><li><a href="#75-style-sheet와-rcparams">7.5 Style sheet와 rcParams</a></li><li><a href="#76-접근성-점검">7.6 접근성 점검</a></li></ul></li><li><a href="#part-8-layout과-좌표-변환">Part 8. Layout과 좌표 변환</a><ul><li><a href="#81-tight_layout과-constrained-layout">8.1 tight_layout과 constrained layout</a></li><li><a href="#82-수동-여백">8.2 수동 여백</a></li><li><a href="#83-data-axes-figure-좌표">8.3 Data, Axes, Figure 좌표</a></li><li><a href="#84-혼합-transform">8.4 혼합 transform</a></li><li><a href="#85-잘림-문제-해결">8.5 잘림 문제 해결</a></li></ul></li><li><a href="#part-9-이미지와-배열-시각화">Part 9. 이미지와 배열 시각화</a><ul><li><a href="#91-imshow가-배열을-읽는-방식">9.1 imshow가 배열을 읽는 방식</a></li><li><a href="#92-origin-extent-aspect-interpolation">9.2 origin, extent, aspect, interpolation</a></li><li><a href="#93-rgbrgba-범위">9.3 RGB/RGBA 범위</a></li><li><a href="#94-공통-color-scale">9.4 공통 color scale</a></li><li><a href="#95-shape와-방향-실수">9.5 Shape와 방향 실수</a></li></ul></li><li><a href="#part-10-저장과-출판-품질">Part 10. 저장과 출판 품질</a><ul><li><a href="#101-savefig-핵심-옵션">10.1 savefig 핵심 옵션</a></li><li><a href="#102-png-svg-pdf">10.2 PNG, SVG, PDF</a></li><li><a href="#103-화면-dpi와-저장-dpi">10.3 화면 DPI와 저장 DPI</a></li><li><a href="#104-한글-font">10.4 한글 font</a></li><li><a href="#105-재현-가능한-함수">10.5 재현 가능한 함수</a></li></ul></li><li><a href="#part-11-업데이트-애니메이션과-상호작용">Part 11. 업데이트, 애니메이션과 상호작용</a><ul><li><a href="#111-기존-artist-업데이트">11.1 기존 Artist 업데이트</a></li><li><a href="#112-funcanimation">11.2 FuncAnimation</a></li><li><a href="#113-event-callback">11.3 Event callback</a></li><li><a href="#114-매-frame-재생성이-느린-이유">11.4 매 frame 재생성이 느린 이유</a></li></ul></li><li><a href="#part-12-자주-만나는-오류와-디버깅">Part 12. 자주 만나는 오류와 디버깅</a><ul><li><a href="#121-빈-figure-또는-보이지-않는-창">12.1 빈 Figure 또는 보이지 않는 창</a></li><li><a href="#122-show-뒤-빈-파일">12.2 show() 뒤 빈 파일</a></li><li><a href="#123-열린-figure가-너무-많다는-경고">12.3 열린 Figure가 너무 많다는 경고</a></li><li><a href="#124-한글이-네모로-표시됨">12.4 한글이 네모로 표시됨</a></li><li><a href="#125-legend가-비거나-중복됨">12.5 Legend가 비거나 중복됨</a></li><li><a href="#126-shape-mismatch">12.6 Shape mismatch</a></li><li><a href="#127-날짜와-category-순서가-이상함">12.7 날짜와 category 순서가 이상함</a></li><li><a href="#128-label-legend-colorbar-잘림">12.8 Label, legend, colorbar 잘림</a></li></ul></li><li><a href="#part-13-실전-recipe">Part 13. 실전 Recipe</a><ul><li><a href="#131-발표용-단일-chart">13.1 발표용 단일 chart</a></li><li><a href="#132-22-분석-dashboard">13.2 2×2 분석 dashboard</a></li><li><a href="#133-평균과-신뢰구간">13.3 평균과 신뢰구간</a></li><li><a href="#134-histogram과-box-plot-결합">13.4 Histogram과 box plot 결합</a></li><li><a href="#135-annotated-heatmap">13.5 Annotated heatmap</a></li><li><a href="#136-공통-legend와-colorbar">13.6 공통 legend와 colorbar</a></li><li><a href="#137-재사용-template">13.7 재사용 template</a></li></ul></li><li><a href="#part-14-one-page-quick-reference">Part 14. One-page Quick Reference</a><ul><li><a href="#141-생성과-배치">14.1 생성과 배치</a></li><li><a href="#142-plot-method">14.2 Plot method</a></li><li><a href="#143-label과-style">14.3 Label과 style</a></li><li><a href="#144-출력과-정리">14.4 출력과 정리</a></li><li><a href="#145-다섯-가지-진단-질문">14.5 다섯 가지 진단 질문</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“화면에 보이는 요소를 어떤 객체가 소유하고, 어떤 backend가 그것을 그리는지 알면 Matplotlib은 예측 가능한 도구가 된다.”</em></p>
+</blockquote>
+
+<h1 id="matplotlib-치트시트">Matplotlib 치트시트</h1>
+
+<p>Matplotlib은 간단한 plotting 함수 모음이면서 동시에 그래픽 객체 시스템이다. 짧은 예제는 <code class="language-plaintext highlighter-rouge">pyplot</code>만으로도 충분하지만, 여러 패널과 저장 형식까지 다루려면 <code class="language-plaintext highlighter-rouge">Figure</code>와 <code class="language-plaintext highlighter-rouge">Axes</code>를 명시적으로 관리해야 한다. 이 글은 <strong>Figure와 Canvas의 차이</strong>, <code class="language-plaintext highlighter-rouge">show()</code>가 필요한 시점, 질문에 맞는 차트 종류, 화면과 파일에서 모두 안정적인 결과를 만드는 법을 하나의 흐름으로 정리한다.</p>
+
+<p>예제는 Matplotlib 3.10+의 public API를 기준으로 한다. 세부 동작은 공식 <a href="https://matplotlib.org/stable/users/explain/figure/index.html">Figure 가이드</a>, <a href="https://matplotlib.org/stable/users/explain/figure/backends.html">backend 가이드</a>, <a href="https://matplotlib.org/stable/tutorials/artists.html">Artist 튜토리얼</a>에서 확인할 수 있다.</p>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/02-chart-gallery.png" alt="여섯 가지 대표 차트 유형" /></p>
+
+<h1 id="part-0-matplotlib-한눈에-보기">Part 0. Matplotlib 한눈에 보기</h1>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> pip <span class="nb">install </span>matplotlib
+</code></pre></div></div>
+
+<p>다음 패턴을 기본형으로 익혀 두면 대부분의 작업에 확장할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Score"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s">"A complete minimal plot"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s">"Round"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Score"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"score.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">180</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>권장 진입점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>plot 하나 만들기</td>
+      <td><code class="language-plaintext highlighter-rouge">fig, ax = plt.subplots()</code></td>
+    </tr>
+    <tr>
+      <td>규칙적인 격자 만들기</td>
+      <td><code class="language-plaintext highlighter-rouge">fig, axs = plt.subplots(rows, cols)</code></td>
+    </tr>
+    <tr>
+      <td>의미 기반 복합 배치</td>
+      <td><code class="language-plaintext highlighter-rouge">fig, axd = plt.subplot_mosaic(...)</code></td>
+    </tr>
+    <tr>
+      <td>데이터 그리기</td>
+      <td><code class="language-plaintext highlighter-rouge">ax.plot</code>, <code class="language-plaintext highlighter-rouge">ax.scatter</code>, <code class="language-plaintext highlighter-rouge">ax.bar</code>, <code class="language-plaintext highlighter-rouge">ax.imshow</code></td>
+    </tr>
+    <tr>
+      <td>label과 범위 설정</td>
+      <td><code class="language-plaintext highlighter-rouge">ax.set(...)</code></td>
+    </tr>
+    <tr>
+      <td>Figure 전체 제목</td>
+      <td><code class="language-plaintext highlighter-rouge">fig.suptitle(...)</code></td>
+    </tr>
+    <tr>
+      <td>자동 레이아웃</td>
+      <td><code class="language-plaintext highlighter-rouge">layout="constrained"</code></td>
+    </tr>
+    <tr>
+      <td>파일 저장</td>
+      <td><code class="language-plaintext highlighter-rouge">fig.savefig(...)</code></td>
+    </tr>
+    <tr>
+      <td>GUI에 표시</td>
+      <td><code class="language-plaintext highlighter-rouge">plt.show()</code></td>
+    </tr>
+    <tr>
+      <td>반복 작업 후 해제</td>
+      <td><code class="language-plaintext highlighter-rouge">plt.close(fig)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>데이터가 그려지는 한 패널은 <code class="language-plaintext highlighter-rouge">ax</code>, 전체 결과물은 <code class="language-plaintext highlighter-rouge">fig</code>가 담당한다고 생각하면 쉽다. <code class="language-plaintext highlighter-rouge">pyplot</code>은 생성, 전역 style context, 마지막 표시 단계에서 사용한다.</p>
+
+<h1 id="part-1-matplotlib-객체-구조">Part 1. Matplotlib 객체 구조</h1>
+
+<h2 id="11-figure-canvas-axes-axis-artist">1.1 Figure, Canvas, Axes, Axis, Artist</h2>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/01-figure-anatomy.png" alt="Matplotlib Figure를 구성하는 요소" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>객체</th>
+      <th>역할</th>
+      <th>일반적인 접근법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Figure</code></td>
+      <td>모든 plot 요소를 담는 최상위 컨테이너</td>
+      <td><code class="language-plaintext highlighter-rouge">fig</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FigureCanvas</code></td>
+      <td>Figure가 렌더링되는 backend별 표면</td>
+      <td><code class="language-plaintext highlighter-rouge">fig.canvas</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Axes</code></td>
+      <td>데이터, label, tick, Artist가 놓이는 plotting 영역</td>
+      <td><code class="language-plaintext highlighter-rouge">ax</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Axis</code></td>
+      <td>한 방향의 scale, tick 위치·문자, axis label 관리</td>
+      <td><code class="language-plaintext highlighter-rouge">ax.xaxis</code>, <code class="language-plaintext highlighter-rouge">ax.yaxis</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Artist</code></td>
+      <td>선, 점, 글자, patch와 컨테이너를 포함한 drawable 객체</td>
+      <td>plotting 함수 반환값</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Renderer</code></td>
+      <td>Artist를 pixel 또는 vector 명령으로 변환</td>
+      <td>보통 backend가 관리</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>가장 자주 생기는 혼동은 <strong>Axes가 단수형 이름</strong>이라는 점이다. <code class="language-plaintext highlighter-rouge">Axes</code> 하나가 panel 하나이며, 그 안에 보통 x축과 y축을 나타내는 두 <code class="language-plaintext highlighter-rouge">Axis</code> 객체가 있다. <code class="language-plaintext highlighter-rouge">Figure</code> 하나에는 여러 Axes가 들어갈 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">fig</span><span class="p">).</span><span class="n">__name__</span><span class="p">)</span>         <span class="c1"># Figure
+</span><span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">fig</span><span class="p">.</span><span class="n">canvas</span><span class="p">).</span><span class="n">__name__</span><span class="p">)</span>  <span class="c1"># FigureCanvas...
+</span><span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">ax</span><span class="p">).</span><span class="n">__name__</span><span class="p">)</span>          <span class="c1"># Axes
+</span><span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">ax</span><span class="p">.</span><span class="n">xaxis</span><span class="p">).</span><span class="n">__name__</span><span class="p">)</span>    <span class="c1"># XAxis
+</span><span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">line</span><span class="p">).</span><span class="n">__name__</span><span class="p">)</span>        <span class="c1"># Line2D
+</span></code></pre></div></div>
+
+<p>속성을 바꾸려면 먼저 소유자를 찾아야 한다. 선 색은 <code class="language-plaintext highlighter-rouge">Line2D</code>, tick format은 <code class="language-plaintext highlighter-rouge">Axis</code>, panel 제목은 <code class="language-plaintext highlighter-rouge">Axes</code>, 출력 크기는 <code class="language-plaintext highlighter-rouge">Figure</code>의 책임이다.</p>
+
+<h2 id="12-figure-하나에-여러-axes">1.2 Figure 하나에 여러 Axes</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"First Axes"</span><span class="p">)</span>
+
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">bar</span><span class="p">([</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Second Axes"</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s">"One Figure containing two Axes"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">fig.axes</code>로 Figure가 가진 Axes를 확인할 수 있다. colorbar도 별도 Axes를 추가할 수 있으므로 <code class="language-plaintext highlighter-rouge">len(fig.axes)</code>가 언제나 데이터 panel 수와 같지는 않다.</p>
+
+<h2 id="13-pyplot-방식과-객체지향-방식">1.3 Pyplot 방식과 객체지향 방식</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 짧은 탐색에 편리한 stateful 방식
+</span><span class="n">plt</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">title</span><span class="p">(</span><span class="s">"Current Axes"</span><span class="p">)</span>
+
+<span class="c1"># 규모가 커져도 소유 관계가 분명한 객체 방식
+</span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Explicit Axes"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>권장 방식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>REPL에서 빠른 탐색</td>
+      <td>어느 쪽도 가능</td>
+    </tr>
+    <tr>
+      <td>여러 panel</td>
+      <td>명시적인 <code class="language-plaintext highlighter-rouge">fig, axs</code></td>
+    </tr>
+    <tr>
+      <td>재사용 함수</td>
+      <td><code class="language-plaintext highlighter-rouge">Axes</code>를 인자로 받고 반환</td>
+    </tr>
+    <tr>
+      <td>GUI embedding</td>
+      <td>객체지향 API</td>
+    </tr>
+    <tr>
+      <td>library code</td>
+      <td>알 수 없는 “현재 Axes”에 의존하지 않기</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">plot_growth</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Day"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Growth"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ax</span>
+</code></pre></div></div>
+
+<h2 id="14-backend-canvas-renderer">1.4 Backend, Canvas, Renderer</h2>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/07-rendering-pipeline.png" alt="Matplotlib 렌더링 파이프라인" /></p>
+
+<pre><code class="language-mermaid">flowchart LR
+    D[Data] --&gt; A[Artist objects]
+    A --&gt; X[Axes]
+    X --&gt; F[Figure]
+    F --&gt; C[FigureCanvas]
+    C --&gt; R[Renderer]
+    R --&gt; O{Output}
+    O --&gt; S[GUI screen]
+    O --&gt; P[PNG pixels]
+    O --&gt; V[SVG/PDF vectors]
+</code></pre>
+
+<p>frontend 객체는 <strong>무엇을 그릴지</strong> 기술하고, backend는 <strong>어디에 어떤 방식으로 그릴지</strong> 결정한다. interactive backend는 Canvas를 GUI toolkit에 연결하고, non-interactive backend는 PNG·SVG·PDF 같은 파일을 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">matplotlib</span><span class="p">.</span><span class="n">get_backend</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">fig</span><span class="p">.</span><span class="n">canvas</span><span class="p">).</span><span class="n">__name__</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>일반 script나 notebook에서 backend를 억지로 고정하지 않는 편이 이식성이 좋다. GUI가 없는 batch server처럼 이유가 분명할 때만 <code class="language-plaintext highlighter-rouge">pyplot</code> import와 Figure 생성 전에 선택한다.</p>
+
+<h1 id="part-2-figure와-axes-만들기">Part 2. Figure와 Axes 만들기</h1>
+
+<h2 id="21-figure-axes-subplots">2.1 <code class="language-plaintext highlighter-rouge">figure</code>, <code class="language-plaintext highlighter-rouge">axes</code>, <code class="language-plaintext highlighter-rouge">subplots</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Figure를 만든 뒤 Axes 추가
+</span><span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_subplot</span><span class="p">()</span>
+
+<span class="c1"># Figure와 Axes를 함께 생성: 기본 권장형
+</span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># Figure 좌표 [left, bottom, width, height]로 직접 배치
+</span><span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_axes</span><span class="p">([</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.78</span><span class="p">,</span> <span class="mf">0.72</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">add_axes</code>는 정확한 위치의 inset이나 고정된 출판 레이아웃에 유용하다. 그러나 label 길이가 달라지면 쉽게 겹치므로 보통은 layout manager를 우선한다.</p>
+
+<h2 id="22-figsize-dpi와-pixel">2.2 <code class="language-plaintext highlighter-rouge">figsize</code>, DPI와 pixel</h2>
+
+<p>Figure 크기 단위는 inch다. raster 출력의 명목 pixel 크기는 <code class="language-plaintext highlighter-rouge">inch × dpi</code>다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">fig</span><span class="p">.</span><span class="n">get_size_inches</span><span class="p">())</span>  <span class="c1"># [8. 4.]
+</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"report.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>  <span class="c1"># nominally 1600 × 800 pixels
+</span></code></pre></div></div>
+
+<p>화면 Canvas의 DPI와 저장 DPI는 다를 수 있다. SVG와 PDF의 vector path는 확대해도 선명하지만 내부에 rasterized element가 있으면 그 부분에는 해상도가 존재한다.</p>
+
+<h2 id="23-grid-mosaic-gridspec">2.3 Grid, mosaic, GridSpec</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+    <span class="n">sharex</span><span class="o">=</span><span class="s">"col"</span><span class="p">,</span>
+    <span class="n">sharey</span><span class="o">=</span><span class="s">"row"</span><span class="p">,</span>
+    <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axs</span><span class="p">.</span><span class="n">flat</span><span class="p">:</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>불규칙한 배치는 숫자 index보다 의미 있는 이름을 쓰는 <code class="language-plaintext highlighter-rouge">subplot_mosaic</code>가 읽기 쉽다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axd</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplot_mosaic</span><span class="p">(</span>
+    <span class="p">[[</span><span class="s">"trend"</span><span class="p">,</span> <span class="s">"trend"</span><span class="p">,</span> <span class="s">"distribution"</span><span class="p">],</span>
+     <span class="p">[</span><span class="s">"scatter"</span><span class="p">,</span> <span class="s">"table"</span><span class="p">,</span> <span class="s">"distribution"</span><span class="p">]],</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+    <span class="n">width_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span>
+    <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">axd</span><span class="p">[</span><span class="s">"trend"</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Trend"</span><span class="p">)</span>
+<span class="n">axd</span><span class="p">[</span><span class="s">"distribution"</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Distribution"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/03-layout-mosaic.png" alt="이름으로 접근하는 subplot mosaic" /></p>
+
+<p>span, 중첩 grid, 행별 비율을 세밀하게 제어하려면 <code class="language-plaintext highlighter-rouge">GridSpec</code>을 사용한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">gs</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_gridspec</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">height_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">ax_top</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">gs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="p">:])</span>
+<span class="n">ax_left</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">gs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">ax_right</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">gs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</code></pre></div></div>
+
+<h2 id="24-axes-추가삭제조회">2.4 Axes 추가·삭제·조회</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">delaxes</span><span class="p">(</span><span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fig</span><span class="p">.</span><span class="n">get_axes</span><span class="p">()):</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s">"Panel </span><span class="si">{</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="25-보조축-twin-axis-inset">2.5 보조축, twin axis, inset</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">celsius</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">celsius</span><span class="p">,</span> <span class="n">celsius</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"tab:blue"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Sample"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Temperature (°C)"</span><span class="p">)</span>
+
+<span class="n">secax</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">secondary_yaxis</span><span class="p">(</span>
+    <span class="s">"right"</span><span class="p">,</span>
+    <span class="n">functions</span><span class="o">=</span><span class="p">(</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span> <span class="o">*</span> <span class="mi">9</span> <span class="o">/</span> <span class="mi">5</span> <span class="o">+</span> <span class="mi">32</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="mi">32</span><span class="p">)</span> <span class="o">*</span> <span class="mi">5</span> <span class="o">/</span> <span class="mi">9</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">secax</span><span class="p">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s">"Temperature (°F)"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>동일한 값을 단위만 변환한다면 <code class="language-plaintext highlighter-rouge">secondary_yaxis</code>가 적합하다. <code class="language-plaintext highlighter-rouge">twinx()</code>는 서로 다른 데이터를 위한 독립 scale을 만들기 때문에 두 곡선의 관계를 과장하지 않도록 주의해야 한다. inset 역시 원본 Axes의 속성이 아니라 새 Axes다.</p>
+
+<h1 id="part-3-draw-show와-notebook-출력">Part 3. <code class="language-plaintext highlighter-rouge">draw()</code>, <code class="language-plaintext highlighter-rouge">show()</code>와 Notebook 출력</h1>
+
+<h2 id="31-객체가-화면이-되는-과정">3.1 객체가 화면이 되는 과정</h2>
+
+<p>plotting 함수는 먼저 Artist를 만들거나 수정한다. 실제 draw는 GUI repaint, notebook cell 출력, <code class="language-plaintext highlighter-rouge">savefig</code> 호출 시점까지 지연될 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">line</span><span class="p">.</span><span class="n">set_color</span><span class="p">(</span><span class="s">"crimson"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">canvas</span><span class="p">.</span><span class="n">draw</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">draw()</code>는 Artist tree를 렌더링하며 자동 limit, tick, text extent처럼 미뤄 둔 계산도 확정할 수 있다.</p>
+
+<h2 id="32-pltshow가-하는-일">3.2 <code class="language-plaintext highlighter-rouge">plt.show()</code>가 하는 일</h2>
+
+<p><code class="language-plaintext highlighter-rouge">plt.show()</code>는 pyplot이 관리하는 열린 Figure를 표시한다. 일반적인 non-interactive script에서는 GUI event loop를 실행하고 창이 닫힐 때까지 기다린다. interactive mode에서는 기본적으로 block하지 않는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>   <span class="c1"># 창이 닫힐 때까지 대기
+</span><span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>  <span class="c1"># 즉시 반환; event loop 유지는 호출자 책임
+</span></code></pre></div></div>
+
+<p>공식 <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.show.html"><code class="language-plaintext highlighter-rouge">show</code> 문서</a>는 pyplot state를 사용할 때 blocking <code class="language-plaintext highlighter-rouge">show()</code>보다 먼저 저장할 것을 권한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"before-window.png"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="33-script-jupyter-ide-차이">3.3 Script, Jupyter, IDE 차이</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>환경</th>
+      <th>일반적인 동작</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Python script + GUI backend</td>
+      <td><code class="language-plaintext highlighter-rouge">show()</code>가 창을 열고 보통 block</td>
+    </tr>
+    <tr>
+      <td>Jupyter inline</td>
+      <td>cell 끝에서 자동 표시</td>
+    </tr>
+    <tr>
+      <td>Jupyter widget</td>
+      <td>notebook에 interactive Canvas 삽입</td>
+    </tr>
+    <tr>
+      <td>headless server + Agg</td>
+      <td>GUI 없이 파일 저장</td>
+    </tr>
+    <tr>
+      <td>IDE plot pane</td>
+      <td>IDE가 Figure를 포착해 별도 창에 표시 가능</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Figure가 안 보인다면 <code class="language-plaintext highlighter-rouge">show()</code>를 여러 번 추가하기 전에 <code class="language-plaintext highlighter-rouge">matplotlib.get_backend()</code>부터 확인한다.</p>
+
+<h2 id="34-draw-draw_idle-pause">3.4 <code class="language-plaintext highlighter-rouge">draw</code>, <code class="language-plaintext highlighter-rouge">draw_idle</code>, <code class="language-plaintext highlighter-rouge">pause</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[])</span>
+
+<span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">20</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="n">line</span><span class="p">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">relim</span><span class="p">()</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">autoscale_view</span><span class="p">()</span>
+    <span class="n">fig</span><span class="p">.</span><span class="n">canvas</span><span class="p">.</span><span class="n">draw_idle</span><span class="p">()</span>
+    <span class="n">plt</span><span class="p">.</span><span class="n">pause</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">draw_idle()</code>은 가능한 경우 여러 redraw 요청을 합친다. interactive app에서는 매번 즉시 <code class="language-plaintext highlighter-rouge">draw()</code>하는 것보다 효율적이다.</p>
+
+<h2 id="35-저장과-표시-순서">3.5 저장과 표시 순서</h2>
+
+<p>blocking <code class="language-plaintext highlighter-rouge">show()</code> 뒤에는 닫힌 Figure가 pyplot registry에서 빠질 수 있다. 그 뒤 <code class="language-plaintext highlighter-rouge">plt.savefig()</code>를 부르면 새 빈 Figure가 저장될 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"line.svg"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="36-figure-수명과-close">3.6 Figure 수명과 <code class="language-plaintext highlighter-rouge">close</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">])</span>
+    <span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="sa">f</span><span class="s">"frame-</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="mi">03</span><span class="n">d</span><span class="si">}</span><span class="s">.png"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="p">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ax.clear()</code>는 Axes를 비우고, <code class="language-plaintext highlighter-rouge">fig.clear()</code>는 Figure를 비우며, <code class="language-plaintext highlighter-rouge">plt.close(fig)</code>는 pyplot 관리 대상에서 제거한다. 대량 생성 loop에서는 반드시 닫아 메모리 경고를 피한다.</p>
+
+<h1 id="part-4-차트-종류-선택">Part 4. 차트 종류 선택</h1>
+
+<h2 id="41-범주-비교">4.1 범주 비교</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="s">"Control"</span><span class="p">,</span> <span class="s">"Model A"</span><span class="p">,</span> <span class="s">"Model B"</span><span class="p">]</span>
+<span class="n">means</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.72</span><span class="p">,</span> <span class="mf">0.81</span><span class="p">,</span> <span class="mf">0.86</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">bars</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">means</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">[</span><span class="s">"0.65"</span><span class="p">,</span> <span class="s">"#2563EB"</span><span class="p">,</span> <span class="s">"#0F766E"</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">bar_label</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s">"%.2f"</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="s">"Accuracy"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s">"Model comparison"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>bar는 공통 zero baseline에서 길이를 비교한다. 긴 label에는 <code class="language-plaintext highlighter-rouge">barh</code>, 소수 subgroup 비교에는 grouped bar, 전체와 구성을 함께 볼 때는 stacked bar가 적합하다. 내부 stack segment는 기준선이 달라 정밀 비교가 어렵다.</p>
+
+<h2 id="42-시간순서-변화">4.2 시간·순서 변화</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">dates</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="s">"2026-09-01"</span><span class="p">,</span> <span class="s">"2026-09-08"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s">"datetime64[D]"</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">25</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s">"Daily active users"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Users"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">autofmt_xdate</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>line은 x값 사이의 순서와 연결을 암시한다. 서로 무관한 category를 단지 보기 좋다는 이유로 연결하지 않는다. 사건 사이에서 값이 유지된다면 <code class="language-plaintext highlighter-rouge">step</code>이 더 정확하다.</p>
+
+<h2 id="43-분포">4.3 분포</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="mi">300</span><span class="p">)]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">hist</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="s">"auto"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">boxplot</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">tick_labels</span><span class="o">=</span><span class="p">[</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">],</span> <span class="n">showmeans</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">violinplot</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">showmedians</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>차트</th>
+      <th>강점</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Histogram</td>
+      <td>빈도와 분포 모양</td>
+      <td>bin 경계에 따라 인상이 바뀜</td>
+    </tr>
+    <tr>
+      <td>Box plot</td>
+      <td>robust 요약을 작게 표현</td>
+      <td>다봉 분포를 숨길 수 있음</td>
+    </tr>
+    <tr>
+      <td>Violin</td>
+      <td>group별 density 모양</td>
+      <td>smoothing이 과도한 정밀도를 암시 가능</td>
+    </tr>
+    <tr>
+      <td>ECDF</td>
+      <td>모든 관측치와 quantile</td>
+      <td>일부 독자에게 낯설 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">ecdf</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s">"A"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">ecdf</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s">"B"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Value"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Cumulative proportion"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="44-변수-관계">4.4 변수 관계</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">x</span> <span class="o">+</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<span class="n">size</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">180</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">points</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.65</span><span class="p">,</span> <span class="n">edgecolors</span><span class="o">=</span><span class="s">"none"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"y value"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Feature x"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Outcome y"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>bubble 면적은 정확히 비교하기 어렵다. size가 핵심 변수가 아니라면 일정하게 둔다. 점이 심하게 겹치면 alpha, 작은 marker, sampling, <code class="language-plaintext highlighter-rouge">hexbin</code>을 검토한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">hb</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">hexbin</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">gridsize</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">mincnt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"magma"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">hb</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Count"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="45-행렬과-연속장">4.5 행렬과 연속장</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">matrix</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">16</span><span class="p">))</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"RdBu_r"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">3</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s">"auto"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Deviation"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">imshow</code>는 규칙적인 image grid의 cell로 값을 해석한다. 실제 cell 좌표가 필요하면 <code class="language-plaintext highlighter-rouge">pcolormesh</code>, 등치선에는 <code class="language-plaintext highlighter-rouge">contour</code>와 <code class="language-plaintext highlighter-rouge">contourf</code>를 사용한다.</p>
+
+<h2 id="46-구성비와-polar-plot">4.6 구성비와 polar plot</h2>
+
+<p>pie는 양수인 소수의 항목이 하나의 전체를 이루는 경우에 한해 쓸 수 있다. 각도·면적보다 길이가 정확히 비교되므로 대부분은 bar가 낫다. signed value나 비슷한 category가 많을 때 pie를 사용하지 않는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">endpoint</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s">"projection"</span><span class="p">:</span> <span class="s">"polar"</span><span class="p">})</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">bar</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.22</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Polar bars"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="47-구간-불확실성과-이벤트">4.7 구간, 불확실성과 이벤트</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">error</span> <span class="o">=</span> <span class="mf">0.15</span> <span class="o">+</span> <span class="mf">0.03</span> <span class="o">*</span> <span class="n">x</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Mean"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">error</span><span class="p">,</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">error</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Interval"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">axvspan</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#F59E0B"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Intervention"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>표준편차, 표준오차, 신뢰구간, credible interval, range는 서로 다르다. band가 무엇을 뜻하는지 caption이나 legend에 명시한다.</p>
+
+<h2 id="48-3d-plot">4.8 3D plot</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+<span class="n">xx</span><span class="p">,</span> <span class="n">yy</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">zz</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">xx</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">yy</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">subplot_kw</span><span class="o">=</span><span class="p">{</span><span class="s">"projection"</span><span class="p">:</span> <span class="s">"3d"</span><span class="p">})</span>
+<span class="n">surface</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">plot_surface</span><span class="p">(</span><span class="n">xx</span><span class="p">,</span> <span class="n">yy</span><span class="p">,</span> <span class="n">zz</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">surface</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">shrink</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>3D는 surface 형태를 알아보는 데 유용하지만 perspective와 가림 때문에 정확한 비교에는 약하다. 비교가 목적이면 contour, heatmap, small multiples가 더 낫다.</p>
+
+<h2 id="49-차트-선택표">4.9 차트 선택표</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>데이터 형태</th>
+      <th>먼저 시도할 차트</th>
+      <th>피해야 할 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>어떤 category가 큰가?</td>
+      <td>category + value</td>
+      <td>bar / dot plot</td>
+      <td>연속 시간 데이터</td>
+    </tr>
+    <tr>
+      <td>어떻게 변했는가?</td>
+      <td>ordered x + value</td>
+      <td>line / step</td>
+      <td>x 순서가 무의미함</td>
+    </tr>
+    <tr>
+      <td>값은 어디에 몰렸나?</td>
+      <td>numeric 1개</td>
+      <td>histogram / ECDF</td>
+      <td>표본이 매우 작은데 raw point 없음</td>
+    </tr>
+    <tr>
+      <td>group 분포가 다른가?</td>
+      <td>group + numeric</td>
+      <td>box / violin + points</td>
+      <td>group size가 숨겨짐</td>
+    </tr>
+    <tr>
+      <td>두 변수가 관련 있는가?</td>
+      <td>numeric x + y</td>
+      <td>scatter / hexbin</td>
+      <td>집계가 먼저 필요한 경우</td>
+    </tr>
+    <tr>
+      <td>행렬 값은 어떤가?</td>
+      <td>2D array</td>
+      <td><code class="language-plaintext highlighter-rouge">imshow</code> / <code class="language-plaintext highlighter-rouge">pcolormesh</code></td>
+      <td>불규칙 좌표를 무시함</td>
+    </tr>
+    <tr>
+      <td>전체는 무엇으로 구성됐나?</td>
+      <td>소수의 양수 part</td>
+      <td>bar / stacked bar / pie</td>
+      <td>total이 다르거나 signed value</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-5-정확한-축-설계">Part 5. 정확한 축 설계</h1>
+
+<h2 id="51-limit-tick과-tick-label">5.1 Limit, tick과 tick label</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span>
+    <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+    <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">110</span><span class="p">),</span>
+    <span class="n">xticks</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="n">xlabel</span><span class="o">=</span><span class="s">"Input"</span><span class="p">,</span>
+    <span class="n">ylabel</span><span class="o">=</span><span class="s">"Squared output"</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>위치는 그대로 두고 label 문자열만 갈아 끼우면 limit 변경 시 어긋날 수 있다. 위치와 label을 함께 지정한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">positions</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="p">[</span><span class="s">"Low"</span><span class="p">,</span> <span class="s">"Medium"</span><span class="p">,</span> <span class="s">"High"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<h2 id="52-linear-log-symlog-logit">5.2 Linear, log, symlog, logit</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">geomspace</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">set_xscale</span><span class="p">(</span><span class="s">"log"</span><span class="p">)</span>
+
+<span class="n">signed</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">signed</span><span class="p">,</span> <span class="n">signed</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">set_xscale</span><span class="p">(</span><span class="s">"symlog"</span><span class="p">,</span> <span class="n">linthresh</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.999</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">set_xscale</span><span class="p">(</span><span class="s">"logit"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>log scale은 양수만 받는다. symlog는 0 주변을 linear하게 두면서 먼 영역을 log로 압축한다. 변환된 scale은 독자가 알아볼 수 있게 표시한다.</p>
+
+<h2 id="53-날짜와-category">5.3 날짜와 category</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.dates</span> <span class="k">as</span> <span class="n">mdates</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">xaxis</span><span class="p">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">mdates</span><span class="p">.</span><span class="n">DayLocator</span><span class="p">(</span><span class="n">interval</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">xaxis</span><span class="p">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mdates</span><span class="p">.</span><span class="n">DateFormatter</span><span class="p">(</span><span class="s">"%b %d"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>문자열 category는 처음 등장한 순서로 위치가 정해진다. 순위나 시간 의미가 있다면 plotting 전에 명시적으로 정렬한다.</p>
+
+<h2 id="54-formatter와-locator">5.4 Formatter와 Locator</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.ticker</span> <span class="k">as</span> <span class="n">mticker</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.125</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.875</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">yaxis</span><span class="p">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">mticker</span><span class="p">.</span><span class="n">MultipleLocator</span><span class="p">(</span><span class="mf">0.25</span><span class="p">))</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">yaxis</span><span class="p">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">mticker</span><span class="p">.</span><span class="n">PercentFormatter</span><span class="p">(</span><span class="n">xmax</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">StrMethodFormatter</code>, <code class="language-plaintext highlighter-rouge">FuncFormatter</code>, <code class="language-plaintext highlighter-rouge">PercentFormatter</code>, <code class="language-plaintext highlighter-rouge">ScalarFormatter</code>는 표현을, <code class="language-plaintext highlighter-rouge">MaxNLocator</code>, <code class="language-plaintext highlighter-rouge">MultipleLocator</code>와 date locator는 tick 위치를 맡는다.</p>
+
+<h2 id="55-aspect-ratio와-방향">5.5 Aspect ratio와 방향</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">scatter</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s">"equal"</span><span class="p">,</span> <span class="n">adjustable</span><span class="o">=</span><span class="s">"box"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">equal</code>이면 x 한 단위와 y 한 단위의 물리적 길이가 같다. 기하, 지도, microscopy, image에서 중요하다. <code class="language-plaintext highlighter-rouge">invert_yaxis()</code>는 분야 관례가 요구할 때만 쓴다.</p>
+
+<h2 id="56-정직한-baseline">5.6 정직한 baseline</h2>
+
+<p>bar는 길이를 encoding하므로 0이 아닌 baseline이 차이를 과장한다. line은 위치와 기울기를 보여 주므로 좁은 y 범위가 가능하지만 범위를 투명하게 드러내야 한다. 직접 비교하는 panel은 limit, unit, category 순서, 색 의미를 맞춘다.</p>
+
+<h1 id="part-6-제목-범례-주석과-표">Part 6. 제목, 범례, 주석과 표</h1>
+
+<h2 id="61-figure-제목과-axes-제목">6.1 Figure 제목과 Axes 제목</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s">"Experiment 12"</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s">"bold"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s">"Time (hours)"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">supylabel</span><span class="p">(</span><span class="s">"Response"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Control"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Treatment"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s">"left"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Figure 제목은 전체 메시지, panel 제목은 국소적인 정체성을 전달한다. “Results”처럼 내용 없는 제목보다 결론을 요약하는 제목이 좋다.</p>
+
+<h2 id="62-text-annotation과-좌표계">6.2 Text, annotation과 좌표계</h2>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/04-coordinate-systems.png" alt="Data, Axes, Figure 좌표계" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">annotate</span><span class="p">(</span>
+    <span class="s">"Peak"</span><span class="p">,</span>
+    <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="n">xytext</span><span class="o">=</span><span class="p">(</span><span class="mf">1.45</span><span class="p">,</span> <span class="mf">1.65</span><span class="p">),</span>
+    <span class="n">arrowprops</span><span class="o">=</span><span class="p">{</span><span class="s">"arrowstyle"</span><span class="p">:</span> <span class="s">"-&gt;"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.98</span><span class="p">,</span> <span class="s">"Panel A"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="p">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s">"top"</span><span class="p">,</span> <span class="n">fontweight</span><span class="o">=</span><span class="s">"bold"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ax.transData</code>는 data 좌표를 따른다. <code class="language-plaintext highlighter-rouge">ax.transAxes</code>에서 <code class="language-plaintext highlighter-rouge">(0, 0)</code>은 panel 왼쪽 아래, <code class="language-plaintext highlighter-rouge">(1, 1)</code>은 오른쪽 위다. <code class="language-plaintext highlighter-rouge">fig.transFigure</code>는 같은 개념을 Figure 전체에 적용한다.</p>
+
+<h2 id="63-legend">6.3 Legend</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="mi">20</span><span class="p">],</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="mi">20</span><span class="p">]),</span> <span class="n">label</span><span class="o">=</span><span class="s">"Signal"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="mi">20</span><span class="p">],</span> <span class="n">np</span><span class="p">.</span><span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="mi">20</span><span class="p">]),</span> <span class="n">label</span><span class="o">=</span><span class="s">"Reference"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s">"upper center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>underscore로 시작하는 label은 자동 legend 수집에서 제외된다. 여러 panel의 공통 legend는 handle과 label을 가져와 <code class="language-plaintext highlighter-rouge">fig.legend(...)</code>로 배치한다.</p>
+
+<h2 id="64-colorbar">6.4 Colorbar</h2>
+
+<p>colorbar는 scalar와 색의 mapping을 설명하므로 plot에 사용한 동일 <code class="language-plaintext highlighter-rouge">ScalarMappable</code>에 연결해야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">)</span>
+<span class="n">cbar</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">cbar</span><span class="p">.</span><span class="n">set_label</span><span class="p">(</span><span class="s">"Concentration (µM)"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>비교가 목적이라면 같은 색은 모든 panel에서 같은 값을 뜻해야 한다.</p>
+
+<h2 id="65-figure-안의-표">6.5 Figure 안의 표</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">axis</span><span class="p">(</span><span class="s">"off"</span><span class="p">)</span>
+<span class="n">table</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">table</span><span class="p">(</span>
+    <span class="n">cellText</span><span class="o">=</span><span class="p">[[</span><span class="s">"0.81"</span><span class="p">,</span> <span class="s">"0.04"</span><span class="p">],</span> <span class="p">[</span><span class="s">"0.86"</span><span class="p">,</span> <span class="s">"0.03"</span><span class="p">]],</span>
+    <span class="n">rowLabels</span><span class="o">=</span><span class="p">[</span><span class="s">"Model A"</span><span class="p">,</span> <span class="s">"Model B"</span><span class="p">],</span>
+    <span class="n">colLabels</span><span class="o">=</span><span class="p">[</span><span class="s">"Mean"</span><span class="p">,</span> <span class="s">"SD"</span><span class="p">],</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s">"center"</span><span class="p">,</span>
+    <span class="n">cellLoc</span><span class="o">=</span><span class="s">"center"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">table</span><span class="p">.</span><span class="n">scale</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ax.table()</code>은 presentation용 Artist다. 계산 가능한 dataframe이나 spreadsheet가 아니다. 행이 많다면 작은 Axes에 우겨 넣지 말고 HTML table 같은 별도 표현을 쓴다.</p>
+
+<h1 id="part-7-색-선-marker와-style">Part 7. 색, 선, marker와 style</h1>
+
+<h2 id="71-color와-alpha">7.1 Color와 alpha</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">"tab:orange"</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s">"white"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.6</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>named color, Tableau color, hex, grayscale string, RGB/RGBA tuple을 사용할 수 있다. alpha는 겹침을 드러내지만 background에 따라 지각되는 색도 바꾼다.</p>
+
+<h2 id="72-line-marker-hatch">7.2 Line, marker, hatch</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s">"--"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s">"o"</span><span class="p">,</span> <span class="n">markevery</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">bar</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="n">facecolor</span><span class="o">=</span><span class="s">"white"</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s">"black"</span><span class="p">,</span> <span class="n">hatch</span><span class="o">=</span><span class="p">[</span><span class="s">"///"</span><span class="p">,</span> <span class="s">"..."</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>색만으로 group을 나누지 말고 line style, marker, hatch를 중복 encoding으로 활용하면 흑백 출력과 색각 다양성에 강해진다.</p>
+
+<h2 id="73-colormap-계열">7.3 Colormap 계열</h2>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/05-colormap-families.png" alt="Sequential, diverging, qualitative, cyclic colormap" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>계열</th>
+      <th>의미</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sequential</td>
+      <td>낮음에서 높음으로 정렬된 크기</td>
+      <td><code class="language-plaintext highlighter-rouge">viridis</code>, <code class="language-plaintext highlighter-rouge">cividis</code>, <code class="language-plaintext highlighter-rouge">Blues</code></td>
+    </tr>
+    <tr>
+      <td>Diverging</td>
+      <td>의미 있는 중심에서 양방향 이탈</td>
+      <td><code class="language-plaintext highlighter-rouge">RdBu</code>, <code class="language-plaintext highlighter-rouge">coolwarm</code></td>
+    </tr>
+    <tr>
+      <td>Qualitative</td>
+      <td>순서 없는 category</td>
+      <td><code class="language-plaintext highlighter-rouge">tab10</code>, <code class="language-plaintext highlighter-rouge">Set2</code></td>
+    </tr>
+    <tr>
+      <td>Cyclic</td>
+      <td>위상처럼 끝과 시작이 이어짐</td>
+      <td><code class="language-plaintext highlighter-rouge">twilight</code>, <code class="language-plaintext highlighter-rouge">hsv</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>rainbow 계열은 밝기 변화가 고르지 않아 실제로 없는 경계를 만들 수 있으므로 순서형 값에는 피한다.</p>
+
+<h2 id="74-normalization">7.4 Normalization</h2>
+
+<p><img src="/assets/images/matplotlib-cheatsheet/06-normalization.png" alt="동일 값에 적용한 linear normalization과 LogNorm" /></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">matplotlib.colors</span> <span class="kn">import</span> <span class="n">LogNorm</span><span class="p">,</span> <span class="n">TwoSlopeNorm</span>
+
+<span class="n">image</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">positive_matrix</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="n">LogNorm</span><span class="p">(),</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">)</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">imshow</span><span class="p">(</span>
+    <span class="n">signed_matrix</span><span class="p">,</span>
+    <span class="n">norm</span><span class="o">=</span><span class="n">TwoSlopeNorm</span><span class="p">(</span><span class="n">vmin</span><span class="o">=-</span><span class="mi">5</span><span class="p">,</span> <span class="n">vcenter</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">12</span><span class="p">),</span>
+    <span class="n">cmap</span><span class="o">=</span><span class="s">"RdBu_r"</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>normalization은 data value를 colormap 구간에 mapping한다. 원본 값이 같아도 normalization을 바꾸면 시각적 질문이 달라진다.</p>
+
+<h2 id="75-style-sheet와-rcparams">7.5 Style sheet와 <code class="language-plaintext highlighter-rouge">rcParams</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">with</span> <span class="n">plt</span><span class="p">.</span><span class="n">style</span><span class="p">.</span><span class="n">context</span><span class="p">(</span><span class="s">"seaborn-v0_8-whitegrid"</span><span class="p">):</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+
+<span class="k">with</span> <span class="n">plt</span><span class="p">.</span><span class="n">rc_context</span><span class="p">({</span><span class="s">"font.size"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span> <span class="s">"axes.titleweight"</span><span class="p">:</span> <span class="s">"bold"</span><span class="p">}):</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Scoped configuration"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>library 내부에서는 context를 사용해 전역 style이 호출자에게 새지 않게 한다. 여러 결과물의 시각 언어를 통일하려면 project style file이 유용하다.</p>
+
+<h2 id="76-접근성-점검">7.6 접근성 점검</h2>
+
+<ul>
+  <li>중요한 group은 hue 외의 수단으로도 구분한다.</li>
+  <li>실제 background에서 contrast를 확인한다.</li>
+  <li>legend만 두지 말고 가능한 경우 직접 label을 붙인다.</li>
+  <li>red/green만으로 상태를 나누지 않는다.</li>
+  <li>인쇄 가능성이 있으면 grayscale도 확인한다.</li>
+  <li>alt text와 caption에는 차트 종류보다 결론을 적는다.</li>
+</ul>
+
+<h1 id="part-8-layout과-좌표-변환">Part 8. Layout과 좌표 변환</h1>
+
+<h2 id="81-tight_layout과-constrained-layout">8.1 <code class="language-plaintext highlighter-rouge">tight_layout</code>과 constrained layout</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+
+<span class="c1"># 한 번 계산해 여백을 조정하는 대안
+</span><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>constrained layout은 draw 과정에서 label, title, legend, colorbar를 고려한다. <code class="language-plaintext highlighter-rouge">tight_layout</code>은 한 시점의 배치를 조정한다. 수명주기를 이해하지 못한 채 한 Figure에 둘을 섞지 않는다.</p>
+
+<h2 id="82-수동-여백">8.2 수동 여백</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">.</span><span class="n">subplots_adjust</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.88</span><span class="p">,</span> <span class="n">wspace</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>고정 출판 template에는 적합하지만 글자, font, 언어, 출력 크기가 바뀌면 깨지기 쉽다.</p>
+
+<h2 id="83-data-axes-figure-좌표">8.3 Data, Axes, Figure 좌표</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ax</span><span class="p">.</span><span class="n">text</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s">"data"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="p">.</span><span class="n">transData</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s">"axes center"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="p">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s">"center"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s">"figure footer"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s">"center"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="84-혼합-transform">8.4 혼합 transform</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.transforms</span> <span class="k">as</span> <span class="n">transforms</span>
+
+<span class="n">trans</span> <span class="o">=</span> <span class="n">transforms</span><span class="p">.</span><span class="n">blended_transform_factory</span><span class="p">(</span><span class="n">ax</span><span class="p">.</span><span class="n">transData</span><span class="p">,</span> <span class="n">ax</span><span class="p">.</span><span class="n">transAxes</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">text</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">,</span> <span class="s">"x follows data; y stays near the top"</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">trans</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s">"center"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>event label처럼 x는 데이터 위치를 따라가고 y는 panel 상단에 고정해야 할 때 유용하다.</p>
+
+<h2 id="85-잘림-문제-해결">8.5 잘림 문제 해결</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>먼저 확인할 것</th>
+      <th>대표 해결책</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>axis label 잘림</td>
+      <td>layout manager</td>
+      <td><code class="language-plaintext highlighter-rouge">layout="constrained"</code></td>
+    </tr>
+    <tr>
+      <td>외부 legend가 저장에서 누락</td>
+      <td>저장 bounding box</td>
+      <td><code class="language-plaintext highlighter-rouge">bbox_inches="tight"</code></td>
+    </tr>
+    <tr>
+      <td>긴 category label 겹침</td>
+      <td>방향과 회전</td>
+      <td>horizontal bar 또는 적당한 회전</td>
+    </tr>
+    <tr>
+      <td>colorbar가 엉뚱한 panel 축소</td>
+      <td>parent Axes 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">fig.colorbar(..., ax=[...])</code></td>
+    </tr>
+    <tr>
+      <td>전체 제목과 panel 충돌</td>
+      <td>Figure 여백</td>
+      <td>constrained layout 또는 <code class="language-plaintext highlighter-rouge">suptitle(y=...)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-9-이미지와-배열-시각화">Part 9. 이미지와 배열 시각화</h1>
+
+<h2 id="91-imshow가-배열을-읽는-방식">9.1 <code class="language-plaintext highlighter-rouge">imshow</code>가 배열을 읽는 방식</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">gray</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>      <span class="c1"># (rows, columns)
+</span><span class="n">rgb</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>  <span class="c1"># (rows, columns, channels)
+</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">imshow</span><span class="p">(</span><span class="n">gray</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"gray"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">imshow</span><span class="p">(</span><span class="n">rgb</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>2D array는 colormap을 통과하는 scalar data다. <code class="language-plaintext highlighter-rouge">(M, N, 3)</code>과 <code class="language-plaintext highlighter-rouge">(M, N, 4)</code>는 RGB/RGBA로 해석된다.</p>
+
+<h2 id="92-origin-extent-aspect-interpolation">9.2 <code class="language-plaintext highlighter-rouge">origin</code>, <code class="language-plaintext highlighter-rouge">extent</code>, <code class="language-plaintext highlighter-rouge">aspect</code>, interpolation</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">imshow</span><span class="p">(</span>
+    <span class="n">matrix</span><span class="p">,</span>
+    <span class="n">origin</span><span class="o">=</span><span class="s">"lower"</span><span class="p">,</span>
+    <span class="n">extent</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="n">aspect</span><span class="o">=</span><span class="s">"auto"</span><span class="p">,</span>
+    <span class="n">interpolation</span><span class="o">=</span><span class="s">"nearest"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Time (s)"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Frequency (kHz)"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">origin</code>은 0번 row가 위·아래 중 어디에 나타날지, <code class="language-plaintext highlighter-rouge">extent</code>는 image edge의 data 좌표, <code class="language-plaintext highlighter-rouge">aspect</code>는 x/y 물리 비율, <code class="language-plaintext highlighter-rouge">interpolation</code>은 pixel resampling 방식을 정한다. interpolation은 측정 detail을 새로 만들지 않는다.</p>
+
+<h2 id="93-rgbrgba-범위">9.3 RGB/RGBA 범위</h2>
+
+<p>float RGB(A)는 보통 0–1, integer RGB(A)는 보통 0–255를 사용한다. colormap 문제로 판단하기 전에 dtype과 값 범위를 확인한다.</p>
+
+<h2 id="94-공통-color-scale">9.4 공통 color scale</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">vmin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="nb">min</span><span class="p">(),</span> <span class="n">b</span><span class="p">.</span><span class="nb">min</span><span class="p">())</span>
+<span class="n">vmax</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="nb">max</span><span class="p">(),</span> <span class="n">b</span><span class="p">.</span><span class="nb">max</span><span class="p">())</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">im0</span> <span class="o">=</span> <span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">imshow</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="n">vmin</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">imshow</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="n">vmin</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im0</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axs</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Shared units"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>panel마다 자동 범위를 쓰면 값이 다른데도 비슷하게 보일 수 있다. 색으로 직접 비교하려면 하나의 normalization을 공유한다.</p>
+
+<h2 id="95-shape와-방향-실수">9.5 Shape와 방향 실수</h2>
+
+<p>NumPy index는 <code class="language-plaintext highlighter-rouge">(row, column)</code>인데 x/y 언어는 <code class="language-plaintext highlighter-rouge">(column, row)</code>다. transpose, origin, extent 오류는 그럴듯하지만 공간적으로 틀린 그림을 만든다. 비대칭 marker나 모서리 label로 방향을 먼저 검증한다.</p>
+
+<h1 id="part-10-저장과-출판-품질">Part 10. 저장과 출판 품질</h1>
+
+<h2 id="101-savefig-핵심-옵션">10.1 <code class="language-plaintext highlighter-rouge">savefig</code> 핵심 옵션</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span>
+    <span class="s">"result.png"</span><span class="p">,</span>
+    <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+    <span class="n">bbox_inches</span><span class="o">=</span><span class="s">"tight"</span><span class="p">,</span>
+    <span class="n">facecolor</span><span class="o">=</span><span class="s">"white"</span><span class="p">,</span>
+    <span class="n">transparent</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+    <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s">"Title"</span><span class="p">:</span> <span class="s">"Experiment result"</span><span class="p">,</span> <span class="s">"Author"</span><span class="p">:</span> <span class="s">"ChemDev.ai"</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>확장자가 보통 format을 선택한다. <code class="language-plaintext highlighter-rouge">bbox_inches="tight"</code>는 보이는 Artist 주위로 저장 영역을 조정하지만, 나쁜 layout을 대신 설계해 주는 옵션은 아니다.</p>
+
+<h2 id="102-png-svg-pdf">10.2 PNG, SVG, PDF</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>형식</th>
+      <th>모델</th>
+      <th>적합한 용도</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PNG</td>
+      <td>raster pixel</td>
+      <td>web, screenshot, image data</td>
+      <td>해상도 고정</td>
+    </tr>
+    <tr>
+      <td>SVG</td>
+      <td>vector XML</td>
+      <td>web diagram과 line art</td>
+      <td>점이 매우 많으면 파일이 커짐</td>
+    </tr>
+    <tr>
+      <td>PDF</td>
+      <td>vector document</td>
+      <td>논문과 인쇄</td>
+      <td>font embedding과 viewer 차이</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>점이 매우 많은 Artist만 rasterize해 vector Figure에 넣을 수도 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">points</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x_big</span><span class="p">,</span> <span class="n">y_big</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"hybrid.pdf"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="103-화면-dpi와-저장-dpi">10.3 화면 DPI와 저장 DPI</h2>
+
+<p><code class="language-plaintext highlighter-rouge">fig.dpi</code>는 interactive/default Canvas에, <code class="language-plaintext highlighter-rouge">savefig(dpi=...)</code>는 raster export에 영향을 준다. vector path는 DPI를 높인다고 더 선명해지지 않지만 내부 raster element는 영향을 받는다.</p>
+
+<h2 id="104-한글-font">10.4 한글 font</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">matplotlib</span> <span class="kn">import</span> <span class="n">font_manager</span>
+
+<span class="n">available</span> <span class="o">=</span> <span class="p">{</span><span class="n">font</span><span class="p">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">font</span> <span class="ow">in</span> <span class="n">font_manager</span><span class="p">.</span><span class="n">fontManager</span><span class="p">.</span><span class="n">ttflist</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"Noto Sans CJK KR"</span><span class="p">,</span> <span class="s">"Malgun Gothic"</span><span class="p">,</span> <span class="s">"AppleGothic"</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">available</span><span class="p">:</span>
+        <span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">"font.family"</span><span class="p">]</span> <span class="o">=</span> <span class="n">candidate</span>
+        <span class="k">break</span>
+
+<span class="n">plt</span><span class="p">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s">"axes.unicode_minus"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">False</span>
+</code></pre></div></div>
+
+<p>모든 OS에 같은 font가 있다고 가정하지 않는다. production pipeline에서는 알려진 font를 설치·선택하고 실제 export 결과를 검수한다.</p>
+
+<h2 id="105-재현-가능한-함수">10.5 재현 가능한 함수</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">plot_metric</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="p">))</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">history</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Metric"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Epoch"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Value"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ax</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">20260927</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">50</span><span class="p">).</span><span class="n">cumsum</span><span class="p">()</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">plot_metric</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"metric.svg"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>random seed, style, unit, category 순서, 출력 크기를 명시한다. 재현 가능한 차트는 숨은 global state가 아니라 선언된 데이터와 설정의 함수다.</p>
+
+<h1 id="part-11-업데이트-애니메이션과-상호작용">Part 11. 업데이트, 애니메이션과 상호작용</h1>
+
+<h2 id="111-기존-artist-업데이트">11.1 기존 Artist 업데이트</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.2</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">))</span>
+
+<span class="k">def</span> <span class="nf">update_line</span><span class="p">(</span><span class="n">end</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
+    <span class="n">line</span><span class="p">.</span><span class="n">set_data</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">end</span><span class="p">),</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">line</span><span class="p">,)</span>
+</code></pre></div></div>
+
+<p>Axes, label, line을 매번 새로 만들지 않고 기존 Artist의 data를 바꾸면 빠르고 상태도 단순하다.</p>
+
+<h2 id="112-funcanimation">11.2 <code class="language-plaintext highlighter-rouge">FuncAnimation</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">matplotlib.animation</span> <span class="kn">import</span> <span class="n">FuncAnimation</span>
+
+<span class="n">animation</span> <span class="o">=</span> <span class="n">FuncAnimation</span><span class="p">(</span>
+    <span class="n">fig</span><span class="p">,</span>
+    <span class="n">update_line</span><span class="p">,</span>
+    <span class="n">frames</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">101</span><span class="p">),</span>
+    <span class="n">interval</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
+    <span class="n">blit</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">animation</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"wave.gif"</span><span class="p">,</span> <span class="n">writer</span><span class="o">=</span><span class="s">"pillow"</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>표시나 저장이 끝날 때까지 animation 객체 참조를 유지한다. 그렇지 않으면 garbage collection될 수 있다.</p>
+
+<h2 id="113-event-callback">11.3 Event callback</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">on_click</span><span class="p">(</span><span class="n">event</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">event</span><span class="p">.</span><span class="n">inaxes</span> <span class="ow">is</span> <span class="n">ax</span> <span class="ow">and</span> <span class="n">event</span><span class="p">.</span><span class="n">xdata</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"data: (</span><span class="si">{</span><span class="n">event</span><span class="p">.</span><span class="n">xdata</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">, </span><span class="si">{</span><span class="n">event</span><span class="p">.</span><span class="n">ydata</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">)"</span><span class="p">)</span>
+
+<span class="n">callback_id</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">canvas</span><span class="p">.</span><span class="n">mpl_connect</span><span class="p">(</span><span class="s">"button_press_event"</span><span class="p">,</span> <span class="n">on_click</span><span class="p">)</span>
+<span class="c1"># 나중에 연결 해제: fig.canvas.mpl_disconnect(callback_id)
+</span></code></pre></div></div>
+
+<p>event에는 display 좌표와 가능한 경우 data 좌표가 함께 있다. <code class="language-plaintext highlighter-rouge">event.inaxes</code>와 <code class="language-plaintext highlighter-rouge">event.xdata</code>를 검사한 뒤 사용한다.</p>
+
+<h2 id="114-매-frame-재생성이-느린-이유">11.4 매 frame 재생성이 느린 이유</h2>
+
+<p>새 Artist를 계속 만들면 layout, limit 탐색, tick format, drawing이 반복된다. <code class="language-plaintext highlighter-rouge">Line2D</code> data, image array, collection offset을 제자리에서 갱신한다. blitting은 변경 영역만 다시 그릴 수 있지만 backend 지원과 Artist 겹침을 고려해야 한다.</p>
+
+<h1 id="part-12-자주-만나는-오류와-디버깅">Part 12. 자주 만나는 오류와 디버깅</h1>
+
+<h2 id="121-빈-figure-또는-보이지-않는-창">12.1 빈 Figure 또는 보이지 않는 창</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib</span>
+<span class="k">print</span><span class="p">(</span><span class="n">matplotlib</span><span class="p">.</span><span class="n">get_backend</span><span class="p">())</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"backend-test.png"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>파일은 정상인데 창만 안 뜬다면 interactive backend와 IDE 설정을 확인한다. headless server에서는 파일이 정상 결과다.</p>
+
+<h2 id="122-show-뒤-빈-파일">12.2 <code class="language-plaintext highlighter-rouge">show()</code> 뒤 빈 파일</h2>
+
+<p>blocking <code class="language-plaintext highlighter-rouge">show()</code> 전에 Figure reference로 저장한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"result.png"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="123-열린-figure가-너무-많다는-경고">12.3 열린 Figure가 너무 많다는 경고</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"result.png"</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">plt</span><span class="p">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="124-한글이-네모로-표시됨">12.4 한글이 네모로 표시됨</h2>
+
+<p>설치된 font 목록을 확인하고 실제 존재하는 한글 font를 선택한 뒤 저장 파일을 직접 연다. 설치되지 않은 font 이름을 설정하면 fallback warning만 생긴다.</p>
+
+<h2 id="125-legend가-비거나-중복됨">12.5 Legend가 비거나 중복됨</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Series A"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">legend()</code> 전에 label을 붙인다. 여러 호출이 같은 label을 추가했다면 handle을 명시적으로 deduplicate한다.</p>
+
+<h2 id="126-shape-mismatch">12.6 Shape mismatch</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shape</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">np</span><span class="p">.</span><span class="n">shape</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>plot 함수마다 broadcasting 규칙이 다르다. 무작정 reshape하기 전에 입력 shape를 출력한다.</p>
+
+<h2 id="127-날짜와-category-순서가-이상함">12.7 날짜와 category 순서가 이상함</h2>
+
+<p>timestamp를 실제 datetime type으로 변환하고 시간순으로 정렬한 뒤 locator와 formatter를 고른다. category는 source row 순서에 의존하지 말고 원하는 순서를 전달한다.</p>
+
+<h2 id="128-label-legend-colorbar-잘림">12.8 Label, legend, colorbar 잘림</h2>
+
+<p>먼저 <code class="language-plaintext highlighter-rouge">layout="constrained"</code>를 사용한다. 외부 legend가 파일에 포함되어야 한다면 Figure-level 배치와 <code class="language-plaintext highlighter-rouge">bbox_inches="tight"</code>를 검토한다. notebook preview만 보지 말고 export 파일을 확인한다.</p>
+
+<h1 id="part-13-실전-recipe">Part 13. 실전 Recipe</h1>
+
+<h2 id="131-발표용-단일-chart">13.1 발표용 단일 chart</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">bars</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">barh</span><span class="p">([</span><span class="s">"Baseline"</span><span class="p">,</span> <span class="s">"Candidate A"</span><span class="p">,</span> <span class="s">"Candidate B"</span><span class="p">],</span> <span class="p">[</span><span class="mi">64</span><span class="p">,</span> <span class="mi">73</span><span class="p">,</span> <span class="mi">81</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="p">[</span><span class="s">"0.7"</span><span class="p">,</span> <span class="s">"#60A5FA"</span><span class="p">,</span> <span class="s">"#2563EB"</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">bar_label</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s">"%d%%"</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">xlabel</span><span class="o">=</span><span class="s">"Success rate"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s">"Candidate B improves success by 17 percentage points"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">spines</span><span class="p">[[</span><span class="s">"top"</span><span class="p">,</span> <span class="s">"right"</span><span class="p">,</span> <span class="s">"left"</span><span class="p">]].</span><span class="n">set_visible</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s">"y"</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="132-22-분석-dashboard">13.2 2×2 분석 dashboard</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">].</span><span class="n">plot</span><span class="p">(</span><span class="n">dates</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Trend"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">].</span><span class="n">hist</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Distribution"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">].</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">].</span><span class="n">set_title</span><span class="p">(</span><span class="s">"Relationship"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">].</span><span class="n">axis</span><span class="p">(</span><span class="s">"off"</span><span class="p">)</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">].</span><span class="n">text</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="s">"Key finding</span><span class="se">\n</span><span class="s">Metric increased after intervention."</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s">"top"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s">"Experiment overview"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="133-평균과-신뢰구간">13.3 평균과 신뢰구간</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">low</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.08</span><span class="p">,</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">high</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.09</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Mean"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#2563EB"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"95% CI"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Month"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Score"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="134-histogram과-box-plot-결합">13.4 Histogram과 box plot 결합</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax_box</span><span class="p">,</span> <span class="n">ax_hist</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span>
+    <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+    <span class="n">sharex</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="n">height_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
+    <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax_box</span><span class="p">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">vert</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">showfliers</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">ax_box</span><span class="p">.</span><span class="n">axis</span><span class="p">(</span><span class="s">"off"</span><span class="p">)</span>
+<span class="n">ax_hist</span><span class="p">.</span><span class="n">hist</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="s">"fd"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s">"#0F766E"</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s">"white"</span><span class="p">)</span>
+<span class="n">ax_hist</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"Value"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"Count"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="135-annotated-heatmap">13.5 Annotated heatmap</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">small</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.91</span><span class="p">,</span> <span class="mf">0.73</span><span class="p">,</span> <span class="mf">0.42</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.68</span><span class="p">,</span> <span class="mf">0.88</span><span class="p">,</span> <span class="mf">0.57</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.31</span><span class="p">,</span> <span class="mf">0.52</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">]])</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">small</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"Blues"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">small</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">small</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">color</span> <span class="o">=</span> <span class="s">"white"</span> <span class="k">if</span> <span class="n">small</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.65</span> <span class="k">else</span> <span class="s">"black"</span>
+        <span class="n">ax</span><span class="p">.</span><span class="n">text</span><span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">small</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s">"center"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="p">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="p">[</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="p">[</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Score"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="136-공통-legend와-colorbar">13.6 공통 legend와 colorbar</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+<span class="n">norm</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axs</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]):</span>
+    <span class="n">local_rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">local_rng</span><span class="p">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
+    <span class="n">scatter</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">local_rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">40</span><span class="p">),</span> <span class="n">local_rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">40</span><span class="p">),</span> <span class="n">c</span><span class="o">=</span><span class="n">values</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="n">norm</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Samples"</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">scatter</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axs</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s">"Shared value"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="o">*</span><span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">get_legend_handles_labels</span><span class="p">(),</span> <span class="n">loc</span><span class="o">=</span><span class="s">"outside upper center"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="137-재사용-template">13.7 재사용 template</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">collections.abc</span> <span class="kn">import</span> <span class="n">Sequence</span>
+
+<span class="k">def</span> <span class="nf">plot_series</span><span class="p">(</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">ax</span><span class="o">=</span><span class="bp">None</span><span class="p">,</span>
+    <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span>
+    <span class="n">color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s">"#2563EB"</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="s">"""기존 Axes에 series 하나를 그리고 Line2D를 반환한다."""</span>
+    <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">layout</span><span class="o">=</span><span class="s">"constrained"</span><span class="p">)</span>
+    <span class="n">line</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">label</span><span class="p">:</span>
+        <span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">line</span>
+</code></pre></div></div>
+
+<h1 id="part-14-one-page-quick-reference">Part 14. One-page Quick Reference</h1>
+
+<h2 id="141-생성과-배치">14.1 생성과 배치</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>필요</th>
+      <th>코드</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Axes 하나</td>
+      <td><code class="language-plaintext highlighter-rouge">fig, ax = plt.subplots()</code></td>
+    </tr>
+    <tr>
+      <td>Grid</td>
+      <td><code class="language-plaintext highlighter-rouge">fig, axs = plt.subplots(2, 3)</code></td>
+    </tr>
+    <tr>
+      <td>이름 기반 layout</td>
+      <td><code class="language-plaintext highlighter-rouge">fig, axd = plt.subplot_mosaic(...)</code></td>
+    </tr>
+    <tr>
+      <td>Polar</td>
+      <td><code class="language-plaintext highlighter-rouge">plt.subplots(subplot_kw={"projection": "polar"})</code></td>
+    </tr>
+    <tr>
+      <td>3D</td>
+      <td><code class="language-plaintext highlighter-rouge">plt.subplots(subplot_kw={"projection": "3d"})</code></td>
+    </tr>
+    <tr>
+      <td>자동 배치</td>
+      <td><code class="language-plaintext highlighter-rouge">layout="constrained"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="142-plot-method">14.2 Plot method</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>Method</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>선과 단계</td>
+      <td><code class="language-plaintext highlighter-rouge">plot</code>, <code class="language-plaintext highlighter-rouge">step</code>, <code class="language-plaintext highlighter-rouge">fill_between</code>, <code class="language-plaintext highlighter-rouge">stackplot</code></td>
+    </tr>
+    <tr>
+      <td>Category</td>
+      <td><code class="language-plaintext highlighter-rouge">bar</code>, <code class="language-plaintext highlighter-rouge">barh</code>, <code class="language-plaintext highlighter-rouge">stem</code></td>
+    </tr>
+    <tr>
+      <td>관계</td>
+      <td><code class="language-plaintext highlighter-rouge">scatter</code>, <code class="language-plaintext highlighter-rouge">hexbin</code>, <code class="language-plaintext highlighter-rouge">errorbar</code></td>
+    </tr>
+    <tr>
+      <td>분포</td>
+      <td><code class="language-plaintext highlighter-rouge">hist</code>, <code class="language-plaintext highlighter-rouge">boxplot</code>, <code class="language-plaintext highlighter-rouge">violinplot</code>, <code class="language-plaintext highlighter-rouge">ecdf</code></td>
+    </tr>
+    <tr>
+      <td>배열과 field</td>
+      <td><code class="language-plaintext highlighter-rouge">imshow</code>, <code class="language-plaintext highlighter-rouge">matshow</code>, <code class="language-plaintext highlighter-rouge">pcolormesh</code>, <code class="language-plaintext highlighter-rouge">contour</code>, <code class="language-plaintext highlighter-rouge">contourf</code></td>
+    </tr>
+    <tr>
+      <td>Event</td>
+      <td><code class="language-plaintext highlighter-rouge">eventplot</code>, <code class="language-plaintext highlighter-rouge">axvline</code>, <code class="language-plaintext highlighter-rouge">axhline</code>, <code class="language-plaintext highlighter-rouge">axvspan</code>, <code class="language-plaintext highlighter-rouge">axhspan</code></td>
+    </tr>
+    <tr>
+      <td>Text와 표</td>
+      <td><code class="language-plaintext highlighter-rouge">text</code>, <code class="language-plaintext highlighter-rouge">annotate</code>, <code class="language-plaintext highlighter-rouge">table</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="143-label과-style">14.3 Label과 style</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s">"Title"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s">"x"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"y"</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">spines</span><span class="p">[[</span><span class="s">"top"</span><span class="p">,</span> <span class="s">"right"</span><span class="p">]].</span><span class="n">set_visible</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s">"Figure title"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="144-출력과-정리">14.4 출력과 정리</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"plot.svg"</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s">"tight"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">.</span><span class="n">savefig</span><span class="p">(</span><span class="s">"plot.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s">"tight"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="145-다섯-가지-진단-질문">14.5 다섯 가지 진단 질문</h2>
+
+<ol>
+  <li>바꾸려는 객체를 어떤 Figure와 Axes가 소유하는가?</li>
+  <li>입력 shape, unit, category 순서가 맞는가?</li>
+  <li>scale, limit, normalization, 색 의미가 질문과 맞는가?</li>
+  <li>창, notebook, 파일 중 현재 출력에 적합한 backend인가?</li>
+  <li>저장한 결과를 직접 확인했고 loop에서 만든 Figure를 닫았는가?</li>
+</ol>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Figure</code>는 전체 구성을, <code class="language-plaintext highlighter-rouge">Axes</code>는 한 plotting 영역을, <code class="language-plaintext highlighter-rouge">Axis</code>는 tick과 scale을 소유하며 Canvas는 Figure와 backend를 연결한다.</li>
+  <li>이해하고 재사용할 코드는 <code class="language-plaintext highlighter-rouge">fig, ax = plt.subplots()</code>와 명시적인 객체 reference를 기본으로 삼는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">show()</code>는 GUI 표시와 event loop를 다루고 <code class="language-plaintext highlighter-rouge">fig.savefig()</code>는 같은 Artist tree를 파일로 렌더링한다. blocking show보다 먼저 저장하는 편이 안전하다.</li>
+  <li>분석 질문과 데이터 구조로 차트를 고른 뒤 unit, scale, uncertainty, normalization을 명확히 표시한다.</li>
+  <li>layout, 좌표 변환, colorbar와 legend는 장식이 아니라 의미 전달 구조다.</li>
+  <li>직접 비교하는 panel에는 limit과 normalization을 공유하고, 중요한 group은 색 외의 encoding도 함께 사용한다.</li>
+  <li>notebook preview에서 끝내지 말고 실제 PNG·SVG·PDF를 확인하며 batch loop에서 완료한 Figure를 닫는다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#axes" class="page__taxonomy-item p-category" rel="tag">axes</a><span class="sep">, </span>
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-visualization" class="page__taxonomy-item p-category" rel="tag">data-visualization</a><span class="sep">, </span>
+    
+      <a href="/tags/#figure" class="page__taxonomy-item p-category" rel="tag">figure</a><span class="sep">, </span>
+    
+      <a href="/tags/#matplotlib" class="page__taxonomy-item p-category" rel="tag">matplotlib</a><span class="sep">, </span>
+    
+      <a href="/tags/#plotting" class="page__taxonomy-item p-category" rel="tag">plotting</a><span class="sep">, </span>
+    
+      <a href="/tags/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-27T20:00:00+09:00">September 27, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

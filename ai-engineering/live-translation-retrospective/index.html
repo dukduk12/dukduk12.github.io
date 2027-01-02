@@ -1,0 +1,1443 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Project] Live Translation Development Retrospective - ChemDev.ai</title>
+<meta name="description" content="When a presenter speaks into the microphone, this service sends Korean and English captions to viewers in the same room.">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Project] Live Translation Development Retrospective">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/live-translation-retrospective/">
+<meta property="og:description" content="When a presenter speaks into the microphone, this service sends Korean and English captions to viewers in the same room.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Project] Live Translation Development Retrospective">
+    <meta itemprop="description" content="When a presenter speaks into the microphone, this service sends Korean and English captions to viewers in the same room.">
+    <meta itemprop="datePublished" content="2026-12-30T23:20:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/live-translation-retrospective/" itemprop="url">[Project] Live Translation Development Retrospective
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          18 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/live-translation-retrospective-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/live-translation-retrospective/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="project" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-system-architecture">1. System Architecture</a><ul><li><a href="#11-service-topology">1.1 Service Topology</a></li><li><a href="#12-audio-and-caption-events">1.2 Audio and Caption Events</a><ul><li><a href="#from-the-microphone-to-bilingual-captions">From the microphone to bilingual captions</a></li></ul></li><li><a href="#13-component-responsibilities">1.3 Component Responsibilities</a></li></ul></li><li><a href="#2-websocket-transport-and-retries">2. WebSocket Transport and Retries</a><ul><li><a href="#21-socket-message-contracts">2.1 Socket Message Contracts</a><ul><li><a href="#one-to-many-caption-delivery-per-room">One-to-many caption delivery per room</a></li></ul></li><li><a href="#22-connection-and-authentication">2.2 Connection and Authentication</a></li><li><a href="#23-application-heartbeat">2.3 Application Heartbeat</a></li><li><a href="#24-exponential-backoff-and-stop-conditions">2.4 Exponential Backoff and Stop Conditions</a></li><li><a href="#25-caption-sequence-and-replay">2.5 Caption Sequence and Replay</a></li></ul></li><li><a href="#3-backend-architecture-and-storage">3. Backend Architecture and Storage</a><ul><li><a href="#31-utterance-queue-and-backpressure">3.1 Utterance Queue and Backpressure</a></li><li><a href="#32-model-worker-http-calls">3.2 Model Worker HTTP Calls</a></li><li><a href="#33-sqlite-erd">3.3 SQLite ERD</a></li><li><a href="#34-room-state-and-restart-recovery">3.4 Room State and Restart Recovery</a></li><li><a href="#35-room-administration-and-transcript-export">3.5 Room Administration and Transcript Export</a></li></ul></li><li><a href="#4-speech-recognition-and-translation-models">4. Speech Recognition and Translation Models</a><ul><li><a href="#41-whisper-transformer-architecture">4.1 Whisper Transformer Architecture</a></li><li><a href="#42-whisper-model-family">4.2 Whisper Model Family</a></li><li><a href="#43-faster-whisper-inference-parameters">4.3 faster-whisper Inference Parameters</a></li><li><a href="#44-utterance-segmentation-and-silero-vad">4.4 Utterance Segmentation and Silero VAD</a></li><li><a href="#45-translation-models-by-direction">4.5 Translation Models by Direction</a></li></ul></li><li><a href="#5-evaluation-records-and-operations-dashboard">5. Evaluation Records and Operations Dashboard</a><ul><li><a href="#51-model-comparison">5.1 Model Comparison</a></li><li><a href="#52-mlflow-tracking">5.2 MLflow Tracking</a></li><li><a href="#53-grafana-panels-and-interpretation">5.3 Grafana Panels and Interpretation</a></li><li><a href="#54-caption-delivery-diagnosis">5.4 Caption Delivery Diagnosis</a></li><li><a href="#55-verification-and-service-scope">5.5 Verification and Service Scope</a></li><li><a href="#56-model-review-gate-and-input-drift">5.6 Model Review Gate and Input Drift</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <p>When a presenter speaks into the microphone, this service sends Korean and English captions to viewers in the same room.</p>
+
+<h1 id="1-system-architecture">1. System Architecture</h1>
+
+<p><a href="https://github.com/dukduk12/live-translation">Live Translation source repository</a> · <a href="https://github.com/dukduk12/live-translation/tree/625246f">Source snapshot for this retrospective</a></p>
+
+<h2 id="11-service-topology">1.1 Service Topology</h2>
+
+<p><img src="/assets/images/live-translation/docker-architecture.png" alt="The browser reaches Nginx on port 8080 from outside Docker. Nginx connects to the API and the API connects to the model worker inside Compose. Prometheus, Grafana, MLflow, and volumes are shown separately." /></p>
+
+<p><strong>The browser runs outside Docker.</strong> It reaches the host on <code class="language-plaintext highlighter-rouge">:8080</code>. Inside Compose, Nginx on <code class="language-plaintext highlighter-rouge">web:80</code> serves the React files and proxies <code class="language-plaintext highlighter-rouge">/api/</code> HTTP requests and WebSocket upgrades to <code class="language-plaintext highlighter-rouge">api:8000</code>. For each utterance the API calls <code class="language-plaintext highlighter-rouge">model-worker:9000/infer</code> on the internal network. The worker has no published host port. API 8000, Prometheus 9090, Grafana 3000, and MLflow 5000 are published only on the host’s <code class="language-plaintext highlighter-rouge">127.0.0.1</code>.</p>
+
+<p>Prometheus scrapes the API’s <code class="language-plaintext highlighter-rouge">/metrics</code>, and Grafana queries Prometheus. Dashboard definitions use a separate read-only bind mount. The <code class="language-plaintext highlighter-rouge">grafana_data</code> volume stores Grafana state. MLflow receives evaluation exports separately from the live caption path. The optional <code class="language-plaintext highlighter-rouge">model-eval</code> container runs when its Compose profile is enabled. Reports are mounted on the host and sent to MLflow by a separate export command. Arrows show network requests. Matching Mount letters link containers to named volumes. SQLite is a database file the API opens in <code class="language-plaintext highlighter-rouge">room_data</code>, with no separate database server. The drawing is based on Compose at <code class="language-plaintext highlighter-rouge">625246f</code>.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/compose.yaml">compose.yaml</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/nginx.conf">Nginx proxy</a> · <a href="https://docs.docker.com/compose/how-tos/networking/">Docker Compose networking</a> · <a href="https://simpleicons.org/">Simple Icons</a></p>
+
+<h2 id="12-audio-and-caption-events">1.2 Audio and Caption Events</h2>
+
+<p>The server receives an array of numbers representing a sound waveform sampled at regular intervals. The figure uses fewer samples and exaggerated quantization steps to make the conversion visible.</p>
+
+<p><img src="/assets/images/live-translation/pcm-sampling.png" alt="Read the waveform at regular intervals, resample it, and encode its amplitudes as integers." /></p>
+
+<blockquote class="notice--info">
+  <p><strong>Reading 16 kHz mono PCM16</strong></p>
+
+  <p><strong>16 kHz</strong> means 16,000 samples per second. Given 48 kHz input, the resampler evaluates the waveform at 16 kHz spacing.</p>
+
+  <p><strong>Mono</strong> means one channel. This code reads the input buffer’s first channel.</p>
+
+  <p><strong>PCM16</strong> encodes each amplitude as a 16-bit integer. A normalized browser amplitude of <code class="language-plaintext highlighter-rouge">0.5</code> becomes about <code class="language-plaintext highlighter-rouge">16384</code>. At 16,000 samples times 2 bytes, one second contains <strong>32,000 bytes</strong> of PCM payload.</p>
+</blockquote>
+
+<p>The browser first requests a 16 kHz audio context. If the actual input rate differs, <code class="language-plaintext highlighter-rouge">StreamingResampler</code> uses linear interpolation. It carries the next sampling position across input blocks. The WebSocket sends raw PCM bytes without a WAV header.</p>
+
+<p>The API groups PCM blocks into utterances. When the worker returns Korean and English text, the API publishes a final caption to the room. Overall latency includes <strong>segment boundary detection, queueing, inference, and transport</strong>.</p>
+
+<p><strong>How Whisper hears speech:</strong> It turns the PCM waveform into a map of which frequencies are strong over time, then predicts text tokens from the patterns in that map.</p>
+
+<h3 id="from-the-microphone-to-bilingual-captions">From the microphone to bilingual captions</h3>
+
+<p>When someone says “회의를 시작하겠습니다,” the API collects audio blocks into an utterance. Inside the worker, Whisper transcribes the Korean sentence and the translation model receives that sentence. English speech follows the same path with a different translator.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stage</th>
+      <th>Implementation</th>
+      <th>Data passed to the next stage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Microphone capture and conversion</td>
+      <td>Browser Web Audio API, <code class="language-plaintext highlighter-rouge">StreamingResampler</code></td>
+      <td>First channel converted to a 16 kHz PCM16 <code class="language-plaintext highlighter-rouge">ArrayBuffer</code> and sent on the <code class="language-plaintext highlighter-rouge">/audio</code> WebSocket</td>
+    </tr>
+    <tr>
+      <td>Segmentation and worker call</td>
+      <td>FastAPI <code class="language-plaintext highlighter-rouge">AudioSegmenter</code>, utterance queue</td>
+      <td>One utterance of Base64 PCM plus the room’s speech language in an HTTP <code class="language-plaintext highlighter-rouge">/infer</code> JSON request</td>
+    </tr>
+    <tr>
+      <td>Speech detection and transcription</td>
+      <td>Silero VAD, Whisper small via faster-whisper / CTranslate2</td>
+      <td>If VAD detects speech, the worker converts the original PCM to a float32 waveform. Whisper outputs an original-language string.</td>
+    </tr>
+    <tr>
+      <td>Text translation</td>
+      <td>OPUS-MT / Transformers for Korean → English, HPLT Marian / PyMarian for English → Korean</td>
+      <td>Original and translated strings in the <code class="language-plaintext highlighter-rouge">ko</code> and <code class="language-plaintext highlighter-rouge">en</code> fields</td>
+    </tr>
+    <tr>
+      <td>Caption storage and delivery</td>
+      <td>FastAPI <code class="language-plaintext highlighter-rouge">RoomService</code>, SQLite, <code class="language-plaintext highlighter-rouge">/events</code> WebSocket</td>
+      <td>A stored caption with a sequence number, sent to viewers as JSON</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>The microphone socket carries PCM blocks, the worker request carries an utterance, and the viewer socket carries completed captions.</strong> For how a WebSocket can carry audio samples, images, and chat messages, see the companion article. <a href="/network/websocket-connection-and-recovery/#websocket-payloads">WebSocket payloads</a></p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/features/microphone/model/useMicrophone.ts">Microphone capture</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/features/microphone/model/resample.ts">StreamingResampler</a></p>
+
+<h2 id="13-component-responsibilities">1.3 Component Responsibilities</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Input</th>
+      <th>Output</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Browser</td>
+      <td>Microphone and room ID</td>
+      <td>PCM blocks and caption display</td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>PCM, room requests, WebSockets</td>
+      <td>Per-utterance inference calls and room snapshots</td>
+    </tr>
+    <tr>
+      <td>Model worker</td>
+      <td>Utterance PCM and language</td>
+      <td>Transcript and translation</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td>Room state and recent captions</td>
+      <td>Room records available after restart</td>
+    </tr>
+    <tr>
+      <td>Prometheus / Grafana</td>
+      <td>Service metrics</td>
+      <td>Connection and latency panels</td>
+    </tr>
+    <tr>
+      <td>MLflow</td>
+      <td>Offline evaluation reports</td>
+      <td>Run-to-run settings and results</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/compose.yaml">Compose</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/main.py">API</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Worker</a></p>
+
+<h1 id="2-websocket-transport-and-retries">2. WebSocket Transport and Retries</h1>
+
+<p><a href="/network/websocket-connection-and-recovery/">Companion · WebSocket Handshake, Frames, and Heartbeat</a></p>
+
+<h2 id="21-socket-message-contracts">2.1 Socket Message Contracts</h2>
+
+<p>The host sends microphone data on a dedicated socket and checks host connectivity on another. The caption stream can be opened by a host or viewer screen. Each path below starts with <code class="language-plaintext highlighter-rouge">/api/rooms/{room_id}</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Path</th>
+      <th>Client → API</th>
+      <th>API → client</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/host-events</code></td>
+      <td>Host token first, then text <code class="language-plaintext highlighter-rouge">ping</code></td>
+      <td><code class="language-plaintext highlighter-rouge">connected: true</code>, JSON <code class="language-plaintext highlighter-rouge">pong</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/audio</code></td>
+      <td>Token first, then binary PCM and text <code class="language-plaintext highlighter-rouge">flush</code></td>
+      <td><code class="language-plaintext highlighter-rouge">audio_ready</code>, <code class="language-plaintext highlighter-rouge">flush_done</code>, <code class="language-plaintext highlighter-rouge">inference_error</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/events</code></td>
+      <td><code class="language-plaintext highlighter-rouge">after</code> and <code class="language-plaintext highlighter-rouge">role</code> in URL, then text <code class="language-plaintext highlighter-rouge">ping</code></td>
+      <td>Initial and updated room snapshots, JSON <code class="language-plaintext highlighter-rouge">pong</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="one-to-many-caption-delivery-per-room">One-to-many caption delivery per room</h3>
+
+<p><strong>A room accepts audio from one presenter and sends captions to N viewers.</strong> The server allows one host session and one microphone session per room. Each viewer opens a separate <code class="language-plaintext highlighter-rouge">/events</code> WebSocket. The presenter’s screen can subscribe there to receive the same captions.</p>
+
+<p>The API saves each completed caption once. <code class="language-plaintext highlighter-rouge">MemoryEvents.publish(room)</code> puts the updated room snapshot in each subscriber queue for that room. Each connection handler reads its queue and calls <code class="language-plaintext highlighter-rouge">send_json()</code>. <strong>One-to-many describes the application’s fan-out.</strong> Each subscriber has its own socket and queue.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/room_service.py#L85-L124">Room session handling</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/adapters/memory.py#L22-L38">Room subscriber queues</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/tests/smoke.mjs">Two-viewer delivery test</a></p>
+
+<h2 id="22-connection-and-authentication">2.2 Connection and Authentication</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant H as Host
+    participant A as FastAPI
+    participant W as Worker
+    participant V as Viewer
+    H-&gt;&gt;A: WS /host-events
+    H-&gt;&gt;A: host token
+    A--&gt;&gt;H: connected true
+    V-&gt;&gt;A: WS /events?after=17
+    A--&gt;&gt;V: Room snapshot
+    H-&gt;&gt;A: HTTP PATCH room status=live
+    A--&gt;&gt;H: Updated room state
+    H-&gt;&gt;A: WS /audio + host token
+    A--&gt;&gt;H: audio_ready
+    H-&gt;&gt;A: Binary PCM blocks
+    A-&gt;&gt;W: HTTP POST /infer
+    W--&gt;&gt;A: Korean and English text
+    A--&gt;&gt;V: Updated room snapshot
+</code></pre>
+
+<p>Browser <code class="language-plaintext highlighter-rouge">onopen</code> signals that the transport opened. The host sends a token and waits for <code class="language-plaintext highlighter-rouge">connected: true</code> before the UI reports the host as attached. The server waits five seconds for that first token. Audio starts on a separate connection after <code class="language-plaintext highlighter-rouge">audio_ready</code>.</p>
+
+<h2 id="23-application-heartbeat">2.3 Application Heartbeat</h2>
+
+<p>RFC 6455 Ping and Pong are control frames. In this code, <code class="language-plaintext highlighter-rouge">socket.send("ping")</code> sends application text and the FastAPI handler replies with <code class="language-plaintext highlighter-rouge">{"type":"pong"}</code>. The check exercises the route’s receive and response path. Worker availability remains a separate check.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant B as Browser
+    participant A as FastAPI
+    B-&gt;&gt;A: Text ping
+    Note over B: Start 10 s response timer
+    alt JSON pong arrives
+        A--&gt;&gt;B: type pong
+        Note over B: Clear timer and await next tick
+    else No pong in 10 s
+        Note over B: Record heartbeat_timeout
+        B-&gt;&gt;A: Close 4001
+        Note over B: onclose schedules reconnect
+    end
+</code></pre>
+
+<p><strong>How does this differ from polling?</strong> Polling repeats HTTP requests to ask whether captions have arrived. This heartbeat asks whether an existing WebSocket still responds. The server pushes new captions when they are ready. A TCP ACK confirms byte receipt, a protocol Pong checks the WebSocket peer, and this JSON Pong checks the room API handler.</p>
+
+<p>The interval is 15 seconds. The client skips a tick when the socket is not <code class="language-plaintext highlighter-rouge">OPEN</code> or a Pong is pending. Pong clears the response timer. The host calls <code class="language-plaintext highlighter-rouge">pingNow()</code> immediately after its server acknowledgment. Closing the socket clears both timers so a probe from an old connection cannot fire during the next one.</p>
+
+<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-5.5">RFC 6455 §5.5</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/entities/room/api/roomGateway.ts#L24-L39">roomGateway.ts</a></p>
+
+<h2 id="24-exponential-backoff-and-stop-conditions">2.4 Exponential Backoff and Stop Conditions</h2>
+
+<p>The retry policy applies to <code class="language-plaintext highlighter-rouge">/events</code> and <code class="language-plaintext highlighter-rouge">/host-events</code>. If <code class="language-plaintext highlighter-rouge">/audio</code> drops, the browser stops capturing and sets the room to <code class="language-plaintext highlighter-rouge">ready</code>. The presenter starts the microphone again.</p>
+
+<div class="language-typescript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">retries</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">];</span>
+<span class="kd">const</span> <span class="nx">delaysMs</span> <span class="o">=</span> <span class="nx">retries</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">attempt</span> <span class="o">=&gt;</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="mi">1000</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="nx">attempt</span><span class="p">,</span> <span class="mi">10000</span><span class="p">));</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">delaysMs</span><span class="p">);</span> <span class="c1">// [1000, 2000, 4000, 8000, 10000, 10000]</span>
+</code></pre></div></div>
+
+<p>The expression above is the actual retry schedule. A separate ten-second opening timer starts when creating the socket. An opening timeout and a heartbeat timeout are recorded separately. A valid room snapshot resets the viewer’s counter. The host resets after server acknowledgment. The delay has no jitter, so clients disconnected together can retry together.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>Code path</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Transient closure</td>
+      <td>Close and create a new connection after backoff</td>
+    </tr>
+    <tr>
+      <td>Subscriber <code class="language-plaintext highlighter-rouge">4404</code></td>
+      <td>Report missing room and stop</td>
+    </tr>
+    <tr>
+      <td>Host <code class="language-plaintext highlighter-rouge">4403</code></td>
+      <td>Includes missing room, token, and room-state rejection. Stop when the shared consecutive-attempt counter reaches 3.</td>
+    </tr>
+    <tr>
+      <td>User leaves the page</td>
+      <td>Stop heartbeat, cancel retry timers, and close normally</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="25-caption-sequence-and-replay">2.5 Caption Sequence and Replay</h2>
+
+<p>The API computes <code class="language-plaintext highlighter-rouge">historyGap</code> for the first snapshot. Later pushes send the room and all retained captions. Each subscriber’s queue holds 16 snapshots and drops its oldest snapshot when full.</p>
+
+<p>A viewer returning after caption 17 sends <code class="language-plaintext highlighter-rouge">after=17</code>. <strong>The response is the retained room snapshot.</strong> If its oldest caption is 15, it still includes the captions after 17. If its oldest caption is 20, captions 18 and 19 cannot be recovered and the server sets <code class="language-plaintext highlighter-rouge">historyGap=true</code>. The service retains the latest 200 captions per room. The browser keeps its last sequence in <code class="language-plaintext highlighter-rouge">sessionStorage</code>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">history_gap</span><span class="p">(</span><span class="n">after</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">oldest</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">after</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">oldest</span> <span class="o">&gt;</span> <span class="n">after</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">history_gap</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">oldest</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">history_gap</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">oldest</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/entities/room/api/roomGateway.ts#L55-L149">roomGateway.ts</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/room_service.py">RoomService</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/tests/reconnect-smoke.mjs">Reconnect smoke test</a></p>
+
+<h1 id="3-backend-architecture-and-storage">3. Backend Architecture and Storage</h1>
+
+<h2 id="31-utterance-queue-and-backpressure">3.1 Utterance Queue and Backpressure</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["WS receive"] --&gt; B["AudioSegmenter"]
+    B --&gt;|"Complete utterance"| Q["asyncio.Queue · 8 pending"]
+    Q --&gt; C["One consumer"]
+    C --&gt; W["HTTP /infer"]
+    W --&gt; D["Save caption and publish"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">asyncio.Queue(maxsize=8)</code> holds up to eight pending utterances. One consumer processes them in order while the receive loop can read additional audio. When the queue fills, <code class="language-plaintext highlighter-rouge">await pending.put()</code> suspends that loop and slows further reads. <code class="language-plaintext highlighter-rouge">flush</code> enqueues any remaining utterance, waits at <code class="language-plaintext highlighter-rouge">pending.join()</code>, and sends <code class="language-plaintext highlighter-rouge">flush_done</code>. A disconnect cancels the consumer, so it does not have the same completion guarantee.</p>
+
+<h2 id="32-model-worker-http-calls">3.2 Model Worker HTTP Calls</h2>
+
+<p><strong>Processes, threads, and async tasks have different jobs here.</strong> The API and model worker run as separate Uvicorn processes in different containers. The worker loads its models at startup and runs inference for HTTP requests. The API hands over PCM through HTTP instead of invoking a model in its own memory. Restarting the worker reloads its models; both containers can still compete for CPU and memory on the same host.</p>
+
+<p>Inside the API process, an audio receive coroutine and a queue consumer take turns on the event loop. While the consumer waits for inference, the receiver can read the next audio block. <code class="language-plaintext highlighter-rouge">urlopen()</code> itself is blocking I/O. The adapter uses <code class="language-plaintext highlighter-rouge">asyncio.to_thread()</code> to run that HTTP call on another thread in the API process. <strong>That thread waits for the network response; the worker process does the model computation.</strong> Each audio connection has one queue consumer, so its utterances are processed in order.</p>
+
+<p>The API sends Base64 PCM and the language in JSON. The worker validates PCM, checks for speech, transcribes it, translates the transcript, and returns <code class="language-plaintext highlighter-rouge">ko</code> and <code class="language-plaintext highlighter-rouge">en</code>. The HTTP call sets a 60-second timeout. The adapter has no automatic retry. A failure affects the audio result counter and produces <code class="language-plaintext highlighter-rouge">inference_error</code> for the host. No-speech and empty-transcript responses have a distinct path.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/main.py#L288-L360">Audio WebSocket</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/adapters/inference_http.py">InferenceHTTP</a> · <a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread">Python asyncio.to_thread</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Worker</a></p>
+
+<p>The worker returns HTTP <code class="language-plaintext highlighter-rouge">400</code> for invalid input and <code class="language-plaintext highlighter-rouge">422</code> for missing speech, transcript, or translation. The API maps only <code class="language-plaintext highlighter-rouge">No speech detected</code> and <code class="language-plaintext highlighter-rouge">No transcript</code> to <code class="language-plaintext highlighter-rouge">no_speech</code>. Missing translations and timeouts are general errors. If the room leaves <code class="language-plaintext highlighter-rouge">live</code> or changes speech language during inference, the API records <code class="language-plaintext highlighter-rouge">discarded</code>.</p>
+
+<h2 id="33-sqlite-erd">3.3 SQLite ERD</h2>
+
+<p><img src="/assets/images/live-translation/sqlite-erd.png" alt="Seven columns of the SQLite rooms table, including types, the primary key, and required fields" /></p>
+
+<h2 id="34-room-state-and-restart-recovery">3.4 Room State and Restart Recovery</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["ready"] --&gt;|"Host PATCH status=live"| L["live"]
+    L --&gt;|"Stop, host detach, or API restart"| R
+    R --&gt;|"End room"| E["ended"]
+    L --&gt;|"End room"| E
+</code></pre>
+
+<p>SQLite persists rooms and captions. WebSocket connections, subscription queues, and host/audio sessions live in process memory. On startup the SQLite adapter resets <code class="language-plaintext highlighter-rouge">live</code> rooms to <code class="language-plaintext highlighter-rouge">ready</code>. Restart does not restore the former microphone connection, but a reconnect can read persisted captions.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/adapters/sqlite_rooms.py">SQLiteRooms</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/room_service.py">RoomService</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/tests/restart-smoke.mjs">Restart smoke test</a></p>
+
+<h2 id="35-room-administration-and-transcript-export">3.5 Room Administration and Transcript Export</h2>
+
+<p>The browser stores the host token in that tab’s <code class="language-plaintext highlighter-rouge">sessionStorage</code> after creating a room. The invitation link and QR code carry the viewer route. The admin interface uses a separate HttpOnly session cookie and can list rooms, reopen them with host access, or end them. Admin sessions live in API memory and require a new login after restart. Hosts and viewers can download stored captions for a selected hour, with the browser producing the text file locally.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/main.py#L118-L178">Room administration API</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/features/room-share/ui/ShareRoom.tsx">Invite link and QR</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/apps/web/src/entities/caption/ui/TranscriptHistory.tsx">Transcript export</a></p>
+
+<h1 id="4-speech-recognition-and-translation-models">4. Speech Recognition and Translation Models</h1>
+
+<p><a href="/ai-engineering/whisper-model-architecture/">Companion · Whisper Architecture and Inference</a></p>
+
+<h2 id="41-whisper-transformer-architecture">4.1 Whisper Transformer Architecture</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    X["16 kHz waveform"] --&gt; M["Log-Mel spectrogram"]
+    M --&gt; C["Two convolution layers"]
+    C --&gt; E["Transformer encoder"]
+    E --&gt;|"Audio features · cross-attention"| D["Transformer decoder"]
+    P["Language, task and prior text tokens"] --&gt; D
+    D --&gt; T["Text and optional timestamp tokens"]
+</code></pre>
+
+<p>The waveform is amplitude over time. A log-Mel spectrogram converts short windows into an array of frequency-band energies over time. The paper’s models use 16 kHz audio and 80 Mel channels, computed on 25 ms windows at a 10 ms stride. Two convolutional layers feed the encoder. The decoder predicts the next token from earlier tokens and cross-attends to the encoded audio. Language and task tokens select the requested behavior, with timestamp tokens available when requested.</p>
+
+<p>The worker transcribes in the source language, then passes the transcript to a separate translation model. The intermediate transcript helps distinguish recognition errors from translation errors.</p>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a.html">Radford et al. · Whisper paper</a> · <a href="https://github.com/openai/whisper">OpenAI · Model and usage</a></p>
+
+<h2 id="42-whisper-model-family">4.2 Whisper Model Family</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th style="text-align: right">Layers per encoder/decoder</th>
+      <th style="text-align: right">Width</th>
+      <th style="text-align: right">Parameters</th>
+      <th>Project</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>tiny</td>
+      <td style="text-align: right">4</td>
+      <td style="text-align: right">384</td>
+      <td style="text-align: right">39M</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><strong>base</strong></td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">512</td>
+      <td style="text-align: right">74M</td>
+      <td>Baseline</td>
+    </tr>
+    <tr>
+      <td><strong>small</strong></td>
+      <td style="text-align: right">12</td>
+      <td style="text-align: right">768</td>
+      <td style="text-align: right">244M</td>
+      <td>Compared and selected for the PoC</td>
+    </tr>
+    <tr>
+      <td>medium</td>
+      <td style="text-align: right">24</td>
+      <td style="text-align: right">1024</td>
+      <td style="text-align: right">769M</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>large</td>
+      <td style="text-align: right">32</td>
+      <td style="text-align: right">1280</td>
+      <td style="text-align: right">about 1.55B</td>
+      <td>—</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The table follows the original paper. The official list also includes the later <code class="language-plaintext highlighter-rouge">large-v3</code> and transcription-optimized <code class="language-plaintext highlighter-rouge">turbo</code>. Parameter count measures learned weights. The next section’s <code class="language-plaintext highlighter-rouge">int8</code> and <code class="language-plaintext highlighter-rouge">beam_size</code> affect how the runtime uses those weights during inference.</p>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf">Whisper Table 1</a> · <a href="https://github.com/openai/whisper#available-models-and-languages">Official model list</a></p>
+
+<h2 id="43-faster-whisper-inference-parameters">4.3 faster-whisper Inference Parameters</h2>
+
+<p>faster-whisper runs Whisper on CTranslate2. The Compose setting <code class="language-plaintext highlighter-rouge">LIVE_ASR_MODEL=asr_small</code> selects the model files; the adapter sets runtime and decoding options.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Code value</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">device</code>, <code class="language-plaintext highlighter-rouge">compute_type</code></td>
+      <td><code class="language-plaintext highlighter-rouge">cpu</code>, <code class="language-plaintext highlighter-rouge">int8</code></td>
+      <td>Quantized runtime path on CPU</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cpu_threads</code></td>
+      <td><code class="language-plaintext highlighter-rouge">EVAL_ASR_THREADS</code>, default 4</td>
+      <td>Configures CPU threads for ASR</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">language</code></td>
+      <td>Room source language</td>
+      <td>Explicit language for transcription</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">beam_size</code></td>
+      <td>5</td>
+      <td>Compares up to five decoding hypotheses</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vad_filter</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Skips faster-whisper’s internal VAD filter</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">condition_on_previous_text</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Does not carry the prior transcript across decoding windows. A short live utterance generally fits one window.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Minimal equivalent of the adapter call. Requires a local converted model
+# and a raw 16 kHz signed little-endian PCM16 mono recording.
+</span><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">faster_whisper</span> <span class="kn">import</span> <span class="n">WhisperModel</span>
+
+<span class="n">pcm</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"utterance.pcm"</span><span class="p">).</span><span class="n">read_bytes</span><span class="p">()</span>
+<span class="n">waveform</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s">"&lt;i2"</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">WhisperModel</span><span class="p">(</span><span class="s">"/models/asr_small"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s">"cpu"</span><span class="p">,</span> <span class="n">compute_type</span><span class="o">=</span><span class="s">"int8"</span><span class="p">,</span> <span class="n">cpu_threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">segments</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">transcribe</span><span class="p">(</span>
+    <span class="n">waveform</span><span class="p">,</span>
+    <span class="n">language</span><span class="o">=</span><span class="s">"ko"</span><span class="p">,</span>
+    <span class="n">beam_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">vad_filter</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+    <span class="n">condition_on_previous_text</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">" "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">segment</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Transcription proceeds when the segment iterator is consumed. Timing only the call to <code class="language-plaintext highlighter-rouge">transcribe()</code> can therefore miss the actual work. The adapter consumes the iterator as it joins segment text.</p>
+
+<p><a href="https://github.com/SYSTRAN/faster-whisper#usage">faster-whisper · Usage</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">Model adapter</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/compose.yaml">Compose</a></p>
+
+<h2 id="44-utterance-segmentation-and-silero-vad">4.4 Utterance Segmentation and Silero VAD</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Role in the live path</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>API <code class="language-plaintext highlighter-rouge">AudioSegmenter</code></td>
+      <td>Ends an utterance after about one second of silence or a 12-second cap</td>
+    </tr>
+    <tr>
+      <td>Worker Silero VAD</td>
+      <td>Checks whether speech is present and rejects no-speech input</td>
+    </tr>
+    <tr>
+      <td>faster-whisper</td>
+      <td>Transcribes the original PCM segment supplied by the API</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In the recorded one-utterance diagnosis, small misrecognized a word when fed PCM trimmed to the VAD boundaries. The live path uses the VAD decision but preserves the original segment. Replaying that recording over the WebSocket produced three utterances with 600 ms of silence and one with 1,000 ms. The case illustrates the trade-off between waiting longer and retaining context.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/services/api/src/live_translation/application/audio.py">AudioSegmenter</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Worker</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/ASR_SMALL_RESULT.md">ASR comparison</a></p>
+
+<h2 id="45-translation-models-by-direction">4.5 Translation Models by Direction</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Direction</th>
+      <th>Live model and runtime</th>
+      <th>Decoding</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Korean → English</td>
+      <td><code class="language-plaintext highlighter-rouge">Helsinki-NLP/opus-mt-ko-en</code>, Transformers</td>
+      <td><code class="language-plaintext highlighter-rouge">num_beams=4</code>, <code class="language-plaintext highlighter-rouge">max_new_tokens=256</code></td>
+    </tr>
+    <tr>
+      <td>English → Korean</td>
+      <td><code class="language-plaintext highlighter-rouge">HPLT/translate-en-ko-v2.0-hplt_opus</code>, PyMarian</td>
+      <td><code class="language-plaintext highlighter-rouge">--beam-size 4</code></td>
+    </tr>
+    <tr>
+      <td>Evaluation alternative</td>
+      <td>M2M100 for English → Korean only</td>
+      <td>English source, Korean target token</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>When the English-to-Korean translator changes, a simultaneous change in transcription makes attribution difficult. Compare identical input transcripts or reference text to isolate the translation stage. The project’s evaluation also reviews semantic errors in numbers and negation.</p>
+
+<p><strong>The interface between the models is the original-language string.</strong> Whisper’s audio encoder builds vectors from log-Mel features. The translator tokenizes the transcript into IDs and looks up its own learned embeddings. These computations stay inside the models, so the service needs no separate embedding model or vector database. If Whisper transcribes “three o’clock” as “four o’clock,” the translator receives “four o’clock.”</p>
+
+<p><a href="https://huggingface.co/Helsinki-NLP/opus-mt-ko-en">Korean → English model card</a> · <a href="https://huggingface.co/HPLT/translate-en-ko-v2.0-hplt_opus">English → Korean model card</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">Model adapter</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_specs.py">Pinned model versions</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/HPLT_RESULT.md">Translation comparison</a></p>
+
+<p>With synthetic WAVs and Whisper transcripts held fixed, CPU offline English-to-Korean translation p95 was <strong>4,279 ms</strong> for M2M100 and <strong>1,396 ms</strong> for HPLT. HPLT still lost the meaning of a negated time in one sample. The report treated HPLT as a candidate. The source snapshot in this retrospective uses it in the live worker. <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/HPLT_RESULT.md">English-to-Korean comparison report</a></p>
+
+<h1 id="5-evaluation-records-and-operations-dashboard">5. Evaluation Records and Operations Dashboard</h1>
+
+<h2 id="51-model-comparison">5.1 Model Comparison</h2>
+
+<p>CER and WER align the hypothesis with a reference and count substitutions, deletions, and insertions. CER uses characters and WER uses words. The project applies different normalization rules for Korean CER and English WER. p50 is the median; p95 shows the slower end. These timings cover the evaluation pipeline rather than time to render captions in the browser.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>error rate = (substitutions + deletions + insertions) / reference units
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Input and metric</th>
+      <th style="text-align: right">base</th>
+      <th style="text-align: right">small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>20 synthetic recordings · success</td>
+      <td style="text-align: right">20/20</td>
+      <td style="text-align: right">20/20</td>
+    </tr>
+    <tr>
+      <td>Synthetic · Korean CER p50 / p95</td>
+      <td style="text-align: right">0.0069 / 0.1614</td>
+      <td style="text-align: right">0 / 0.0872</td>
+    </tr>
+    <tr>
+      <td>Synthetic · English WER p50 / p95</td>
+      <td style="text-align: right">0 / 0.2450</td>
+      <td style="text-align: right">0 / 0.2450</td>
+    </tr>
+    <tr>
+      <td>Synthetic · elapsed time p50 / p95</td>
+      <td style="text-align: right">868 / 2,137 ms</td>
+      <td style="text-align: right">1,674 / 3,282 ms</td>
+    </tr>
+    <tr>
+      <td>One real utterance · Korean CER</td>
+      <td style="text-align: right">0.2000</td>
+      <td style="text-align: right">0.1333</td>
+    </tr>
+    <tr>
+      <td>One real utterance · median elapsed time</td>
+      <td style="text-align: right">1,180 ms</td>
+      <td style="text-align: right">2,628 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The comparison held CPU int8, beam size, and translation models fixed. Three repetitions of one recorded utterance produced the timing median. The sample covers one speaker. Small reduced errors on that utterance and took about 2.2 times as long. Rendering a number as a word or digit can also affect CER, so semantic preservation requires reading the transcript and translation.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/ASR_SMALL_RESULT.md">ASR results</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/README.ko.md">Evaluation README</a></p>
+
+<p>Offline <code class="language-plaintext highlighter-rouge">total_ms</code> measures VAD, ASR, and translation after the evaluator reads the WAV. WebSocket intake, API queue time, and caption rendering are outside that interval. For runs with repeats, the reported p50 and p95 aggregate per-sample medians.</p>
+
+<h2 id="52-mlflow-tracking">5.2 MLflow Tracking</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Record type</th>
+      <th>Project example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Parameters</td>
+      <td>Adapter, dataset type, sample and repeat counts, model revisions, and ASR compute type</td>
+    </tr>
+    <tr>
+      <td>Tags</td>
+      <td>Evaluation run ID, dataset manifest hash, quality-evaluation eligibility</td>
+    </tr>
+    <tr>
+      <td>Metrics</td>
+      <td>Counts and audio duration. Eligible runs add error rates and latency. Reviewed runs add counts such as critical errors.</td>
+    </tr>
+    <tr>
+      <td>Artifacts</td>
+      <td>Library versions and decoding settings in <code class="language-plaintext highlighter-rouge">config.json</code>, plus summary, review, gate, and comparison reports where available</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The evaluation can run without MLflow. The exporter reads the report directory and calls <code class="language-plaintext highlighter-rouge">log_params()</code>, <code class="language-plaintext highlighter-rouge">log_metric()</code>, and <code class="language-plaintext highlighter-rouge">log_artifact()</code>. An existing evaluation run ID reopens the same Tracking run to add review results. The exporter does not upload raw WAV files and excludes per-utterance CSV by default. <code class="language-plaintext highlighter-rouge">--include-results</code> explicitly includes CSV output.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> evaluation.mlflow_export evaluation/reports/EXAMPLE_RUN_ID <span class="se">\</span>
+  <span class="nt">--tracking-uri</span> http://127.0.0.1:5000
+</code></pre></div></div>
+
+<p><a href="https://mlflow.org/docs/latest/ml/tracking/">MLflow Tracking</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/mlflow_export.py">Exporter</a></p>
+
+<h2 id="53-grafana-panels-and-interpretation">5.3 Grafana Panels and Interpretation</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Panel</th>
+      <th>Data</th>
+      <th>What to check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Active rooms and connections</td>
+      <td><code class="language-plaintext highlighter-rouge">lt_active_rooms</code>, <code class="language-plaintext highlighter-rouge">lt_host_connections</code>, <code class="language-plaintext highlighter-rouge">lt_room_subscriptions</code></td>
+      <td>Current rooms and sockets</td>
+    </tr>
+    <tr>
+      <td>Closes, reconnects, and rejections</td>
+      <td>WS counters by <code class="language-plaintext highlighter-rouge">role</code> and <code class="language-plaintext highlighter-rouge">reason</code></td>
+      <td>Which connection types and reasons are increasing</td>
+    </tr>
+    <tr>
+      <td>Caption replay gaps</td>
+      <td>Five-minute increase in <code class="language-plaintext highlighter-rouge">lt_ws_replay_gaps_total</code></td>
+      <td>Recovery attempts beyond the retention window</td>
+    </tr>
+    <tr>
+      <td>Model request latency</td>
+      <td>p50/p95 from <code class="language-plaintext highlighter-rouge">lt_inference_duration_seconds_bucket</code></td>
+      <td>Latency along the inference and publish path</td>
+    </tr>
+    <tr>
+      <td>Audio results and input volume</td>
+      <td><code class="language-plaintext highlighter-rouge">lt_audio_segments_total</code>, <code class="language-plaintext highlighter-rouge">lt_audio_bytes_total</code></td>
+      <td>No speech, errors, publishing, and PCM intake</td>
+    </tr>
+    <tr>
+      <td>API response</td>
+      <td>HTTP request volume and p95 by route</td>
+      <td>Slow HTTP endpoints</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-promql">histogram_quantile(
+  0.95,
+  sum by (le) (rate(lt_inference_duration_seconds_bucket[5m]))
+)
+</code></pre>
+
+<p>This panel queries the histogram p95 over a five-minute window. The API starts timing after it begins processing the utterance, so prior queue wait and browser rendering are outside the measurement. The histogram includes no-speech and failed requests. Its highest finite bucket is 10 seconds, so a quantile in the overflow bucket returns 10 seconds. Check the measurement scope and buckets before comparing this panel with an MLflow evaluation p95.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/observability/grafana/dashboards/live-translation.json">Dashboard JSON</a> · <a href="https://prometheus.io/docs/concepts/metric_types/">Prometheus metric types</a></p>
+
+<h2 id="54-caption-delivery-diagnosis">5.4 Caption Delivery Diagnosis</h2>
+
+<p>If someone speaks and no caption appears, first check whether <strong>PCM intake increases</strong>. If audio arrives without segment outcomes, inspect segmentation and queueing. A rise in <code class="language-plaintext highlighter-rouge">no_speech</code> points to the VAD path. Errors and inference latency point toward the worker. If publishing increases while the screen stays empty, inspect the room-event connection and reconnects. A rise in <code class="language-plaintext highlighter-rouge">historyGap</code> means reconnects occurred after some captions had aged out of retention.</p>
+
+<h2 id="55-verification-and-service-scope">5.5 Verification and Service Scope</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Area</th>
+      <th>What the repository verifies or implements</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CI</td>
+      <td>API unit tests, web unit tests and a production build, a web container build, and an offline evaluation contract check using reference outputs. The contract check runs without ASR or translation models.</td>
+    </tr>
+    <tr>
+      <td>End-to-end smoke tests</td>
+      <td>Separate local checks exercise model inference with fixture WAVs, WebSocket reconnection and replay, and room recovery after API restart.</td>
+    </tr>
+    <tr>
+      <td>Live service scope</td>
+      <td>Captions are published after an utterance is segmented and processed. SQLite keeps the most recent 200 captions per room, and raw microphone audio is not retained. Room subscriptions are held in the API process, so the Compose setup describes single-host operation.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/.github/workflows/api-ci.yml">API CI</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/.github/workflows/web-ci.yml">Web CI</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/.github/workflows/offline-evaluation.yml">Evaluation contract CI</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/README.md">Service and smoke-test notes</a></p>
+
+<h2 id="56-model-review-gate-and-input-drift">5.6 Model Review Gate and Input Drift</h2>
+
+<p>The review process runs a baseline and a candidate against the same recordings made with consent. A reviewer grades meaning, flags critical errors, and assesses VAD boundaries. <code class="language-plaintext highlighter-rouge">gate.py</code> checks the dataset hash and review completeness, then compares CER and WER regression, short-utterance p95, and meaning errors. A passing result marks a candidate for manual approval. <code class="language-plaintext highlighter-rouge">drift.py</code> compares language mix and distributions of duration and RMS volume, and rejects synthetic audio as a real-speech baseline. The exporter can add review and gate results to the existing MLflow run.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/README.md">Evaluation instructions</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/gate.py">Quality gate</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/drift.py">Input drift checks</a></p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Heartbeat verifies a responsive socket; sequence and snapshots define caption recovery.</li>
+  <li>WebSocket reconnect uses exponential backoff. Per-utterance HTTP inference has no automatic retry.</li>
+  <li>Segmentation, VAD, ASR, and translation are separate decisions with separate effects.</li>
+  <li>SQLite persists room records and recent captions. Connections and sessions are recreated.</li>
+  <li>MLflow records reproducible evaluation runs. Grafana shows how the running service changes over time.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#fastapi" class="page__taxonomy-item p-category" rel="tag">fastapi</a><span class="sep">, </span>
+    
+      <a href="/tags/#heartbeat" class="page__taxonomy-item p-category" rel="tag">heartbeat</a><span class="sep">, </span>
+    
+      <a href="/tags/#mlflow" class="page__taxonomy-item p-category" rel="tag">mlflow</a><span class="sep">, </span>
+    
+      <a href="/tags/#prometheus" class="page__taxonomy-item p-category" rel="tag">prometheus</a><span class="sep">, </span>
+    
+      <a href="/tags/#websocket" class="page__taxonomy-item p-category" rel="tag">websocket</a><span class="sep">, </span>
+    
+      <a href="/tags/#whisper" class="page__taxonomy-item p-category" rel="tag">whisper</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#project" class="page__taxonomy-item p-category" rel="tag">project</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T23:20:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

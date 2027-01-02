@@ -1,0 +1,1338 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Frontend] 웹 렌더링 완전 정리: CSR, SSR, SSG, Hydration과 성능 측정 - ChemDev.ai</title>
+<meta name="description" content="Thymeleaf와 Django의 서버 템플릿부터 React·Next.js·Vue·Nuxt·Angular·SvelteKit의 렌더링 방식, 로딩 UI와 성능 측정법까지 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/web-rendering-strategies-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/web-rendering-strategies/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/web-rendering-strategies-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Frontend] 웹 렌더링 완전 정리: CSR, SSR, SSG, Hydration과 성능 측정">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/web-rendering-strategies-ko/">
+<meta property="og:description" content="Thymeleaf와 Django의 서버 템플릿부터 React·Next.js·Vue·Nuxt·Angular·SvelteKit의 렌더링 방식, 로딩 UI와 성능 측정법까지 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Frontend] 웹 렌더링 완전 정리: CSR, SSR, SSG, Hydration과 성능 측정">
+    <meta itemprop="description" content="Thymeleaf와 Django의 서버 템플릿부터 React·Next.js·Vue·Nuxt·Angular·SvelteKit의 렌더링 방식, 로딩 UI와 성능 측정법까지 정리합니다.">
+    <meta itemprop="datePublished" content="2026-08-27T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/web-rendering-strategies-ko/" itemprop="url">[Frontend] 웹 렌더링 완전 정리: CSR, SSR, SSG, Hydration과 성능 측정
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/web-rendering-strategies-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/web-rendering-strategies/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="frontend" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-먼저-보는-한-장-지도">Part 0. 먼저 보는 한 장 지도</a></li><li><a href="#part-1-전통적인-서버-사이드-렌더링">Part 1. 전통적인 서버 사이드 렌더링</a><ul><li><a href="#11-template-engine이-하는-일">1.1 Template engine이 하는 일</a></li><li><a href="#12-spring-boot와-thymeleaf">1.2 Spring Boot와 Thymeleaf</a></li><li><a href="#13-django-templates">1.3 Django Templates</a></li><li><a href="#14-mpa는-낡은-구조라는-뜻이-아니다">1.4 MPA는 낡은 구조라는 뜻이 아니다</a></li></ul></li><li><a href="#part-2-client-side-rendering">Part 2. Client-side rendering</a></li><li><a href="#part-3-javascript-ssr과-hydration">Part 3. JavaScript SSR과 hydration</a><ul><li><a href="#31-hydration">3.1 Hydration</a></li><li><a href="#32-hydration-mismatch">3.2 Hydration mismatch</a></li><li><a href="#33-널리-쓰이는-framework-지도">3.3 널리 쓰이는 framework 지도</a></li></ul></li><li><a href="#part-4-ssg-revalidation-streaming">Part 4. SSG, revalidation, streaming</a><ul><li><a href="#41-static-site-generation">4.1 Static site generation</a></li><li><a href="#42-revalidation">4.2 Revalidation</a></li><li><a href="#43-streaming-ssr">4.3 Streaming SSR</a></li></ul></li><li><a href="#part-5-skeleton-spinner와-loading-state">Part 5. Skeleton, spinner와 loading state</a><ul><li><a href="#51-layout을-지키는-skeleton">5.1 Layout을 지키는 skeleton</a></li></ul></li><li><a href="#part-6-사용자가-실제로-느끼는-성능">Part 6. 사용자가 실제로 느끼는 성능</a><ul><li><a href="#61-ssr인데도-느린-이유">6.1 SSR인데도 느린 이유</a></li><li><a href="#62-csr도-좋은-선택일-수-있는-이유">6.2 CSR도 좋은 선택일 수 있는 이유</a></li></ul></li><li><a href="#part-7-일반적인-도구로-직접-측정하기">Part 7. 일반적인 도구로 직접 측정하기</a><ul><li><a href="#71-network-panel-의존-관계-찾기">7.1 Network panel: 의존 관계 찾기</a></li><li><a href="#72-performance-panel-browser-작업-찾기">7.2 Performance panel: browser 작업 찾기</a></li><li><a href="#73-lighthouse-반복-가능한-lab-검사">7.3 Lighthouse: 반복 가능한 lab 검사</a></li><li><a href="#74-pagespeed-insights-lab과-field-data">7.4 PageSpeed Insights: lab과 field data</a></li><li><a href="#75-application에서-web-vitals-수집하기">7.5 Application에서 Web Vitals 수집하기</a></li><li><a href="#76-server-구간-측정하기">7.6 Server 구간 측정하기</a></li></ul></li><li><a href="#part-8-평범하고-공정하게-비교하기">Part 8. 평범하고 공정하게 비교하기</a><ul><li><a href="#81-중요한-조건-통제하기">8.1 중요한 조건 통제하기</a></li><li><a href="#82-작은-측정표">8.2 작은 측정표</a></li><li><a href="#83-결과-해석하기">8.3 결과 해석하기</a></li></ul></li><li><a href="#part-9-구호가-아니라-페이지에-맞춰-선택하기">Part 9. 구호가 아니라 페이지에 맞춰 선택하기</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“렌더링 전략은 두 가지 질문에 대한 답이다. 처음 쓸 수 있는 HTML을 어디서 만들며, 페이지가 반응하기 전까지 어떤 일이 남아 있는가?”</em></p>
+</blockquote>
+
+<p>CSR과 SSR은 서로 경쟁하는 제품명이 아니다. HTML을 어디서 언제 만드느냐를 설명하는 말이다. Thymeleaf와 Django Templates도 Next.js·Nuxt처럼 분명한 서버 사이드 렌더링이지만, HTML을 받은 뒤 브라우저가 해야 하는 일은 다르다. Skeleton 화면은 또 다른 문제다. 렌더링 구조가 아니라 기다리는 동안 보여 주는 UI 상태다.</p>
+
+<p>이 글은 Spring Boot + Thymeleaf, Django Templates, React와 Next.js, Vue와 Nuxt, Angular, SvelteKit처럼 널리 쓰이는 도구를 기준으로 한다. 마지막에는 별도 유료 도구 없이 브라우저만으로 실제 페이지의 성능을 측정한다.</p>
+
+<h1 id="part-0-먼저-보는-한-장-지도">Part 0. 먼저 보는 한 장 지도</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>전략</th>
+      <th>최초 HTML 생성 위치</th>
+      <th>생성 시점</th>
+      <th>대표적인 예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>전통적 SSR</td>
+      <td>application server + template</td>
+      <td>요청할 때마다, 또는 cache에서</td>
+      <td>Thymeleaf, Django Templates, Rails ERB, Laravel Blade</td>
+    </tr>
+    <tr>
+      <td>CSR</td>
+      <td>browser</td>
+      <td>JavaScript 실행 후</td>
+      <td>Vite·CLI 기반 React/Vue/Angular SPA</td>
+    </tr>
+    <tr>
+      <td>JavaScript SSR</td>
+      <td>JavaScript server</td>
+      <td>요청 시</td>
+      <td>Next.js, Nuxt, Angular SSR, SvelteKit</td>
+    </tr>
+    <tr>
+      <td>SSG/prerendering</td>
+      <td>build process</td>
+      <td>배포 전</td>
+      <td>Next.js/Nuxt/SvelteKit의 정적 route</td>
+    </tr>
+    <tr>
+      <td>revalidation</td>
+      <td>build/server/CDN</td>
+      <td>유효 기간 만료 또는 무효화 후</td>
+      <td>Next.js cache revalidation, Nuxt route rules</td>
+    </tr>
+    <tr>
+      <td>streaming SSR</td>
+      <td>server</td>
+      <td>요청 처리 중 준비된 조각부터</td>
+      <td>React/Next.js Suspense streaming</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 전략들은 함께 쓸 수 있다. 하나의 application에서도 소개 페이지는 정적으로 만들고, 상품 페이지는 server rendering하고, 로그인 후 dashboard는 client rendering할 수 있다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U["사용자가 /products 요청"] --&gt; S{"쓸 수 있는 HTML을 누가 만드는가?"}
+  S --&gt;|Application server| T["Template SSR&lt;br/&gt;Thymeleaf / Django"]
+  S --&gt;|JS server| J["Framework SSR&lt;br/&gt;Next / Nuxt / Angular / SvelteKit"]
+  S --&gt;|Build process| G["SSG / prerender"]
+  S --&gt;|Browser| C["CSR"]
+  T --&gt; B["Browser가 HTML 표시"]
+  G --&gt; B
+  J --&gt; B
+  J --&gt; H["상호작용 영역 hydration"]
+  C --&gt; X["JavaScript download·실행"]
+  X --&gt; B
+</code></pre>
+
+<h1 id="part-1-전통적인-서버-사이드-렌더링">Part 1. 전통적인 서버 사이드 렌더링</h1>
+
+<h2 id="11-template-engine이-하는-일">1.1 Template engine이 하는 일</h2>
+
+<p>Server는 요청을 받고 데이터를 읽은 다음 HTML template에 데이터를 결합한다. 그 결과인 완성된 HTML 문서를 browser로 보낸다. Browser가 JSON을 받은 뒤 핵심 내용을 다시 조립할 필요가 없다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /products/42
+  → route/controller
+  → database 또는 service
+  → template + model
+  → 완성된 HTML response
+  → browser parse와 paint
+</code></pre></div></div>
+
+<p>React·Vue·Node.js가 전혀 없어도 이것은 SSR이다. 일반 link는 다음 HTML 문서를 요청하고 일반 form은 새 HTTP 요청을 보낼 수 있다. 복잡한 client 상호작용이 없다면 JavaScript는 필수가 아니다.</p>
+
+<h2 id="12-spring-boot와-thymeleaf">1.2 Spring Boot와 Thymeleaf</h2>
+
+<p>Spring MVC controller는 view 이름을 반환하고 model에 값을 넣는다. Thymeleaf가 server에서 template를 HTML로 변환한다.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Controller</span>
+<span class="kd">class</span> <span class="nc">ProductController</span> <span class="o">{</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/products/{id}"</span><span class="o">)</span>
+    <span class="nc">String</span> <span class="nf">product</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="kt">long</span> <span class="n">id</span><span class="o">,</span> <span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"product"</span><span class="o">,</span> <span class="n">productService</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="n">id</span><span class="o">));</span>
+        <span class="k">return</span> <span class="s">"product"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;h1</span> <span class="na">th:text=</span><span class="s">"${product.name}"</span><span class="nt">&gt;</span>상품명<span class="nt">&lt;/h1&gt;</span>
+<span class="nt">&lt;p</span> <span class="na">th:text=</span><span class="s">"${product.price}"</span><span class="nt">&gt;</span>0<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;form</span> <span class="na">th:action=</span><span class="s">"@{/cart}"</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"hidden"</span> <span class="na">name=</span><span class="s">"productId"</span> <span class="na">th:value=</span><span class="s">"${product.id}"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;button</span> <span class="na">type=</span><span class="s">"submit"</span><span class="nt">&gt;</span>장바구니에 담기<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;/form&gt;</span>
+</code></pre></div></div>
+
+<p>Spring Boot는 Thymeleaf, FreeMarker, Groovy template, Mustache의 auto-configuration을 제공하며 기본 template 경로는 <code class="language-plaintext highlighter-rouge">src/main/resources/templates</code>이다(<a href="https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.template-engines">Spring Boot 공식 문서</a>).</p>
+
+<h2 id="13-django-templates">1.3 Django Templates</h2>
+
+<p>Django도 본질적으로 같은 경로를 따른다. View가 context와 template를 rendering하여 <code class="language-plaintext highlighter-rouge">HttpResponse</code>를 반환한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">django.shortcuts</span> <span class="kn">import</span> <span class="n">get_object_or_404</span><span class="p">,</span> <span class="n">render</span>
+<span class="kn">from</span> <span class="nn">.models</span> <span class="kn">import</span> <span class="n">Product</span>
+
+<span class="k">def</span> <span class="nf">product_detail</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">product_id</span><span class="p">):</span>
+    <span class="n">product</span> <span class="o">=</span> <span class="n">get_object_or_404</span><span class="p">(</span><span class="n">Product</span><span class="p">,</span> <span class="n">pk</span><span class="o">=</span><span class="n">product_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s">"shop/product_detail.html"</span><span class="p">,</span> <span class="p">{</span><span class="s">"product"</span><span class="p">:</span> <span class="n">product</span><span class="p">})</span>
+</code></pre></div></div>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;h1&gt;</span>{{ product.name }}<span class="nt">&lt;/h1&gt;</span>
+<span class="nt">&lt;p&gt;</span>{{ product.price }}<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;form</span> <span class="na">action=</span><span class="s">"{% url 'cart-add' %}"</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+  {% csrf_token %}
+  <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"hidden"</span> <span class="na">name=</span><span class="s">"product_id"</span> <span class="na">value=</span><span class="s">"{{ product.id }}"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;button</span> <span class="na">type=</span><span class="s">"submit"</span><span class="nt">&gt;</span>장바구니에 담기<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;/form&gt;</span>
+</code></pre></div></div>
+
+<p>Django에는 자체 template backend와 Jinja2 backend가 포함된다(<a href="https://docs.djangoproject.com/en/5.2/topics/templates/">Django 공식 문서</a>).</p>
+
+<h2 id="14-mpa는-낡은-구조라는-뜻이-아니다">1.4 MPA는 낡은 구조라는 뜻이 아니다</h2>
+
+<p>Server-rendered MPA는 화면을 이동할 때 문서 전체를 다시 요청한다. 콘텐츠, form, 계정 설정, CRUD 관리 기능, URL 단위 이동이 중심인 사이트에 잘 맞는다.</p>
+
+<ul>
+  <li>큰 application bundle 없이 쓸 수 있는 HTML을 제공한다.</li>
+  <li>Browser의 link, form, history와 progressive enhancement를 그대로 활용한다.</li>
+  <li>Server 요청 모델이 단순하다.</li>
+</ul>
+
+<p>반면 문서 전체 이동이 SPA보다 덜 부드러울 수 있고, 더 많은 이동에서 server rendering이 발생하며, 복잡한 local interaction을 만들기 불편할 수 있다. 작은 JavaScript module, HTMX, Turbo 등으로 필요한 부분만 보강하는 방법도 있다.</p>
+
+<h1 id="part-2-client-side-rendering">Part 2. Client-side rendering</h1>
+
+<p>CSR의 첫 문서는 application shell인 경우가 많다. JavaScript가 application을 시작하고 데이터를 요청한 뒤 browser에서 화면을 만든다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">id=</span><span class="s">"root"</span><span class="nt">&gt;&lt;/div&gt;</span>
+<span class="nt">&lt;script </span><span class="na">type=</span><span class="s">"module"</span> <span class="na">src=</span><span class="s">"/src/main.tsx"</span><span class="nt">&gt;&lt;/script&gt;</span>
+</code></pre></div></div>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">ProductPage</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">product</span><span class="p">,</span> <span class="nx">setProduct</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="nx">Product</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+
+  <span class="nx">useEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">fetch</span><span class="p">(</span><span class="dl">'</span><span class="s1">/api/products/42</span><span class="dl">'</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">r</span> <span class="o">=&gt;</span> <span class="nx">r</span><span class="p">.</span><span class="nx">json</span><span class="p">()).</span><span class="nx">then</span><span class="p">(</span><span class="nx">setProduct</span><span class="p">)</span>
+  <span class="p">},</span> <span class="p">[])</span>
+
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">product</span><span class="p">)</span> <span class="k">return</span> <span class="p">&lt;</span><span class="nc">ProductSkeleton</span> <span class="p">/&gt;</span>
+  <span class="k">return</span> <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="si">{</span><span class="nx">product</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>쓸 수 있는 콘텐츠가 나타나기 전에 다음 의존 관계를 모두 통과할 수 있다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTML → JavaScript download → parse/compile → 실행 → API 요청 → render
+</code></pre></div></div>
+
+<p>CSR은 로그인 후 dashboard, editor, 내부 도구, 상호작용이 많은 application에서 흔하다. 저렴한 static hosting에 배포할 수 있고 browser API를 사용하기 쉽다. 가장 큰 위험은 시작 비용을 사용자의 network와 CPU로 지나치게 넘기는 것이다.</p>
+
+<p>SPA와 CSR도 같은 말은 아니다. SPA는 전체 문서를 새로 받지 않는 navigation을 뜻한다. 최초 route는 server rendering하고 이후에는 SPA처럼 client navigation하는 framework도 많다.</p>
+
+<h1 id="part-3-javascript-ssr과-hydration">Part 3. JavaScript SSR과 hydration</h1>
+
+<p>Next.js, Nuxt, Angular SSR, SvelteKit은 component rendering을 server에서 실행할 수 있다. 최초 response에 HTML이 있지만 application은 보통 JavaScript도 함께 보낸다.</p>
+
+<h2 id="31-hydration">3.1 Hydration</h2>
+
+<p>Hydration은 server가 만든 HTML에 framework의 상태와 event handler를 연결하는 과정이다. Hydration 전에도 제목과 link는 보일 수 있지만 component button은 의도대로 반응하지 않을 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>전통적 template page</th>
+      <th>Hydration하는 framework SSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>server가 HTML 생성</td>
+      <td>server가 HTML/component payload 생성</td>
+    </tr>
+    <tr>
+      <td>일반 link와 form은 browser 기능으로 작동</td>
+      <td>framework가 navigation과 interaction을 이어받는 경우가 많음</td>
+    </tr>
+    <tr>
+      <td>JavaScript 선택 사항</td>
+      <td>해당 client component의 JavaScript 필요</td>
+    </tr>
+    <tr>
+      <td>기본적으로 component hydration 없음</td>
+      <td>server와 client의 최초 출력이 일치해야 함</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Hydration과 SSR도 동의어가 아니다. Thymeleaf는 component tree를 hydration하지 않고도 작동하는 HTML form을 보낼 수 있다. 반대로 SSG page도 React·Vue component를 포함한다면 hydration이 필요할 수 있다.</p>
+
+<h2 id="32-hydration-mismatch">3.2 Hydration mismatch</h2>
+
+<p>Server 출력과 client의 최초 render 결과는 같아야 한다. 다음 원인으로 흔히 달라진다.</p>
+
+<ul>
+  <li>server rendering 중 <code class="language-plaintext highlighter-rouge">window</code>, <code class="language-plaintext highlighter-rouge">localStorage</code>, viewport 크기 사용</li>
+  <li>양쪽에서 <code class="language-plaintext highlighter-rouge">new Date()</code>나 <code class="language-plaintext highlighter-rouge">Math.random()</code>을 따로 실행</li>
+  <li>locale 또는 timezone 차이</li>
+  <li>browser가 자동으로 교정하는 잘못된 HTML</li>
+  <li>server render와 hydration 사이에 서로 다른 data 조회</li>
+</ul>
+
+<p>Browser 전용 작업은 client lifecycle로 옮기고, 동일한 직렬화 data를 제공하며, 원인을 알기 전에 warning을 숨기지 않는다.</p>
+
+<h2 id="33-널리-쓰이는-framework-지도">3.3 널리 쓰이는 framework 지도</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>생태계</th>
+      <th>흔한 시작점</th>
+      <th>지원하는 방식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>React</td>
+      <td>Vite</td>
+      <td>보통 CSR이며 React 자체에는 server API도 존재</td>
+    </tr>
+    <tr>
+      <td>Next.js</td>
+      <td>App Router</td>
+      <td>Server/Client Component, prerendering, dynamic rendering, streaming, client navigation</td>
+    </tr>
+    <tr>
+      <td>Vue</td>
+      <td>Vite</td>
+      <td>보통 CSR이며 Vue 자체도 SSR API 지원</td>
+    </tr>
+    <tr>
+      <td>Nuxt</td>
+      <td>Nuxt application</td>
+      <td>universal SSR, CSR, prerendering, route별 hybrid rule</td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td>Angular CLI</td>
+      <td>기본 CSR, Angular SSR을 통한 SSR과 prerendering</td>
+    </tr>
+    <tr>
+      <td>SvelteKit</td>
+      <td>SvelteKit route</td>
+      <td>기본 SSR, prerendering과 CSR/SSR route option</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Next.js App Router에서 layout과 page는 기본적으로 Server Component다. 상태, event handler, effect, browser API가 필요하면 Client Component를 사용하며 해당 JavaScript가 client에서 hydration된다(<a href="https://nextjs.org/docs/app/getting-started/server-and-client-components">Next.js 공식 문서</a>). Nuxt는 기본 server-first 동작을 universal rendering이라고 부르며 route rule로 hybrid rendering을 지원한다(<a href="https://nuxt.com/docs/4.x/guide/concepts/rendering">Nuxt 공식 문서</a>). Angular는 client, server, prerender render mode를 제공한다(<a href="https://angular.dev/guide/prerendering">Angular 공식 문서</a>).</p>
+
+<h1 id="part-4-ssg-revalidation-streaming">Part 4. SSG, revalidation, streaming</h1>
+
+<h2 id="41-static-site-generation">4.1 Static site generation</h2>
+
+<p>SSG는 build할 때 rendering하고 HTML file을 배포한다. 문서, blog, 마케팅 페이지, 게시할 때만 바뀌는 콘텐츠에 좋은 기본값이다.</p>
+
+<p>요청당 rendering이 없어 serving 비용이 낮고 CDN cache가 쉽다. 반면 page 수가 많으면 build 시간이 늘어나며, 즉시 갱신과 사용자별 HTML에는 잘 맞지 않는다.</p>
+
+<h2 id="42-revalidation">4.2 Revalidation</h2>
+
+<p>Revalidation은 유효 기간이 지나거나 명시적으로 무효화될 때까지 생성 또는 cache된 결과를 재사용한다. Framework마다 용어가 다르므로 다음을 정확히 확인해야 한다.</p>
+
+<ul>
+  <li>무엇을 cache하는가: data, component 출력, 전체 HTML</li>
+  <li>어디에 cache하는가: process, shared cache, CDN</li>
+  <li>갱신 첫 요청이 기다리는가, 오래된 결과를 먼저 받는가</li>
+  <li>무엇이 invalidation을 일으키는가</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">ISR</code>이라는 단어가 모든 framework와 hosting에서 같은 보장을 뜻한다고 가정하면 안 된다.</p>
+
+<h2 id="43-streaming-ssr">4.3 Streaming SSR</h2>
+
+<p>Streaming은 준비된 HTML 조각부터 보내고 느린 영역은 나중에 보낸다. 진행 상태를 더 빨리 보여 줄 수 있지만 느린 database 요청을 없애지는 않으며, interaction이 일찍 가능하다고 보장하지도 않는다.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&lt;</span><span class="nc">Suspense</span> <span class="na">fallback</span><span class="p">=</span><span class="si">{</span><span class="p">&lt;</span><span class="nc">ReviewsSkeleton</span> <span class="p">/&gt;</span><span class="si">}</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nc">Reviews</span> <span class="na">productId</span><span class="p">=</span><span class="si">{</span><span class="nx">id</span><span class="si">}</span> <span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nc">Suspense</span><span class="p">&gt;</span>
+</code></pre></div></div>
+
+<p>Review보다 page shell을 먼저 보낼 수 있다. 하지만 핵심 상품 image나 제목이 느린 boundary 뒤에 있다면 LCP는 여전히 늦을 수 있다.</p>
+
+<h1 id="part-5-skeleton-spinner와-loading-state">Part 5. Skeleton, spinner와 loading state</h1>
+
+<p>Skeleton은 최종 콘텐츠와 비슷한 모양으로 그리는 placeholder다. CSR·SSR과 독립적인 UI pattern이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>적합한 경우</th>
+      <th>피할 경우</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>표시 없음</td>
+      <td>결과가 사실상 즉시 나타남</td>
+      <td>지연 중 멈춘 것처럼 보임</td>
+    </tr>
+    <tr>
+      <td>spinner</td>
+      <td>결과 layout을 예측하기 어려움</td>
+      <td>큰 구조가 갑자기 교체됨</td>
+    </tr>
+    <tr>
+      <td>skeleton</td>
+      <td>layout을 알고 기다림이 체감됨</td>
+      <td>잠깐 번쩍이거나 거짓 세부 정보를 만듦</td>
+    </tr>
+    <tr>
+      <td>progress bar</td>
+      <td>진행률을 합리적으로 계산 가능</td>
+      <td>가짜 진행률이 중간에 멈춤</td>
+    </tr>
+    <tr>
+      <td>optimistic UI</td>
+      <td>성공 가능성이 높고 되돌릴 수 있음</td>
+      <td>실패 비용이 크거나 혼란스러움</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="51-layout을-지키는-skeleton">5.1 Layout을 지키는 skeleton</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.product-card__image</span><span class="o">,</span>
+<span class="nc">.product-card__image-skeleton</span> <span class="p">{</span>
+  <span class="py">aspect-ratio</span><span class="p">:</span> <span class="m">4</span> <span class="p">/</span> <span class="m">3</span><span class="p">;</span>
+  <span class="nl">width</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.skeleton</span> <span class="p">{</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#e8e8e8</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">prefers-reduced-motion</span><span class="p">:</span> <span class="n">no-preference</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.skeleton</span> <span class="p">{</span> <span class="nl">animation</span><span class="p">:</span> <span class="n">pulse</span> <span class="m">1.2s</span> <span class="n">ease-in-out</span> <span class="n">infinite</span> <span class="n">alternate</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>교체할 때 layout shift가 생기지 않도록 최종 크기를 미리 확보한다. Skeleton은 기다림을 덜 불안하게 만들 수 있지만 server time, download, JavaScript 실행 자체를 줄이지는 않는다. 성공 기준은 placeholder가 아니라 실제 content가 나타나는 시점이다.</p>
+
+<h1 id="part-6-사용자가-실제로-느끼는-성능">Part 6. 사용자가 실제로 느끼는 성능</h1>
+
+<p>중요한 질문은 “SSR인가?”가 아니라 “어느 순간이 왜 늦는가?”다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric/signal</th>
+      <th>의미</th>
+      <th>흔한 문제 원인</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TTFB</td>
+      <td>첫 response byte까지 걸린 시간</td>
+      <td>network, server queue, application, database, cache miss</td>
+    </tr>
+    <tr>
+      <td>FCP</td>
+      <td>최초 content paint</td>
+      <td>render-blocking resource, 빈 application shell</td>
+    </tr>
+    <tr>
+      <td>LCP</td>
+      <td>가장 큰 주요 content가 표시된 시점</td>
+      <td>느린 HTML/data, image, font, client render</td>
+    </tr>
+    <tr>
+      <td>CLS</td>
+      <td>예상하지 못한 화면 이동</td>
+      <td>image 크기 누락, 삽입 UI, font 교체</td>
+    </tr>
+    <tr>
+      <td>INP</td>
+      <td>여러 interaction의 반응성</td>
+      <td>긴 JavaScript task, 비싼 rendering, third party</td>
+    </tr>
+    <tr>
+      <td>전송된 JS</td>
+      <td>download한 code</td>
+      <td>dependency, 중복 code, 부족한 code splitting</td>
+    </tr>
+    <tr>
+      <td>main-thread 작업</td>
+      <td>parse, scripting, layout, paint</td>
+      <td>큰 bundle, hydration, 반복 layout</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>현재 Core Web Vitals는 LCP, INP, CLS다. Google의 “좋음” 기준은 LCP 2.5초 이내, INP 200ms 이하, CLS 0.1 이하이며 mobile과 desktop을 나누어 75th percentile에서 평가한다(<a href="https://web.dev/articles/vitals">web.dev</a>). 공통 목표일 뿐 이것만으로 원인을 진단할 수는 없다.</p>
+
+<h2 id="61-ssr인데도-느린-이유">6.1 SSR인데도 느린 이유</h2>
+
+<ul>
+  <li>Server가 순차적인 API·database 호출을 기다린다.</li>
+  <li>유효한 cache 없이 매 요청을 rendering한다.</li>
+  <li>HTML은 빠르지만 LCP image를 늦게 발견하거나 늦게 받는다.</li>
+  <li>큰 client bundle이 hydration과 interaction을 막는다.</li>
+  <li>Third-party script가 main thread를 차지한다.</li>
+  <li>Server와 사용자의 물리적 거리가 멀다.</li>
+</ul>
+
+<h2 id="62-csr도-좋은-선택일-수-있는-이유">6.2 CSR도 좋은 선택일 수 있는 이유</h2>
+
+<p>로그인 application에는 검색에 노출할 content가 적고, session은 오래 유지되며, bundle은 cache되고, 최초 진입 후 많은 interaction이 이어질 수 있다. 잘 분할한 CSR application은 더 단순하면서 충분히 빠를 수 있다. 렌더링 전략은 순위가 아니라 workload 선택이다.</p>
+
+<h1 id="part-7-일반적인-도구로-직접-측정하기">Part 7. 일반적인 도구로 직접 측정하기</h1>
+
+<p>Extension을 끈 시크릿 창에서 production build를 측정한다. Development build에는 실제 사용자에게 전달되지 않는 warning, source transform, framework 작업이 포함된다.</p>
+
+<h2 id="71-network-panel-의존-관계-찾기">7.1 Network panel: 의존 관계 찾기</h2>
+
+<ol>
+  <li>DevTools → <strong>Network</strong>를 연다.</li>
+  <li>DevTools가 열린 동안 <strong>Disable cache</strong>를 선택한다.</li>
+  <li>Route를 새로고침한다.</li>
+  <li>Document, JavaScript, CSS, image, font, fetch/XHR을 확인한다.</li>
+  <li>Return visit을 보기 위해 cache를 켜고 다시 측정한다.</li>
+</ol>
+
+<p>다음을 기록한다.</p>
+
+<ul>
+  <li>document의 TTFB와 전체 시간</li>
+  <li>resource size가 아니라 실제 transferred bytes</li>
+  <li>JavaScript file의 개수와 크기</li>
+  <li>LCP image download 시작 시점</li>
+  <li>JavaScript 실행 후에야 API 요청이 시작되는지</li>
+  <li>동시에 실행할 수 있는데 순차로 이어지는 요청</li>
+</ul>
+
+<p>Response preview를 보면 가장 중요한 구조를 알 수 있다. 최초 HTML에 제목과 핵심 content가 이미 있으면 server-rendered 또는 prerendered다. 없다면 JavaScript가 나중에 만들 가능성이 높다.</p>
+
+<h2 id="72-performance-panel-browser-작업-찾기">7.2 Performance panel: browser 작업 찾기</h2>
+
+<ol>
+  <li><strong>Performance</strong>를 연다.</li>
+  <li>대표적인 mobile CPU/network 설정을 고른다.</li>
+  <li>기록을 시작하고 새로고침한다.</li>
+  <li><strong>Timings</strong>, <strong>Network</strong>, <strong>Main</strong>, screenshot track을 확인한다.</li>
+  <li>Long task가 scripting, style/layout, paint 중 무엇인지 확인한다.</li>
+</ol>
+
+<p>넓은 노란색 구간은 JavaScript 작업을, 보라색은 style·layout 같은 rendering 작업을 나타낸다. Hydration과 최초 interaction 주변의 long task를 찾는다. Chrome Performance panel은 document latency, duplicated JavaScript, font, layout shift, LCP 관련 insight도 제공한다(<a href="https://developer.chrome.com/docs/performance/insights">Chrome 공식 문서</a>).</p>
+
+<h2 id="73-lighthouse-반복-가능한-lab-검사">7.3 Lighthouse: 반복 가능한 lab 검사</h2>
+
+<p>DevTools 또는 PageSpeed Insights에서 Lighthouse를 실행한다. URL, device mode, build, login 상태, cache 조건을 동일하게 한다. 최소 세 번 실행하고 가장 좋은 값이 아니라 median을 기록한다.</p>
+
+<p>Lighthouse는 lab 진단 도구다. 점수는 computer, browser, background 작업, network에 따라 달라질 수 있다. Audit 결과는 조사할 단서로 사용하고 100점을 제품 목표로 삼지 않는다. Lighthouse는 PageSpeed Insights, CLI, Node module에서도 실행할 수 있다(<a href="https://developer.chrome.com/docs/lighthouse">Chrome Lighthouse 공식 문서</a>).</p>
+
+<h2 id="74-pagespeed-insights-lab과-field-data">7.4 PageSpeed Insights: lab과 field data</h2>
+
+<p>PageSpeed Insights에는 다음이 함께 나타날 수 있다.</p>
+
+<ul>
+  <li>통제된 실행에서 얻은 Lighthouse lab data</li>
+  <li>URL 또는 origin에 실제 traffic이 충분할 때 제공되는 Chrome UX Report field data</li>
+</ul>
+
+<p>Field data는 여러 device와 network에서 접속한 실제 Chrome 사용자를 나타낸다. 과거 기간을 집계하므로 배포 직후 즉시 바뀌지 않는다. Lab data는 즉시 확인하고 비교하기 좋지만 하나의 simulation 환경이다.</p>
+
+<h2 id="75-application에서-web-vitals-수집하기">7.5 Application에서 Web Vitals 수집하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install </span>web-vitals
+</code></pre></div></div>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">onCLS</span><span class="p">,</span> <span class="nx">onINP</span><span class="p">,</span> <span class="nx">onLCP</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">web-vitals</span><span class="dl">'</span>
+
+<span class="kd">function</span> <span class="nx">report</span><span class="p">(</span><span class="nx">metric</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nb">navigator</span><span class="p">.</span><span class="nx">sendBeacon</span><span class="p">(</span><span class="dl">'</span><span class="s1">/analytics/vitals</span><span class="dl">'</span><span class="p">,</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span>
+    <span class="na">name</span><span class="p">:</span> <span class="nx">metric</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span>
+    <span class="na">value</span><span class="p">:</span> <span class="nx">metric</span><span class="p">.</span><span class="nx">value</span><span class="p">,</span>
+    <span class="na">id</span><span class="p">:</span> <span class="nx">metric</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span>
+    <span class="na">path</span><span class="p">:</span> <span class="nx">location</span><span class="p">.</span><span class="nx">pathname</span><span class="p">,</span>
+  <span class="p">}))</span>
+<span class="p">}</span>
+
+<span class="nx">onCLS</span><span class="p">(</span><span class="nx">report</span><span class="p">)</span>
+<span class="nx">onINP</span><span class="p">(</span><span class="nx">report</span><span class="p">)</span>
+<span class="nx">onLCP</span><span class="p">(</span><span class="nx">report</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>성능 telemetry에 개인정보를 보내지 않는다. Route, device class, application version, region별로 p50, p75, p95를 확인한다. 빠른 median이 느린 mobile 사용자를 숨길 수 있다.</p>
+
+<h2 id="76-server-구간-측정하기">7.6 Server 구간 측정하기</h2>
+
+<p>Browser metric만으로 server 내부의 어느 layer가 느린지는 알 수 없다. Request tracing을 추가하고 안전한 집계 시간만 <code class="language-plaintext highlighter-rouge">Server-Timing</code>으로 노출한다.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">Server-Timing: app;dur=84, db;dur=31, template;dur=12
+</span></code></pre></div></div>
+
+<p>SQL, 내부 hostname, identifier, secret은 노출하지 않는다. Browser navigation과 보호된 server log를 request/trace ID로 연결한다.</p>
+
+<h1 id="part-8-평범하고-공정하게-비교하기">Part 8. 평범하고 공정하게 비교하기</h1>
+
+<p>인위적인 “framework 경주”를 만들지 않는다. Team이 실제로 유지할 수 있는 구현을 비교한다.</p>
+
+<h2 id="81-중요한-조건-통제하기">8.1 중요한 조건 통제하기</h2>
+
+<p>다음을 같게 맞춘다.</p>
+
+<ul>
+  <li>page content, image, font, 주요 interaction</li>
+  <li>production mode와 minification</li>
+  <li>가능한 경우 hosting region과 CDN policy</li>
+  <li>backend data source와 cache 상태</li>
+  <li>browser profile, viewport, throttling</li>
+  <li>cold load와 warm load의 정의</li>
+</ul>
+
+<h2 id="82-작은-측정표">8.2 작은 측정표</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Variant</th>
+      <th>Cache</th>
+      <th style="text-align: right">TTFB</th>
+      <th style="text-align: right">LCP</th>
+      <th style="text-align: right">CLS</th>
+      <th style="text-align: right">INP test</th>
+      <th style="text-align: right">JS transferred</th>
+      <th>Note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1–3 median</td>
+      <td>Thymeleaf/Django SSR</td>
+      <td>cold</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>1–3 median</td>
+      <td>React/Vue CSR</td>
+      <td>cold</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>1–3 median</td>
+      <td>Next/Nuxt SSR</td>
+      <td>cold</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>1–3 median</td>
+      <td>선택한 variant</td>
+      <td>warm</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Menu 열기, table filtering, 상품 담기처럼 대표 interaction 하나도 측정한다. 최초 rendering metric만으로 몇 분 동안 사용하는 application을 평가할 수는 없다.</p>
+
+<h2 id="83-결과-해석하기">8.3 결과 해석하기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>관찰 결과</th>
+      <th>먼저 확인할 곳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>높은 TTFB</td>
+      <td>server trace, database, API waterfall, cache</td>
+    </tr>
+    <tr>
+      <td>좋은 TTFB와 늦은 LCP</td>
+      <td>resource 발견 시점, image 우선순위·크기, CSS, client fetch</td>
+    </tr>
+    <tr>
+      <td>Content는 보이지만 control이 늦음</td>
+      <td>JavaScript bundle, hydration, long task</td>
+    </tr>
+    <tr>
+      <td>높은 CLS</td>
+      <td>예약 크기, 삽입 content, font, skeleton 모양</td>
+    </tr>
+    <tr>
+      <td>나쁜 INP</td>
+      <td>event handler, 반복 component render, layout, third-party JS</td>
+    </tr>
+    <tr>
+      <td>빠른 lab과 느린 field</td>
+      <td>실제 device, region, cache miss, login 상태, traffic segment</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-9-구호가-아니라-페이지에-맞춰-선택하기">Part 9. 구호가 아니라 페이지에 맞춰 선택하기</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Page 또는 product</th>
+      <th>합리적인 출발점</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Blog/documentation</td>
+      <td>SSG</td>
+      <td>게시할 때 바뀌며 cache하기 쉬움</td>
+    </tr>
+    <tr>
+      <td>Marketing site</td>
+      <td>SSG 또는 cached SSR</td>
+      <td>content를 빠르게 전달하고 form만 따로 보강 가능</td>
+    </tr>
+    <tr>
+      <td>CRUD/admin app</td>
+      <td>template SSR 또는 CSR</td>
+      <td>둘 다 생산적이며 interaction 복잡도로 선택</td>
+    </tr>
+    <tr>
+      <td>로그인 SaaS dashboard</td>
+      <td>CSR 또는 hybrid</td>
+      <td>검색 노출보다 client interaction 비중이 큼</td>
+    </tr>
+    <tr>
+      <td>상품 상세</td>
+      <td>revalidation을 포함한 SSG 또는 SSR</td>
+      <td>검색 가능한 content와 최신성 모두 필요</td>
+    </tr>
+    <tr>
+      <td>개인화 account page</td>
+      <td>SSR 또는 CSR</td>
+      <td>최초 화면 가치, cache 가능성, API 설계에 따라 선택</td>
+    </tr>
+    <tr>
+      <td>큰 혼합 application</td>
+      <td>route별 hybrid</td>
+      <td>route마다 요구 조건이 다름</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>다음 순서로 판단한다.</p>
+
+<ol>
+  <li>최초 content가 JavaScript 전에 보이거나 검색 가능해야 하는가?</li>
+  <li>HTML이 많은 사용자에게 같고 미리 만들거나 cache할 만큼 안정적인가?</li>
+  <li>최초 response에 최신 사용자별 data가 필요한가?</li>
+  <li>최초 화면 뒤에 얼마나 많은 interaction이 이어지는가?</li>
+  <li>Team이 어떤 server runtime과 운영 방식을 유지할 수 있는가?</li>
+  <li>Production 측정에서 실제 병목은 무엇인가?</li>
+</ol>
+
+<p>필요를 만족하는 가장 단순한 구조가 좋은 출발점이다. Spring/Django application이 현대적이기 위해 JavaScript SSR application으로 바뀔 필요는 없다. Dashboard도 SSR이 content 전달을 개선할 수 있다는 이유만으로 요청 시 rendering할 필요는 없다. 측정된 필요가 있을 때 복잡성을 추가한다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Thymeleaf와 Django Templates는 server가 쓸 수 있는 HTML을 만드는 전통적인 SSR이다.</li>
+  <li>Framework SSR은 흔히 hydration을 추가하며, content가 보여도 hydration 작업 때문에 interaction은 늦을 수 있다.</li>
+  <li>CSR, SSR, SSG, revalidation, streaming은 조직 전체에서 하나만 선택하는 것이 아니라 route별로 섞을 수 있다.</li>
+  <li>Skeleton은 loading-state design이지 rendering 전략이 아니며 실제 처리 자체를 빠르게 만들지는 않는다.</li>
+  <li>Network에서 의존 관계, Performance에서 main-thread 작업, Lighthouse에서 반복 가능한 lab 결과, field data에서 실제 사용자를 확인한다.</li>
+  <li>Production build를 통제된 조건에서 여러 번 비교하고 한 번의 최고 점수가 아니라 분포를 기록한다.</li>
+  <li>Content 노출, 최신성, interaction, cache, 운영 조건을 만족하는 가장 단순한 전략을 선택한다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#csr" class="page__taxonomy-item p-category" rel="tag">csr</a><span class="sep">, </span>
+    
+      <a href="/tags/#django" class="page__taxonomy-item p-category" rel="tag">django</a><span class="sep">, </span>
+    
+      <a href="/tags/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a><span class="sep">, </span>
+    
+      <a href="/tags/#hydration" class="page__taxonomy-item p-category" rel="tag">hydration</a><span class="sep">, </span>
+    
+      <a href="/tags/#nextjs" class="page__taxonomy-item p-category" rel="tag">nextjs</a><span class="sep">, </span>
+    
+      <a href="/tags/#ssg" class="page__taxonomy-item p-category" rel="tag">ssg</a><span class="sep">, </span>
+    
+      <a href="/tags/#ssr" class="page__taxonomy-item p-category" rel="tag">ssr</a><span class="sep">, </span>
+    
+      <a href="/tags/#thymeleaf" class="page__taxonomy-item p-category" rel="tag">thymeleaf</a><span class="sep">, </span>
+    
+      <a href="/tags/#web-performance" class="page__taxonomy-item p-category" rel="tag">web-performance</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-27T20:00:00+09:00">August 27, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

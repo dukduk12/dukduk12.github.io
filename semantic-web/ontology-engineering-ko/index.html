@@ -1,0 +1,2276 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[시맨틱 웹] 온톨로지 엔지니어링: 모델링부터 GraphDB 연결까지 - ChemDev.ai</title>
+<meta name="description" content="온톨로지의 범위와 질문을 정의하고, RDF·OWL 모델링부터 SPARQL 질의와 GraphDB 연결까지 살펴봅니다.">
+<link rel="canonical" href="https://dukduk12.github.io/semantic-web/ontology-engineering-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/semantic-web/ontology-engineering/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/semantic-web/ontology-engineering-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[시맨틱 웹] 온톨로지 엔지니어링: 모델링부터 GraphDB 연결까지">
+<meta property="og:url" content="https://dukduk12.github.io/semantic-web/ontology-engineering-ko/">
+<meta property="og:description" content="온톨로지의 범위와 질문을 정의하고, RDF·OWL 모델링부터 SPARQL 질의와 GraphDB 연결까지 살펴봅니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[시맨틱 웹] 온톨로지 엔지니어링: 모델링부터 GraphDB 연결까지">
+    
+    <meta itemprop="datePublished" content="2026-07-22T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/semantic-web/ontology-engineering-ko/" itemprop="url">[시맨틱 웹] 온톨로지 엔지니어링: 모델링부터 GraphDB 연결까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/semantic-web/ontology-engineering-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/semantic-web/ontology-engineering/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="semantic-web" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#온톨로지-엔지니어링-개괄">온톨로지 엔지니어링 개괄</a><ul><li><a href="#먼저-감-잡기-표와-지식-그래프는-무엇이-다른가">먼저 감 잡기: 표와 지식 그래프는 무엇이 다른가</a></li><li><a href="#3단계-학습-로드맵">3단계 학습 로드맵</a><ul><li><a href="#1단계-세-부분으로-된-문장-맛보기">1단계: 세 부분으로 된 문장 맛보기</a></li><li><a href="#2단계-protégé로-시각화">2단계: Protégé로 시각화</a></li><li><a href="#3단계-graphdb-연동">3단계: GraphDB 연동</a></li></ul></li><li><a href="#첫-turtle-홍길동은-사람이다">첫 Turtle: “홍길동은 사람이다”</a></li><li><a href="#읽기-전에-알아둘-최소-용어">읽기 전에 알아둘 최소 용어</a></li></ul></li><li><a href="#1-시맨틱-웹-이론과-온톨로지">1. 시맨틱 웹 이론과 온톨로지</a><ul><li><a href="#시맨틱-웹이-해결하려는-문제">시맨틱 웹이 해결하려는 문제</a></li><li><a href="#linked-data의-네-원칙">Linked Data의 네 원칙</a></li><li><a href="#그래프-triple-quad-named-graph">그래프, triple, quad, Named Graph</a></li><li><a href="#개방-세계-가정과-추론">개방 세계 가정과 추론</a></li><li><a href="#표현력과-계산-비용">표현력과 계산 비용</a></li><li><a href="#온톨로지란-무엇인가">온톨로지란 무엇인가</a></li><li><a href="#온톨로지와-비슷한-산출물">온톨로지와 비슷한 산출물</a></li></ul></li><li><a href="#2-의미론과-검증은-역할이-다르다">2. 의미론과 검증은 역할이 다르다</a><ul><li><a href="#owl은-무엇이고-왜-쓰는가">OWL은 무엇이고 왜 쓰는가</a></li><li><a href="#protégé로-owl-온톨로지-만들기">Protégé로 OWL 온톨로지 만들기</a><ul><li><a href="#1-새-온톨로지-생성">1. 새 온톨로지 생성</a></li><li><a href="#2-클래스-만들기">2. 클래스 만들기</a></li><li><a href="#3-속성-만들기">3. 속성 만들기</a></li><li><a href="#4-개체-만들기">4. 개체 만들기</a></li><li><a href="#5-reasoner-실행">5. Reasoner 실행</a></li><li><a href="#6-shacl은-별도로-작성">6. SHACL은 별도로 작성</a></li></ul></li><li><a href="#owl-표현식-치트시트">OWL 표현식 치트시트</a><ul><li><a href="#동등-클래스와-서로소-클래스">동등 클래스와 서로소 클래스</a></li><li><a href="#somevaluesfrom-적어도-하나는-해당-클래스">someValuesFrom: 적어도 하나는 해당 클래스</a></li><li><a href="#allvaluesfrom-알려진-값은-모두-해당-클래스">allValuesFrom: 알려진 값은 모두 해당 클래스</a></li><li><a href="#cardinality-관계-개수">Cardinality: 관계 개수</a></li><li><a href="#역속성-대칭성-추이성">역속성, 대칭성, 추이성</a></li><li><a href="#property-chain">Property chain</a></li><li><a href="#hasvalue와-열거-클래스">hasValue와 열거 클래스</a></li><li><a href="#punning">Punning</a></li></ul></li></ul></li><li><a href="#3-온톨로지-엔지니어링-생명주기">3. 온톨로지 엔지니어링 생명주기</a><ul><li><a href="#1단계-범위와-이해관계자">1단계: 범위와 이해관계자</a></li><li><a href="#2단계-역량-질문">2단계: 역량 질문</a></li><li><a href="#3단계-새로-만들기-전에-재사용">3단계: 새로 만들기 전에 재사용</a><ul><li><a href="#무엇을-재사용할-것인가">무엇을 재사용할 것인가</a></li></ul></li><li><a href="#4단계-개념-모델">4단계: 개념 모델</a><ul><li><a href="#관계-자체에-메타데이터-붙이기-노드-모델과-rdf-12">관계 자체에 메타데이터 붙이기: 노드 모델과 RDF 1.2</a></li></ul></li><li><a href="#5단계-최소-온톨로지-구현">5단계: 최소 온톨로지 구현</a></li><li><a href="#68단계-검증과-테스트">6~8단계: 검증과 테스트</a></li><li><a href="#작은-예제로-전체-흐름-연결하기">작은 예제로 전체 흐름 연결하기</a></li><li><a href="#sparql-치트시트">SPARQL 치트시트</a><ul><li><a href="#질의-형태">질의 형태</a></li><li><a href="#optional-filter-values">OPTIONAL, FILTER, VALUES</a></li><li><a href="#집계와-group-by">집계와 GROUP BY</a></li><li><a href="#property-path">Property Path</a></li><li><a href="#named-graph와-federation">Named Graph와 federation</a></li><li><a href="#sparql-update">SPARQL Update</a></li></ul></li></ul></li><li><a href="#4-identity-iri-이름-정책">4. Identity, IRI, 이름 정책</a></li><li><a href="#5-모듈-provenance-버전">5. 모듈, provenance, 버전</a></li><li><a href="#6-graphdb와-그래프-데이터베이스-구분">6. GraphDB와 그래프 데이터베이스 구분</a><ul><li><a href="#연결-아키텍처">연결 아키텍처</a></li></ul></li><li><a href="#7-graphdb-적재와-질의">7. GraphDB 적재와 질의</a><ul><li><a href="#curl">curl</a></li><li><a href="#rdf4j-java-연결">RDF4J Java 연결</a></li><li><a href="#apache-jena-java-연결">Apache Jena Java 연결</a></li><li><a href="#안전한-sparql-parameter-binding">안전한 SPARQL parameter binding</a></li><li><a href="#python-rdflib로-로드하고-질의하기">Python: RDFLib로 로드하고 질의하기</a></li><li><a href="#python-pyshacl-검증">Python: pySHACL 검증</a></li><li><a href="#pytest로-역량-질문과-shacl-자동화">pytest로 역량 질문과 SHACL 자동화</a></li></ul></li><li><a href="#8-추론-전략">8. 추론 전략</a></li><li><a href="#9-적재-파이프라인의-shacl">9. 적재 파이프라인의 SHACL</a><ul><li><a href="#추론된-그래프를-검증할-것인가">추론된 그래프를 검증할 것인가</a></li><li><a href="#graphdb-보안과-운영-기준">GraphDB 보안과 운영 기준</a></li><li><a href="#cluster와-복제">Cluster와 복제</a></li></ul></li><li><a href="#10-cicd와-거버넌스">10. CI/CD와 거버넌스</a></li><li><a href="#11-반복되는-실패-패턴">11. 반복되는 실패 패턴</a></li><li><a href="#12-코드도구라이브러리">12. 코드·도구·라이브러리</a></li><li><a href="#13-선택-확장-지식-그래프와-llm">13. 선택 확장: 지식 그래프와 LLM</a><ul><li><a href="#embedding과-gnn은-무엇이-다른가">Embedding과 GNN은 무엇이 다른가</a></li><li><a href="#graphrag의-전형적인-흐름">GraphRAG의 전형적인 흐름</a></li></ul></li><li><a href="#14-권장-자료와-레퍼런스">14. 권장 자료와 레퍼런스</a><ul><li><a href="#w3c-표준">W3C 표준</a></li><li><a href="#설계-지침과-서적">설계 지침과 서적</a></li></ul></li><li><a href="#최종-체크리스트">최종 체크리스트</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“온톨로지는 단순한 용어 계층이 아니라 도메인의 의미, 데이터, 추론, 검증, 소프트웨어를 연결하는 유지보수 가능한 계약입니다.”</em></p>
+</blockquote>
+
+<h1 id="온톨로지-엔지니어링-개괄">온톨로지 엔지니어링 개괄</h1>
+
+<p>이 글은 시맨틱 웹 이론을 배운 다음 단계인 <strong>온톨로지를 어떻게 설계하고, 검증하고, GraphDB에 적재하고, 코드에서 사용하며, 지속적으로 관리하는가</strong>를 정리합니다.</p>
+
+<h2 id="먼저-감-잡기-표와-지식-그래프는-무엇이-다른가">먼저 감 잡기: 표와 지식 그래프는 무엇이 다른가</h2>
+
+<p>엑셀이나 관계형 데이터베이스(RDB)는 <strong>정해진 서랍장</strong>과 비슷합니다. <code class="language-plaintext highlighter-rouge">사람</code> 표에는 이름·나이 열이 있고, 모든 행은 같은 칸 구조를 따릅니다. 다른 표와 연결하려면 외래 키와 JOIN 조건을 미리 설계해야 합니다.</p>
+
+<p>지식 그래프는 <strong>연결 가능한 레고 블록</strong>에 가깝습니다. 각 블록은 고유한 이름(IRI)을 가지며, “홍길동 — 근무한다 → 회사A”처럼 관계 블록으로 직접 연결됩니다. 새로운 종류의 대상과 관계를 기존 표 전체를 다시 설계하지 않고 추가할 수 있고, 서로 다른 기관이 만든 블록도 같은 IRI나 명시적인 매핑으로 연결할 수 있습니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    subgraph RDB["RDB / Excel: 미리 정한 표"]
+        T1["Person&lt;br/&gt;id | name | company_id"]
+        T2["Company&lt;br/&gt;id | name"]
+        T1 --&gt;|foreign key + JOIN| T2
+    end
+    subgraph KG["Knowledge Graph: 의미가 있는 연결"]
+        P["홍길동"] --&gt;|근무한다| C["회사A"]
+        P --&gt;|거주한다| S["서울"]
+        C --&gt;|산업 분야| B["바이오"]
+    end
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>RDB/Excel</th>
+      <th>지식 그래프</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>기본 구조</td>
+      <td>행·열과 table schema</td>
+      <td>주어-술어-목적어 triple</td>
+    </tr>
+    <tr>
+      <td>식별</td>
+      <td>DB 안의 primary key</td>
+      <td>웹 전체에서 사용할 수 있는 IRI</td>
+    </tr>
+    <tr>
+      <td>연결</td>
+      <td>foreign key와 JOIN</td>
+      <td>predicate로 직접 연결</td>
+    </tr>
+    <tr>
+      <td>schema 변경</td>
+      <td>migration이 필요한 경우가 많음</td>
+      <td>triple을 추가하며 점진적으로 확장 가능</td>
+    </tr>
+    <tr>
+      <td>의미</td>
+      <td>주로 코드·문서·컬럼명에 존재</td>
+      <td>RDFS/OWL 공리로 기계가 처리 가능</td>
+    </tr>
+    <tr>
+      <td>검증</td>
+      <td>SQL constraint, application</td>
+      <td>SHACL shape</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>지식 그래프가 RDB보다 항상 좋은 것은 아닙니다. 정형 transaction과 집계가 중심이면 RDB가 단순하고 강력합니다. 출처가 다양한 데이터의 통합, 관계 탐색, 의미 공유와 추론이 중요할 때 RDF 지식 그래프의 장점이 커집니다. 두 방식을 함께 사용하는 경우도 많습니다.</p>
+
+<h2 id="3단계-학습-로드맵">3단계 학습 로드맵</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["1단계&lt;br/&gt;Triple 세 문장 읽고 쓰기"] --&gt; B["2단계&lt;br/&gt;Protégé에서 class와 관계 시각화"]
+    B --&gt; C["3단계&lt;br/&gt;GraphDB에 적재하고 SPARQL로 질의"]
+</code></pre>
+
+<h3 id="1단계-세-부분으로-된-문장-맛보기">1단계: 세 부분으로 된 문장 맛보기</h3>
+
+<p>RDF의 기본 단위는 <strong>triple</strong>입니다. 자연어의 주어-서술어-목적어처럼 세 부분으로 읽습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>주어(subject)       술어(predicate)    목적어(object)
+홍길동               유형이다            사람
+홍길동               알고 있다           김영희
+홍길동               이름                "홍길동"
+</code></pre></div></div>
+
+<h3 id="2단계-protégé로-시각화">2단계: Protégé로 시각화</h3>
+
+<p>Protégé에서 <code class="language-plaintext highlighter-rouge">Person</code> class, <code class="language-plaintext highlighter-rouge">knows</code> object property, <code class="language-plaintext highlighter-rouge">HongGildong</code> individual을 만들고 reasoner를 실행해 봅니다. 여기서 목표는 OWL의 모든 기능을 외우는 것이 아니라 <strong>class-관계-individual이 그래프로 연결되는 모습</strong>을 보는 것입니다.</p>
+
+<h3 id="3단계-graphdb-연동">3단계: GraphDB 연동</h3>
+
+<p>같은 Turtle 파일을 GraphDB repository에 올리고 <code class="language-plaintext highlighter-rouge">SELECT</code> 질의를 실행합니다. 이후에 SHACL 검증과 Java 연결을 추가합니다. 처음부터 추론 규칙, federation, 대규모 적재를 한꺼번에 다루지 않습니다.</p>
+
+<h2 id="첫-turtle-홍길동은-사람이다">첫 Turtle: “홍길동은 사람이다”</h2>
+
+<p>Turtle은 RDF triple을 사람이 비교적 읽기 쉽게 적는 직렬화 형식입니다. prefix는 긴 IRI에 붙인 짧은 별칭입니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">@prefix</span><span class="w"> </span><span class="nn">ex:</span><span class="w">   </span><span class="nl">&lt;https://example.org/&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">rdf:</span><span class="w">  </span><span class="nl">&lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">rdfs:</span><span class="w"> </span><span class="nl">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">Class</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="nn">ex:</span><span class="n">name</span><span class="w"> </span><span class="s">"홍길동"</span><span class="na">@ko</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>한 줄씩 읽으면 다음과 같습니다.</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">ex:Person a rdfs:Class</code>: Person은 클래스다.</li>
+  <li><code class="language-plaintext highlighter-rouge">ex:HongGildong a ex:Person</code>: 홍길동은 Person 유형이다.</li>
+  <li><code class="language-plaintext highlighter-rouge">ex:HongGildong ex:name "홍길동"@ko</code>: 홍길동의 한국어 이름은 “홍길동”이다.</li>
+</ol>
+
+<p><code class="language-plaintext highlighter-rouge">a</code>는 <code class="language-plaintext highlighter-rouge">rdf:type</code>의 Turtle 축약형이고, 문장 끝의 <code class="language-plaintext highlighter-rouge">.</code>은 triple의 끝입니다. <code class="language-plaintext highlighter-rouge">&lt;https://example.org/HongGildong&gt;</code> 같은 IRI는 대상을 식별하고, <code class="language-plaintext highlighter-rouge">"홍길동"@ko</code>는 언어 태그가 붙은 literal(문자열 값)입니다.</p>
+
+<h2 id="읽기-전에-알아둘-최소-용어">읽기 전에 알아둘 최소 용어</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>이 글에서의 뜻</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Resource</td>
+      <td>IRI 또는 blank node로 식별되는 그래프의 대상</td>
+    </tr>
+    <tr>
+      <td>IRI</td>
+      <td>대상을 전역적으로 식별하는 문자열. URL보다 넓은 개념</td>
+    </tr>
+    <tr>
+      <td>Literal</td>
+      <td>문자열·숫자·날짜처럼 값 자체인 RDF 항목</td>
+    </tr>
+    <tr>
+      <td>Blank Node</td>
+      <td>전역 IRI 없이 특정 그래프 안에서만 쓰는 익명 자원</td>
+    </tr>
+    <tr>
+      <td>Vocabulary</td>
+      <td>함께 사용하는 class와 property 용어 집합</td>
+    </tr>
+    <tr>
+      <td>Axiom</td>
+      <td>추론 가능한 의미를 선언한 논리 명제</td>
+    </tr>
+    <tr>
+      <td>Entailment</td>
+      <td>명시된 사실과 공리로부터 다른 사실이 논리적으로 따라옴</td>
+    </tr>
+    <tr>
+      <td>Reasoner</td>
+      <td>entailment를 계산하고 일관성을 검사하는 프로그램</td>
+    </tr>
+    <tr>
+      <td>Shape</td>
+      <td>데이터가 갖춰야 할 구조를 표현한 SHACL 검증 규칙</td>
+    </tr>
+    <tr>
+      <td>Serialization</td>
+      <td>같은 RDF 그래프를 Turtle, JSON-LD 등 텍스트 형식으로 표현하는 방식</td>
+    </tr>
+    <tr>
+      <td>Triple Store</td>
+      <td>RDF triple/quad 저장과 SPARQL 질의에 최적화된 DB</td>
+    </tr>
+    <tr>
+      <td>Endpoint</td>
+      <td>애플리케이션이 SPARQL을 HTTP로 보내는 접속 주소</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="1-시맨틱-웹-이론과-온톨로지">1. 시맨틱 웹 이론과 온톨로지</h1>
+
+<h2 id="시맨틱-웹이-해결하려는-문제">시맨틱 웹이 해결하려는 문제</h2>
+
+<p>기존 웹은 문서를 링크해 사람이 읽도록 발전했습니다. 시맨틱 웹은 같은 웹 원칙을 데이터에 적용해, 서로 다른 시스템이 <strong>대상의 식별자와 관계의 의미를 공유하고 기계가 연결·질의·추론</strong>할 수 있게 합니다.</p>
+
+<pre><code class="language-mermaid">flowchart BT
+    IRI["IRI/HTTP&lt;br/&gt;식별과 연결"] --&gt; RDF["RDF&lt;br/&gt;그래프 데이터 모델"]
+    RDF --&gt; RDFS["RDFS&lt;br/&gt;기본 class/property 의미"]
+    RDFS --&gt; OWL["OWL&lt;br/&gt;더 정교한 논리 공리"]
+    RDF --&gt; SPARQL["SPARQL&lt;br/&gt;질의와 갱신"]
+    RDF --&gt; SHACL["SHACL&lt;br/&gt;데이터 검증"]
+    RDFS --&gt; SKOS["SKOS&lt;br/&gt;분류·시소러스"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>계층</th>
+      <th>아주 짧은 설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IRI</td>
+      <td>사람·개념·관계에 부여하는 전역 식별자</td>
+    </tr>
+    <tr>
+      <td>RDF</td>
+      <td>데이터를 triple 그래프로 표현하는 모델</td>
+    </tr>
+    <tr>
+      <td>RDFS</td>
+      <td>class와 property의 기본 계층·domain·range 표현</td>
+    </tr>
+    <tr>
+      <td>OWL</td>
+      <td>동등성, 제약, 집합 관계 등을 표현하는 논리 언어</td>
+    </tr>
+    <tr>
+      <td>SPARQL</td>
+      <td>RDF 그래프 패턴을 찾고 만드는 질의 언어</td>
+    </tr>
+    <tr>
+      <td>SHACL</td>
+      <td>들어온 RDF 데이터가 정한 형태를 만족하는지 검사</td>
+    </tr>
+    <tr>
+      <td>SKOS</td>
+      <td>분류 체계, 시소러스, 통제 어휘를 표현하는 모델</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="linked-data의-네-원칙">Linked Data의 네 원칙</h2>
+
+<ol>
+  <li>사물을 이름 붙일 때 URI/IRI를 사용합니다.</li>
+  <li>HTTP URI를 사용해 조회할 수 있게 합니다.</li>
+  <li>조회했을 때 RDF 같은 표준 형식으로 유용한 정보를 제공합니다.</li>
+  <li>다른 URI로의 링크를 포함해 추가 발견이 가능하게 합니다.</li>
+</ol>
+
+<p>이 원칙의 핵심은 모든 데이터를 한 DB에 복사하는 것이 아니라, 분산된 데이터가 웹 식별자와 링크를 통해 연결될 수 있게 하는 것입니다.</p>
+
+<h2 id="그래프-triple-quad-named-graph">그래프, triple, quad, Named Graph</h2>
+
+<ul>
+  <li><strong>Triple</strong>: subject-predicate-object 한 문장</li>
+  <li><strong>RDF Graph</strong>: triple의 집합</li>
+  <li><strong>Quad</strong>: triple에 graph 이름을 더한 네 부분 구조</li>
+  <li><strong>Named Graph</strong>: 출처·권한·버전별로 triple 묶음에 이름을 붙인 그래프</li>
+</ul>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 같은 대상에 대해 서로 다른 출처가 말할 수 있다.</span><span class="w">
+</span><span class="k">GRAPH</span><span class="w"> </span><span class="nl">&lt;https://example.org/graph/hospital-a&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="nn">ex:</span><span class="n">hasDiagnosis</span><span class="w"> </span><span class="nn">ex:</span><span class="n">DiagnosisA</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="개방-세계-가정과-추론">개방 세계 가정과 추론</h2>
+
+<p>RDF/OWL의 <strong>개방 세계 가정(Open World Assumption)</strong>에서는 기록이 없다고 거짓으로 판단하지 않습니다. “홍길동의 이메일이 없다”는 데이터는 “홍길동에게 이메일이 없다”가 아니라 “현재 모른다”는 뜻입니다.</p>
+
+<p>또한 일반적으로 서로 다른 IRI가 반드시 서로 다른 대상이라는 <strong>Unique Name Assumption</strong>을 두지 않습니다. 두 이름이 같은 대상을 가리킬 가능성이 있으며, 엄격한 동일성은 <code class="language-plaintext highlighter-rouge">owl:sameAs</code>, 차이는 <code class="language-plaintext highlighter-rouge">owl:differentFrom</code> 등으로 표현합니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">subClassOf</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>위 두 문장이 있으면 reasoner(공리로부터 새 사실을 계산하는 추론기)는 <code class="language-plaintext highlighter-rouge">ex:HongGildong a ex:Person</code>을 도출할 수 있습니다. 이를 <strong>entailment(논리적 함의)</strong>라고 합니다.</p>
+
+<h2 id="표현력과-계산-비용">표현력과 계산 비용</h2>
+
+<p>더 복잡한 공리를 사용할수록 더 많은 의미를 표현할 수 있지만 추론 시간과 메모리 비용도 커질 수 있습니다. 그래서 전체 OWL 기능을 무조건 사용하는 대신 RDFS, OWL RL·EL·QL 같은 profile 또는 필요한 규칙만 선택합니다.</p>
+
+<h2 id="온톨로지란-무엇인가">온톨로지란 무엇인가</h2>
+
+<p>온톨로지는 특정 도메인에 관해 명시적으로 합의한 개념 모델을 기계가 처리할 수 있게 표현한 것입니다.</p>
+
+<ul>
+  <li><strong>클래스</strong>: <code class="language-plaintext highlighter-rouge">Patient</code>, <code class="language-plaintext highlighter-rouge">Drug</code>처럼 사물의 종류</li>
+  <li><strong>개체</strong>: 특정 환자나 아스피린처럼 실제 대상</li>
+  <li><strong>객체 속성</strong>: <code class="language-plaintext highlighter-rouge">takesDrug</code>처럼 자원과 자원의 관계</li>
+  <li><strong>데이터 속성</strong>: <code class="language-plaintext highlighter-rouge">birthDate</code>처럼 자원과 literal의 관계</li>
+  <li><strong>공리</strong>: 새로운 사실을 논리적으로 이끌어낼 수 있는 명제</li>
+  <li><strong>어노테이션</strong>: label, 정의, 출처, 편집 메모</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart LR
+    D["도메인 지식"] --&gt; O["온톨로지&lt;br/&gt;클래스 · 속성 · 공리"]
+    S["원천 데이터"] --&gt; M["매핑과 RDF 변환"]
+    O --&gt; KG["지식 그래프"]
+    M --&gt; KG
+    O --&gt; R["추론기"]
+    KG --&gt; R
+    O --&gt; V["SHACL 검증"]
+    KG --&gt; V
+    KG --&gt; Q["SPARQL과 애플리케이션"]
+</code></pre>
+
+<h2 id="온톨로지와-비슷한-산출물">온톨로지와 비슷한 산출물</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>산출물</th>
+      <th>주된 책임</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>통제 어휘</td>
+      <td>표준 용어와 정의</td>
+    </tr>
+    <tr>
+      <td>Taxonomy</td>
+      <td>상·하위 분류</td>
+    </tr>
+    <tr>
+      <td>Thesaurus / SKOS</td>
+      <td>우선어·대체어와 의미 관계</td>
+    </tr>
+    <tr>
+      <td>Schema</td>
+      <td>기대하는 데이터 구조와 필드</td>
+    </tr>
+    <tr>
+      <td>Ontology</td>
+      <td>도메인의 형식적 의미와 논리 공리</td>
+    </tr>
+    <tr>
+      <td>Knowledge Graph</td>
+      <td>온톨로지 + 개체 데이터 + 링크 + provenance</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>경계는 겹칠 수 있습니다. “진짜 온톨로지인가?”보다 “어떤 질문, 통합, 검증, 추론을 지원해야 하는가?”가 더 중요한 질문입니다.</p>
+
+<h1 id="2-의미론과-검증은-역할이-다르다">2. 의미론과 검증은 역할이 다르다</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>기술</th>
+      <th>답하려는 질문</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>RDFS/OWL</td>
+      <td>주어진 사실과 공리에서 무엇을 논리적으로 추론할 수 있는가?</td>
+    </tr>
+    <tr>
+      <td>SHACL</td>
+      <td>데이터 그래프가 운영 계약을 만족하는가?</td>
+    </tr>
+    <tr>
+      <td>SPARQL</td>
+      <td>어떤 그래프 패턴이 일치하며 무엇을 조회·생성·변경할 것인가?</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">takesDrug</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">domain</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Patient</span><span class="w"> </span><span class="p">;</span><span class="w">
+             </span><span class="nn">rdfs:</span><span class="n">range</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Drug</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>이 선언은 타입이 없는 주어를 거부하는 제약이 아닙니다. <code class="language-plaintext highlighter-rouge">takesDrug</code>를 사용한 주어가 <code class="language-plaintext highlighter-rouge">Patient</code>라고 <strong>추론</strong>할 수 있게 합니다. 데이터 검증은 SHACL로 별도 표현합니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">PatientShape</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">sh:</span><span class="n">NodeShape</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">sh:</span><span class="n">targetClass</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Patient</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">sh:</span><span class="n">property</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="nn">sh:</span><span class="n">path</span><span class="w"> </span><span class="nn">ex:</span><span class="n">takesDrug</span><span class="w"> </span><span class="p">;</span><span class="w">
+        </span><span class="nn">sh:</span><span class="n">class</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Drug</span><span class="w"> </span><span class="p">;</span><span class="w">
+        </span><span class="nn">sh:</span><span class="n">minCount</span><span class="w"> </span><span class="mi">1</span><span class="w">
+    </span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>SHACL은 RDF 그래프의 구조를 기술하고 검증하기 위한 W3C 표준이며 Core와 SPARQL 기반 제약을 구분합니다. <a href="https://www.w3.org/TR/shacl/">W3C SHACL</a></p>
+
+<h2 id="owl은-무엇이고-왜-쓰는가">OWL은 무엇이고 왜 쓰는가</h2>
+
+<p>OWL(Web Ontology Language)은 단순히 데이터를 저장하는 형식이 아니라 <strong>클래스, 속성, 개체 사이의 논리적 의미를 선언하는 언어</strong>입니다. <code class="language-plaintext highlighter-rouge">Employee</code>가 <code class="language-plaintext highlighter-rouge">Person</code>의 하위 클래스이고 홍길동이 <code class="language-plaintext highlighter-rouge">Employee</code>라면, reasoner가 홍길동을 <code class="language-plaintext highlighter-rouge">Person</code>으로 분류할 수 있게 합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>RDF   : 사실을 그래프로 표현
+RDFS  : class/property의 기본 계층과 domain/range
+OWL   : 동등성, 부정, 집합, 수량, 복합 관계까지 표현
+SHACL : 데이터가 요구한 형태를 만족하는지 검증
+</code></pre></div></div>
+
+<p>OWL 공리는 SQL의 <code class="language-plaintext highlighter-rouge">NOT NULL</code>이나 <code class="language-plaintext highlighter-rouge">CHECK</code>처럼 입력을 거부하는 규칙이 아닙니다. 개방 세계에서 사실의 의미와 논리적 결과를 정의합니다.</p>
+
+<h2 id="protégé로-owl-온톨로지-만들기">Protégé로 OWL 온톨로지 만들기</h2>
+
+<p>Protégé Desktop은 OWL 2 온톨로지를 편집하고 reasoner로 분류·일관성 검사를 수행하는 오픈소스 도구입니다. <a href="https://protege.stanford.edu/">Protégé 공식 사이트</a></p>
+
+<h3 id="1-새-온톨로지-생성">1. 새 온톨로지 생성</h3>
+
+<ol>
+  <li>Protégé를 설치하고 <code class="language-plaintext highlighter-rouge">File → New</code>를 선택합니다.</li>
+  <li>Ontology IRI를 <code class="language-plaintext highlighter-rouge">https://example.org/health</code>처럼 입력합니다.</li>
+  <li>Turtle 또는 RDF/XML로 저장합니다. Git diff에는 Turtle이 대체로 읽기 쉽습니다.</li>
+</ol>
+
+<h3 id="2-클래스-만들기">2. 클래스 만들기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">Entities → Classes</code>에서 <code class="language-plaintext highlighter-rouge">owl:Thing</code> 아래에 <code class="language-plaintext highlighter-rouge">Person</code>, <code class="language-plaintext highlighter-rouge">Employee</code>, <code class="language-plaintext highlighter-rouge">Organization</code>을 만듭니다. <code class="language-plaintext highlighter-rouge">Employee</code>의 <code class="language-plaintext highlighter-rouge">SubClass Of</code>에 <code class="language-plaintext highlighter-rouge">Person</code>을 지정합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    T["owl:Thing"] --&gt; P["Person"]
+    P --&gt; E["Employee"]
+    T --&gt; O["Organization"]
+</code></pre>
+
+<h3 id="3-속성-만들기">3. 속성 만들기</h3>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Object properties</code>: 개체와 개체 연결. 예: <code class="language-plaintext highlighter-rouge">worksFor</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Data properties</code>: 개체와 literal 연결. 예: <code class="language-plaintext highlighter-rouge">employeeId</code></li>
+  <li><code class="language-plaintext highlighter-rouge">Annotation properties</code>: label, definition, source 같은 설명 정보</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">worksFor</code>의 domain을 <code class="language-plaintext highlighter-rouge">Employee</code>, range를 <code class="language-plaintext highlighter-rouge">Organization</code>으로 설정합니다. 이는 검증 규칙이 아니라 해당 속성을 사용한 대상의 타입을 추론하는 공리입니다.</p>
+
+<h3 id="4-개체-만들기">4. 개체 만들기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">Individuals by class</code>에서 <code class="language-plaintext highlighter-rouge">HongGildong</code>을 <code class="language-plaintext highlighter-rouge">Employee</code>의 개체로 만들고 <code class="language-plaintext highlighter-rouge">worksFor CompanyA</code>를 추가합니다.</p>
+
+<h3 id="5-reasoner-실행">5. Reasoner 실행</h3>
+
+<p><code class="language-plaintext highlighter-rouge">Reasoner</code> 메뉴에서 HermiT 같은 reasoner를 선택하고 <code class="language-plaintext highlighter-rouge">Start reasoner</code>를 실행합니다. Inferred hierarchy에서 홍길동이 <code class="language-plaintext highlighter-rouge">Person</code>으로도 분류되는지, 빨간색으로 표시되는 unsatisfiable class가 없는지 확인합니다.</p>
+
+<h3 id="6-shacl은-별도로-작성">6. SHACL은 별도로 작성</h3>
+
+<p>Protégé의 OWL 공리만으로 “employeeId가 반드시 한 개 있어야 한다”를 데이터 입력 오류로 처리하지 않습니다. 이런 운영 검증은 SHACL shape 파일에 작성하고 pySHACL, Jena, RDF4J 또는 GraphDB에서 실행합니다.</p>
+
+<h2 id="owl-표현식-치트시트">OWL 표현식 치트시트</h2>
+
+<h3 id="동등-클래스와-서로소-클래스">동등 클래스와 서로소 클래스</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 두 클래스의 의미가 같음</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">StaffMember</span><span class="w"> </span><span class="nn">owl:</span><span class="n">equivalentClass</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="c1"># 동시에 두 클래스일 수 없음</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="nn">owl:</span><span class="n">disjointWith</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Organization</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">equivalentClass</code>는 단순 label 동의어가 아니라 양방향 논리 동등성입니다. <code class="language-plaintext highlighter-rouge">disjointWith</code>와 충돌하는 개체가 있으면 데이터 행이 거부되는 대신 ontology inconsistency가 생길 수 있습니다.</p>
+
+<h3 id="somevaluesfrom-적어도-하나는-해당-클래스">someValuesFrom: 적어도 하나는 해당 클래스</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">Parent</span><span class="w"> </span><span class="nn">owl:</span><span class="n">equivalentClass</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Restriction</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">onProperty</span><span class="w"> </span><span class="nn">ex:</span><span class="n">hasChild</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">someValuesFrom</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person
+</span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Parent</code>는 Person인 자녀가 <strong>적어도 하나 존재하는 대상</strong>입니다. 개방 세계에서는 자녀 triple이 없다고 Parent가 아니라고 결론 내리지 않습니다.</p>
+
+<h3 id="allvaluesfrom-알려진-값은-모두-해당-클래스">allValuesFrom: 알려진 값은 모두 해당 클래스</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">Vegetarian</span><span class="w"> </span><span class="nn">owl:</span><span class="n">subClassOf</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Restriction</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">onProperty</span><span class="w"> </span><span class="nn">ex:</span><span class="n">eats</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">allValuesFrom</span><span class="w"> </span><span class="nn">ex:</span><span class="n">PlantFood
+</span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">allValuesFrom</code>은 <code class="language-plaintext highlighter-rouge">eats</code> 값이 반드시 존재한다는 뜻이 아닙니다. 알려진 <code class="language-plaintext highlighter-rouge">eats</code> 대상이 있다면 모두 <code class="language-plaintext highlighter-rouge">PlantFood</code>여야 한다는 보편 제한입니다. 존재를 요구하려면 <code class="language-plaintext highlighter-rouge">someValuesFrom</code> 또는 SHACL <code class="language-plaintext highlighter-rouge">minCount</code>를 함께 검토합니다.</p>
+
+<h3 id="cardinality-관계-개수">Cardinality: 관계 개수</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">PersonWithExactlyTwoParents</span><span class="w"> </span><span class="nn">owl:</span><span class="n">equivalentClass</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Restriction</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">onProperty</span><span class="w"> </span><span class="nn">ex:</span><span class="n">hasParent</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">qualifiedCardinality</span><span class="w"> </span><span class="s">"2"</span><span class="p">^^</span><span class="nn">xsd:</span><span class="n">nonNegativeInteger</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">onClass</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person
+</span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>OWL cardinality는 OWA와 동일 개체 가능성 때문에 DB의 행 개수 검사와 다릅니다. 입력 개수 검증이 목적이면 SHACL <code class="language-plaintext highlighter-rouge">minCount</code>·<code class="language-plaintext highlighter-rouge">maxCount</code>가 더 직접적입니다.</p>
+
+<h3 id="역속성-대칭성-추이성">역속성, 대칭성, 추이성</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">hasEmployer</span><span class="w"> </span><span class="nn">owl:</span><span class="n">inverseOf</span><span class="w"> </span><span class="nn">ex:</span><span class="n">employs</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">isSiblingOf</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">SymmetricProperty</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">isAncestorOf</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">TransitiveProperty</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">A hasEmployer B</code>에서 <code class="language-plaintext highlighter-rouge">B employs A</code>를, <code class="language-plaintext highlighter-rouge">A isSiblingOf B</code>에서 반대 방향을, 조상 관계의 연쇄에서 더 먼 조상 관계를 추론할 수 있습니다.</p>
+
+<h3 id="property-chain">Property chain</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">hasUncle</span><span class="w"> </span><span class="nn">owl:</span><span class="n">propertyChainAxiom</span><span class="w"> </span><span class="p">(</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">hasParent
+</span><span class="w">    </span><span class="nn">ex:</span><span class="n">hasBrother
+</span><span class="p">)</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">A hasParent B</code>, <code class="language-plaintext highlighter-rouge">B hasBrother C</code>이면 <code class="language-plaintext highlighter-rouge">A hasUncle C</code>를 추론합니다. 순서가 중요하며 chain과 다른 속성 공리의 결합은 OWL 2의 global restriction을 위반할 수 있으므로 reasoner로 profile을 검사합니다.</p>
+
+<h3 id="hasvalue와-열거-클래스">hasValue와 열거 클래스</h3>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">KoreanResident</span><span class="w"> </span><span class="nn">owl:</span><span class="n">equivalentClass</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Restriction</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">onProperty</span><span class="w"> </span><span class="nn">ex:</span><span class="n">country</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">hasValue</span><span class="w"> </span><span class="nn">ex:</span><span class="n">SouthKorea
+</span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">TrafficLightColor</span><span class="w"> </span><span class="nn">owl:</span><span class="n">equivalentClass</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Class</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">oneOf</span><span class="w"> </span><span class="p">(</span><span class="nn">ex:</span><span class="n">Red</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Yellow</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Green</span><span class="p">)</span><span class="w">
+</span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="punning">Punning</h3>
+
+<p>Punning은 같은 IRI를 서로 다른 OWL entity 유형으로 사용하는 기능입니다. 예를 들어 <code class="language-plaintext highlighter-rouge">ex:Drug</code>를 class이면서 분류 체계에서 설명할 individual로 선언할 수 있습니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">Drug</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Class,</span><span class="w"> </span><span class="nn">owl:</span><span class="n">NamedIndividual</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">label</span><span class="w"> </span><span class="s">"Drug concept"</span><span class="na">@en</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>OWL 2 DL에서는 두 사용이 논리적으로 분리됩니다. class로서의 <code class="language-plaintext highlighter-rouge">ex:Drug</code>에 대한 공리가 individual로서의 <code class="language-plaintext highlighter-rouge">ex:Drug</code>에 자동 적용되지 않습니다. 메타모델링 의도가 없다면 혼란을 줄이기 위해 별도 IRI를 쓰는 편이 낫습니다.</p>
+
+<h1 id="3-온톨로지-엔지니어링-생명주기">3. 온톨로지 엔지니어링 생명주기</h1>
+
+<pre><code class="language-mermaid">flowchart TD
+    A["1. 범위와 이해관계자"] --&gt; B["2. 역량 질문"]
+    B --&gt; C["3. 기존 어휘와 원천 분석"]
+    C --&gt; D["4. 개념 모델"]
+    D --&gt; E["5. OWL/RDFS 구현"]
+    E --&gt; F["6. SHACL 제약"]
+    F --&gt; G["7. 매핑과 예제 데이터"]
+    G --&gt; H["8. 추론·검증·질의 테스트"]
+    H --&gt; I["9. 출판과 배포"]
+    I --&gt; J["10. 모니터링과 변경 관리"]
+    J --&gt; B
+</code></pre>
+
+<h2 id="1단계-범위와-이해관계자">1단계: 범위와 이해관계자</h2>
+
+<p>도메인 경계, 책임자, 원천 시스템, 사용자, 규제 조건, 모델이 지원할 결정을 적습니다. 제외 범위도 명시합니다. “기업 전체를 모델링한다”처럼 넓은 목표는 거의 항상 실패합니다.</p>
+
+<h2 id="2단계-역량-질문">2단계: 역량 질문</h2>
+
+<p>역량 질문(competency question)은 온톨로지와 그래프가 답해야 할 자연어 질문입니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>특정 질병과 관련된 단백질을 표적으로 하는 약물은 무엇인가?
+각 관계는 어느 출처가 언제 주장했는가?
+환자의 알레르기와 금기인 약물이 투여되고 있는가?
+</code></pre></div></div>
+
+<p>각 질문을 입력, 기대 결과 컬럼, 예제 개체, SPARQL 회귀 테스트로 바꿉니다. 이 과정이 없으면 온톨로지 작업이 용어 트리 꾸미기로 흐르기 쉽습니다.</p>
+
+<h2 id="3단계-새로-만들기-전에-재사용">3단계: 새로 만들기 전에 재사용</h2>
+
+<p>도메인 표준과 레지스트리를 먼저 찾습니다. 재사용은 전체 import뿐 아니라 안정적인 IRI 참조, <code class="language-plaintext highlighter-rouge">subClassOf</code> 또는 <code class="language-plaintext highlighter-rouge">exactMatch</code> 매핑, 작은 패턴의 출처 표기 재사용도 포함합니다. 용어 하나를 위해 거대한 외부 온톨로지를 import하면 불필요한 결합이 생깁니다.</p>
+
+<h3 id="무엇을-재사용할-것인가">무엇을 재사용할 것인가</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>분류</th>
+      <th>예시</th>
+      <th>선택할 때 확인할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>상위 온톨로지</td>
+      <td>BFO, DOLCE</td>
+      <td>조직이 그 철학적 구분과 modeling commitment를 수용하는가</td>
+    </tr>
+    <tr>
+      <td>범용 웹 어휘</td>
+      <td>Schema.org, FOAF, Dublin Core Terms, PROV-O, SKOS</td>
+      <td>웹 호환성, term 안정성, 필요한 의미 강도</td>
+    </tr>
+    <tr>
+      <td>의료·생명과학</td>
+      <td>FHIR RDF, SNOMED CT, Gene Ontology, OBO Foundry</td>
+      <td>라이선스, 버전, 식별자 정책, 도메인 권위</td>
+    </tr>
+    <tr>
+      <td>금융·산업</td>
+      <td>FIBO, QUDT, SOSA/SSN</td>
+      <td>사용 범위, 단위·센서·규제 요구와의 일치</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>상위 온톨로지는 모든 프로젝트의 필수 기반이 아닙니다. 여러 도메인 온톨로지를 장기간 정렬해야 하고 <code class="language-plaintext highlighter-rouge">process</code>, <code class="language-plaintext highlighter-rouge">role</code>, <code class="language-plaintext highlighter-rouge">material entity</code> 같은 상위 구분의 일관성이 중요할 때 가치가 큽니다. 작은 애플리케이션에 전체 BFO/DOLCE를 도입하면 학습·추론·거버넌스 비용이 더 클 수 있습니다.</p>
+
+<p>재사용 전에는 다음을 확인합니다.</p>
+
+<ol>
+  <li>authoritative source와 유지보수 상태</li>
+  <li>license와 재배포 가능성</li>
+  <li>ontology IRI, version IRI, release 주기</li>
+  <li>OWL profile과 reasoner 호환성</li>
+  <li>import 크기와 transitive dependency</li>
+  <li>개념 정의가 로컬 요구와 실제로 같은지</li>
+  <li><code class="language-plaintext highlighter-rouge">exactMatch</code>, <code class="language-plaintext highlighter-rouge">closeMatch</code>, <code class="language-plaintext highlighter-rouge">subClassOf</code>, 변환 규칙 중 적절한 연결 강도</li>
+</ol>
+
+<h2 id="4단계-개념-모델">4단계: 개념 모델</h2>
+
+<p>OWL 문법보다 먼저 다음 구분을 모델링합니다.</p>
+
+<ul>
+  <li>엔터티와 사건</li>
+  <li>지속되는 대상과 기간이 있는 역할</li>
+  <li>클래스와 개체</li>
+  <li>관계와 단순 속성</li>
+  <li>명시된 사실과 파생된 사실</li>
+  <li>동일성과 유사성</li>
+  <li>현재 상태와 이력</li>
+</ul>
+
+<p>관계에 시간, 출처, 신뢰도, 용량 등이 붙으면 단순 이항 속성보다 사건·주장 노드를 둡니다.</p>
+
+<pre><code class="language-mermaid">classDiagram
+    class Patient
+    class Drug
+    class MedicationEvent {
+        dose
+        startDate
+    }
+    Patient "1" --&gt; "0..*" MedicationEvent : 투약 사건
+    MedicationEvent "*" --&gt; "1" Drug : 약물
+</code></pre>
+
+<h3 id="관계-자체에-메타데이터-붙이기-노드-모델과-rdf-12">관계 자체에 메타데이터 붙이기: 노드 모델과 RDF 1.2</h3>
+
+<p>관계에 출처·신뢰도·시점을 붙이는 가장 호환성 높은 방법은 관계를 하나의 assertion/event 노드로 승격하는 것입니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">claim-1</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex:</span><span class="n">EmploymentClaim</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">subject</span><span class="w"> </span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">predicate</span><span class="w"> </span><span class="nn">ex:</span><span class="n">worksFor</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">object</span><span class="w"> </span><span class="nn">ex:</span><span class="n">CompanyA</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">prov:</span><span class="n">wasDerivedFrom</span><span class="w"> </span><span class="nn">ex:</span><span class="n">source-2026</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">confidence</span><span class="w"> </span><span class="s">"0.92"</span><span class="p">^^</span><span class="nn">xsd:</span><span class="n">decimal</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p><strong>기본 선택은 위의 사건/주장 노드 패턴</strong>으로 둡니다. RDF 1.1 도구와도 호환되고 관계 자체의 identity, 여러 참가자, 상태 변화까지 자연스럽게 확장할 수 있기 때문입니다.</p>
+
+<p>RDF-star에서 발전한 RDF 1.2 triple term은 triple 자체를 다른 triple의 object로 사용하는 차기 표준 방식입니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">claim-1</span><span class="w"> </span><span class="nn">rdf:</span><span class="n">reifies</span><span class="w"> </span><span class="nl">&lt;&lt;( ex:HongGildong ex:worksFor ex:CompanyA )&gt;</span><span class="err">&gt;</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">prov:</span><span class="n">wasDerivedFrom</span><span class="w"> </span><span class="nn">ex:</span><span class="n">source-2026</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">confidence</span><span class="w"> </span><span class="s">"0.92"</span><span class="p">^^</span><span class="nn">xsd:</span><span class="n">decimal</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>2026년 7월 현재 RDF 1.2 Concepts는 W3C Candidate Recommendation 단계입니다. 과거 RDF-star/Turtle-star의 <code class="language-plaintext highlighter-rouge">&lt;&lt; s p o &gt;&gt;</code> 표기와 RDF 1.2의 <code class="language-plaintext highlighter-rouge">&lt;&lt;( s p o )&gt;&gt;</code>·명시적 reifier 모델은 같다고 가정하면 안 됩니다. <strong>이 예제를 production 기본 문법으로 복사하지 말고 실험 기능으로 취급합니다.</strong> GraphDB 11.2, 연결된 RDF4J client, Jena, RDFLib 각각에 대해 parse → store → query → export round-trip test를 통과한 경우에만 사용하고, 외부 교환에는 사건 노드 변환을 준비합니다. <a href="https://www.w3.org/TR/rdf12-concepts/">W3C RDF 1.2 Concepts</a>, <a href="https://graphdb.ontotext.com/documentation/11.2/w3c-specs.html">GraphDB W3C 지원 범위</a></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>선택 기준</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>사건/주장 노드</td>
+      <td>폭넓은 도구 호환, 복잡한 n항 관계와 고유 identity 필요</td>
+    </tr>
+    <tr>
+      <td>RDF 1.2 triple term</td>
+      <td>실험적 opt-in, 전체 toolchain round-trip 검증 필요</td>
+    </tr>
+    <tr>
+      <td>Named Graph</td>
+      <td>여러 triple 묶음 전체에 공통 출처·권한·버전 부여</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="5단계-최소-온톨로지-구현">5단계: 최소 온톨로지 구현</h2>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">@prefix</span><span class="w"> </span><span class="nn">ex:</span><span class="w">   </span><span class="nl">&lt;https://example.org/health/&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">owl:</span><span class="w">  </span><span class="nl">&lt;http://www.w3.org/2002/07/owl#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">rdf:</span><span class="w">  </span><span class="nl">&lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">rdfs:</span><span class="w"> </span><span class="nl">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">xsd:</span><span class="w">  </span><span class="nl">&lt;http://www.w3.org/2001/XMLSchema#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">ontology</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Ontology</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">owl:</span><span class="n">versionIRI</span><span class="w"> </span><span class="nl">&lt;https://example.org/health/1.0.0&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">Patient</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Class</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">label</span><span class="w"> </span><span class="s">"환자"</span><span class="na">@ko</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">Drug</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Class</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">label</span><span class="w"> </span><span class="s">"약물"</span><span class="na">@ko</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">MedicationEvent</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">Class</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">patient</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">ObjectProperty</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">domain</span><span class="w"> </span><span class="nn">ex:</span><span class="n">MedicationEvent</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">range</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Patient</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">medication</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">ObjectProperty</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">domain</span><span class="w"> </span><span class="nn">ex:</span><span class="n">MedicationEvent</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">range</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Drug</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">dose</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">owl:</span><span class="n">DatatypeProperty</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">domain</span><span class="w"> </span><span class="nn">ex:</span><span class="n">MedicationEvent</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">rdfs:</span><span class="n">range</span><span class="w"> </span><span class="nn">xsd:</span><span class="n">decimal</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>요구사항에 필요한 만큼만 논리 표현력을 추가합니다. <code class="language-plaintext highlighter-rouge">owl:sameAs</code>, disjointness, cardinality, inverse-functional property, property chain은 예상보다 넓은 추론을 만들 수 있습니다.</p>
+
+<h2 id="68단계-검증과-테스트">6~8단계: 검증과 테스트</h2>
+
+<p>최소한 다음 네 층을 자동화합니다.</p>
+
+<ol>
+  <li>RDF/OWL 구문 파싱</li>
+  <li>논리 일관성과 만족 불가능한 클래스 검사</li>
+  <li>정상·오류 fixture에 대한 SHACL 검증</li>
+  <li>역량 질문에 대한 SPARQL 회귀 테스트</li>
+</ol>
+
+<pre><code class="language-mermaid">flowchart LR
+    P["Parse"] --&gt; L["Lint"]
+    L --&gt; R["Reason"]
+    R --&gt; S["SHACL validate"]
+    S --&gt; Q["SPARQL regression"]
+    Q --&gt; PKG["버전 산출물 출판"]
+</code></pre>
+
+<h2 id="작은-예제로-전체-흐름-연결하기">작은 예제로 전체 흐름 연결하기</h2>
+
+<p>다음 예제는 <strong>ontology(용어와 의미)</strong>, <strong>instance data(실제 사실)</strong>, <strong>query(질문)</strong>를 분리해서 보여줍니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">@prefix</span><span class="w"> </span><span class="nn">ex:</span><span class="w"> </span><span class="nl">&lt;https://example.org/&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="kd">@prefix</span><span class="w"> </span><span class="nn">rdfs:</span><span class="w"> </span><span class="nl">&lt;http://www.w3.org/2000/01/rdf-schema#&gt;</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="c1"># ontology: Employee는 Person의 하위 class</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">subClassOf</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="c1"># instance data: 홍길동은 Employee</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">name</span><span class="w"> </span><span class="s">"홍길동"</span><span class="na">@ko</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">ex:</span><span class="n">worksFor</span><span class="w"> </span><span class="nn">ex:</span><span class="n">CompanyA</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<p>RDFS 추론을 켜면 다음 triple이 저장되어 있지 않아도 질의 결과에 포함될 수 있습니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">SELECT</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="nv">?name</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nv">?person</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">Person</span><span class="w"> </span><span class="p">;</span><span class="w">
+          </span><span class="nn">ex</span><span class="o">:</span><span class="ss">name</span><span class="w"> </span><span class="nv">?name</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">?person</code>과 <code class="language-plaintext highlighter-rouge">?name</code>은 일치하는 값을 담는 query variable입니다. <code class="language-plaintext highlighter-rouge">;</code>는 같은 subject를 반복하지 않는 Turtle/SPARQL 축약이고, <code class="language-plaintext highlighter-rouge">WHERE</code> 안의 패턴과 그래프의 triple이 일치하면 한 행의 결과가 만들어집니다.</p>
+
+<h2 id="sparql-치트시트">SPARQL 치트시트</h2>
+
+<h3 id="질의-형태">질의 형태</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>형태</th>
+      <th>결과</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SELECT</code></td>
+      <td>변수 binding 표</td>
+      <td>목록·집계 조회</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ASK</code></td>
+      <td>true/false</td>
+      <td>패턴 존재 여부</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CONSTRUCT</code></td>
+      <td>새 RDF graph</td>
+      <td>변환·view·규칙형 처리</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DESCRIBE</code></td>
+      <td>구현체가 구성한 RDF graph</td>
+      <td>자원 탐색용, 결과 범위는 store 의존</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">ASK</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nn">ex</span><span class="o">:</span><span class="ss">HongGildong</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">Person</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">CONSTRUCT</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">colleague</span><span class="w"> </span><span class="nv">?other</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">worksFor</span><span class="w"> </span><span class="nv">?company</span><span class="w"> </span><span class="p">.</span><span class="w">
+  </span><span class="nv">?other</span><span class="w">  </span><span class="nn">ex</span><span class="o">:</span><span class="ss">worksFor</span><span class="w"> </span><span class="nv">?company</span><span class="w"> </span><span class="p">.</span><span class="w">
+  </span><span class="k">FILTER</span><span class="p">(</span><span class="nv">?person</span><span class="w"> </span><span class="o">!</span><span class="p">=</span><span class="w"> </span><span class="nv">?other</span><span class="p">)</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">DESCRIBE ex:HongGildong</code>은 빠른 탐색에는 편하지만 어떤 inbound/outbound triple을 돌려줄지는 구현체 정책에 따라 달라질 수 있습니다. API 계약에는 명시적인 <code class="language-plaintext highlighter-rouge">CONSTRUCT</code>가 더 예측 가능합니다.</p>
+
+<h3 id="optional-filter-values">OPTIONAL, FILTER, VALUES</h3>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">SELECT</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="nv">?name</span><span class="w"> </span><span class="nv">?email</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="k">VALUES</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">HongGildong</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">KimYounghee</span><span class="w"> </span><span class="p">}</span><span class="w">
+  </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">name</span><span class="w"> </span><span class="nv">?name</span><span class="w"> </span><span class="p">.</span><span class="w">
+  </span><span class="k">OPTIONAL</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">email</span><span class="w"> </span><span class="nv">?email</span><span class="w"> </span><span class="p">}</span><span class="w">
+  </span><span class="k">FILTER</span><span class="p">(</span><span class="nb">LANG</span><span class="p">(</span><span class="nv">?name</span><span class="p">)</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"ko"</span><span class="p">)</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="nv">?name</span><span class="w">
+</span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">100</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">OPTIONAL</code>은 SQL의 left join과 비슷하게 선택 정보가 없어도 행을 유지합니다. <code class="language-plaintext highlighter-rouge">VALUES</code>는 입력 후보를 제한하고 안전한 parameter injection에도 활용할 수 있습니다.</p>
+
+<h3 id="집계와-group-by">집계와 GROUP BY</h3>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">SELECT</span><span class="w"> </span><span class="nv">?company</span><span class="w"> </span><span class="p">(</span><span class="nb">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="nv">?person</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nv">?employees</span><span class="p">)</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">worksFor</span><span class="w"> </span><span class="nv">?company</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="nv">?company</span><span class="w">
+</span><span class="k">HAVING</span><span class="p">(</span><span class="nb">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="nv">?person</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="p">=</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w">
+</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">DESC</span><span class="p">(</span><span class="nv">?employees</span><span class="p">)</span><span class="w">
+</span></code></pre></div></div>
+
+<h3 id="property-path">Property Path</h3>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">SELECT</span><span class="w"> </span><span class="k">DISTINCT</span><span class="w"> </span><span class="nv">?ancestor</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="nn">ex</span><span class="o">:</span><span class="ss">HongGildong</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">hasParent</span><span class="o">+</span><span class="w"> </span><span class="nv">?ancestor</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>표현</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ex:p/ex:q</code></td>
+      <td>p 다음 q</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ex:p+</code></td>
+      <td>p를 한 번 이상</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ex:p*</code></td>
+      <td>p를 0번 이상, 시작점 포함 가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">^ex:p</code></td>
+      <td>p의 역방향</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ex:p|ex:q</code></td>
+      <td>p 또는 q</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>경로가 큰 순환 그래프를 넓게 탐색하면 비용이 커질 수 있습니다. endpoint timeout과 질의 계획을 확인합니다.</p>
+
+<h3 id="named-graph와-federation">Named Graph와 federation</h3>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="nv">?source</span><span class="w"> </span><span class="nv">?s</span><span class="w"> </span><span class="nv">?p</span><span class="w"> </span><span class="nv">?o</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="k">GRAPH</span><span class="w"> </span><span class="nv">?source</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">?s</span><span class="w"> </span><span class="nv">?p</span><span class="w"> </span><span class="nv">?o</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span><span class="w"> </span><span class="nv">?item</span><span class="w"> </span><span class="nv">?label</span><span class="w">
+</span><span class="k">WHERE</span><span class="w"> </span><span class="p">{</span><span class="w">
+  </span><span class="k">SERVICE</span><span class="w"> </span><span class="nn">&lt;https://query.wikidata.org/sparql&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nv">?item</span><span class="w"> </span><span class="nn">rdfs</span><span class="o">:</span><span class="ss">label</span><span class="w"> </span><span class="nv">?label</span><span class="w"> </span><span class="p">.</span><span class="w">
+    </span><span class="k">FILTER</span><span class="p">(</span><span class="nb">LANG</span><span class="p">(</span><span class="nv">?label</span><span class="p">)</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"en"</span><span class="p">)</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">SERVICE</code>는 원격 endpoint에 부분 질의를 보내 결과를 결합합니다. 외부 장애·rate limit·지연·데이터 유출 가능성이 있으므로 production에서는 허용 endpoint, timeout, 결과 크기, cache를 통제합니다.</p>
+
+<h3 id="sparql-update">SPARQL Update</h3>
+
+<div class="language-sparql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">PREFIX</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="w"> </span><span class="nn">&lt;https://example.org/&gt;</span><span class="w">
+
+</span><span class="k">DELETE</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">status</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">Pending</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="k">INSERT</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">status</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">Active</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="k">WHERE</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nv">?person</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">status</span><span class="w"> </span><span class="nn">ex</span><span class="o">:</span><span class="ss">Pending</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>대량 update는 transaction, 백업, 영향 triple 수를 확인하고 staging에서 먼저 실행합니다.</p>
+
+<h1 id="4-identity-iri-이름-정책">4. Identity, IRI, 이름 정책</h1>
+
+<p>조직이 통제하는 안정적인 HTTPS IRI를 사용합니다. 영구 식별자와 실제 배포 위치를 분리하고, 외부 공개 IRI에 DB 내부 ID를 그대로 쓰지 않으며, 한 번 사용한 IRI를 다른 의미로 재활용하지 않습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Ontology IRI: https://example.org/health
+Version IRI:  https://example.org/health/1.0.0
+Class IRI:    https://example.org/health/Patient
+Instance IRI: https://example.org/resource/patient/8f2...
+</code></pre></div></div>
+
+<p>사람은 label을 읽고 기계는 IRI를 사용합니다. 언어 태그와 이름 규칙을 정합니다. <code class="language-plaintext highlighter-rouge">owl:sameAs</code>는 엄격한 동일성이므로 “비슷함”, “매핑됨”, “동일 후보”에 사용하지 않습니다. 이 경우 SKOS mapping 또는 신뢰도·출처를 가진 alignment 노드가 더 안전합니다.</p>
+
+<h1 id="5-모듈-provenance-버전">5. 모듈, provenance, 버전</h1>
+
+<p>파일 크기가 아니라 안정적인 책임으로 모듈을 나눕니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ontology/
+├─ core.ttl
+├─ medication.ttl
+├─ mappings/external-alignments.ttl
+├─ shapes/health-shapes.ttl
+├─ examples/valid.ttl
+├─ examples/invalid.ttl
+└─ queries/competency-questions.rq
+</code></pre></div></div>
+
+<p>Named Graph로 온톨로지, 기준 데이터, 원천별 데이터, 추론 결과, provenance를 구분합니다. PROV-O와 Dublin Core Terms 등을 이용해 출처, 추출 시각, 라이선스, 변환 버전, 책임 주체를 남깁니다.</p>
+
+<p>버전 정책에는 다음을 포함합니다.</p>
+
+<ul>
+  <li>호환 가능한 추가와 의미가 깨지는 변경의 구분</li>
+  <li>IRI를 즉시 삭제하지 않는 deprecation</li>
+  <li>ontology IRI와 version IRI 정책</li>
+  <li>migration mapping과 release note</li>
+  <li>import 버전 고정과 재현 가능한 빌드</li>
+</ul>
+
+<h1 id="6-graphdb와-그래프-데이터베이스-구분">6. GraphDB와 그래프 데이터베이스 구분</h1>
+
+<p>graph database는 범주이고 <strong>GraphDB</strong>는 Ontotext의 RDF 데이터베이스 제품명입니다. RDF 그래프와 labeled property graph도 구분해야 합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>RDF Store / GraphDB</th>
+      <th>Labeled Property Graph</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>기본 단위</td>
+      <td>triple 또는 quad</td>
+      <td>node, edge, property</td>
+    </tr>
+    <tr>
+      <td>식별</td>
+      <td>전역 IRI</td>
+      <td>보통 DB 내부 ID</td>
+    </tr>
+    <tr>
+      <td>스키마·의미</td>
+      <td>RDFS, OWL, SHACL</td>
+      <td>제품별 constraint</td>
+    </tr>
+    <tr>
+      <td>질의</td>
+      <td>SPARQL</td>
+      <td>Cypher, Gremlin 등</td>
+    </tr>
+    <tr>
+      <td>교환 형식</td>
+      <td>W3C RDF 직렬화</td>
+      <td>제품·생태계별 형식</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>GraphDB는 RDF4J를 기반으로 RDF 저장과 SPARQL을 제공하며 repository를 변경하는 transaction이 끝날 때 추론 closure를 갱신합니다. <a href="https://graphdb.ontotext.com/documentation/11.2/architecture-components.html">GraphDB 아키텍처</a></p>
+
+<h2 id="연결-아키텍처">연결 아키텍처</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    SRC["CSV · JSON · RDB · API"] --&gt; ETL["mapping / ETL"]
+    ONT["OWL/RDFS 온톨로지"] --&gt; GDB["GraphDB repository"]
+    SH["SHACL shape"] --&gt; GDB
+    ETL --&gt; GDB
+    GDB --&gt; INF["ruleset / inference"]
+    APP["Java/Python/service"] --&gt;|SPARQL Protocol / RDF4J API| GDB
+    GDB --&gt;|결과와 RDF graph| APP
+    APP --&gt; UI["API · 검색 · 분석 · UI"]
+</code></pre>
+
+<p>Repository가 운영 경계입니다. 실제 데이터를 넣기 전에 ruleset, index, SHACL, 보안, 백업, 메모리를 정합니다. 온톨로지 원본은 소스 저장소에서 관리하며 DB snapshot을 유일한 원본으로 삼지 않습니다.</p>
+
+<h1 id="7-graphdb-적재와-질의">7. GraphDB 적재와 질의</h1>
+
+<p>로컬 7200 포트의 <code class="language-plaintext highlighter-rouge">health</code> repository 질의 endpoint는 다음과 같습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://localhost:7200/repositories/health
+</code></pre></div></div>
+
+<p>이 글의 GraphDB 링크와 동작 설명은 <strong>GraphDB 11.2 문서 기준</strong>입니다. 다른 minor/major 버전에서는 UI, client 호환 범위, 라이선스 기능이 달라질 수 있습니다. GraphDB repository는 RDF4J REST와 SPARQL protocol endpoint를 제공합니다. <a href="https://graphdb.ontotext.com/documentation/11.2/rdf4j-rest-api.html">GraphDB 11.2 RDF4J REST API</a></p>
+
+<h2 id="curl">curl</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-X</span> POST <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Content-Type: text/turtle"</span> <span class="se">\</span>
+  <span class="nt">--data-binary</span> @ontology.ttl <span class="se">\</span>
+  <span class="s2">"http://localhost:7200/repositories/health/statements?context=%3Chttps%3A%2F%2Fexample.org%2Fgraph%2Fontology%3E"</span>
+
+curl <span class="nt">-G</span> <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Accept: application/sparql-results+json"</span> <span class="se">\</span>
+  <span class="nt">--data-urlencode</span> <span class="s2">"query=SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10"</span> <span class="se">\</span>
+  <span class="s2">"http://localhost:7200/repositories/health"</span>
+</code></pre></div></div>
+
+<p>배포 환경에서는 인증을 켭니다. 신뢰할 수 없는 문자열을 SPARQL에 직접 연결하지 말고 parameter binding 또는 검증한 IRI/literal을 사용합니다.</p>
+
+<h2 id="rdf4j-java-연결">RDF4J Java 연결</h2>
+
+<p>RDF4J Repository API는 로컬 RDF 저장소와 원격 SPARQL endpoint를 다루는 중심 추상화입니다. <a href="https://rdf4j.org/documentation/programming/repository/">RDF4J Repository API</a></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">endpoint</span> <span class="o">=</span> <span class="s">"http://localhost:7200/repositories/health"</span><span class="o">;</span>
+<span class="nc">Repository</span> <span class="n">repository</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">HTTPRepository</span><span class="o">(</span><span class="n">endpoint</span><span class="o">);</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">RepositoryConnection</span> <span class="n">connection</span> <span class="o">=</span> <span class="n">repository</span><span class="o">.</span><span class="na">getConnection</span><span class="o">())</span> <span class="o">{</span>
+    <span class="n">connection</span><span class="o">.</span><span class="na">begin</span><span class="o">();</span>
+    <span class="k">try</span> <span class="o">{</span>
+        <span class="n">connection</span><span class="o">.</span><span class="na">add</span><span class="o">(</span>
+                <span class="nc">Path</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"ontology.ttl"</span><span class="o">).</span><span class="na">toFile</span><span class="o">(),</span>
+                <span class="s">"https://example.org/base/"</span><span class="o">,</span>
+                <span class="nc">RDFFormat</span><span class="o">.</span><span class="na">TURTLE</span><span class="o">,</span>
+                <span class="nc">Values</span><span class="o">.</span><span class="na">iri</span><span class="o">(</span><span class="s">"https://example.org/graph/ontology"</span><span class="o">));</span>
+        <span class="n">connection</span><span class="o">.</span><span class="na">commit</span><span class="o">();</span>
+    <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">RuntimeException</span> <span class="n">error</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">connection</span><span class="o">.</span><span class="na">rollback</span><span class="o">();</span>
+        <span class="k">throw</span> <span class="n">error</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nc">String</span> <span class="n">sparql</span> <span class="o">=</span> <span class="s">"""
+        PREFIX ex: &lt;https://example.org/health/&gt;
+        SELECT ?patient ?drug
+        WHERE {
+          ?event a ex:MedicationEvent ;
+                 ex:patient ?patient ;
+                 ex:medication ?drug .
+        }
+        ORDER BY ?patient
+        """</span><span class="o">;</span>
+
+    <span class="k">try</span> <span class="o">(</span><span class="nc">TupleQueryResult</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">connection</span>
+            <span class="o">.</span><span class="na">prepareTupleQuery</span><span class="o">(</span><span class="nc">QueryLanguage</span><span class="o">.</span><span class="na">SPARQL</span><span class="o">,</span> <span class="n">sparql</span><span class="o">)</span>
+            <span class="o">.</span><span class="na">evaluate</span><span class="o">())</span> <span class="o">{</span>
+        <span class="k">while</span> <span class="o">(</span><span class="n">rows</span><span class="o">.</span><span class="na">hasNext</span><span class="o">())</span> <span class="o">{</span>
+            <span class="nc">BindingSet</span> <span class="n">row</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="na">next</span><span class="o">();</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">row</span><span class="o">.</span><span class="na">getValue</span><span class="o">(</span><span class="s">"patient"</span><span class="o">)</span> <span class="o">+</span> <span class="s">" -&gt; "</span> <span class="o">+</span> <span class="n">row</span><span class="o">.</span><span class="na">getValue</span><span class="o">(</span><span class="s">"drug"</span><span class="o">));</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>GraphDB release 문서가 지원하는 RDF4J client 계열을 확인하고 프로젝트 빌드 파일에 호환 버전을 고정합니다.</p>
+
+<h2 id="apache-jena-java-연결">Apache Jena Java 연결</h2>
+
+<p>Jena의 <code class="language-plaintext highlighter-rouge">RDFConnection</code>은 로컬·원격 dataset에 대한 SPARQL query, update, Graph Store 작업을 통합합니다. <a href="https://jena.apache.org/documentation/rdfconnection/">Jena RDFConnection</a></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span><span class="nc">RDFConnection</span> <span class="n">connection</span> <span class="o">=</span>
+         <span class="nc">RDFConnectionRemote</span><span class="o">.</span><span class="na">create</span><span class="o">()</span>
+             <span class="o">.</span><span class="na">destination</span><span class="o">(</span><span class="s">"http://localhost:7200/repositories/health"</span><span class="o">)</span>
+             <span class="o">.</span><span class="na">queryEndpoint</span><span class="o">(</span><span class="s">""</span><span class="o">)</span>
+             <span class="o">.</span><span class="na">updateEndpoint</span><span class="o">(</span><span class="s">"/statements"</span><span class="o">)</span>
+             <span class="o">.</span><span class="na">build</span><span class="o">())</span> <span class="o">{</span>
+
+    <span class="n">connection</span><span class="o">.</span><span class="na">querySelect</span><span class="o">(</span>
+        <span class="s">"SELECT ?s WHERE { ?s a &lt;https://example.org/health/Patient&gt; }"</span><span class="o">,</span>
+        <span class="n">solution</span> <span class="o">-&gt;</span> <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">solution</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"s"</span><span class="o">)));</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>endpoint 경로와 인증 adapter는 버전에 따라 달라질 수 있으므로 배포 버전의 GraphDB/Jena 연결 방식을 확인합니다. Jena는 로컬 저장용 TDB와 SPARQL 서버 Fuseki도 제공합니다. <a href="https://jena.apache.org/">Apache Jena</a></p>
+
+<h2 id="안전한-sparql-parameter-binding">안전한 SPARQL parameter binding</h2>
+
+<p>사용자 입력을 문자열 연결로 query에 넣으면 SPARQL injection과 잘못된 escaping이 발생할 수 있습니다.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">sparql</span> <span class="o">=</span> <span class="s">"""
+    PREFIX ex: &lt;https://example.org/&gt;
+    SELECT ?name WHERE {
+      ?person ex:employeeId ?employeeId ;
+              ex:name ?name .
+    }
+    """</span><span class="o">;</span>
+
+<span class="nc">TupleQuery</span> <span class="n">query</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="na">prepareTupleQuery</span><span class="o">(</span><span class="n">sparql</span><span class="o">);</span>
+<span class="n">query</span><span class="o">.</span><span class="na">setBinding</span><span class="o">(</span><span class="s">"employeeId"</span><span class="o">,</span> <span class="nc">Values</span><span class="o">.</span><span class="na">literal</span><span class="o">(</span><span class="n">userInput</span><span class="o">));</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">TupleQueryResult</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">query</span><span class="o">.</span><span class="na">evaluate</span><span class="o">())</span> <span class="o">{</span>
+    <span class="c1">// 결과 처리</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>binding은 query의 <code class="language-plaintext highlighter-rouge">?employeeId</code> 변수에 RDF literal을 안전하게 연결합니다. 사용자에게 predicate, graph, arbitrary query fragment를 직접 선택하게 하지 않습니다. 동적으로 허용해야 한다면 서버가 가진 allowlist에서 검증된 IRI를 선택합니다.</p>
+
+<h2 id="python-rdflib로-로드하고-질의하기">Python: RDFLib로 로드하고 질의하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> pip <span class="nb">install </span>rdflib pyshacl
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdflib</span> <span class="kn">import</span> <span class="n">Graph</span><span class="p">,</span> <span class="n">Namespace</span><span class="p">,</span> <span class="n">RDF</span>
+
+<span class="n">EX</span> <span class="o">=</span> <span class="n">Namespace</span><span class="p">(</span><span class="s">"https://example.org/"</span><span class="p">)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">()</span>
+<span class="n">graph</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="s">"data.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+
+<span class="n">graph</span><span class="p">.</span><span class="n">add</span><span class="p">((</span><span class="n">EX</span><span class="p">.</span><span class="n">HongGildong</span><span class="p">,</span> <span class="n">RDF</span><span class="p">.</span><span class="nb">type</span><span class="p">,</span> <span class="n">EX</span><span class="p">.</span><span class="n">Person</span><span class="p">))</span>
+
+<span class="n">query</span> <span class="o">=</span> <span class="s">"""
+PREFIX ex: &lt;https://example.org/&gt;
+SELECT ?person ?name
+WHERE {
+  ?person a ex:Person ; ex:name ?name .
+}
+"""</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">.</span><span class="n">query</span><span class="p">(</span><span class="n">query</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">row</span><span class="p">.</span><span class="n">person</span><span class="p">,</span> <span class="n">row</span><span class="p">.</span><span class="n">name</span><span class="p">)</span>
+
+<span class="n">graph</span><span class="p">.</span><span class="n">serialize</span><span class="p">(</span><span class="s">"result.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>RDFLib의 <code class="language-plaintext highlighter-rouge">Graph</code>는 기본적으로 in-memory graph이며 파일·URL 파싱, triple 추가, SPARQL, 직렬화를 제공합니다. <a href="https://rdflib.readthedocs.io/en/stable/gettingstarted/">RDFLib 시작하기</a></p>
+
+<p>공식적인 “최대 triple 수”는 없습니다. literal 길이, blank node, Python 객체 overhead, query 형태, index/backend, RAM에 따라 차이가 크기 때문입니다. 다음 수치는 <strong>용량 보장이 아니라 개발 시작점</strong>입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>규모</th>
+      <th>시작 판단</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>수만 ~ 약 10만 triple</td>
+      <td>로컬 변환·단위 테스트에 대체로 편리, 실제 query 측정</td>
+    </tr>
+    <tr>
+      <td>약 10만 ~ 100만 triple</td>
+      <td>CI 시간과 peak RSS를 반드시 측정, 반복 full scan 주의</td>
+    </tr>
+    <tr>
+      <td>100만 이상 또는 동시 사용자</td>
+      <td>server triple store/지속 backend를 우선 검토</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>다음 중 하나가 나타나면 triple 수와 무관하게 GraphDB 같은 store로 전환합니다: 프로세스 메모리 한계 접근, 적재/질의 SLA 초과, 여러 writer/read transaction 필요, persistence·backup·ACL·추론이 필요, 매 실행마다 전체 파일 parsing 비용이 큼. 대표 fixture를 1×·5×·10×로 늘려 peak RSS, parse 시간, 대표 SPARQL p95를 기록해 경계를 결정합니다.</p>
+
+<h2 id="python-pyshacl-검증">Python: pySHACL 검증</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdflib</span> <span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span> <span class="nn">pyshacl</span> <span class="kn">import</span> <span class="n">validate</span>
+
+<span class="n">data_graph</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">().</span><span class="n">parse</span><span class="p">(</span><span class="s">"data.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+<span class="n">shapes_graph</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">().</span><span class="n">parse</span><span class="p">(</span><span class="s">"shapes.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+<span class="n">ontology_graph</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">().</span><span class="n">parse</span><span class="p">(</span><span class="s">"ontology.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+
+<span class="n">conforms</span><span class="p">,</span> <span class="n">report_graph</span><span class="p">,</span> <span class="n">report_text</span> <span class="o">=</span> <span class="n">validate</span><span class="p">(</span>
+    <span class="n">data_graph</span><span class="p">,</span>
+    <span class="n">shacl_graph</span><span class="o">=</span><span class="n">shapes_graph</span><span class="p">,</span>
+    <span class="n">ont_graph</span><span class="o">=</span><span class="n">ontology_graph</span><span class="p">,</span>
+    <span class="n">inference</span><span class="o">=</span><span class="s">"rdfs"</span><span class="p">,</span>       <span class="c1"># "none", "rdfs", "owlrl", "both"
+</span>    <span class="n">abort_on_first</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+    <span class="n">allow_warnings</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">report_text</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">conforms</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">SystemExit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">inference</code> 값을 명시하지 않으면 검증 대상 graph의 확장 방식이 달라질 수 있습니다. CI에서는 ontology·shape·fixture와 inference 설정을 모두 고정합니다. <a href="https://github.com/RDFLib/pySHACL">pySHACL 공식 저장소</a></p>
+
+<h2 id="pytest로-역량-질문과-shacl-자동화">pytest로 역량 질문과 SHACL 자동화</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># tests/test_ontology.py
+</span><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span> <span class="nn">pytest</span>
+<span class="kn">from</span> <span class="nn">rdflib</span> <span class="kn">import</span> <span class="n">Graph</span><span class="p">,</span> <span class="n">Namespace</span>
+<span class="kn">from</span> <span class="nn">pyshacl</span> <span class="kn">import</span> <span class="n">validate</span>
+<span class="kn">from</span> <span class="nn">owlrl</span> <span class="kn">import</span> <span class="n">DeductiveClosure</span><span class="p">,</span> <span class="n">RDFS_Semantics</span>
+
+<span class="n">EX</span> <span class="o">=</span> <span class="n">Namespace</span><span class="p">(</span><span class="s">"https://example.org/"</span><span class="p">)</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">__file__</span><span class="p">).</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+
+<span class="o">@</span><span class="n">pytest</span><span class="p">.</span><span class="n">fixture</span><span class="p">()</span>
+<span class="k">def</span> <span class="nf">graph</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Graph</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">()</span>
+    <span class="n">data</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s">"ontology.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s">"examples/valid.ttl"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s">"turtle"</span><span class="p">)</span>
+    <span class="n">DeductiveClosure</span><span class="p">(</span><span class="n">RDFS_Semantics</span><span class="p">).</span><span class="n">expand</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+
+<span class="k">def</span> <span class="nf">test_cq_employee_is_returned_as_person</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">graph</span><span class="p">.</span><span class="n">query</span><span class="p">(</span><span class="s">"""
+        PREFIX ex: &lt;https://example.org/&gt;
+        SELECT ?person WHERE {
+          ?person a ex:Person .
+          FILTER(?person = ex:HongGildong)
+        }
+    """</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="n">rows</span><span class="p">,</span> <span class="s">"CQ-01: 홍길동이 Person 질의 결과에 있어야 한다"</span>
+
+
+<span class="k">def</span> <span class="nf">test_valid_fixture_conforms_to_shapes</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="n">conforms</span><span class="p">,</span> <span class="n">report_graph</span><span class="p">,</span> <span class="n">report_text</span> <span class="o">=</span> <span class="n">validate</span><span class="p">(</span>
+        <span class="n">graph</span><span class="p">,</span>
+        <span class="n">shacl_graph</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span> <span class="o">/</span> <span class="s">"shapes.ttl"</span><span class="p">),</span>
+        <span class="n">inference</span><span class="o">=</span><span class="s">"rdfs"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">assert</span> <span class="n">conforms</span><span class="p">,</span> <span class="n">report_text</span>
+</code></pre></div></div>
+
+<p>첫 테스트는 competency question을 executable contract로 바꾸고, 두 번째는 정상 fixture가 shape를 만족하는지 확인합니다. 오류 fixture에는 <code class="language-plaintext highlighter-rouge">assert not conforms</code>와 예상 <code class="language-plaintext highlighter-rouge">sh:sourceConstraintComponent</code>, <code class="language-plaintext highlighter-rouge">sh:resultPath</code> 검사를 추가합니다. CI에서는 <code class="language-plaintext highlighter-rouge">pytest -q</code>를 실행하고 query·shape ID를 요구사항 ID와 연결합니다.</p>
+
+<h1 id="8-추론-전략">8. 추론 전략</h1>
+
+<p>실제 질의 요구와 데이터 크기를 기준으로 entailment를 선택합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>전략</th>
+      <th>장점</th>
+      <th>비용·위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>추론 없음</td>
+      <td>저장과 질의가 예측 가능</td>
+      <td>애플리케이션이 의미 관계를 직접 탐색</td>
+    </tr>
+    <tr>
+      <td>RDFS</td>
+      <td>클래스·속성 계층과 domain/range</td>
+      <td>예상하지 않은 타입 추론 가능</td>
+    </tr>
+    <tr>
+      <td>OWL Horst / RL 계열</td>
+      <td>유용한 OWL 규칙 부분집합</td>
+      <td>closure와 갱신 비용 증가</td>
+    </tr>
+    <tr>
+      <td>Full DL reasoner 오프라인</td>
+      <td>강한 분류와 일관성 검사</td>
+      <td>대용량 온라인 질의 전략으로는 부적합할 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>테스트와 운영에서 explicit statement와 inferred statement를 구분합니다. 삭제하면 파생 결과도 철회되어야 합니다. 선택한 ruleset으로 적재 시간, closure 크기, 갱신률, 대표 SPARQL을 벤치마크합니다.</p>
+
+<p>OWL 2 profile은 표현력과 구현 가능성을 교환합니다. EL은 큰 클래스 계층, QL은 DB 기반 질의 응답, RL은 규칙 기반 추론에 맞습니다. <a href="https://www.w3.org/TR/owl2-profiles/">W3C OWL 2 Profiles</a></p>
+
+<h1 id="9-적재-파이프라인의-shacl">9. 적재 파이프라인의 SHACL</h1>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant S as Source
+    participant M as Mapper
+    participant V as SHACL validator
+    participant G as GraphDB
+    participant A as Application
+    S-&gt;&gt;M: CSV/JSON/row
+    M-&gt;&gt;V: 후보 RDF graph
+    V--&gt;&gt;M: validation report
+    alt conforms
+        M-&gt;&gt;G: transaction 적재
+        G--&gt;&gt;A: 질의 가능한 graph
+    else violation
+        M-&gt;&gt;S: 격리와 오류 보고
+    end
+</code></pre>
+
+<p>위반 시 transaction 거부, 레코드 격리, 경고, data steward 승인 예외 중 어떤 정책을 사용할지 정합니다. shape severity와 메시지는 원천 데이터 담당자가 이해할 수 있어야 합니다. GraphDB는 SHACL repository와 SPARQL 기반 constraint를 지원하며 target 설계가 성능에 영향을 줍니다. <a href="https://graphdb.ontotext.com/documentation/11.2/shacl-validation.html">GraphDB SHACL 검증</a></p>
+
+<h2 id="추론된-그래프를-검증할-것인가">추론된 그래프를 검증할 것인가</h2>
+
+<p>SHACL 결과는 <strong>validation 전에 어떤 entailment를 적용했는가</strong>에 따라 달라집니다.</p>
+
+<div class="language-turtle highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="nn">rdfs:</span><span class="n">subClassOf</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span><span class="nn">ex:</span><span class="n">HongGildong</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Employee</span><span class="w"> </span><span class="p">.</span><span class="w">
+
+</span><span class="nn">ex:</span><span class="n">PersonShape</span><span class="w"> </span><span class="k">a</span><span class="w"> </span><span class="nn">sh:</span><span class="n">NodeShape</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">sh:</span><span class="n">targetClass</span><span class="w"> </span><span class="nn">ex:</span><span class="n">Person</span><span class="w"> </span><span class="p">;</span><span class="w">
+    </span><span class="nn">sh:</span><span class="n">property</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="nn">sh:</span><span class="n">path</span><span class="w"> </span><span class="nn">ex:</span><span class="n">name</span><span class="w"> </span><span class="p">;</span><span class="w">
+        </span><span class="nn">sh:</span><span class="n">minCount</span><span class="w"> </span><span class="mi">1</span><span class="w">
+    </span><span class="p">]</span><span class="w"> </span><span class="p">.</span><span class="w">
+</span></code></pre></div></div>
+
+<ul>
+  <li>명시적 graph만 검증하면 홍길동은 <code class="language-plaintext highlighter-rouge">ex:Person</code> target으로 선택되지 않을 수 있습니다.</li>
+  <li>RDFS closure를 먼저 만들면 홍길동의 <code class="language-plaintext highlighter-rouge">ex:Person</code> 타입이 추론되어 이름 누락 violation이 발생할 수 있습니다.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart TD
+    D["explicit data"] --&gt; V1["SHACL 직접 검증"]
+    D --&gt; I["RDFS/OWL entailment"]
+    I --&gt; C["expanded graph / closure"]
+    C --&gt; V2["SHACL 검증"]
+    V1 --&gt; R1["결과 A"]
+    V2 --&gt; R2["결과 B"]
+</code></pre>
+
+<p>따라서 다음을 계약으로 고정합니다.</p>
+
+<ol>
+  <li>검증 대상은 explicit graph인가, inferred closure인가?</li>
+  <li>RDFS, OWL RL, custom rules 중 어떤 entailment인가?</li>
+  <li>ontology graph를 data graph에 합치는가?</li>
+  <li>inferred statement를 저장하는가, 검증 시 임시 확장하는가?</li>
+  <li>GraphDB repository와 로컬 pySHACL/Jena가 같은 결과를 내는가?</li>
+</ol>
+
+<p>GraphDB의 SHACL repository 설정과 ruleset, pySHACL의 <code class="language-plaintext highlighter-rouge">inference</code> 옵션을 맞추고 동일 fixture로 교차 테스트합니다. 검증 후 추론할지, 추론 후 검증할지는 업무 의미에 따라 선택하되 순서를 문서화합니다.</p>
+
+<h2 id="graphdb-보안과-운영-기준">GraphDB 보안과 운영 기준</h2>
+
+<p>GraphDB에서 repository는 서로 격리된 RDF DB이자 query/update의 기본 권한 경계입니다. 기본적인 보안 설정에서는 사용자별 repository read/write 권한을 부여할 수 있습니다. <a href="https://graphdb.ontotext.com/documentation/11.2/enabling-security.html">GraphDB 보안 설정</a></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>public-reader  → catalog repository READ
+etl-writer     → staging repository READ/WRITE
+ontology-admin → ontology repository READ/WRITE + 관리
+application    → production repository READ, 제한된 update service만 사용
+</code></pre></div></div>
+
+<ul>
+  <li>설치 직후 기본 관리자 비밀번호를 변경하고 보안을 활성화합니다.</li>
+  <li>인터넷에 Workbench와 관리 endpoint를 직접 노출하지 않습니다.</li>
+  <li>TLS, reverse proxy, secret manager, network allowlist를 사용합니다.</li>
+  <li>애플리케이션 계정과 적재 계정을 분리하고 최소 권한을 부여합니다.</li>
+  <li>query timeout, 결과 row 제한, 동시 query, upload 크기를 통제합니다.</li>
+  <li>SPARQL query/update, 로그인 실패, 설정 변경, backup 결과를 감사 로그와 모니터링에 연결합니다.</li>
+  <li>backup은 생성 성공이 아니라 별도 환경의 복원 훈련까지 검증합니다.</li>
+</ul>
+
+<p>GraphDB 11.2의 fine-grained access control은 repository 기본 권한보다 세밀하게 statement·plugin·system scope에 순서가 있는 ACL rule을 적용할 수 있습니다. 관리자와 repository manager의 우회 권한, 기본 allow 정책, 사용 edition/license를 확인해야 합니다. <a href="https://graphdb.ontotext.com/documentation/11.2/fine-grained-access-control.html">GraphDB Fine-grained Access Control</a></p>
+
+<h2 id="cluster와-복제">Cluster와 복제</h2>
+
+<p>Cluster는 단순 backup의 대체물이 아닙니다. 고가용성과 읽기/서비스 연속성을 위한 복제와, 논리적 삭제·손상에서 복원하기 위한 독립 backup을 함께 설계합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    APP["Application"] --&gt; P["TLS proxy / load routing"]
+    P --&gt; N1["GraphDB node 1"]
+    P --&gt; N2["GraphDB node 2"]
+    P --&gt; N3["GraphDB node 3"]
+    N1 &lt;--&gt;|encrypted cluster traffic| N2
+    N2 &lt;--&gt;|snapshot / replication| N3
+    N1 --&gt; B["independent backup storage"]
+</code></pre>
+
+<p>GraphDB cluster 기능과 세부 consistency 옵션은 edition과 라이선스에 따라 달라집니다. 모든 node에 동일한 보안 설정과 신뢰된 TLS certificate를 적용하고, snapshot replication 중 disk 여유, node lag, failover, 복구 시간을 관찰합니다. <a href="https://graphdb.ontotext.com/documentation/11.2/creating-a-cluster.html">GraphDB cluster 구성</a></p>
+
+<h1 id="10-cicd와-거버넌스">10. CI/CD와 거버넌스</h1>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 개념적 pipeline</span>
+<span class="na">steps</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s">ontology와 shape 파싱</span>
+  <span class="pi">-</span> <span class="s">lint rule 실행</span>
+  <span class="pi">-</span> <span class="s">분류와 논리 일관성 검사</span>
+  <span class="pi">-</span> <span class="s">정상/오류 fixture SHACL 검증</span>
+  <span class="pi">-</span> <span class="s">역량 질문 SPARQL 테스트</span>
+  <span class="pi">-</span> <span class="s">추론 결과와 공개 API 변경 비교</span>
+  <span class="pi">-</span> <span class="s">RDF와 문서 버전 패키징</span>
+  <span class="pi">-</span> <span class="s">staging repository 배포</span>
+  <span class="pi">-</span> <span class="s">smoke/performance test</span>
+</code></pre></div></div>
+
+<p>텍스트 diff뿐 아니라 의미 변화를 review합니다. 한 줄의 <code class="language-plaintext highlighter-rouge">owl:disjointWith</code>, domain, range, inverse-functional axiom이 수백만 개의 추론 결과를 바꿀 수 있습니다.</p>
+
+<p>역할도 명확히 합니다.</p>
+
+<ul>
+  <li>도메인 책임자: 의미 승인</li>
+  <li>온톨로지 엔지니어: 형식화와 공리 관리</li>
+  <li>데이터 steward: 매핑과 데이터 품질</li>
+  <li>플랫폼 책임자: 저장소, 백업, 접근 제어</li>
+  <li>애플리케이션 책임자: 질의와 API 호환성</li>
+</ul>
+
+<h1 id="11-반복되는-실패-패턴">11. 반복되는 실패 패턴</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>실패</th>
+      <th>개선 방향</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>처음부터 거대한 클래스 트리 작성</td>
+      <td>범위와 역량 질문부터 시작</td>
+    </tr>
+    <tr>
+      <td>OWL을 DB constraint처럼 사용</td>
+      <td>추론은 OWL, 데이터 검증은 SHACL</td>
+    </tr>
+    <tr>
+      <td>느슨한 매칭에 <code class="language-plaintext highlighter-rouge">owl:sameAs</code> 사용</td>
+      <td>provenance와 confidence를 가진 매핑 사용</td>
+    </tr>
+    <tr>
+      <td>외부 온톨로지 전체 import</td>
+      <td>필요한 최소 계약만 재사용</td>
+    </tr>
+    <tr>
+      <td>원천 컬럼을 모두 property로 복제</td>
+      <td>도메인 의미를 모델링한 뒤 매핑</td>
+    </tr>
+    <tr>
+      <td>예제 데이터와 질의 테스트 없음</td>
+      <td>fixture와 역량 SPARQL을 CI에서 실행</td>
+    </tr>
+    <tr>
+      <td>온톨로지가 GraphDB에만 존재</td>
+      <td>canonical 파일을 소스 저장소에서 버전 관리</td>
+    </tr>
+    <tr>
+      <td>가장 강한 추론을 기본 선택</td>
+      <td>필요한 최소 profile을 선택하고 측정</td>
+    </tr>
+    <tr>
+      <td>provenance 생략</td>
+      <td>graph, source, time, license, transformation 기록</td>
+    </tr>
+    <tr>
+      <td>공개 SPARQL을 무제한 노출</td>
+      <td>인증, 권한, timeout, 결과 제한 적용</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="12-코드도구라이브러리">12. 코드·도구·라이브러리</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구/라이브러리</th>
+      <th>적합한 용도</th>
+      <th>자료</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Protégé / WebProtégé</td>
+      <td>OWL 편집, 추론, 협업</td>
+      <td><a href="https://protege.stanford.edu/">Protégé</a></td>
+    </tr>
+    <tr>
+      <td>Ontotext GraphDB</td>
+      <td>RDF 저장, SPARQL, 추론, SHACL</td>
+      <td><a href="https://graphdb.ontotext.com/documentation/">GraphDB 문서</a></td>
+    </tr>
+    <tr>
+      <td>Eclipse RDF4J</td>
+      <td>Java RDF 모델, 파싱, repository, federation</td>
+      <td><a href="https://rdf4j.org/documentation/">RDF4J 문서</a></td>
+    </tr>
+    <tr>
+      <td>Apache Jena</td>
+      <td>Java RDF/SPARQL, TDB, Fuseki, rule, SHACL</td>
+      <td><a href="https://jena.apache.org/getting_started/">Jena 문서</a></td>
+    </tr>
+    <tr>
+      <td>OWLAPI</td>
+      <td>코드로 OWL 온톨로지 조작</td>
+      <td><a href="https://owlcs.github.io/owlapi/">OWLAPI</a></td>
+    </tr>
+    <tr>
+      <td>ROBOT</td>
+      <td>반복 가능한 ontology CLI, 특히 OBO</td>
+      <td><a href="https://robot.obolibrary.org/">ROBOT</a></td>
+    </tr>
+    <tr>
+      <td>pySHACL</td>
+      <td>Python SHACL 검증</td>
+      <td><a href="https://github.com/RDFLib/pySHACL">pySHACL</a></td>
+    </tr>
+    <tr>
+      <td>RDFLib</td>
+      <td>Python RDF parsing, graph, SPARQL</td>
+      <td><a href="https://rdflib.readthedocs.io/">RDFLib</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Protégé는 OWL 2 온톨로지의 편집, 추론, 협업을 지원하는 오픈소스 도구입니다. <a href="https://protege.stanford.edu/">Protégé 공식 소개</a> ROBOT은 온톨로지 작업을 명령행과 JVM 라이브러리에서 자동화할 수 있습니다. <a href="https://robot.obolibrary.org/">ROBOT 공식 문서</a></p>
+
+<h1 id="13-선택-확장-지식-그래프와-llm">13. 선택 확장: 지식 그래프와 LLM</h1>
+
+<p>이 영역은 정통 시맨틱 웹 표준 자체가 아니라 그 위에 구축하는 응용 계층입니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Q["자연어 질문"] --&gt; L["LLM: entity/relation 해석"]
+    L --&gt; S["제약된 SPARQL 생성"]
+    S --&gt; V["구문·권한·비용 검증"]
+    V --&gt; KG["Knowledge Graph 조회"]
+    KG --&gt; E["근거 triple과 provenance"]
+    E --&gt; L2["LLM 답변 생성"]
+    L2 --&gt; A["답변 + 출처"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>패턴</th>
+      <th>역할</th>
+      <th>주요 위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Entity linking</td>
+      <td>문장의 “애플”을 회사/과일 IRI에 연결</td>
+      <td>동명이인, 후보 누락</td>
+    </tr>
+    <tr>
+      <td>Text-to-SPARQL</td>
+      <td>자연어를 SPARQL로 변환</td>
+      <td>잘못된 schema, 비용 폭발, update 생성</td>
+    </tr>
+    <tr>
+      <td>KG completion/embedding</td>
+      <td>누락 가능성이 높은 edge 예측</td>
+      <td>예측을 사실로 오인</td>
+    </tr>
+    <tr>
+      <td>GraphRAG</td>
+      <td>그래프 이웃·경로·community를 근거로 검색</td>
+      <td>과도한 subgraph, provenance 손실</td>
+    </tr>
+    <tr>
+      <td>Ontology learning</td>
+      <td>문서에서 class/property 후보 추출</td>
+      <td>중복 개념, 잘못된 공리</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="embedding과-gnn은-무엇이-다른가">Embedding과 GNN은 무엇이 다른가</h2>
+
+<ul>
+  <li><strong>TransE</strong>는 관계를 벡터 이동으로 보고 <code class="language-plaintext highlighter-rouge">head + relation ≈ tail</code>이 되도록 학습합니다. 단순하고 빠르지만 대칭 관계나 1:N·N:M 관계 표현에 한계가 있습니다.</li>
+  <li><strong>ComplEx</strong>는 복소수 공간의 bilinear score를 사용해 방향성이 있는 비대칭 관계를 더 유연하게 표현합니다.</li>
+  <li><strong>R-GCN</strong>은 관계 유형별 message passing으로 이웃 정보를 모으는 graph neural network입니다. node feature와 구조를 함께 사용할 수 있지만 relation 수, oversmoothing, sampling 비용을 관리해야 합니다.</li>
+</ul>
+
+<p>이 모델의 점수는 OWL entailment가 아닙니다. 예측 edge는 별도 named graph에 model version, score, 생성 시각을 기록하고 승인 전에는 asserted fact와 합치지 않습니다.</p>
+
+<h2 id="graphrag의-전형적인-흐름">GraphRAG의 전형적인 흐름</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    DOC["문서"] --&gt; X["entity/relation 추출"]
+    X --&gt; G["그래프 구축·entity resolution"]
+    G --&gt; C["community detection"]
+    C --&gt; S["community별 계층 요약"]
+    Q["질문"] --&gt; R["local path 또는 global community 검색"]
+    G --&gt; R
+    S --&gt; R
+    R --&gt; P["근거 subgraph + text context"]
+    P --&gt; L["LLM 답변"]
+</code></pre>
+
+<p>Local search는 특정 entity 주변 이웃과 경로를 찾고, global search는 graph community별 요약을 계층적으로 합쳐 전체 corpus 질문을 다룹니다. Community summary도 생성물이므로 원문 chunk와 triple provenance로 역추적할 수 있어야 합니다. Ontology class/property를 extraction schema로 쓸 수 있지만 생성 assertion은 계속 검증해야 합니다.</p>
+
+<p>LLM 출력은 assertion 후보이지 검증된 사실이 아닙니다. 생성 결과를 SHACL, IRI allowlist, human review, 출처와 confidence로 관리하고 자동 생성 SPARQL에는 read-only endpoint, timeout, query complexity 제한을 둡니다. 추론된 OWL 사실과 embedding의 확률적 예측도 별도 graph와 provenance로 구분합니다.</p>
+
+<p>Pan et al.은 KG-enhanced LLM, LLM-augmented KG, 상호 결합형의 세 범주로 연구 흐름을 정리합니다. <a href="https://arxiv.org/abs/2306.08302">Pan et al., <em>Unifying Large Language Models and Knowledge Graphs: A Roadmap</em></a></p>
+
+<h1 id="14-권장-자료와-레퍼런스">14. 권장 자료와 레퍼런스</h1>
+
+<h2 id="w3c-표준">W3C 표준</h2>
+
+<ul>
+  <li><a href="https://www.w3.org/TR/rdf11-concepts/">RDF 1.1 Concepts and Abstract Syntax</a></li>
+  <li><a href="https://www.w3.org/TR/rdf12-concepts/">RDF 1.2 Concepts and Abstract Data Model — Candidate Recommendation</a></li>
+  <li><a href="https://www.w3.org/TR/rdf-schema/">RDF Schema 1.1</a></li>
+  <li><a href="https://www.w3.org/TR/sparql11-query/">SPARQL 1.1 Query Language</a></li>
+  <li><a href="https://www.w3.org/TR/owl2-primer/">OWL 2 Primer</a></li>
+  <li><a href="https://www.w3.org/TR/owl2-profiles/">OWL 2 Profiles</a></li>
+  <li><a href="https://www.w3.org/TR/shacl/">SHACL</a></li>
+  <li><a href="https://www.w3.org/TR/skos-reference/">SKOS Reference</a></li>
+</ul>
+
+<h2 id="설계-지침과-서적">설계 지침과 서적</h2>
+
+<ul>
+  <li>Noy &amp; McGuinness, <a href="https://protege.stanford.edu/publications/ontology_development/ontology101.pdf">Ontology Development 101</a></li>
+  <li>Allemang, Hendler &amp; Gandon, <em>Semantic Web for the Working Ontologist</em></li>
+  <li>Hitzler, Krötzsch &amp; Rudolph, <em>Foundations of Semantic Web Technologies</em></li>
+  <li>Baader et al., <em>The Description Logic Handbook</em></li>
+  <li>Hogan et al., “Knowledge Graphs,” <em>ACM Computing Surveys</em>, 2021</li>
+  <li>Bordes et al., <a href="https://proceedings.neurips.cc/paper/2013/hash/1cecc7a77928ca8133fa24680a88d2f9-Abstract.html">“Translating Embeddings for Modeling Multi-relational Data”</a>, NeurIPS 2013</li>
+  <li>Trouillon et al., <a href="https://proceedings.mlr.press/v48/trouillon16.html">“Complex Embeddings for Simple Link Prediction”</a>, ICML 2016</li>
+  <li>Schlichtkrull et al., <a href="https://arxiv.org/abs/1703.06103">“Modeling Relational Data with Graph Convolutional Networks”</a>, ESWC 2018</li>
+  <li>Peng et al., <a href="https://arxiv.org/abs/2408.08921">“Graph Retrieval-Augmented Generation: A Survey”</a>, 2024</li>
+</ul>
+
+<h1 id="최종-체크리스트">최종 체크리스트</h1>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[ ] 범위와 책임자가 명확하다
+[ ] 역량 질문마다 SPARQL 테스트가 있다
+[ ] IRI가 안정적이고 필요하면 역참조 가능하다
+[ ] 외부 용어 재사용과 매핑 근거가 기록되어 있다
+[ ] OWL 추론과 SHACL 검증을 구분했다
+[ ] SHACL이 explicit graph와 inferred closure 중 무엇을 검증하는지 고정했다
+[ ] 정상·오류 fixture가 버전 관리된다
+[ ] 추론 profile이 최소 충분하며 벤치마크되었다
+[ ] Named Graph와 provenance 정책이 있다
+[ ] GraphDB repository, 보안, 백업, 제한을 설정했다
+[ ] 애플리케이션 질의에 transaction, timeout, 안전한 parameter가 있다
+[ ] SPARQL endpoint와 GraphDB 관리 endpoint에 최소 권한을 적용했다
+[ ] 의미가 깨지는 변경에 migration note가 있다
+[ ] canonical ontology가 소스 저장소에 있다
+</code></pre></div></div>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#graphdb" class="page__taxonomy-item p-category" rel="tag">graphdb</a><span class="sep">, </span>
+    
+      <a href="/tags/#knowledge-graph" class="page__taxonomy-item p-category" rel="tag">knowledge-graph</a><span class="sep">, </span>
+    
+      <a href="/tags/#ontology" class="page__taxonomy-item p-category" rel="tag">ontology</a><span class="sep">, </span>
+    
+      <a href="/tags/#owl" class="page__taxonomy-item p-category" rel="tag">owl</a><span class="sep">, </span>
+    
+      <a href="/tags/#rdf" class="page__taxonomy-item p-category" rel="tag">rdf</a><span class="sep">, </span>
+    
+      <a href="/tags/#shacl" class="page__taxonomy-item p-category" rel="tag">shacl</a><span class="sep">, </span>
+    
+      <a href="/tags/#sparql" class="page__taxonomy-item p-category" rel="tag">sparql</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#semantic-web" class="page__taxonomy-item p-category" rel="tag">semantic-web</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-22T21:00:00+09:00">July 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

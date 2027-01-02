@@ -1,0 +1,2081 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Docker] Docker 명령어 치트시트: Container Build, 실행, 점검과 문제 해결 - ChemDev.ai</title>
+<meta name="description" content="Image, container, volume, network, Docker Compose, registry, 정리와 증상별 문제 해결까지 Docker CLI 명령을 목적별로 정리한 실전 치트시트입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/infra/docker-command-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/infra/docker-command-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/infra/docker-command-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Docker] Docker 명령어 치트시트: Container Build, 실행, 점검과 문제 해결">
+<meta property="og:url" content="https://dukduk12.github.io/infra/docker-command-cheatsheet-ko/">
+<meta property="og:description" content="Image, container, volume, network, Docker Compose, registry, 정리와 증상별 문제 해결까지 Docker CLI 명령을 목적별로 정리한 실전 치트시트입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Docker] Docker 명령어 치트시트: Container Build, 실행, 점검과 문제 해결">
+    <meta itemprop="description" content="Image, container, volume, network, Docker Compose, registry, 정리와 증상별 문제 해결까지 Docker CLI 명령을 목적별로 정리한 실전 치트시트입니다.">
+    <meta itemprop="datePublished" content="2026-08-25T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/infra/docker-command-cheatsheet-ko/" itemprop="url">[Docker] Docker 명령어 치트시트: Container Build, 실행, 점검과 문제 해결
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/infra/docker-command-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/infra/docker-command-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="infra" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-docker를-이해하는-핵심-모델">Part 0. Docker를 이해하는 핵심 모델</a><ul><li><a href="#01-docker가-해결하는-문제">0.1 Docker가 해결하는 문제</a></li><li><a href="#02-image-container와-volume">0.2 Image, container와 volume</a></li><li><a href="#03-build부터-실행까지">0.3 Build부터 실행까지</a></li><li><a href="#04-virtual-machine과-container">0.4 Virtual machine과 container</a></li></ul></li><li><a href="#part-1-docker-image-내부-구조">Part 1. Docker Image 내부 구조</a><ul><li><a href="#11-변경-불가능한-layer와-copy-on-write">1.1 변경 불가능한 layer와 copy-on-write</a></li><li><a href="#12-tag는-이름이고-digest는-content를-검증한다">1.2 Tag는 이름이고 digest는 content를 검증한다</a></li><li><a href="#13-runtime-image를-작고-명확하게-유지하기">1.3 Runtime image를 작고 명확하게 유지하기</a></li></ul></li><li><a href="#part-2-container-생명주기와-데이터">Part 2. Container 생명주기와 데이터</a><ul><li><a href="#21-생성부터-삭제까지">2.1 생성부터 삭제까지</a></li><li><a href="#22-container를-삭제하면-무엇이-남는가">2.2 Container를 삭제하면 무엇이 남는가?</a></li></ul></li><li><a href="#part-3-핵심-개념을-명령어와-연결하기">Part 3. 핵심 개념을 명령어와 연결하기</a><ul><li><a href="#31-질문별-첫-명령">3.1 질문별 첫 명령</a></li><li><a href="#32-처음-실행해-보는-작은-예제">3.2 처음 실행해 보는 작은 예제</a></li><li><a href="#33-처음에-자주-혼동하는-네-가지">3.3 처음에 자주 혼동하는 네 가지</a></li></ul></li><li><a href="#command-reference-0-docker-명령어-문법-읽기">Command Reference 0. Docker 명령어 문법 읽기</a><ul><li><a href="#name-id-tag와-digest">Name, ID, tag와 digest</a></li><li><a href="#가장-자주-쓰는-명령어">가장 자주 쓰는 명령어</a></li><li><a href="#도움말과-man-page를-보며-개발하기">도움말과 man page를 보며 개발하기</a></li></ul></li><li><a href="#command-reference-1-docker-환경-확인">Command Reference 1. Docker 환경 확인</a><ul><li><a href="#11-client-server와-daemon">1.1 Client, server와 daemon</a></li><li><a href="#12-빠른-동작-확인-순서">1.2 빠른 동작 확인 순서</a></li></ul></li><li><a href="#command-reference-2-image와-build">Command Reference 2. Image와 Build</a><ul><li><a href="#21-목록-pull과-상세-정보">2.1 목록, pull과 상세 정보</a></li><li><a href="#22-buildkit으로-build">2.2 BuildKit으로 build</a></li><li><a href="#23-multi-platform-build">2.3 Multi-platform build</a></li><li><a href="#24-tag-push-export와-import">2.4 Tag, push, export와 import</a></li><li><a href="#25-image-삭제">2.5 Image 삭제</a></li></ul></li><li><a href="#command-reference-3-container-생성과-실행">Command Reference 3. Container 생성과 실행</a><ul><li><a href="#31-핵심-docker-run-문법">3.1 핵심 docker run 문법</a></li><li><a href="#32-port-publishing">3.2 Port publishing</a></li><li><a href="#33-환경변수와-resource-제한">3.3 환경변수와 resource 제한</a></li><li><a href="#34-command와-entrypoint-덮어쓰기">3.4 Command와 entrypoint 덮어쓰기</a></li><li><a href="#35-생성-시작과-완료-대기를-분리하기">3.5 생성, 시작과 완료 대기를 분리하기</a></li></ul></li><li><a href="#command-reference-4-container-점검과-제어">Command Reference 4. Container 점검과 제어</a><ul><li><a href="#41-상태-목록과-상세-정보">4.1 상태 목록과 상세 정보</a></li><li><a href="#42-log">4.2 Log</a></li><li><a href="#43-exec와-attach">4.3 exec와 attach</a></li><li><a href="#44-stop-kill-restart와-pause">4.4 Stop, kill, restart와 pause</a></li><li><a href="#45-이름-변경과-삭제">4.5 이름 변경과 삭제</a></li></ul></li><li><a href="#command-reference-5-file-복사와-데이터-보존">Command Reference 5. File 복사와 데이터 보존</a><ul><li><a href="#51-host와-container-사이-복사">5.1 Host와 container 사이 복사</a></li><li><a href="#52-bind-mount와-volume">5.2 Bind mount와 volume</a></li><li><a href="#53-volume-관리">5.3 Volume 관리</a></li><li><a href="#54-named-volume-backup과-restore">5.4 Named volume backup과 restore</a></li></ul></li><li><a href="#command-reference-6-network-관리">Command Reference 6. Network 관리</a><ul><li><a href="#61-목록과-상세-정보">6.1 목록과 상세 정보</a></li><li><a href="#62-연결과-분리">6.2 연결과 분리</a></li><li><a href="#63-network-문제-점검">6.3 Network 문제 점검</a></li></ul></li><li><a href="#command-reference-7-docker-compose-명령어">Command Reference 7. Docker Compose 명령어</a><ul><li><a href="#71-composeyaml-작성하기">7.1 compose.yaml 작성하기</a><ul><li><a href="#compose-핵심-field">Compose 핵심 field</a></li><li><a href="#환경변수-interpolation">환경변수 interpolation</a></li><li><a href="#의미를-바꾸는-yaml-실수">의미를 바꾸는 YAML 실수</a></li></ul></li><li><a href="#72-설정-검증과-최종-결과-확인">7.2 설정 검증과 최종 결과 확인</a></li><li><a href="#73-project-생성과-시작">7.3 Project 생성과 시작</a></li><li><a href="#74-service-조회와-작업">7.4 Service 조회와 작업</a></li><li><a href="#75-rebuild와-recreate">7.5 Rebuild와 recreate</a></li><li><a href="#76-stop과-down의-차이">7.6 Stop과 down의 차이</a></li></ul></li><li><a href="#command-reference-8-registry와-image-배포">Command Reference 8. Registry와 Image 배포</a><ul><li><a href="#81-password를-노출하지-않는-인증">8.1 Password를 노출하지 않는 인증</a></li><li><a href="#82-이름-지정-push-pull과-검증">8.2 이름 지정, push, pull과 검증</a></li></ul></li><li><a href="#command-reference-9-disk-사용량과-정리">Command Reference 9. Disk 사용량과 정리</a><ul><li><a href="#91-삭제-전-측정">9.1 삭제 전 측정</a></li><li><a href="#92-대상별-정리">9.2 대상별 정리</a></li><li><a href="#93-system-prune의-삭제-범위">9.3 system prune의 삭제 범위</a></li></ul></li><li><a href="#command-reference-10-증상별-문제-해결">Command Reference 10. 증상별 문제 해결</a><ul><li><a href="#101-container가-즉시-종료된다">10.1 Container가 즉시 종료된다</a></li><li><a href="#102-publish한-port에-접속할-수-없다">10.2 Publish한 port에 접속할 수 없다</a></li><li><a href="#103-service-사이-연결에-실패한다">10.3 Service 사이 연결에 실패한다</a></li><li><a href="#104-mount-또는-권한-오류">10.4 Mount 또는 권한 오류</a></li><li><a href="#105-resource-부족">10.5 Resource 부족</a></li></ul></li><li><a href="#command-reference-11-자주-쓰는-실전-조합">Command Reference 11. 자주 쓰는 실전 조합</a><ul><li><a href="#111-일회성-도구">11.1 일회성 도구</a></li><li><a href="#112-local-database-실행">11.2 Local database 실행</a></li><li><a href="#113-실패한-image의-entrypoint-우회">11.3 실패한 image의 entrypoint 우회</a></li><li><a href="#114-log-추적과-shell-접속">11.4 Log 추적과 shell 접속</a></li><li><a href="#115-안전한-운영-순서">11.5 안전한 운영 순서</a></li></ul></li><li><a href="#closing-빠른-참조표">Closing. 빠른 참조표</a><ul><li><a href="#위험도가-높은-명령어">위험도가 높은 명령어</a></li><li><a href="#참고-자료">참고 자료</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“유용한 명령어란 복사할 수 있는 명령어가 아니라 대상과 상태 변화, 실패 방식을 예측할 수 있는 명령어다.”</em></p>
+</blockquote>
+
+<p>Docker 명령어 자체는 짧지만 image tag, container 상태, mount, network와 Compose project name이 함께 작동하면 결과가 단순하지 않습니다. 이 치트시트는 CLI를 작업 목적에 따라 분류하고 각 명령이 무엇을 조회하고 변경하는지 설명합니다. 실행하기 전에 <code class="language-plaintext highlighter-rouge">&lt;container&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;image&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;service&gt;</code> 같은 placeholder를 실제 값으로 바꿔야 합니다.</p>
+
+<p>데이터를 삭제하는 명령은 <strong>파괴적</strong>이라고 표시했습니다. 먼저 정확한 대상을 조회하고 확인 없는 자동 정리 습관을 만들지 않는 것이 중요합니다.</p>
+
+<h1 id="part-0-docker를-이해하는-핵심-모델">Part 0. Docker를 이해하는 핵심 모델</h1>
+
+<h2 id="01-docker가-해결하는-문제">0.1 Docker가 해결하는 문제</h2>
+
+<p>Application은 source code만으로 실행되지 않습니다. Runtime, system library, package version, configuration과 예상 filesystem이 함께 필요합니다. 이를 laptop, CI worker와 server마다 따로 설치하면 환경이 조금씩 달라져 “내 컴퓨터에서는 되는데요” 문제가 생깁니다.</p>
+
+<p>Docker는 application filesystem과 시작 metadata를 <strong>image</strong>로 묶고, 그 image를 격리된 <strong>container process</strong>로 시작합니다. Port, secret, mount와 resource limit처럼 환경마다 달라지는 값은 runtime configuration으로 분리합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    S["Source code"] --&gt; D["Dockerfile"]
+    D --&gt;|docker build| I["변경 불가능한 image"]
+    I --&gt;|docker push| R[(Registry)]
+    R --&gt;|docker pull| H["Docker host"]
+    H --&gt;|docker run| C["격리된 container process"]
+    M["Runtime config&lt;br/&gt;port · env · mount · limit"] --&gt; C
+</code></pre>
+
+<p>Image가 application filesystem과 시작 기본값을 하나의 content-addressed artifact로 고정하므로 재현성이 좋아집니다. 다만 CPU architecture, kernel 기능, 외부 service, secret과 runtime configuration까지 모두 같아지는 것은 아닙니다.</p>
+
+<h2 id="02-image-container와-volume">0.2 Image, container와 volume</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Object</th>
+      <th>정체</th>
+      <th style="text-align: right">변경 가능한가?</th>
+      <th>일반적인 생명주기</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Image</td>
+      <td>Read-only layer와 실행 metadata</td>
+      <td style="text-align: right">아니요. 변경하면 새 content가 됨</td>
+      <td>Build, pull, tag, push, remove</td>
+    </tr>
+    <tr>
+      <td>Container</td>
+      <td>Process 상태와 writable layer를 가진 image 실행 instance</td>
+      <td style="text-align: right">존재하는 동안 가능</td>
+      <td>Create, start, stop, restart, remove</td>
+    </tr>
+    <tr>
+      <td>Volume</td>
+      <td>Container writable layer 밖의 Docker 관리 storage</td>
+      <td style="text-align: right">가능</td>
+      <td>Create, attach, backup, remove</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>하나의 image에서 여러 독립 container를 만들 수 있습니다. Host의 image layer는 재사용하지만 process 상태와 writable layer는 공유하지 않습니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    I["acme/api:1.4 image&lt;br/&gt;read-only layer"]
+    I --&gt; C1["api-1 container&lt;br/&gt;process · network · writable layer"]
+    I --&gt; C2["api-2 container&lt;br/&gt;process · network · writable layer"]
+    I --&gt; J["migration container&lt;br/&gt;짧게 실행되는 process"]
+    C1 --&gt; V[(영구 volume)]
+    C2 --&gt; V
+</code></pre>
+
+<p>Container를 삭제해도 원본 image는 삭제되지 않으며 image를 삭제해도 별도 volume은 사라지지 않습니다. Cleanup 전에는 object 관계부터 확인합니다.</p>
+
+<h2 id="03-build부터-실행까지">0.3 Build부터 실행까지</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Dockerfile + build context --docker build--&gt; image
+image --docker push/pull--&gt; registry
+image + runtime option --docker run--&gt; container process
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker build</code>는 Dockerfile과 <strong>build context</strong>를 읽습니다. <code class="language-plaintext highlighter-rouge">docker push</code>와 <code class="language-plaintext highlighter-rouge">docker pull</code>은 registry와 image content를 교환합니다. <code class="language-plaintext highlighter-rouge">docker run</code>은 container를 만들고 설정된 process를 시작하므로 <code class="language-plaintext highlighter-rouge">docker create</code> 다음 <code class="language-plaintext highlighter-rouge">docker start</code>를 실행한 것과 같습니다.</p>
+
+<h2 id="04-virtual-machine과-container">0.4 Virtual machine과 container</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>Container</th>
+      <th>Virtual machine</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>격리 단위</td>
+      <td>Process와 namespaced resource</td>
+      <td>Guest operating system</td>
+    </tr>
+    <tr>
+      <td>Kernel</td>
+      <td>Host kernel 공유</td>
+      <td>독립 guest kernel 실행</td>
+    </tr>
+    <tr>
+      <td>포함 내용</td>
+      <td>App, runtime, library, 기본 설정</td>
+      <td>OS, kernel, driver, app stack</td>
+    </tr>
+    <tr>
+      <td>시작</td>
+      <td>일반적으로 process처럼 빠름</td>
+      <td>Guest OS boot로 상대적으로 무거움</td>
+    </tr>
+    <tr>
+      <td>적합한 용도</td>
+      <td>재현 가능한 service와 조밀한 배포</td>
+      <td>다른 kernel과 machine 단위 workload</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Container는 “작은 VM”이 아닙니다. Linux container는 kernel 기능으로 격리된 process입니다. Windows와 macOS의 Docker Desktop은 일반적으로 관리형 Linux VM 안에서 Linux container를 실행합니다. Cloud VM 하나가 Docker host가 되어 여러 container를 실행하는 것처럼 두 기술은 함께 사용되기도 합니다.</p>
+
+<h1 id="part-1-docker-image-내부-구조">Part 1. Docker Image 내부 구조</h1>
+
+<h2 id="11-변경-불가능한-layer와-copy-on-write">1.1 변경 불가능한 layer와 copy-on-write</h2>
+
+<p>Image는 변경 불가능한 filesystem layer가 쌓인 구조입니다. Container를 시작하면 Docker가 그 위에 container 전용 writable layer를 추가합니다. Image에 있던 file을 수정해도 아래 image를 바꾸지 않고 위쪽 layer에 변경을 표현합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    W["Container writable layer&lt;br/&gt;log · 임시 file · 변경된 file"]
+    L3["Application COPY"]
+    L2["Dependency 설치"]
+    L1["Base image filesystem"]
+    W --&gt; L3 --&gt; L2 --&gt; L1
+</code></pre>
+
+<p>따라서 두 container가 같은 image를 재사용하면서도 실행 후에는 다른 상태를 가질 수 있습니다. Image를 rebuild해도 기존 container가 자동으로 patch되지 않으므로 새 image로 교체합니다. Build cache를 활용하려면 자주 바뀌는 source보다 안정적인 dependency manifest를 먼저 복사합니다.</p>
+
+<h2 id="12-tag는-이름이고-digest는-content를-검증한다">1.2 Tag는 이름이고 digest는 content를 검증한다</h2>
+
+<p><code class="language-plaintext highlighter-rouge">acme/api:1.4</code>의 tag는 다른 content로 이동할 수 있지만 <code class="language-plaintext highlighter-rouge">acme/api@sha256:...</code> 같은 digest는 content를 불변으로 식별합니다. Tag는 release channel에 편하고 digest는 배포 artifact를 정확히 고정할 때 유용합니다.</p>
+
+<h2 id="13-runtime-image를-작고-명확하게-유지하기">1.3 Runtime image를 작고 명확하게 유지하기</h2>
+
+<p>신뢰할 수 있고 용도에 맞게 작은 base를 선택하고, <code class="language-plaintext highlighter-rouge">.dockerignore</code>로 불필요한 context file을 제외하며, multi-stage build로 compiler와 중간 artifact를 runtime image에서 제외합니다.</p>
+
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="w"> </span><span class="s">golang:1.24</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
+<span class="k">WORKDIR</span><span class="s"> /src</span>
+<span class="k">COPY</span><span class="s"> go.mod go.sum ./</span>
+<span class="k">RUN </span>go mod download
+<span class="k">COPY</span><span class="s"> . .</span>
+<span class="k">RUN </span><span class="nv">CGO_ENABLED</span><span class="o">=</span>0 go build <span class="nt">-o</span> /out/server ./cmd/server
+
+<span class="k">FROM</span><span class="s"> gcr.io/distroless/static-debian12:nonroot</span>
+<span class="k">COPY</span><span class="s"> --from=build /out/server /server</span>
+<span class="k">USER</span><span class="s"> nonroot:nonroot</span>
+<span class="k">ENTRYPOINT</span><span class="s"> ["/server"]</span>
+</code></pre></div></div>
+
+<pre><code class="language-dockerignore">.git
+.env
+tmp/
+coverage/
+</code></pre>
+
+<p>작은 image가 자동으로 안전한 것은 아니지만 불필요한 package가 줄면 전송량과 patch 대상도 줄어듭니다. 정기적으로 rebuild하고 결과를 검사합니다.</p>
+
+<h1 id="part-2-container-생명주기와-데이터">Part 2. Container 생명주기와 데이터</h1>
+
+<h2 id="21-생성부터-삭제까지">2.1 생성부터 삭제까지</h2>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Created: docker create
+    Created --&gt; Running: docker start
+    Running --&gt; Exited: process 종료 / docker stop
+    Exited --&gt; Running: docker start
+    Running --&gt; Paused: docker pause
+    Paused --&gt; Running: docker unpause
+    Created --&gt; Removed: docker rm
+    Exited --&gt; Removed: docker rm
+</code></pre>
+
+<p>Container는 main process가 살아 있을 때만 running입니다. 중지된 container도 metadata와 writable layer를 유지하므로 inspect하거나 재시작할 수 있습니다. Remove하면 전용 layer가 사라집니다. 일반적인 배포 방식은 오래된 container 내부를 수리하는 것이 아니라 새 container로 교체하는 것입니다.</p>
+
+<h2 id="22-container를-삭제하면-무엇이-남는가">2.2 Container를 삭제하면 무엇이 남는가?</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>저장 위치</th>
+      <th style="text-align: right"><code class="language-plaintext highlighter-rouge">docker rm</code> 후 유지?</th>
+      <th>관리 주체</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Container writable layer</td>
+      <td style="text-align: right">아니요</td>
+      <td>Container 하나</td>
+      <td>버려도 되는 runtime 상태</td>
+    </tr>
+    <tr>
+      <td>Named volume</td>
+      <td style="text-align: right">명시적으로 삭제할 때까지 유지</td>
+      <td>Docker</td>
+      <td>Database와 application data</td>
+    </tr>
+    <tr>
+      <td>Bind mount</td>
+      <td style="text-align: right">유지</td>
+      <td>Host/operator</td>
+      <td>Source, host 소유 설정 또는 output</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Bind mount는 host path를 직접 노출하고 기본적으로 쓰기가 가능하므로 host file을 바꿀 필요가 없다면 <code class="language-plaintext highlighter-rouge">readonly</code>를 사용합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume create demo-data
+docker run <span class="nt">--name</span> writer <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>demo-data,dst<span class="o">=</span>/data <span class="se">\</span>
+  alpine:3.20 sh <span class="nt">-c</span> <span class="s1">'date -u &gt; /data/created-at.txt'</span>
+docker <span class="nb">rm </span>writer
+docker run <span class="nt">--rm</span> <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>demo-data,dst<span class="o">=</span>/data,readonly <span class="se">\</span>
+  alpine:3.20 <span class="nb">cat</span> /data/created-at.txt
+</code></pre></div></div>
+
+<p>두 번째 container가 file을 읽을 수 있는 이유는 그 생명주기가 container writable layer가 아니라 volume에 속하기 때문입니다.</p>
+
+<h1 id="part-3-핵심-개념을-명령어와-연결하기">Part 3. 핵심 개념을 명령어와 연결하기</h1>
+
+<h2 id="31-질문별-첫-명령">3.1 질문별 첫 명령</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>먼저 사용할 명령</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Local에 어떤 image가 있는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker image ls</code></td>
+    </tr>
+    <tr>
+      <td>Image의 실행 설정은 무엇인가?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker image inspect &lt;image&gt;</code></td>
+    </tr>
+    <tr>
+      <td>중지된 것을 포함해 어떤 container가 있는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+    </tr>
+    <tr>
+      <td>Container가 왜 종료되었는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect &lt;container&gt;</code>와 <code class="language-plaintext highlighter-rouge">docker logs &lt;container&gt;</code></td>
+    </tr>
+    <tr>
+      <td>기존 container에서 process를 실행하려면?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec &lt;container&gt; &lt;command&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Data가 어디에 mount되었는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect &lt;container&gt; --format '{{json .Mounts}}'</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-처음-실행해-보는-작은-예제">3.2 처음 실행해 보는 작은 예제</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker pull nginx:1.27
+docker run <span class="nt">--name</span> docker-primer <span class="nt">-d</span> <span class="nt">-p</span> 127.0.0.1:8080:80 nginx:1.27
+docker ps
+docker port docker-primer
+docker logs <span class="nt">--tail</span> 20 docker-primer
+docker stop docker-primer
+docker <span class="nb">rm </span>docker-primer
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker rm</code> 후에도 image는 남습니다. <code class="language-plaintext highlighter-rouge">docker image ls nginx</code>로 확인할 수 있습니다. <code class="language-plaintext highlighter-rouge">127.0.0.1</code>에 bind하면 published port를 host local에만 공개합니다.</p>
+
+<h2 id="33-처음에-자주-혼동하는-네-가지">3.3 처음에 자주 혼동하는 네 가지</h2>
+
+<ul>
+  <li><strong>Image 삭제와 container 삭제는 다릅니다.</strong> Image는 build 결과물이고 container는 runtime object입니다.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">EXPOSE</code>는 metadata이지 host 공개 설정이 아닙니다.</strong> <code class="language-plaintext highlighter-rouge">-p HOST:CONTAINER</code>가 runtime mapping을 만듭니다.</li>
+  <li><strong>Stop과 remove는 다릅니다.</strong> <code class="language-plaintext highlighter-rouge">docker stop</code>은 process를 끝내고 <code class="language-plaintext highlighter-rouge">docker rm</code>은 object와 writable layer를 삭제합니다.</li>
+  <li><strong>Container filesystem은 영구 저장소가 아닙니다.</strong> 유지할 데이터는 volume 또는 의도적으로 선택한 bind mount에 둡니다.</li>
+</ul>
+
+<p>이제부터는 이 object를 실제로 다루는 명령어 참조입니다.</p>
+
+<h1 id="command-reference-0-docker-명령어-문법-읽기">Command Reference 0. Docker 명령어 문법 읽기</h1>
+
+<p>현대 Docker CLI 명령은 대체로 다음 구조를 따릅니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker [GLOBAL OPTIONS] OBJECT COMMAND [COMMAND OPTIONS] [ARGUMENTS]
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--context</span> production container <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>running
+<span class="c">#      전역 option         object    command와 option</span>
+</code></pre></div></div>
+
+<p>기존의 짧은 alias도 계속 지원하므로 다음 명령은 서로 같습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Object 형식</th>
+      <th>익숙한 alias</th>
+      <th>목적</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker container ls</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps</code></td>
+      <td>container 목록</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker container run</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker run</code></td>
+      <td>container 생성과 시작</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker image ls</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker images</code></td>
+      <td>image 목록</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker image build</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker build</code></td>
+      <td>BuildKit으로 image build</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker container exec</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec</code></td>
+      <td>실행 중인 container에서 새 process 시작</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="name-id-tag와-digest">Name, ID, tag와 digest</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ghcr.io/acme/api:1.4
+└ registry ─┘ └repo┘ └tag┘
+
+ghcr.io/acme/api@sha256:abc123...
+                   └ 변경 불가능한 digest ┘
+</code></pre></div></div>
+
+<ul>
+  <li><strong>Container name 또는 ID</strong>는 이미 생성된 container를 가리킵니다.</li>
+  <li><strong>Image tag</strong>는 이동 가능한 이름입니다. <code class="language-plaintext highlighter-rouge">latest</code>를 다시 push하면 다른 image를 가리킬 수 있습니다.</li>
+  <li><strong>Image digest</strong>는 변경 불가능한 content를 식별합니다.</li>
+  <li>짧은 ID는 다른 ID와 구분되는 동안에만 사용할 수 있습니다.</li>
+</ul>
+
+<p>기억에 의존하지 말고 명령별 도움말을 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--help</span>
+docker container run <span class="nt">--help</span>
+docker compose up <span class="nt">--help</span>
+</code></pre></div></div>
+
+<h2 id="가장-자주-쓰는-명령어">가장 자주 쓰는 명령어</h2>
+
+<p>전체 참조 문서를 읽기 전에는 이 표부터 사용합니다. 일반적인 수정-build-실행-debug 과정의 핵심 명령입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Docker 동작 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">docker version</code></td>
+    </tr>
+    <tr>
+      <td>실행 중인/전체 container</td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps</code> / <code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+    </tr>
+    <tr>
+      <td>Image 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">docker image ls</code></td>
+    </tr>
+    <tr>
+      <td>현재 project build</td>
+      <td><code class="language-plaintext highlighter-rouge">docker build -t app:dev .</code></td>
+    </tr>
+    <tr>
+      <td>Port를 열어 실행</td>
+      <td><code class="language-plaintext highlighter-rouge">docker run --name app -d -p 8080:8080 app:dev</code></td>
+    </tr>
+    <tr>
+      <td>최근 log 추적</td>
+      <td><code class="language-plaintext highlighter-rouge">docker logs -f --tail 100 app</code></td>
+    </tr>
+    <tr>
+      <td>내부 shell 실행</td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec -it app sh</code></td>
+    </tr>
+    <tr>
+      <td>정확한 설정과 상태</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect app</code></td>
+    </tr>
+    <tr>
+      <td>Container 정지/삭제</td>
+      <td><code class="language-plaintext highlighter-rouge">docker stop app</code> / <code class="language-plaintext highlighter-rouge">docker rm app</code></td>
+    </tr>
+    <tr>
+      <td>Compose YAML 검증</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose config</code></td>
+    </tr>
+    <tr>
+      <td>Compose project 시작</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose up -d --build</code></td>
+    </tr>
+    <tr>
+      <td>Compose 상태/log</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose ps</code> / <code class="language-plaintext highlighter-rouge">docker compose logs -f</code></td>
+    </tr>
+    <tr>
+      <td>Compose stack 종료·삭제</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose down</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="도움말과-man-page를-보며-개발하기">도움말과 man page를 보며 개발하기</h2>
+
+<p>모든 flag를 외울 필요는 없습니다. 가장 가까운 local 문서에서 전체 reference 방향으로 범위를 넓혀갑니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Object와 command 발견</span>
+docker <span class="nt">--help</span>
+docker container <span class="nt">--help</span>
+
+<span class="c"># 2. 정확한 문법과 default 확인</span>
+docker run <span class="nt">--help</span>
+docker compose up <span class="nt">--help</span>
+
+<span class="c"># 3. Docker man page가 설치된 Linux 환경</span>
+man docker
+man docker-run
+
+<span class="c"># 4. man 내부 검색: /pattern, 다음 결과: n, 종료: q</span>
+man docker-run
+</code></pre></div></div>
+
+<p>Docker 설치 방식에 따라 man page가 없을 수 있으며 Docker Desktop 환경에서는 제공되지 않을 수 있습니다. 이때는 같은 command 계층으로 구성된 Docker 공식 online CLI reference를 사용합니다. 안정적인 개발 순서는 다음과 같습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>하려는 작업을 한 문장으로 정의
+  → COMMAND --help로 정확한 option 확인
+  → 범위가 가장 좁은 명령 구성
+  → 상태 변경 전 inspect/config 실행
+  → 폐기 가능한 대상에서 시험
+  → exit code, state, log 확인
+  → 동작한 형태를 script 또는 compose.yaml에 기록
+</code></pre></div></div>
+
+<p>Port mapping을 추가한다면 <code class="language-plaintext highlighter-rouge">docker run --help</code>에서 <code class="language-plaintext highlighter-rouge">-p</code>가 <code class="language-plaintext highlighter-rouge">HOST:CONTAINER</code> 순서인지 확인하고, 임시 container에서 실행한 뒤 결과를 검증합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">-d</span> <span class="nt">--name</span> port-test <span class="nt">-p</span> 127.0.0.1:8080:80 nginx:1.27
+docker port port-test
+docker inspect port-test <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Ports}}'</span>
+docker stop port-test
+</code></pre></div></div>
+
+<h1 id="command-reference-1-docker-환경-확인">Command Reference 1. Docker 환경 확인</h1>
+
+<h2 id="11-client-server와-daemon">1.1 Client, server와 daemon</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker version             <span class="c"># client/server version과 API 호환성</span>
+docker info                <span class="c"># daemon, storage driver, runtime, 전체 resource</span>
+docker system info         <span class="c"># object 형식의 동일한 daemon 정보</span>
+docker context <span class="nb">ls</span>          <span class="c"># 연결 가능한 daemon endpoint</span>
+docker context show        <span class="c"># 현재 context</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker version</code>에 Client만 나오면 CLI는 설치됐지만 daemon과 연결되지 않은 경우가 많습니다. Docker Desktop 또는 Docker Engine이 실행 중인지, context가 맞는지, <code class="language-plaintext highlighter-rouge">DOCKER_HOST</code>가 연결 대상을 덮어쓰는지 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker context inspect default
+docker context use default
+docker info <span class="nt">--format</span> <span class="s1">'{{json .ServerVersion}}'</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--format</code>은 Go template을 사용합니다. 사람이 읽는 표를 억지로 parsing하지 않아도 되므로 script에서 특히 유용합니다.</p>
+
+<h2 id="12-빠른-동작-확인-순서">1.2 빠른 동작 확인 순서</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker version
+docker context show
+docker info
+docker run <span class="nt">--rm</span> hello-world
+</code></pre></div></div>
+
+<p>마지막 명령은 필요하면 image를 pull하고, container를 생성·시작하고, 결과를 출력한 다음 종료된 container를 삭제합니다. <code class="language-plaintext highlighter-rouge">docker version</code>보다 더 넓은 실행 경로를 점검합니다.</p>
+
+<h1 id="command-reference-2-image와-build">Command Reference 2. Image와 Build</h1>
+
+<h2 id="21-목록-pull과-상세-정보">2.1 목록, pull과 상세 정보</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls
+</span>docker image <span class="nb">ls</span> <span class="nt">--all</span>
+docker image <span class="nb">ls</span> <span class="nt">--digests</span>
+docker image <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">dangling</span><span class="o">=</span><span class="nb">true
+</span>docker image pull nginx:1.27
+docker image inspect nginx:1.27
+docker image <span class="nb">history </span>nginx:1.27
+</code></pre></div></div>
+
+<p>필요한 열만 출력할 수 있습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls</span> <span class="nt">--format</span> <span class="s1">'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}'</span>
+docker image inspect nginx:1.27 <span class="nt">--format</span> <span class="s1">'{{json .Config.Entrypoint}} {{json .Config.Cmd}}'</span>
+</code></pre></div></div>
+
+<h2 id="22-buildkit으로-build">2.2 BuildKit으로 build</h2>
+
+<p>명령 마지막의 경로는 Dockerfile 경로가 아니라 <strong>build context</strong>입니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> acme/api:dev <span class="nb">.</span>
+docker build <span class="nt">-f</span> docker/Dockerfile <span class="nt">-t</span> acme/api:dev <span class="nb">.</span>
+docker build <span class="nt">--pull</span> <span class="nt">--no-cache</span> <span class="nt">-t</span> acme/api:clean <span class="nb">.</span>
+docker build <span class="nt">--target</span> <span class="nb">test</span> <span class="nt">-t</span> acme/api:test <span class="nb">.</span>
+docker build <span class="nt">--build-arg</span> <span class="nv">APP_VERSION</span><span class="o">=</span>1.4.0 <span class="nt">-t</span> acme/api:1.4.0 <span class="nb">.</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">-f</code>는 Dockerfile을 지정합니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">-t</code>는 image name과 tag를 붙입니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">--pull</code>은 더 새로운 base image가 있는지 확인합니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">--no-cache</code>는 build cache 재사용을 막지만, 그 자체로 새 base image를 pull하지는 않습니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">--target</code>은 multi-stage Dockerfile의 특정 stage까지만 build합니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">--build-arg</code> 값은 metadata나 history에 남을 수 있으므로 secret 전달 수단이 아닙니다.</li>
+</ul>
+
+<p>일반적인 결과물을 만들지 않고 build 정의를 점검할 수도 있습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">--check</span> <span class="nb">.</span>
+docker buildx build <span class="nt">--call</span><span class="o">=</span>outline <span class="nb">.</span>
+docker buildx inspect <span class="nt">--bootstrap</span>
+</code></pre></div></div>
+
+<h2 id="23-multi-platform-build">2.3 Multi-platform build</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker buildx build <span class="se">\</span>
+  <span class="nt">--platform</span> linux/amd64,linux/arm64 <span class="se">\</span>
+  <span class="nt">-t</span> ghcr.io/acme/api:1.4.0 <span class="se">\</span>
+  <span class="nt">--push</span> <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>Multi-platform 결과는 보통 registry에 바로 push합니다. <code class="language-plaintext highlighter-rouge">docker-container</code> builder를 사용하면 결과가 local image store에 자동으로 들어가지 않습니다. 단일 platform 결과를 local에 불러오려면 다음처럼 <code class="language-plaintext highlighter-rouge">--load</code>를 사용합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker buildx build <span class="nt">--platform</span> linux/amd64 <span class="nt">--load</span> <span class="nt">-t</span> acme/api:dev <span class="nb">.</span>
+</code></pre></div></div>
+
+<h2 id="24-tag-push-export와-import">2.4 Tag, push, export와 import</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image tag acme/api:dev ghcr.io/acme/api:1.4.0
+docker image push ghcr.io/acme/api:1.4.0
+docker image save <span class="nt">-o</span> api-images.tar acme/api:1.4.0 acme/api:dev
+docker image load <span class="nt">-i</span> api-images.tar
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">save</code>와 <code class="language-plaintext highlighter-rouge">load</code>는 image metadata와 tag를 보존합니다. <code class="language-plaintext highlighter-rouge">docker export</code>와 <code class="language-plaintext highlighter-rouge">import</code>는 container filesystem snapshot을 대상으로 하며 image history를 보존하지 않으므로 서로 대체할 수 없습니다.</p>
+
+<h2 id="25-image-삭제">2.5 Image 삭제</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">rm </span>acme/api:dev
+docker image prune              <span class="c"># 파괴적: dangling image</span>
+docker image prune <span class="nt">-a</span>           <span class="c"># 파괴적: container가 사용하지 않는 모든 image</span>
+</code></pre></div></div>
+
+<p>먼저 대상을 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">dangling</span><span class="o">=</span><span class="nb">true
+</span>docker system <span class="nb">df</span> <span class="nt">--verbose</span>
+</code></pre></div></div>
+
+<h1 id="command-reference-3-container-생성과-실행">Command Reference 3. Container 생성과 실행</h1>
+
+<h2 id="31-핵심-docker-run-문법">3.1 핵심 <code class="language-plaintext highlighter-rouge">docker run</code> 문법</h2>
+
+<p><code class="language-plaintext highlighter-rouge">docker run</code>은 사실상 <code class="language-plaintext highlighter-rouge">docker create</code> 다음에 <code class="language-plaintext highlighter-rouge">docker start</code>를 실행한 것입니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="o">[</span>OPTIONS] IMAGE <span class="o">[</span>COMMAND] <span class="o">[</span>ARG...]
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--name</span> web <span class="nt">-d</span> <span class="nt">-p</span> 8080:80 nginx:1.27
+docker run <span class="nt">--rm</span> <span class="nt">-it</span> alpine:3.20 sh
+docker run <span class="nt">--name</span> worker <span class="nt">-d</span> <span class="nt">--restart</span> unless-stopped acme/worker:1.4
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>의미</th>
+      <th>자주 하는 실수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--name web</code></td>
+      <td>고정된 container name</td>
+      <td>이름은 중복될 수 없음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-d</code></td>
+      <td>background에서 실행</td>
+      <td>PID 1이 끝나면 container도 종료됨</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--rm</code></td>
+      <td>종료 후 container 삭제</td>
+      <td>종료 상태를 조사해야 할 때 부적합</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-i</code></td>
+      <td>표준 입력 유지</td>
+      <td>terminal을 할당하지는 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-t</code></td>
+      <td>pseudo-TTY 할당</td>
+      <td>shell에서는 보통 <code class="language-plaintext highlighter-rouge">-it</code>로 조합</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-p 8080:80</code></td>
+      <td>host 8080 → container 80</td>
+      <td>순서는 host:container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-e KEY=value</code></td>
+      <td>환경변수</td>
+      <td>shell history에 secret이 남을 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--env-file .env</code></td>
+      <td>환경변수 file</td>
+      <td>file은 shell script가 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-v name:/path</code></td>
+      <td>짧은 mount 문법</td>
+      <td><code class="language-plaintext highlighter-rouge">--mount</code>보다 의미가 모호함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--read-only</code></td>
+      <td>root filesystem을 읽기 전용으로 사용</td>
+      <td>쓰기 경로에는 별도 mount 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-port-publishing">3.2 Port publishing</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="nt">--name</span> web <span class="nt">-p</span> 127.0.0.1:8080:80 nginx:1.27
+docker run <span class="nt">-d</span> <span class="nt">--name</span> web-all <span class="nt">-p</span> 8080:80 nginx:1.27
+docker run <span class="nt">-d</span> <span class="nt">--name</span> web-random <span class="nt">-p</span> 80 nginx:1.27
+docker port web
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">127.0.0.1</code>에 bind하면 host 내부에서만 접근할 수 있습니다. Host IP를 생략하면 일반적으로 모든 host interface에 공개됩니다. Image의 <code class="language-plaintext highlighter-rouge">EXPOSE 80</code>은 port를 문서화할 뿐 실제로 publish하지 않습니다.</p>
+
+<h2 id="33-환경변수와-resource-제한">3.3 환경변수와 resource 제한</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--env-file</span> app.env <span class="se">\</span>
+  <span class="nt">--cpus</span> 1.5 <span class="se">\</span>
+  <span class="nt">--memory</span> 512m <span class="se">\</span>
+  <span class="nt">--pids-limit</span> 200 <span class="se">\</span>
+  acme/api:1.4
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">--user</span> 1000:1000 <span class="nt">--read-only</span> <span class="se">\</span>
+  <span class="nt">--tmpfs</span> /tmp:rw,noexec,nosuid,size<span class="o">=</span>64m <span class="se">\</span>
+  acme/api:1.4
+</code></pre></div></div>
+
+<h2 id="34-command와-entrypoint-덮어쓰기">3.4 Command와 entrypoint 덮어쓰기</h2>
+
+<p>Image 뒤의 인수는 image의 <code class="language-plaintext highlighter-rouge">CMD</code>를 대체하거나 보완합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> python:3.13 python <span class="nt">--version</span>
+docker run <span class="nt">--rm</span> nginx:1.27 nginx <span class="nt">-T</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ENTRYPOINT</code>는 명시적으로 덮어씁니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">--entrypoint</span> sh nginx:1.27 <span class="nt">-c</span> <span class="s1">'id &amp;&amp; ls -la /etc/nginx'</span>
+</code></pre></div></div>
+
+<h2 id="35-생성-시작과-완료-대기를-분리하기">3.5 생성, 시작과 완료 대기를 분리하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container create <span class="nt">--name</span> job acme/batch:1.4 <span class="nt">--date</span> 2026-08-25
+docker container start job
+docker container <span class="nb">wait </span>job
+docker container logs job
+</code></pre></div></div>
+
+<h1 id="command-reference-4-container-점검과-제어">Command Reference 4. Container 점검과 제어</h1>
+
+<h2 id="41-상태-목록과-상세-정보">4.1 상태 목록과 상세 정보</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container <span class="nb">ls
+</span>docker container <span class="nb">ls</span> <span class="nt">--all</span>
+docker container <span class="nb">ls</span> <span class="nt">--latest</span>
+docker container <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>exited
+docker container <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">name</span><span class="o">=</span>web
+docker container inspect web
+docker container stats
+docker container top web
+docker container diff web
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker inspect web <span class="nt">--format</span> <span class="s1">'{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .Mounts}}'</span>
+</code></pre></div></div>
+
+<h2 id="42-log">4.2 Log</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs web
+docker logs <span class="nt">--follow</span> web
+docker logs <span class="nt">--tail</span> 100 web
+docker logs <span class="nt">--since</span> 30m <span class="nt">--timestamps</span> web
+docker logs <span class="nt">--since</span> <span class="s1">'2026-08-25T09:00:00+09:00'</span> web
+</code></pre></div></div>
+
+<p>Docker log는 configured log driver를 통해 container process가 표준 출력과 표준 오류에 쓴 내용을 보여줍니다. Container 내부 file에만 쓴 log까지 자동으로 보여주지는 않습니다.</p>
+
+<h2 id="43-exec와-attach">4.3 <code class="language-plaintext highlighter-rouge">exec</code>와 <code class="language-plaintext highlighter-rouge">attach</code></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec </span>web nginx <span class="nt">-T</span>
+docker <span class="nb">exec</span> <span class="nt">-it</span> web sh
+docker <span class="nb">exec</span> <span class="nt">--user</span> root <span class="nt">-it</span> web sh
+docker <span class="nb">exec</span> <span class="nt">--workdir</span> /app web <span class="nb">pwd</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">exec</code>는 실행 중인 container 안에서 <strong>새 process</strong>를 시작합니다. <code class="language-plaintext highlighter-rouge">attach</code>는 기존 PID 1의 입출력 stream에 terminal을 연결합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker attach web
+</code></pre></div></div>
+
+<p>Attach한 terminal의 signal이 main process로 전달될 수 있습니다. Container를 계속 실행한 채 빠져나오려면 기본 detach key sequence인 <code class="language-plaintext highlighter-rouge">Ctrl-p</code>, <code class="language-plaintext highlighter-rouge">Ctrl-q</code>를 사용합니다.</p>
+
+<h2 id="44-stop-kill-restart와-pause">4.4 Stop, kill, restart와 pause</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop web                 <span class="c"># 종료 signal 전송 후 대기</span>
+docker stop <span class="nt">--timeout</span> 30 web
+docker <span class="nb">kill </span>web                 <span class="c"># 기본적으로 즉시 kill signal 전송</span>
+docker <span class="nb">kill</span> <span class="nt">--signal</span> HUP web    <span class="c"># 지정한 signal 전송</span>
+docker restart web
+docker pause web
+docker unpause web
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">stop</code>은 PID 1이 정상적으로 종료할 시간을 줍니다. <code class="language-plaintext highlighter-rouge">kill</code>은 process가 응답하지 않거나 <code class="language-plaintext highlighter-rouge">HUP</code> 같은 특정 signal을 의도적으로 보내야 할 때 사용합니다.</p>
+
+<h2 id="45-이름-변경과-삭제">4.5 이름 변경과 삭제</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker rename web web-old
+docker <span class="nb">rm </span>web-old               <span class="c"># 파괴적: 종료된 container 삭제</span>
+docker <span class="nb">rm</span> <span class="nt">--force</span> web-old       <span class="c"># 파괴적: 강제 종료 후 삭제</span>
+docker container prune          <span class="c"># 파괴적: 모든 종료 container 삭제</span>
+</code></pre></div></div>
+
+<p>일괄 삭제 전에는 다음 목록을 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--all</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>exited
+docker ps <span class="nt">--all</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>created
+</code></pre></div></div>
+
+<h1 id="command-reference-5-file-복사와-데이터-보존">Command Reference 5. File 복사와 데이터 보존</h1>
+
+<h2 id="51-host와-container-사이-복사">5.1 Host와 container 사이 복사</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">cp </span>web:/etc/nginx/nginx.conf ./nginx.conf
+docker <span class="nb">cp</span> ./nginx.conf web:/tmp/nginx.conf
+docker <span class="nb">cp</span> <span class="nt">--archive</span> web:/var/log/app ./app-logs
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker cp</code>는 종료된 container에도 사용할 수 있습니다. File을 복사할 뿐 지속적인 mount를 만들지는 않습니다.</p>
+
+<h2 id="52-bind-mount와-volume">5.2 Bind mount와 volume</h2>
+
+<p>문서와 자동화에서는 의미가 명확한 <code class="language-plaintext highlighter-rouge">--mount</code>를 권장합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>,dst<span class="o">=</span>/workspace,readonly <span class="se">\</span>
+  alpine:3.20 <span class="nb">ls</span> <span class="nt">-la</span> /workspace
+
+docker volume create app-data
+docker run <span class="nt">-d</span> <span class="nt">--name</span> db <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>app-data,dst<span class="o">=</span>/var/lib/postgresql/data <span class="se">\</span>
+  postgres:17
+</code></pre></div></div>
+
+<p>PowerShell에서는 Docker Desktop 환경에 맞춰 <code class="language-plaintext highlighter-rouge">${PWD}</code>나 절대 Windows 경로를 사용할 수 있습니다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">docker</span><span class="w"> </span><span class="nx">run</span><span class="w"> </span><span class="nt">--rm</span><span class="w"> </span><span class="nt">--mount</span><span class="w"> </span><span class="s2">"type=bind,src=</span><span class="si">$(</span><span class="bp">$PWD</span><span class="o">.</span><span class="nf">Path</span><span class="si">)</span><span class="s2">,dst=/workspace"</span><span class="w"> </span><span class="nx">alpine:3.20</span><span class="w"> </span><span class="nx">ls</span><span class="w"> </span><span class="nx">/workspace</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mount</th>
+      <th>Source</th>
+      <th>관리 주체</th>
+      <th>적합한 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bind mount</td>
+      <td>host path</td>
+      <td>사용자와 host</td>
+      <td>source code, 명시적인 host file</td>
+    </tr>
+    <tr>
+      <td>Named volume</td>
+      <td>Docker storage</td>
+      <td>Docker</td>
+      <td>지속해야 하는 application data</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tmpfs</code></td>
+      <td>host memory</td>
+      <td>kernel</td>
+      <td>임시 또는 변경이 잦은 민감 데이터</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="53-volume-관리">5.3 Volume 관리</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume <span class="nb">ls
+</span>docker volume create app-data
+docker volume inspect app-data
+docker volume <span class="nb">rm </span>app-data        <span class="c"># 파괴적: 사용 중이면 삭제 불가</span>
+docker volume prune              <span class="c"># 파괴적: 사용하지 않는 local volume</span>
+</code></pre></div></div>
+
+<p>실행 중인 container가 사용하지 않는다고 해서 volume이 필요 없다고 판단하면 안 됩니다. 종료된 container나 복구 절차가 그 데이터를 필요로 할 수 있습니다.</p>
+
+<h2 id="54-named-volume-backup과-restore">5.4 Named volume backup과 restore</h2>
+
+<p>Archive를 저장할 디렉터리의 POSIX shell에서 다음을 실행합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>app-data,dst<span class="o">=</span>/data,readonly <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>,dst<span class="o">=</span>/backup <span class="se">\</span>
+  alpine:3.20 <span class="nb">tar</span> <span class="nt">-czf</span> /backup/app-data.tar.gz <span class="nt">-C</span> /data <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>정확한 target을 확인한 뒤 비어 있는 새 volume에 복원합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume create app-data-restored
+docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>app-data-restored,dst<span class="o">=</span>/data <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>,dst<span class="o">=</span>/backup,readonly <span class="se">\</span>
+  alpine:3.20 <span class="nb">tar</span> <span class="nt">-xzf</span> /backup/app-data.tar.gz <span class="nt">-C</span> /data
+</code></pre></div></div>
+
+<p>Filesystem archive가 항상 application-consistent database backup인 것은 아닙니다. 필요한 경우 application 쓰기를 멈추거나 database 전용 backup tool을 사용해야 합니다.</p>
+
+<h1 id="command-reference-6-network-관리">Command Reference 6. Network 관리</h1>
+
+<h2 id="61-목록과-상세-정보">6.1 목록과 상세 정보</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network <span class="nb">ls
+</span>docker network inspect bridge
+docker network create app-net
+docker network inspect app-net
+</code></pre></div></div>
+
+<p>사용자가 만든 bridge network에서는 연결된 container가 서로 container name으로 DNS 조회할 수 있습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network create app-net
+docker run <span class="nt">-d</span> <span class="nt">--name</span> db <span class="nt">--network</span> app-net postgres:17
+docker run <span class="nt">--rm</span> <span class="nt">--network</span> app-net postgres:17 <span class="se">\</span>
+  pg_isready <span class="nt">--host</span> db <span class="nt">--port</span> 5432
+</code></pre></div></div>
+
+<p>두 번째 container 안의 <code class="language-plaintext highlighter-rouge">localhost</code>는 두 번째 container 자신을 뜻합니다. <code class="language-plaintext highlighter-rouge">db</code>도 아니고 host도 아닙니다.</p>
+
+<h2 id="62-연결과-분리">6.2 연결과 분리</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network connect app-net web
+docker network disconnect app-net web
+docker network <span class="nb">rm </span>app-net          <span class="c"># 파괴적: 사용 중이면 삭제 불가</span>
+docker network prune               <span class="c"># 파괴적: 사용하지 않는 custom network</span>
+</code></pre></div></div>
+
+<h2 id="63-network-문제-점검">6.3 Network 문제 점검</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker port web
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Ports}}'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker network inspect app-net
+docker <span class="nb">exec </span>web sh <span class="nt">-c</span> <span class="s1">'hostname; cat /etc/resolv.conf'</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+  C[Client] --&gt;|host:8080| H[Host published port]
+  H --&gt;|container:80| W[web container]
+  W --&gt;|db:5432 DNS| D[db container]
+  W --- N[user-defined network]
+  D --- N
+</code></pre>
+
+<h1 id="command-reference-7-docker-compose-명령어">Command Reference 7. Docker Compose 명령어</h1>
+
+<p>Compose는 service, network와 volume을 하나의 project로 묶습니다. 기존 standalone 형식인 <code class="language-plaintext highlighter-rouge">docker-compose</code>가 아니라 plugin 형식인 <code class="language-plaintext highlighter-rouge">docker compose</code>를 사용합니다.</p>
+
+<h2 id="71-composeyaml-작성하기">7.1 <code class="language-plaintext highlighter-rouge">compose.yaml</code> 작성하기</h2>
+
+<p>YAML은 들여쓰기로 구조를 표현합니다. Tab이 아닌 space를 사용하고 같은 계층의 항목은 같은 깊이로 맞춥니다. Mapping은 <code class="language-plaintext highlighter-rouge">key: value</code>, sequence 항목은 <code class="language-plaintext highlighter-rouge">-</code>로 작성합니다. Port mapping과 YAML type이 모호한 값은 quote로 감싸는 편이 안전합니다.</p>
+
+<p>현재 Compose Specification에서는 최상위 <code class="language-plaintext highlighter-rouge">version:</code> field가 필요하지 않습니다. <code class="language-plaintext highlighter-rouge">services:</code>에서 시작하고 필요할 때만 최상위 <code class="language-plaintext highlighter-rouge">volumes:</code>, <code class="language-plaintext highlighter-rouge">networks:</code>, <code class="language-plaintext highlighter-rouge">configs:</code>, <code class="language-plaintext highlighter-rouge">secrets:</code>를 추가합니다.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">sample-app</span>
+
+<span class="na">services</span><span class="pi">:</span>
+  <span class="na">api</span><span class="pi">:</span>
+    <span class="na">build</span><span class="pi">:</span>
+      <span class="na">context</span><span class="pi">:</span> <span class="s">.</span>
+      <span class="na">dockerfile</span><span class="pi">:</span> <span class="s">Dockerfile</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">sample-api:${APP_TAG:-dev}</span>
+    <span class="na">command</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">"</span><span class="s">python"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">-m"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">app"</span><span class="pi">]</span>
+    <span class="na">ports</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s2">"</span><span class="s">127.0.0.1:${APP_PORT:-8000}:8000"</span>
+    <span class="na">environment</span><span class="pi">:</span>
+      <span class="na">DATABASE_URL</span><span class="pi">:</span> <span class="s">postgresql://app:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/app</span>
+      <span class="na">LOG_LEVEL</span><span class="pi">:</span> <span class="s">${LOG_LEVEL:-info}</span>
+    <span class="na">volumes</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">bind</span>
+        <span class="na">source</span><span class="pi">:</span> <span class="s">./src</span>
+        <span class="na">target</span><span class="pi">:</span> <span class="s">/app/src</span>
+        <span class="na">read_only</span><span class="pi">:</span> <span class="no">true</span>
+    <span class="na">depends_on</span><span class="pi">:</span>
+      <span class="na">db</span><span class="pi">:</span>
+        <span class="na">condition</span><span class="pi">:</span> <span class="s">service_healthy</span>
+    <span class="na">networks</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">backend</span>
+    <span class="na">restart</span><span class="pi">:</span> <span class="s">unless-stopped</span>
+
+  <span class="na">db</span><span class="pi">:</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">postgres:17</span>
+    <span class="na">environment</span><span class="pi">:</span>
+      <span class="na">POSTGRES_USER</span><span class="pi">:</span> <span class="s">app</span>
+      <span class="na">POSTGRES_PASSWORD</span><span class="pi">:</span> <span class="s">${DB_PASSWORD:?set DB_PASSWORD}</span>
+      <span class="na">POSTGRES_DB</span><span class="pi">:</span> <span class="s">app</span>
+    <span class="na">healthcheck</span><span class="pi">:</span>
+      <span class="na">test</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">"</span><span class="s">CMD-SHELL"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">pg_isready</span><span class="nv"> </span><span class="s">-U</span><span class="nv"> </span><span class="s">app</span><span class="nv"> </span><span class="s">-d</span><span class="nv"> </span><span class="s">app"</span><span class="pi">]</span>
+      <span class="na">interval</span><span class="pi">:</span> <span class="s">5s</span>
+      <span class="na">timeout</span><span class="pi">:</span> <span class="s">3s</span>
+      <span class="na">retries</span><span class="pi">:</span> <span class="m">10</span>
+    <span class="na">volumes</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">db-data:/var/lib/postgresql/data</span>
+    <span class="na">networks</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">backend</span>
+
+<span class="na">volumes</span><span class="pi">:</span>
+  <span class="na">db-data</span><span class="pi">:</span>
+
+<span class="na">networks</span><span class="pi">:</span>
+  <span class="na">backend</span><span class="pi">:</span>
+    <span class="na">driver</span><span class="pi">:</span> <span class="s">bridge</span>
+</code></pre></div></div>
+
+<p>들여쓰기는 다음 tree 구조로 읽습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>services
+├── api
+│   ├── build / image / command
+│   ├── ports / environment / volumes
+│   └── depends_on / networks / restart
+└── db
+    ├── image / environment / healthcheck
+    └── volumes / networks
+volumes ── db-data
+networks ─ backend
+</code></pre></div></div>
+
+<h3 id="compose-핵심-field">Compose 핵심 field</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>의미</th>
+      <th>구분해야 할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">services</code></td>
+      <td>실행 가능한 application 구성 요소</td>
+      <td>각 service가 하나 이상의 container가 됨</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">image</code></td>
+      <td>pull할 image 또는 build 결과의 tag</td>
+      <td>build instruction을 정의하지는 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">build</code></td>
+      <td>context와 Dockerfile build 설정</td>
+      <td>상대 경로는 Compose project 규칙에 따라 해석됨</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">command</code></td>
+      <td>image의 <code class="language-plaintext highlighter-rouge">CMD</code> 덮어쓰기</td>
+      <td><code class="language-plaintext highlighter-rouge">entrypoint</code>를 지정하지 않으면 <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code>는 유지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ports</code></td>
+      <td>host-to-container port 공개</td>
+      <td>문자열로 quote하며 순서는 host:container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expose</code></td>
+      <td>연결된 service에 container port 문서화</td>
+      <td>host에는 publish하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">environment</code></td>
+      <td>container 환경변수</td>
+      <td>container 생성 전 interpolation될 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">env_file</code></td>
+      <td>file에서 container 환경변수 읽기</td>
+      <td>Compose project의 <code class="language-plaintext highlighter-rouge">.env</code> interpolation과 목적이 다름</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">volumes</code></td>
+      <td>bind, volume, tmpfs mount</td>
+      <td>named volume은 최상위에도 선언</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">networks</code></td>
+      <td>service를 network에 연결</td>
+      <td>공유 network에서 service name이 DNS 이름이 됨</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">depends_on</code></td>
+      <td>dependency와 시작 순서</td>
+      <td>짧은 형식은 dependency의 readiness를 의미하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">healthcheck</code></td>
+      <td>container health 검사</td>
+      <td><code class="language-plaintext highlighter-rouge">service_healthy</code> 조건이 이 상태를 기다릴 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">restart</code></td>
+      <td>container restart policy</td>
+      <td>잘못된 application 설정을 고쳐주지는 않음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="환경변수-interpolation">환경변수 interpolation</h3>
+
+<pre><code class="language-dotenv"># .env -- Compose interpolation 입력이며 실제 secret은 commit하지 않습니다.
+APP_TAG=dev
+APP_PORT=8000
+LOG_LEVEL=debug
+DB_PASSWORD=change-me-locally
+</code></pre>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">image</span><span class="pi">:</span> <span class="s2">"</span><span class="s">sample-api:${APP_TAG:-dev}"</span>            <span class="c1"># unset 또는 empty이면 default</span>
+<span class="na">environment</span><span class="pi">:</span>
+  <span class="na">API_KEY</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${API_KEY:?API_KEY</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">required}"</span>  <span class="c1"># 없으면 오류로 중단</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">.env</code>는 Compose interpolation 값을 제공합니다. 모든 값을 container에 자동으로 넣는 file은 아닙니다. Container 환경변수는 <code class="language-plaintext highlighter-rouge">environment</code> 또는 <code class="language-plaintext highlighter-rouge">env_file</code>에서 설정해야 합니다. Compose가 어떤 interpolation 입력을 사용했는지 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose config <span class="nt">--environment</span>
+docker compose config
+</code></pre></div></div>
+
+<p>Production password를 commit되는 YAML이나 <code class="language-plaintext highlighter-rouge">.env</code>에 저장하지 않습니다. 배포 환경이 제공하는 secret mechanism을 사용하고 container에는 필요한 reference나 mount만 전달합니다.</p>
+
+<h3 id="의미를-바꾸는-yaml-실수">의미를 바꾸는 YAML 실수</h3>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 잘못된 예: tab 또는 일관되지 않은 들여쓰기</span>
+<span class="na">services</span><span class="pi">:</span>
+  <span class="na">api</span><span class="pi">:</span>
+   <span class="na">image</span><span class="pi">:</span> <span class="s">sample-api</span>
+
+<span class="c1"># 올바른 예: 일관된 space</span>
+<span class="na">services</span><span class="pi">:</span>
+  <span class="na">api</span><span class="pi">:</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">sample-api</span>
+</code></pre></div></div>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Sequence</span>
+<span class="na">ports</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s2">"</span><span class="s">8080:80"</span>
+  <span class="pi">-</span> <span class="s2">"</span><span class="s">8443:443"</span>
+
+<span class="c1"># Mapping</span>
+<span class="na">environment</span><span class="pi">:</span>
+  <span class="na">LOG_LEVEL</span><span class="pi">:</span> <span class="s">info</span>
+  <span class="na">FEATURE_FLAG</span><span class="pi">:</span> <span class="s2">"</span><span class="s">true"</span>
+</code></pre></div></div>
+
+<p>Application이 YAML boolean이 아닌 문자열을 요구한다면 <code class="language-plaintext highlighter-rouge">"true"</code>처럼 quote합니다. 줄바꿈을 유지하는 multiline string에는 <code class="language-plaintext highlighter-rouge">|</code>, 줄을 접어 하나의 문장처럼 만드는 string에는 <code class="language-plaintext highlighter-rouge">&gt;</code>를 사용합니다.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">configs</span><span class="pi">:</span>
+  <span class="na">app-config</span><span class="pi">:</span>
+    <span class="na">content</span><span class="pi">:</span> <span class="pi">|</span>
+      <span class="s">mode=production</span>
+      <span class="s">workers=4</span>
+</code></pre></div></div>
+
+<h2 id="72-설정-검증과-최종-결과-확인">7.2 설정 검증과 최종 결과 확인</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose version
+docker compose config
+docker compose config <span class="nt">--services</span>
+docker compose config <span class="nt">--profiles</span>
+docker compose <span class="nt">-f</span> compose.yaml <span class="nt">-f</span> compose.prod.yaml config
+docker compose <span class="nt">--env-file</span> .env.production config
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">config</code>는 file merge, 변수와 default를 적용한 최종 설정을 보여줍니다. 여러 file이나 환경변수 source가 함께 작동할 때는 <code class="language-plaintext highlighter-rouge">up</code>보다 먼저 실행합니다.</p>
+
+<h2 id="73-project-생성과-시작">7.3 Project 생성과 시작</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose up
+docker compose up <span class="nt">--detach</span>
+docker compose up <span class="nt">--detach</span> <span class="nt">--build</span>
+docker compose up <span class="nt">--detach</span> <span class="nt">--pull</span> always
+docker compose up <span class="nt">--wait</span>
+docker compose up <span class="nt">--scale</span> <span class="nv">worker</span><span class="o">=</span>3 <span class="nt">--detach</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose <span class="nt">--profile</span> debug up <span class="nt">--detach</span>
+docker compose <span class="nt">-p</span> myproject up <span class="nt">--detach</span>
+</code></pre></div></div>
+
+<p>Project name은 자동으로 생성되는 container, network, volume name에 영향을 줍니다. Project name을 바꾸면 기존 stack을 갱신하는 대신 두 번째 stack이 생길 수 있습니다.</p>
+
+<h2 id="74-service-조회와-작업">7.4 Service 조회와 작업</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose ps
+docker compose ps <span class="nt">--all</span>
+docker compose images
+docker compose top
+docker compose stats
+docker compose logs <span class="nt">--follow</span> <span class="nt">--tail</span> 100 api
+docker compose <span class="nb">exec </span>api sh
+docker compose <span class="nb">exec </span>db psql <span class="nt">-U</span> postgres
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">exec</code>는 기존 service container에서 실행합니다. <code class="language-plaintext highlighter-rouge">run</code>은 service 정의를 이용하여 일회성 container를 만듭니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose run <span class="nt">--rm</span> api python manage.py migrate
+docker compose run <span class="nt">--rm</span> <span class="nt">--no-deps</span> api pytest
+</code></pre></div></div>
+
+<p>기본적으로 <code class="language-plaintext highlighter-rouge">compose run</code>은 service에 설정된 port를 publish하지 않습니다. 일회성 작업에 port가 필요할 때만 <code class="language-plaintext highlighter-rouge">--service-ports</code>를 추가합니다.</p>
+
+<h2 id="75-rebuild와-recreate">7.5 Rebuild와 recreate</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose build
+docker compose build <span class="nt">--pull</span> <span class="nt">--no-cache</span> api
+docker compose pull
+docker compose up <span class="nt">-d</span> <span class="nt">--build</span> api
+docker compose up <span class="nt">-d</span> <span class="nt">--force-recreate</span> api
+docker compose restart api
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">restart</code>는 <code class="language-plaintext highlighter-rouge">compose.yaml</code>이나 환경변수 설정의 변경 사항을 반영하지 않습니다. 설정을 reconcile하려면 <code class="language-plaintext highlighter-rouge">up</code>을 사용합니다.</p>
+
+<h2 id="76-stop과-down의-차이">7.6 Stop과 down의 차이</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose stop              <span class="c"># 정지하되 container 유지</span>
+docker compose start             <span class="c"># 유지한 container 시작</span>
+docker compose down              <span class="c"># project container와 network 삭제</span>
+docker compose down <span class="nt">--remove-orphans</span>
+docker compose down <span class="nt">--volumes</span>    <span class="c"># 파괴적: 선언·anonymous volume도 삭제</span>
+docker compose down <span class="nt">--rmi</span> <span class="nb">local</span>  <span class="c"># 파괴적: 일부 project image도 삭제</span>
+</code></pre></div></div>
+
+<p>External로 선언한 named volume은 <code class="language-plaintext highlighter-rouge">down</code>이 삭제하지 않습니다. 그래도 <code class="language-plaintext highlighter-rouge">--volumes</code>를 쓰기 전에는 <code class="language-plaintext highlighter-rouge">docker compose config</code>와 <code class="language-plaintext highlighter-rouge">docker volume ls</code>로 정확한 대상을 확인해야 합니다.</p>
+
+<h1 id="command-reference-8-registry와-image-배포">Command Reference 8. Registry와 Image 배포</h1>
+
+<h2 id="81-password를-노출하지-않는-인증">8.1 Password를 노출하지 않는 인증</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">printf</span> <span class="s1">'%s'</span> <span class="s2">"</span><span class="nv">$REGISTRY_TOKEN</span><span class="s2">"</span> | docker login ghcr.io <span class="nt">--username</span> USER <span class="nt">--password-stdin</span>
+docker <span class="nb">logout </span>ghcr.io
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--password VALUE</code>는 shell history나 process inspection에 값이 노출될 수 있으므로 피합니다. 가능하면 credential helper를 사용합니다.</p>
+
+<h2 id="82-이름-지정-push-pull과-검증">8.2 이름 지정, push, pull과 검증</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag acme/api:dev ghcr.io/acme/api:1.4.0
+docker push ghcr.io/acme/api:1.4.0
+docker pull ghcr.io/acme/api:1.4.0
+docker image inspect ghcr.io/acme/api:1.4.0 <span class="nt">--format</span> <span class="s1">'{{json .RepoDigests}}'</span>
+docker buildx imagetools inspect ghcr.io/acme/api:1.4.0
+</code></pre></div></div>
+
+<p>Registry 경로는 일반적으로 <code class="language-plaintext highlighter-rouge">[REGISTRY_HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]</code> 형식입니다. Registry hostname을 포함한 tag를 붙이는 것만으로 push가 실행되지는 않습니다.</p>
+
+<h1 id="command-reference-9-disk-사용량과-정리">Command Reference 9. Disk 사용량과 정리</h1>
+
+<h2 id="91-삭제-전-측정">9.1 삭제 전 측정</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker system <span class="nb">df
+</span>docker system <span class="nb">df</span> <span class="nt">--verbose</span>
+docker ps <span class="nt">--all</span> <span class="nt">--size</span>
+docker image <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">dangling</span><span class="o">=</span><span class="nb">true
+</span>docker volume <span class="nb">ls
+</span>docker builder <span class="nb">du</span>
+</code></pre></div></div>
+
+<h2 id="92-대상별-정리">9.2 대상별 정리</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container prune                  <span class="c"># 종료된 container</span>
+docker image prune                      <span class="c"># dangling image</span>
+docker image prune <span class="nt">-a</span>                   <span class="c"># 사용하지 않는 모든 image</span>
+docker network prune                    <span class="c"># 사용하지 않는 custom network</span>
+docker volume prune                     <span class="c"># 사용하지 않는 local volume</span>
+docker builder prune                    <span class="c"># 사용하지 않는 build cache</span>
+docker builder prune <span class="nt">--keep-storage</span> 10GB
+</code></pre></div></div>
+
+<p>이 block의 모든 명령은 <strong>파괴적</strong>입니다. 가능하면 정확한 object name, label filter 또는 시간 filter를 사용합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container prune <span class="nt">--filter</span> <span class="s1">'until=24h'</span>
+docker image prune <span class="nt">--filter</span> <span class="s1">'until=168h'</span>
+docker system prune <span class="nt">--filter</span> <span class="s1">'label=temporary=true'</span>
+</code></pre></div></div>
+
+<h2 id="93-system-prune의-삭제-범위">9.3 <code class="language-plaintext highlighter-rouge">system prune</code>의 삭제 범위</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker system prune
+docker system prune <span class="nt">--all</span>
+docker system prune <span class="nt">--all</span> <span class="nt">--volumes</span>
+</code></pre></div></div>
+
+<p>기본 <code class="language-plaintext highlighter-rouge">docker system prune</code>은 종료된 container, 사용하지 않는 network, dangling image와 사용하지 않는 build cache를 삭제합니다. <code class="language-plaintext highlighter-rouge">--all</code>은 container가 사용하지 않는 모든 image까지 범위를 넓힙니다. 현재 Docker 공식 문서에서 <code class="language-plaintext highlighter-rouge">--volumes</code>는 사용하지 않는 anonymous volume을 정리합니다. 이것이 <code class="language-plaintext highlighter-rouge">docker volume prune</code>과 똑같이 named volume을 처리한다고 가정하면 안 됩니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">--force</code>는 filter와 대상을 검토한 통제된 자동화에서만 사용합니다. 확인 prompt를 없애도 삭제가 더 안전해지는 것은 아닙니다.</p>
+
+<h1 id="command-reference-10-증상별-문제-해결">Command Reference 10. 증상별 문제 해결</h1>
+
+<h2 id="101-container가-즉시-종료된다">10.1 Container가 즉시 종료된다</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--all</span> <span class="nt">--filter</span> <span class="nv">name</span><span class="o">=</span>myapp
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'{{json .State}}'</span>
+docker logs <span class="nt">--tail</span> 200 myapp
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'{{json .Config.Entrypoint}} {{json .Config.Cmd}}'</span>
+</code></pre></div></div>
+
+<p>Foreground command 완료, 잘못된 인수, file이나 환경변수 누락, 권한 오류, OOM kill 등을 확인합니다. Container는 PID 1 process가 살아 있는 동안에만 실행됩니다.</p>
+
+<h2 id="102-publish한-port에-접속할-수-없다">10.2 Publish한 port에 접속할 수 없다</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--filter</span> <span class="nv">name</span><span class="o">=</span>web
+docker port web
+docker logs <span class="nt">--tail</span> 100 web
+docker <span class="nb">exec </span>web sh <span class="nt">-c</span> <span class="s1">'hostname; wget -qO- http://127.0.0.1:80 || true'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Ports}}'</span>
+</code></pre></div></div>
+
+<p>Host firewall와 binding을 보기 전에 application이 container 내부에서 실제로 listen하는지 확인합니다. Application이 예상과 다른 address나 port에서 listen하면 <code class="language-plaintext highlighter-rouge">-p</code>만 바꿔서는 해결되지 않습니다.</p>
+
+<h2 id="103-service-사이-연결에-실패한다">10.3 Service 사이 연결에 실패한다</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network inspect app-net
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker inspect db <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker <span class="nb">exec </span>web getent hosts db
+</code></pre></div></div>
+
+<p>두 container가 같은 network를 공유해야 합니다. 상대 container의 DNS name과 <strong>container port</strong>를 사용하며 host에 publish한 port를 사용하지 않습니다.</p>
+
+<h2 id="104-mount-또는-권한-오류">10.4 Mount 또는 권한 오류</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker inspect myapp <span class="nt">--format</span> <span class="s1">'{{json .Mounts}}'</span>
+docker <span class="nb">exec </span>myapp <span class="nb">id
+</span>docker <span class="nb">exec </span>myapp sh <span class="nt">-c</span> <span class="s1">'ls -ld /data; touch /data/write-test'</span>
+docker diff myapp
+</code></pre></div></div>
+
+<p>Process UID/GID와 mount path의 ownership을 비교합니다. Docker Desktop에서는 file sharing permission과 path 변환도 확인합니다.</p>
+
+<h2 id="105-resource-부족">10.5 Resource 부족</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stats
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}}'</span>
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'oom={{.State.OOMKilled}} exit={{.State.ExitCode}}'</span>
+docker system <span class="nb">df</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart TD
+  S[증상] --&gt; E{종료됐는가?}
+  E -- yes --&gt; PS[ps -a]
+  PS --&gt; I[inspect State]
+  I --&gt; L[logs]
+  E -- no --&gt; C{연결 실패인가?}
+  C -- host에서 container --&gt; P[docker port와 app listener]
+  C -- container 사이 --&gt; N[network inspect와 DNS]
+  C -- no --&gt; R{Resource 또는 file 문제?}
+  R -- resource --&gt; ST[stats, limit, OOMKilled]
+  R -- file --&gt; M[Mounts, id, permission]
+</code></pre>
+
+<h1 id="command-reference-11-자주-쓰는-실전-조합">Command Reference 11. 자주 쓰는 실전 조합</h1>
+
+<h2 id="111-일회성-도구">11.1 일회성 도구</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">-it</span> alpine:3.20 sh
+docker run <span class="nt">--rm</span> curlimages/curl:latest <span class="nt">-I</span> https://example.com
+docker run <span class="nt">--rm</span> <span class="nt">-v</span> <span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/work <span class="nt">-w</span> /work python:3.13 python <span class="nt">-m</span> pytest
+</code></pre></div></div>
+
+<h2 id="112-local-database-실행">11.2 Local database 실행</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume create postgres-data
+docker run <span class="nt">-d</span> <span class="nt">--name</span> postgres <span class="se">\</span>
+  <span class="nt">-e</span> <span class="nv">POSTGRES_PASSWORD_FILE</span><span class="o">=</span>/run/secrets/db-password <span class="se">\</span>
+  <span class="nt">-p</span> 127.0.0.1:5432:5432 <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>postgres-data,dst<span class="o">=</span>/var/lib/postgresql/data <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/db-password"</span>,dst<span class="o">=</span>/run/secrets/db-password,readonly <span class="se">\</span>
+  postgres:17
+</code></pre></div></div>
+
+<p>팀이 반복해서 사용할 구성이라면 긴 shell command를 유지하지 말고 Compose file에 기록합니다.</p>
+
+<h2 id="113-실패한-image의-entrypoint-우회">11.3 실패한 image의 entrypoint 우회</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">-it</span> <span class="nt">--entrypoint</span> sh acme/api:broken
+docker image inspect acme/api:broken
+docker image <span class="nb">history</span> <span class="nt">--no-trunc</span> acme/api:broken
+</code></pre></div></div>
+
+<h2 id="114-log-추적과-shell-접속">11.4 Log 추적과 shell 접속</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs <span class="nt">-f</span> <span class="nt">--tail</span> 100 api
+docker <span class="nb">exec</span> <span class="nt">-it</span> api sh
+docker stats api
+</code></pre></div></div>
+
+<h2 id="115-안전한-운영-순서">11.5 안전한 운영 순서</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--all</span>
+docker system <span class="nb">df</span> <span class="nt">--verbose</span>
+docker inspect &lt;exact-object-name&gt;
+<span class="c"># 조회 결과를 확인한 뒤 범위가 좁고 명확한 상태 변경 명령만 실행합니다.</span>
+</code></pre></div></div>
+
+<h1 id="closing-빠른-참조표">Closing. 빠른 참조표</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Daemon 연결 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">docker version</code></td>
+    </tr>
+    <tr>
+      <td>모든 container 목록</td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+    </tr>
+    <tr>
+      <td>Web container 시작</td>
+      <td><code class="language-plaintext highlighter-rouge">docker run -d --name web -p 8080:80 nginx:1.27</code></td>
+    </tr>
+    <tr>
+      <td>Log 추적</td>
+      <td><code class="language-plaintext highlighter-rouge">docker logs -f --tail 100 &lt;container&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Shell 열기</td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec -it &lt;container&gt; sh</code></td>
+    </tr>
+    <tr>
+      <td>정확한 상태 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect &lt;object&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Image build</td>
+      <td><code class="language-plaintext highlighter-rouge">docker build -t app:dev .</code></td>
+    </tr>
+    <tr>
+      <td>Disk 사용량</td>
+      <td><code class="language-plaintext highlighter-rouge">docker system df -v</code></td>
+    </tr>
+    <tr>
+      <td>Compose 설정 검증</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose config</code></td>
+    </tr>
+    <tr>
+      <td>Compose 시작</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose up -d --build</code></td>
+    </tr>
+    <tr>
+      <td>Compose 상태를 유지하고 정지</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose stop</code></td>
+    </tr>
+    <tr>
+      <td>Compose container와 network 삭제</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose down</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="위험도가-높은-명령어">위험도가 높은 명령어</h2>
+
+<p>실행 전 정확한 대상과 backup을 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">rm</span> <span class="nt">-f</span> &lt;container&gt;
+docker image prune <span class="nt">-a</span>
+docker volume prune
+docker system prune <span class="nt">-a</span> <span class="nt">--volumes</span>
+docker compose down <span class="nt">--volumes</span>
+</code></pre></div></div>
+
+<h2 id="참고-자료">참고 자료</h2>
+
+<ul>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">What is a container?</a> — container와 VM의 공식 개념 설명</li>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/">Understanding image layers</a> — 변경 불가능한 layer와 filesystem 변경</li>
+  <li><a href="https://docs.docker.com/engine/storage/">Storage</a> — container writable layer, volume, bind mount와 영속성</li>
+  <li><a href="https://docs.docker.com/build/building/best-practices/">Building best practices</a> — base image, cache, <code class="language-plaintext highlighter-rouge">.dockerignore</code>와 multi-stage 지침</li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/">Docker CLI reference</a> — 명령과 option의 공식 참조 문서</li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/compose/">Docker Compose CLI reference</a> — Compose option과 subcommand</li>
+  <li><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a> — 현재 Compose Specification의 최상위 element와 모든 service field</li>
+  <li><a href="https://github.com/compose-spec/compose-spec">Compose Specification</a> — Compose model의 규범적이고 vendor-neutral한 원문</li>
+  <li><a href="https://yaml.org/spec/1.2.2/">YAML 1.2.2 specification</a> — collection, scalar, quote와 indentation에 관한 YAML 공식 명세</li>
+  <li><a href="https://github.com/docker/awesome-compose">Docker Awesome Compose</a> — schema를 익힌 뒤 참고하기 좋은 Docker 관리 예제 application</li>
+  <li><a href="https://docs.docker.com/build/">Docker Build documentation</a> — BuildKit, buildx, cache와 multi-platform output</li>
+  <li><a href="https://docs.docker.com/engine/storage/volumes/">Docker storage volumes</a> — volume 동작, backup, restore와 삭제</li>
+  <li><a href="https://docs.docker.com/engine/network/">Docker networking</a> — network driver, DNS와 port publishing</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Image는 변경 불가능한 layer content이고 container는 process 상태와 writable layer를 가진 실행 instance입니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">docker run</code>은 container를 생성하고 시작하며 rebuild한 image는 container를 교체해야 적용됩니다.</li>
+  <li>Host port, container port와 service의 listening address는 서로 다른 설정입니다.</li>
+  <li>Container layer의 data는 삭제 시 사라지고 named volume은 독립적으로 유지되며 bind mount는 host path를 노출합니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">docker compose config</code>로 실제 적용할 project를 확인한 뒤 <code class="language-plaintext highlighter-rouge">up</code>을 실행합니다.</li>
+  <li>Rebuild나 삭제에 앞서 <code class="language-plaintext highlighter-rouge">ps</code>, <code class="language-plaintext highlighter-rouge">inspect</code>, <code class="language-plaintext highlighter-rouge">logs</code>, <code class="language-plaintext highlighter-rouge">port</code>, <code class="language-plaintext highlighter-rouge">stats</code>, network와 mount를 조사합니다.</li>
+  <li>Prune 계열과 <code class="language-plaintext highlighter-rouge">down --volumes</code>는 파괴적이므로 먼저 사용량과 데이터 소유 관계를 확인해야 합니다.</li>
+</ul>
+
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#container" class="page__taxonomy-item p-category" rel="tag">container</a><span class="sep">, </span>
+    
+      <a href="/tags/#docker" class="page__taxonomy-item p-category" rel="tag">docker</a><span class="sep">, </span>
+    
+      <a href="/tags/#docker-cli" class="page__taxonomy-item p-category" rel="tag">docker-cli</a><span class="sep">, </span>
+    
+      <a href="/tags/#docker-compose" class="page__taxonomy-item p-category" rel="tag">docker-compose</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#infra" class="page__taxonomy-item p-category" rel="tag">infra</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-25T20:00:00+09:00">August 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

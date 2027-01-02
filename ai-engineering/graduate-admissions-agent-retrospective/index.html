@@ -1,0 +1,1278 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Project] Graduate Admissions AI Agent Development Retrospective - ChemDev.ai</title>
+<meta name="description" content="“The useful question is not whether a system sounds intelligent, but which decision it can justify with evidence.”">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Project] Graduate Admissions AI Agent Development Retrospective">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective/">
+<meta property="og:description" content="“The useful question is not whether a system sounds intelligent, but which decision it can justify with evidence.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Project] Graduate Admissions AI Agent Development Retrospective">
+    <meta itemprop="description" content="  “The useful question is not whether a system sounds intelligent, but which decision it can justify with evidence.”">
+    <meta itemprop="datePublished" content="2026-12-21T12:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/graduate-admissions-agent-retrospective/" itemprop="url">[Project] Graduate Admissions AI Agent Development Retrospective
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          20 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/graduate-admissions-agent-retrospective-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/graduate-admissions-agent-retrospective/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="project" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-why-i-built-this">Part 0. Why I Built This</a></li><li><a href="#part-1-why-this-problem-called-for-rag">Part 1. Why This Problem Called for RAG</a><ul><li><a href="#11-the-basic-idea">1.1 The basic idea</a></li><li><a href="#12-the-admissions-problem">1.2 The admissions problem</a></li></ul></li><li><a href="#part-2-when-does-a-rag-system-become-an-ai-agent">Part 2. When Does a RAG System Become an AI Agent?</a><ul><li><a href="#21-four-terms-i-now-keep-separate">2.1 Four terms I now keep separate</a></li><li><a href="#22-what-the-implementation-controls">2.2 What the implementation controls</a><ul><li><a href="#a-comparison-with-real-systems">A comparison with real systems</a></li></ul></li><li><a href="#23-the-failure-that-changed-my-understanding">2.3 The failure that changed my understanding</a></li></ul></li><li><a href="#part-3-what-to-change-before-changing-the-model">Part 3. What to Change Before Changing the Model</a><ul><li><a href="#31-pretraining-fine-tuning-and-rag">3.1 Pretraining, fine-tuning, and RAG</a></li><li><a href="#32-why-that-mattered-here">3.2 Why that mattered here</a></li></ul></li><li><a href="#part-4-what-it-means-to-choose-a-small-model">Part 4. What It Means to Choose a Small Model</a><ul><li><a href="#41-reading-qwen25-3b">4.1 Reading Qwen2.5-3B</a></li><li><a href="#42-what-the-small-model-did-and-did-not-prove">4.2 What the small model did and did not prove</a></li></ul></li><li><a href="#part-5-good-answers-start-with-the-data-pipeline">Part 5. Good Answers Start with the Data Pipeline</a><ul><li><a href="#51-what-lightweight-means-in-a-rag-system">5.1 What “lightweight” means in a RAG system</a></li><li><a href="#52-retrieval-is-more-than-one-similarity-score">5.2 Retrieval is more than one similarity score</a></li><li><a href="#53-a-useful-way-to-measure-efficiency">5.3 A useful way to measure efficiency</a></li></ul></li><li><a href="#part-6-why-correct-retrieval-can-still-produce-a-wrong-answer">Part 6. Why Correct Retrieval Can Still Produce a Wrong Answer</a><ul><li><a href="#61-three-different-evaluation-questions">6.1 Three different evaluation questions</a></li><li><a href="#62-what-the-recorded-experiment-says">6.2 What the recorded experiment says</a></li><li><a href="#63-the-evaluation-i-would-run-next">6.3 The evaluation I would run next</a></li></ul></li><li><a href="#part-7-from-conversation-context-to-personalization">Part 7. From Conversation Context to Personalization</a><ul><li><a href="#71-a-definition-that-prevents-overclaiming">7.1 A definition that prevents overclaiming</a></li><li><a href="#72-what-responsible-personalization-would-require">7.2 What responsible personalization would require</a></li><li><a href="#73-a-short-note-on-agi">7.3 A short note on AGI</a></li><li><a href="#references-and-project-artifacts">References and project artifacts</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“The useful question is not whether a system sounds intelligent, but which decision it can justify with evidence.”</em></p>
+</blockquote>
+
+<h1 id="part-0-why-i-built-this">Part 0. Why I Built This</h1>
+
+<p>I built a <a href="https://github.com/dukduk12/grad-admissions-rag">graduate admissions information agent</a> to answer questions about official notices, admissions guides, faculty, and labs at Seoul National University, Korea University, and UNIST. The documents change by university, year, and admissions round. A fluent answer with the wrong year is still a wrong answer.</p>
+
+<p>The project grew beyond a simple question-answering demo: it collects HTML and selected PDFs, indexes changed material, searches with multiple methods, routes requests through a LangGraph supervisor, and returns sourced answers in Korean and English. Building it also exposed gaps in my understanding of model training, agent terminology, evaluation, and personalization. This retrospective explains those basics first and then tests them against the system I actually built.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/architecture.svg" alt="Two-lane architecture: official documents are cleaned and indexed; a LangGraph supervisor routes questions to evidence and a sourced answer" loading="lazy" />
+  <figcaption>The system in one view: the left lane prepares evidence; the right lane decides how to answer a question.</figcaption>
+</figure>
+
+<p><strong>Scope of the evidence.</strong> Implementation details below refer to the repository’s <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/README.en.md">README</a>, <a href="https://github.com/dukduk12/grad-admissions-rag/tree/main/backend">source code</a>, and <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">experiment log</a> as read on December 21, 2026. I did not rerun its Docker evaluation while writing this article. Reported numbers are recorded experiment results, not a fresh benchmark.</p>
+
+<hr />
+
+<h1 id="part-1-why-this-problem-called-for-rag">Part 1. Why This Problem Called for RAG</h1>
+
+<h2 id="11-the-basic-idea">1.1 The basic idea</h2>
+
+<p>A language model generates a response from its learned parameters and the text currently in its context. It does not automatically know that a university changed an application deadline yesterday. <strong>Retrieval-augmented generation (RAG)</strong> searches an external collection for relevant material and places the retrieved passages in the model’s context before generation. The model’s parameters and the external collection play different roles. The original <a href="https://arxiv.org/abs/2005.11401">RAG paper</a> describes this combination as parametric and non-parametric memory.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U[User question] --&gt; R[Retrieve relevant evidence]
+  R --&gt; C[Build prompt with evidence]
+  C --&gt; M[Generate answer]
+  M --&gt; V[Validate claims and citations]
+  V --&gt; O[Answer or abstain]
+</code></pre>
+
+<p>RAG is a <em>system design</em>, not a synonym for a vector database. Its outcome depends on source selection, extraction, chunking, retrieval, context assembly, generation, and checking. A citation marker is only useful if it points to the source that actually supports the claim.</p>
+
+<p>For example, “When does the 2027 first-round UNIST application close?” should become a search constrained to <strong>UNIST + 2027 + first round</strong>. A 2026 notice may have nearly identical wording, but it is not an acceptable source. If the current guide cannot be verified, the useful result is a qualified “I could not verify this,” with the official page to check—not a plausible date invented by the model.</p>
+
+<h2 id="12-the-admissions-problem">1.2 The admissions problem</h2>
+
+<p>Admissions information has several properties that make RAG useful. It has identifiable official sources; it changes over time; the applicable answer depends on the university, year, degree, and round; and a user may need to inspect the original notice. A model’s pretraining alone cannot establish that a particular guide is the current one.</p>
+
+<p>My system stores source URLs and, for PDFs, page identifiers. It keeps year and round metadata alongside the text. That enables a response such as “according to page 7 of the 2027 guide” instead of an unsupported universal rule. The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/pdf_pipeline.py">PDF pipeline</a> preserves page boundaries so that the citation can remain inspectable.</p>
+
+<p>There is a limit to this choice: retrieving an official page does not prove that the page covers every applicant category or that the model interpreted a complex table correctly. For checklists and degree tables, the project uses reviewed values and constrained wording rather than leaving every detail to free-form generation. That was an engineering response to the shape of the data, not a property RAG supplies automatically.</p>
+
+<hr />
+
+<h1 id="part-2-when-does-a-rag-system-become-an-ai-agent">Part 2. When Does a RAG System Become an AI Agent?</h1>
+
+<h2 id="21-four-terms-i-now-keep-separate">2.1 Four terms I now keep separate</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Short meaning</th>
+      <th>Example in this project</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Language model</td>
+      <td>A model that predicts or generates text</td>
+      <td>Local Qwen2.5 3B</td>
+    </tr>
+    <tr>
+      <td>RAG</td>
+      <td>Retrieval provides external evidence to generation</td>
+      <td>Search admissions documents, then answer with sources</td>
+    </tr>
+    <tr>
+      <td>AI agent</td>
+      <td>A system that uses a model, state, and tools to pursue a task</td>
+      <td>Supervisor selects an appropriate information path</td>
+    </tr>
+    <tr>
+      <td>Agentic AI</td>
+      <td>A broad description of AI behavior or systems with agency</td>
+      <td>Tool choice here is bounded by predefined routes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These are overlapping terms rather than mutually exclusive product categories. There is no universally enforced boundary between “AI agent” and “agentic AI.” <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic’s engineering guide</a> makes one useful architectural distinction: a <em>workflow</em> follows code-defined paths, while an <em>agent</em> lets the model dynamically direct more of its process and tool use. That distinction helps describe actual control, even when a repository or UI uses “agent” more broadly.</p>
+
+<h2 id="22-what-the-implementation-controls">2.2 What the implementation controls</h2>
+
+<p>The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/application/supervisor.py">supervisor</a> uses a LangGraph <code class="language-plaintext highlighter-rouge">StateGraph</code> with conditional routing. Depending on the question, it can choose indexed knowledge, official web information, degree tables, school profiles, conversation recall, clarification, or decline. It can also avoid a generation call for some structured responses. The available paths, permissions, and stopping points are defined in code. This is meaningful tool selection, but it is not an open-ended planning loop that invents new tools or autonomously repeats steps until a goal is met.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  Q[Question and recent context] --&gt; S[Supervisor route]
+  S --&gt; K[Indexed knowledge]
+  S --&gt; W[Official web]
+  S --&gt; T[Reviewed tables and profiles]
+  S --&gt; H[Recall or clarification]
+  K --&gt; A[Grounded response]
+  W --&gt; A
+  T --&gt; A
+  H --&gt; A
+  A --&gt; E[End]
+</code></pre>
+
+<p>The design lesson is to specify <strong>who decides what</strong>. Code constrains which sites can be read or refreshed; the supervisor selects among allowed routes; retrieval ranks candidate passages; the generator writes the final prose; validation checks citations and permitted behavior. Calling the whole system an “agent” is reasonable as a project name, provided the article explains that distribution of control. More autonomous behavior would require a separate justification and evaluation, not merely a different label.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Example question</th>
+      <th>Useful route</th>
+      <th>Why this route?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>“What are the 2027 application dates?”</td>
+      <td>Indexed knowledge</td>
+      <td>A dated official notice should supply the answer.</td>
+    </tr>
+    <tr>
+      <td>“Was a new notice posted today?”</td>
+      <td>Bounded official-web check</td>
+      <td>A previously built index may be stale.</td>
+    </tr>
+    <tr>
+      <td>“Does the checklist require a language score?”</td>
+      <td>Reviewed checklist</td>
+      <td>A table condition should be preserved exactly.</td>
+    </tr>
+    <tr>
+      <td>“What about the second round?”</td>
+      <td>Restore conversation context, then search</td>
+      <td>The question omits its university and year.</td>
+    </tr>
+    <tr>
+      <td>“Tell me another applicant’s private details.”</td>
+      <td>Decline</td>
+      <td>The request is outside the information boundary.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The word <em>agent</em> also appears in coding assistants, browser operators, and research systems. Their names do not reveal their autonomy. To compare any two such products, I would ask whether they can choose tools, revise a plan after feedback, remember state, take external actions, and explain a stopping condition. This project’s graph answers those questions more clearly than a generic “agentic” label.</p>
+
+<h3 id="a-comparison-with-real-systems">A comparison with real systems</h3>
+
+<p>The examples below compare <strong>behavior</strong>, not membership in two mutually exclusive labels. Product descriptions are based on their official documentation as of December 2026; I did not benchmark these products against my admissions system.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Example</th>
+      <th>Tool and route choice</th>
+      <th>Feedback and state</th>
+      <th>Typical action boundary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed RAG FAQ</td>
+      <td>Always retrieve, then generate</td>
+      <td>Usually one request</td>
+      <td>Answer from an index</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/application/supervisor.py">This admissions project</a></td>
+      <td>Chooses among predefined knowledge, web, table, recall, and decline paths</td>
+      <td>Short session context; each graph path ends</td>
+      <td>Approved sources and bounded refresh</td>
+    </tr>
+    <tr>
+      <td><a href="https://code.claude.com/docs/en/how-claude-code-works">Claude Code</a></td>
+      <td>Chooses file, search, and execution tools for a coding task</td>
+      <td>Reads results, edits, tests, and can repeat</td>
+      <td>Repository and permitted terminal tools</td>
+    </tr>
+    <tr>
+      <td><a href="https://openai.com/index/meet-skydive/">OpenAI Skydive</a></td>
+      <td>Operates desktop apps by clicking, typing, and navigating</td>
+      <td>User can steer its actions as work unfolds</td>
+      <td>The user’s computer under product controls</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.skydive.com/blog/introducing-skydive/">Skydive cloud agents</a></td>
+      <td>Use a dedicated cloud computer and connected work tools</td>
+      <td>Can continue work across sessions</td>
+      <td>Granted apps and cloud workspace</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The two <strong>Skydive</strong> rows are different products that share a name. Neither product name alone proves a particular level of autonomy in every task. A dynamic coding or computer-use loop is a clearer example of <em>agentic behavior</em> than a fixed retrieve-then-answer chain, while my project occupies a bounded middle ground. All of these can be discussed as AI systems; the useful comparison is what each may observe, decide, change, and verify.</p>
+
+<h2 id="23-the-failure-that-changed-my-understanding">2.3 The failure that changed my understanding</h2>
+
+<p>An earlier supervisor version rejected two legitimate questions before retrieval. In that experiment, the retriever found the correct source for all 15 labeled questions that reached it, but the end-to-end <code class="language-plaintext highlighter-rouge">Recall@3</code> was lower because two questions never got that far. The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">experiment log</a> records this as a routing failure. It taught me that adding an agent layer changes the error surface: the searcher can be right and the system still fail before search begins.</p>
+
+<hr />
+
+<h1 id="part-3-what-to-change-before-changing-the-model">Part 3. What to Change Before Changing the Model</h1>
+
+<h2 id="31-pretraining-fine-tuning-and-rag">3.1 Pretraining, fine-tuning, and RAG</h2>
+
+<p><strong>Pretraining</strong> is the large-scale learning phase that creates a general model. Its parameters absorb statistical patterns from training data. <strong>Fine-tuning</strong> continues training an existing model on a smaller, more task-specific dataset; its weights change. The <a href="https://huggingface.co/docs/transformers/training">Hugging Face training guide</a> describes this as continued training from a pretrained checkpoint. <strong>RAG</strong> supplies selected external information at inference time; an ordinary RAG query does not update the generator’s weights.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Decision</th>
+      <th>What changes?</th>
+      <th>Best reason to consider it</th>
+      <th>Main cost or risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pretraining</td>
+      <td>Most or all model weights</td>
+      <td>Build a general foundation model</td>
+      <td>Very large data and compute need</td>
+    </tr>
+    <tr>
+      <td>Fine-tuning</td>
+      <td>Existing model weights or adapters</td>
+      <td>Improve stable behavior or a repeated task</td>
+      <td>Training data, validation, maintenance</td>
+    </tr>
+    <tr>
+      <td>RAG</td>
+      <td>Retrieved context and the external index</td>
+      <td>Use changing, attributable information</td>
+      <td>Retrieval and source quality become critical</td>
+    </tr>
+    <tr>
+      <td>Prompt or workflow change</td>
+      <td>Instructions and application logic</td>
+      <td>Clarify behavior and constrain actions</td>
+      <td>Can be brittle without regression tests</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These methods can be combined. The <a href="https://arxiv.org/abs/2005.11401">original RAG research</a> even includes fine-tuning in its training recipe. The practical distinction for this project is that it does <strong>not</strong> fine-tune Qwen. It changes source material, prompt versions, and routing logic around a pretrained and instruction-tuned model.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  D[Large training corpus] --&gt; P[Pretraining]
+  P --&gt; W[Base model weights]
+  W --&gt; F[Fine-tuning on task examples]
+  F --&gt; WF[Adapted weights]
+  WF --&gt; R[RAG inference]
+  E[Current external documents] --&gt; R
+  R --&gt; O[Grounded answer]
+</code></pre>
+
+<p>A concrete diagnostic example helps: if the answer cites the wrong year’s guide, I would inspect source metadata and retrieval filters before changing model weights. If the right page is supplied but the answer misstates a condition, I would inspect the prompt, context window, and claim validation. The remedy follows the observed failure stage.</p>
+
+<h2 id="32-why-that-mattered-here">3.2 Why that mattered here</h2>
+
+<p>Admissions notices change, so repeatedly training the generator to memorize each update would be a poor first move. I needed to keep official sources inspectable and run the application locally. The repository therefore tracks prompt versions and reindexes changed documents. This choice does not make model errors disappear: the generator can still misread a retrieved passage or add an unsupported claim. It makes updates and error analysis more tractable because the source, route, and prompt can be examined separately.</p>
+
+<p>The more general rule I took away is to diagnose the failure before choosing a remedy. If the correct source was never retrieved, a new answer prompt is unlikely to fix the root cause. If the right passage was retrieved but the answer misstated it, tuning the search rank may not help. If the model follows the format poorly across many examples, fine-tuning could be worth testing—but only with held-out examples and a baseline.</p>
+
+<hr />
+
+<h1 id="part-4-what-it-means-to-choose-a-small-model">Part 4. What It Means to Choose a Small Model</h1>
+
+<h2 id="41-reading-qwen25-3b">4.1 Reading <code class="language-plaintext highlighter-rouge">Qwen2.5-3B</code></h2>
+
+<p><code class="language-plaintext highlighter-rouge">Qwen</code> is the model family. <code class="language-plaintext highlighter-rouge">2.5</code> names a generation of that family; it is not a quality score, a context length, or “2.5 billion parameters.” <code class="language-plaintext highlighter-rouge">3B</code> is a size class of approximately three billion parameters. The official <a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">Qwen2.5-3B-Instruct model card</a> lists <strong>3.09 billion</strong> parameters for that checkpoint. “Instruct” denotes a model adapted for following instructions; it is different from the base checkpoint. The project’s Ollama tag is <code class="language-plaintext highlighter-rouge">qwen2.5:3b</code>; the tag alone should not be used to infer an exact quantization level or runtime memory footprint.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/model-name.svg" alt="Qwen2.5-3B-Instruct with separate underlines for family, generation, approximate parameter count, and instruction-tuned variant" loading="lazy" />
+  <figcaption>A model name has parts with different meanings. The final “Instruct” segment is shown for the official checkpoint; the project uses Ollama's shorter <code>qwen2.5:3b</code> tag.</figcaption>
+</figure>
+
+<p><strong>Read the model name from left to right, as you would parse a URL:</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Underline in the name</th>
+      <th>Read it as</th>
+      <th>Do not infer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><u>Qwen</u> · 2.5 · 3B</td>
+      <td>Model family</td>
+      <td>A task-specific admissions model</td>
+    </tr>
+    <tr>
+      <td>Qwen · <u>2.5</u> · 3B</td>
+      <td>Family generation</td>
+      <td>A 2.5/5 score or 2.5B parameters</td>
+    </tr>
+    <tr>
+      <td>Qwen · 2.5 · <u>3B</u></td>
+      <td>Approximate parameter class</td>
+      <td>Context size, accuracy, or memory use</td>
+    </tr>
+    <tr>
+      <td>Qwen2.5-3B-<u>Instruct</u></td>
+      <td>Instruction-tuned variant, when present</td>
+      <td>The same checkpoint as the base variant</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The segments name the model; the runtime tag adds another layer. In <code class="language-plaintext highlighter-rouge">qwen2.5:3b</code>, the colon separates Ollama’s model name from its tag. To know the exact artifact loaded locally, inspect the runtime’s model metadata rather than extrapolating from the short tag.</p>
+
+<p>The parameter count is not the size of the documents the model can read, the number of tokens in its context, or a measure of factual correctness. Inference memory also depends on weight precision or quantization, runtime buffers, and context length. I chose the 3B class partly because I wanted local execution on a laptop CPU. That choice made cost and privacy manageable, but latency remained material.</p>
+
+<h2 id="42-what-the-small-model-did-and-did-not-prove">4.2 What the small model did and did not prove</h2>
+
+<p>The repository records a seven-question pilot with 1.5B and 3B variants. Seven questions cannot establish a general model ranking. The 22-question experiment with the 3B model recorded API median latency around <strong>38.2 seconds</strong> on a local CPU. That number applies to the measured configuration and includes more than raw model generation. It is enough to motivate profiling, but not enough to claim a universal “3B performance” figure.</p>
+
+<p>The project also keeps deterministic paths for some questions. A request for a reviewed checklist can use structured data and fixed wording; it need not spend another generation call to restate a table. The general lesson is that model size is only one part of the system’s cost. Candidate count, reranking, prompt length, tool calls, caching, and routing also contribute.</p>
+
+<hr />
+
+<h1 id="part-5-good-answers-start-with-the-data-pipeline">Part 5. Good Answers Start with the Data Pipeline</h1>
+
+<h2 id="51-what-lightweight-means-in-a-rag-system">5.1 What “lightweight” means in a RAG system</h2>
+
+<p>For me, lightweight data engineering means avoiding unnecessary requests, storage, embedding work, and prompt tokens <strong>without losing the facts needed to answer</strong>. It is not a contest to make every chunk shorter. A small but incomplete index is cheap and wrong.</p>
+
+<p>The project reads approved university sites and selected PDFs. The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/scraper.py">HTML collector</a> extracts the main notice rather than navigation and footer text. The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/database.py">database writer</a> checks URLs and content hashes: unchanged documents keep their existing vectors, while changed documents replace their own chunks. The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/pdf_pipeline.py">PDF pipeline</a> checks format and extractable text and stops when OCR review is needed. It keeps page boundaries and hashes the extracted content so unchanged guides do not trigger another embedding run.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Input condition</th>
+      <th>Action</th>
+      <th>Work avoided or quality protected</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Same URL and same content hash</td>
+      <td>Keep existing chunks and vectors</td>
+      <td>Repeated embedding</td>
+    </tr>
+    <tr>
+      <td>Existing URL with changed text</td>
+      <td>Replace only that document’s chunks</td>
+      <td>Full corpus rebuild</td>
+    </tr>
+    <tr>
+      <td>PDF page with too little extractable text</td>
+      <td>Stop and request OCR review</td>
+      <td>Indexing empty or misleading evidence</td>
+    </tr>
+    <tr>
+      <td>Verified PDF page</td>
+      <td>Preserve page number in chunks</td>
+      <td>Untraceable citations</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  S[Approved source] --&gt; X[Extract relevant text]
+  X --&gt; D{URL and content hash changed?}
+  D --&gt;|No| K[Keep existing vectors]
+  D --&gt;|Yes| C[Chunk with source metadata]
+  C --&gt; E[Embed changed chunks]
+  E --&gt; I[Index]
+</code></pre>
+
+<p>The repository uses an initial chunk setting of <strong>800 characters with 120 characters of overlap</strong>. That is a design choice, not a demonstrated optimum. For PDF guides, chunks do not cross page boundaries, which makes page citations possible. The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">experiment log</a> explicitly leaves a controlled chunk-size comparison for future work.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/demo-refresh.png" alt="Actual admissions app collection screen showing an approved UNIST notice URL and an inserted result with one embedded chunk" loading="lazy" />
+  <figcaption>Actual project screen: a reviewed official notice was refreshed and recorded as one inserted document with one embedded chunk. This illustrates incremental indexing, not a bulk-crawl benchmark.</figcaption>
+</figure>
+
+<h2 id="52-retrieval-is-more-than-one-similarity-score">5.2 Retrieval is more than one similarity score</h2>
+
+<p>The <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/infrastructure/retrieval.py">search pipeline</a> combines BGE-M3 vector search with PostgreSQL full-text search using reciprocal rank fusion (RRF), then reranks candidates with a local cross-encoder. It can expand neighboring chunks before selecting the final one to three sources. PostgreSQL’s <code class="language-plaintext highlighter-rouge">simple</code> text configuration is not Korean morphological analysis or BM25, so I should describe the method precisely rather than call it a general-purpose Korean keyword retriever.</p>
+
+<p>The pipeline narrows by university and academic year before ranking. That is important because a highly similar passage from the wrong admission round is not a useful answer. It also means metadata extraction and filtering deserve tests of their own. Embeddings cannot repair an incorrect year label.</p>
+
+<h2 id="53-a-useful-way-to-measure-efficiency">5.3 A useful way to measure efficiency</h2>
+
+<p>I would compare data-pipeline changes on at least four axes: <strong>source coverage</strong>, <strong>retrieval quality</strong>, <strong>indexing work</strong>, and <strong>response latency</strong>. A hash-based update is a clear engineering win when it avoids embedding unchanged material while retaining the same answers. A smaller chunk or fewer candidates is only a win if held-out questions still find the needed evidence. This is why performance tuning needs a quality guardrail.</p>
+
+<hr />
+
+<h1 id="part-6-why-correct-retrieval-can-still-produce-a-wrong-answer">Part 6. Why Correct Retrieval Can Still Produce a Wrong Answer</h1>
+
+<h2 id="61-three-different-evaluation-questions">6.1 Three different evaluation questions</h2>
+
+<p>An evaluation needs a labeled question and an explicit definition of success. In this project, a reference source ID is a notice URL or a PDF URL plus a page number. Some questions also have a reference answer. Those labels let me ask three different questions:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Question</th>
+      <th>Examples of measurements</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Retrieval</td>
+      <td>Did the needed source enter the evidence set, and how high did it rank?</td>
+      <td><code class="language-plaintext highlighter-rouge">Recall@3</code>, <code class="language-plaintext highlighter-rouge">MRR@3</code>, context ID precision and recall</td>
+    </tr>
+    <tr>
+      <td>Generation</td>
+      <td>Does the answer agree with the evidence and the expected facts?</td>
+      <td>Rule checks, faithfulness, factual correctness</td>
+    </tr>
+    <tr>
+      <td>End-to-end agent</td>
+      <td>Did routing, tools, retrieval, and response together serve the user?</td>
+      <td>Task completion, appropriate refusal, safety violations, latency</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Recall@3</code> asks whether a labeled relevant source appears among the top three final sources. <code class="language-plaintext highlighter-rouge">MRR@3</code> rewards finding the first relevant source earlier: rank 1 contributes 1, rank 2 contributes 0.5, rank 3 contributes about 0.33, and absence contributes 0. <strong>Precision</strong> asks how many returned items were relevant; <strong>recall</strong> asks how many relevant items were found. The denominator and unit matter: a URL group of interchangeable sources is not the same as counting each PDF page ID separately.</p>
+
+<p>Here is a small worked example with three equally weighted questions:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th style="text-align: right">Rank of first correct source</th>
+      <th>Found in top 3?</th>
+      <th style="text-align: right">Reciprocal-rank contribution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td style="text-align: right">1</td>
+      <td>Yes</td>
+      <td style="text-align: right">1.00</td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td style="text-align: right">2</td>
+      <td>Yes</td>
+      <td style="text-align: right">0.50</td>
+    </tr>
+    <tr>
+      <td>C</td>
+      <td style="text-align: right">Absent</td>
+      <td>No</td>
+      <td style="text-align: right">0.00</td>
+    </tr>
+    <tr>
+      <td><strong>Mean</strong></td>
+      <td style="text-align: right">—</td>
+      <td><strong>Recall@3 = 2/3</strong></td>
+      <td style="text-align: right"><strong>MRR@3 = 0.50</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For question B, retrieval can pass while generation still fails. The correct page might say “the language score is optional,” but the answer may say “required.” That is a generation or interpretation error even though the source appeared at rank 2. If the supervisor rejects B before searching, the system fails earlier; calling that a reranker error would send debugging to the wrong component.</p>
+
+<p>Generation needs a different test. <strong>Faithfulness</strong> asks whether claims in the answer are supported by retrieved context. <strong>Factual correctness</strong> compares the answer with a reference answer. A faithful answer can still be incomplete; a reference-matching answer can still cite the wrong page. The <a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/">RAGAS faithfulness definition</a> concerns consistency with retrieved context, not a direct count of real-world hallucinations.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/evaluation-layers.svg" alt="Four evaluation stages: routing, retrieval, generation, and verification; each has a distinct error and repair point" loading="lazy" />
+  <figcaption>A wrong answer can originate before retrieval, during ranking, during generation, or in the evaluator. I need to retain each stage to know what to fix.</figcaption>
+</figure>
+
+<h2 id="62-what-the-recorded-experiment-says">6.2 What the recorded experiment says</h2>
+
+<p>The repository’s latest full 22-question run was recorded on <strong>December 17, 2026</strong>, with <strong>82 documents and 286 chunks</strong> at that point. It reported 22/22 rule checks, <code class="language-plaintext highlighter-rouge">Recall@3 = 1.0000</code> and <code class="language-plaintext highlighter-rouge">MRR@3 = 0.9118</code> across <strong>17 source-labeled questions</strong>, RAGAS faithfulness <strong>0.3725</strong> across 17 judged answers, and factual correctness <strong>0.7083</strong> across only six reference-answer questions. These are different sample sizes and different constructs. The repository’s later README describes <strong>84 documents and 363 chunks</strong>, after further ingestion and changes. I must not present the earlier evaluation as a measurement of that later index.</p>
+
+<p>The 22/22 rule result checks required terms, regular expressions, source expectations, and prohibited behavior. It does not prove that every sentence is true. The low faithfulness score also cannot be inverted into a measured hallucination rate: the local Qwen judge gave zero to some answers that appeared grounded, and the generator and judge used the same model family. Human review of a new held-out set is needed to distinguish evaluator error from answer error.</p>
+
+<figure class="agent-figure">
+  <img src="/assets/images/graduate-admissions-agent/grafana-llm-7-live.png" alt="Actual Grafana dashboard with chat outcome, latency, Ollama tokens and calls, agent tool calls, and VRAM panels" loading="lazy" />
+  <figcaption>Actual local monitoring dashboard. It shows operational signals such as latency and tool calls; the 22-question offline evaluation measures answer quality separately. This screenshot is not a performance benchmark.</figcaption>
+</figure>
+
+<p>The most instructive failure was upstream. An earlier supervisor rejected two valid questions, giving them zero end-to-end retrieval score even though the retriever succeeded on the questions it received. Therefore, I need both <strong>component-level retrieval evaluation</strong> and <strong>end-to-end task evaluation</strong>. Collapsing them into one number hides the repair location.</p>
+
+<h2 id="63-the-evaluation-i-would-run-next">6.3 The evaluation I would run next</h2>
+
+<ol>
+  <li>Freeze a truly held-out set with universities, years, rounds, languages, and multi-turn follow-ups not repeatedly used during prompt development.</li>
+  <li>Save candidate retrieval, post-rerank ordering, final evidence, supervisor route, and final answer for each case.</li>
+  <li>Ask human reviewers to label source relevance and claim support on a sample, then compare those labels with the local LLM judge.</li>
+  <li>Compare one variable at a time: same corpus and questions for a reranker comparison; same retrieval results for a generation-model comparison.</li>
+  <li>Report sample counts and uncertainty beside every percentage. Three attack cases and one follow-up case are useful regression checks, not broad security or conversation benchmarks.</li>
+</ol>
+
+<p>The goal is diagnosis, not a larger dashboard number. Each result should point to a possible repair: source collection, metadata, routing, ranking, answer construction, or the evaluator itself.</p>
+
+<hr />
+
+<h1 id="part-7-from-conversation-context-to-personalization">Part 7. From Conversation Context to Personalization</h1>
+
+<h2 id="71-a-definition-that-prevents-overclaiming">7.1 A definition that prevents overclaiming</h2>
+
+<p><strong>Conversation context</strong> is recent dialogue needed to understand an elliptical request such as “What about the second round?” <strong>Personalization</strong> adapts retrieval or answers to a user’s durable preferences or circumstances, such as target degree, research interests, or application status. The two can overlap, but they are not equivalent. A school profile is information <em>about a university</em>; it is not a profile <em>of the applicant</em>.</p>
+
+<p>The project currently restores limited conversational context. Its <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/backend/admissions/application/conversation_memory.py">memory implementation</a> keeps at most eight messages, roughly four turns, in process memory for up to one hour. Restarting the process clears it. The evaluation set contains only <strong>one explicit follow-up question</strong>, so I can say that the feature exists and has targeted checks, but I cannot claim robust multi-turn personalization.</p>
+
+<h2 id="72-what-responsible-personalization-would-require">7.2 What responsible personalization would require</h2>
+
+<p>A useful next version could let an applicant explicitly choose a target university, degree, year, and topics of interest. The system could apply those as visible filters and ask when a missing value changes the answer. It should distinguish a preference from an official eligibility fact. “I am interested in NLP” can change which labs are displayed; it cannot change a university’s admissions requirement.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Same question, different context</th>
+      <th>Appropriate difference in response</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No university specified: “What documents do I need?”</td>
+      <td>Ask which university, year, and round.</td>
+    </tr>
+    <tr>
+      <td>User selected UNIST 2027 first round</td>
+      <td>Retrieve that round’s verified checklist and cite it.</td>
+    </tr>
+    <tr>
+      <td>User also selected an NLP interest</td>
+      <td>Offer relevant lab links separately; do not rewrite the checklist.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Before storing a durable profile, I would define consent, retention, correction, and deletion. A session-only setting may be enough for many questions. Evaluation should compare answers for applicant profiles that differ in exactly one relevant attribute and check both usefulness and whether one user’s information leaks into another session. That gives “personalized” a testable meaning.</p>
+
+<h2 id="73-a-short-note-on-agi">7.3 A short note on AGI</h2>
+
+<p><strong>Artificial general intelligence (AGI)</strong> usually refers to AI capable of broad, transferable intellectual work across many domains; there is no single agreed operational test for it. My local admissions assistant is a narrow system with curated sources, programmed routes, and bounded tools. Building it did not settle an AGI question. It did change how I think about claims of intelligence: visible competence can come from a careful combination of models, data, rules, and evaluation. Describing those parts precisely matters more to me than attaching a grand label.</p>
+
+<hr />
+
+<h2 id="references-and-project-artifacts">References and project artifacts</h2>
+
+<ul>
+  <li><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/README.en.md">Project repository and English README</a></li>
+  <li><a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/README.md">Evaluation method</a> and <a href="https://github.com/dukduk12/grad-admissions-rag/blob/main/evaluation/EXPERIMENTS.md">experiment log</a></li>
+  <li><a href="https://arxiv.org/abs/2005.11401">Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+  <li><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic, Building Effective Agents</a></li>
+  <li><a href="https://huggingface.co/docs/transformers/training">Hugging Face, Fine-tuning</a></li>
+  <li><a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">Qwen2.5-3B-Instruct model card</a></li>
+  <li><a href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/">RAGAS, Faithfulness metric</a></li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>RAG fits changing, attributable information, but source selection and citation validation remain application responsibilities.</li>
+  <li>My system uses bounded tool routing; describing that control is more informative than arguing over the word “agent.”</li>
+  <li>Pretraining, fine-tuning, and RAG change different parts of a system. This project uses external retrieval and workflow changes, not Qwen fine-tuning.</li>
+  <li><code class="language-plaintext highlighter-rouge">Qwen2.5-3B</code> identifies a model generation and an approximate parameter class; it does not specify answer quality or runtime cost.</li>
+  <li>Lightweight ingestion means avoiding repeated work while preserving the facts needed for retrieval and citation.</li>
+  <li>Retrieval, generation, and end-to-end behavior need separate evaluation. A high source recall cannot certify a grounded answer.</li>
+  <li>Recent dialogue is a first step toward context-aware responses; durable personalization needs explicit user controls and its own tests.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#agentic-ai" class="page__taxonomy-item p-category" rel="tag">agentic-ai</a><span class="sep">, </span>
+    
+      <a href="/tags/#ai-agent" class="page__taxonomy-item p-category" rel="tag">ai-agent</a><span class="sep">, </span>
+    
+      <a href="/tags/#evaluation" class="page__taxonomy-item p-category" rel="tag">evaluation</a><span class="sep">, </span>
+    
+      <a href="/tags/#personalization" class="page__taxonomy-item p-category" rel="tag">personalization</a><span class="sep">, </span>
+    
+      <a href="/tags/#qwen" class="page__taxonomy-item p-category" rel="tag">qwen</a><span class="sep">, </span>
+    
+      <a href="/tags/#rag" class="page__taxonomy-item p-category" rel="tag">rag</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#project" class="page__taxonomy-item p-category" rel="tag">project</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-21T12:00:00+09:00">December 21, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1700 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Machine Learning] 모델 성능 개선 및 평가 - ChemDev.ai</title>
+<meta name="description" content="과소적합과 과대적합, L1·L2 정규화, 데이터 분할과 교차 검증, 작업별 평가 지표, 모델 선택과 하이퍼파라미터 튜닝을 설명하는 실전 가이드입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Machine Learning] 모델 성능 개선 및 평가">
+<meta property="og:url" content="https://dukduk12.github.io/ai/model-performance-improvement-evaluation-ko/">
+<meta property="og:description" content="과소적합과 과대적합, L1·L2 정규화, 데이터 분할과 교차 검증, 작업별 평가 지표, 모델 선택과 하이퍼파라미터 튜닝을 설명하는 실전 가이드입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Machine Learning] 모델 성능 개선 및 평가">
+    <meta itemprop="description" content="과소적합과 과대적합, L1·L2 정규화, 데이터 분할과 교차 검증, 작업별 평가 지표, 모델 선택과 하이퍼파라미터 튜닝을 설명하는 실전 가이드입니다.">
+    <meta itemprop="datePublished" content="2026-08-25T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/model-performance-improvement-evaluation-ko/" itemprop="url">[Machine Learning] 모델 성능 개선 및 평가
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/model-performance-improvement-evaluation-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/model-performance-improvement-evaluation/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-모델-성능은-하나의-점수가-아니라-시스템이다">Part 0. 모델 성능은 하나의 점수가 아니라 시스템이다</a></li><li><a href="#part-1-과소적합-적절한-적합과-과대적합">Part 1. 과소적합, 적절한 적합과 과대적합</a><ul><li><a href="#11-편향과-분산">1.1 편향과 분산</a></li><li><a href="#12-모델-복잡도와-일반화-오차">1.2 모델 복잡도와 일반화 오차</a></li><li><a href="#13-learning-curve-해석">1.3 Learning Curve 해석</a></li><li><a href="#14-진단에-맞는-개선이-필요하다">1.4 진단에 맞는 개선이 필요하다</a></li></ul></li><li><a href="#part-2-정규화와-안정적인-학습">Part 2. 정규화와 안정적인 학습</a><ul><li><a href="#21-정규화된-경험적-위험">2.1 정규화된 경험적 위험</a></li><li><a href="#22-l1-정규화">2.2 L1 정규화</a></li><li><a href="#23-l2-정규화">2.3 L2 정규화</a></li><li><a href="#24-elastic-net">2.4 Elastic Net</a></li><li><a href="#25-dropout">2.5 Dropout</a></li><li><a href="#26-batch-normalization">2.6 Batch Normalization</a></li></ul></li><li><a href="#part-3-일반화-능력은-검증-설계에서-결정된다">Part 3. 일반화 능력은 검증 설계에서 결정된다</a><ul><li><a href="#31-먼저-무엇에-일반화할지-정의한다">3.1 먼저 무엇에 일반화할지 정의한다</a></li><li><a href="#32-train-validation-test-set의-역할을-분리한다">3.2 Train, Validation, Test Set의 역할을 분리한다</a></li><li><a href="#33-교차-검증은-데이터-생성-구조를-보존해야-한다">3.3 교차 검증은 데이터 생성 구조를 보존해야 한다</a></li><li><a href="#34-nested-cross-validation으로-선택과-추정을-분리한다">3.4 Nested Cross-Validation으로 선택과 추정을 분리한다</a></li><li><a href="#35-불확실성과-실패-구간을-함께-보고한다">3.5 불확실성과 실패 구간을 함께 보고한다</a></li><li><a href="#36-한-번의-학습이-아닌-기록된-개선-루프">3.6 한 번의 학습이 아닌 기록된 개선 루프</a></li><li><a href="#37-배포는-새로운-검증-단계의-시작이다">3.7 배포는 새로운 검증 단계의 시작이다</a></li></ul></li><li><a href="#part-4-작업별-모델-평가-지표">Part 4. 작업별 모델 평가 지표</a><ul><li><a href="#41-회귀">4.1 회귀</a></li><li><a href="#42-분류">4.2 분류</a></li><li><a href="#43-군집화">4.3 군집화</a></li><li><a href="#44-추천-시스템">4.4 추천 시스템</a></li><li><a href="#45-자연어-처리">4.5 자연어 처리</a></li><li><a href="#46-오디오와-음성">4.6 오디오와 음성</a></li><li><a href="#47-컴퓨터-비전">4.7 컴퓨터 비전</a></li><li><a href="#48-오류-비용에서-지표를-선택한다">4.8 오류 비용에서 지표를 선택한다</a></li></ul></li><li><a href="#part-5-모델-선택">Part 5. 모델 선택</a><ul><li><a href="#51-강한-baseline부터-시작한다">5.1 강한 Baseline부터 시작한다</a></li><li><a href="#52-성능은-여러-차원을-가진다">5.2 성능은 여러 차원을 가진다</a></li><li><a href="#53-같은-조건에서-절차-전체를-비교한다">5.3 같은 조건에서 절차 전체를 비교한다</a></li><li><a href="#54-pareto-frontier에서-선택한다">5.4 Pareto Frontier에서 선택한다</a></li></ul></li><li><a href="#part-6-하이퍼파라미터-튜닝">Part 6. 하이퍼파라미터 튜닝</a><ul><li><a href="#61-파라미터와-하이퍼파라미터">6.1 파라미터와 하이퍼파라미터</a></li><li><a href="#62-탐색-방법-한눈에-비교하기">6.2 탐색 방법 한눈에 비교하기</a></li><li><a href="#63-방어-가능한-튜닝-절차">6.3 방어 가능한 튜닝 절차</a></li></ul></li><li><a href="#part-7-재현-가능한-평가-예제">Part 7. 재현 가능한 평가 예제</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#참고-자료">참고 자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“좋은 모델은 학습 데이터를 기억하는 모델이 아니라, 다음 사례에서도 믿을 수 있는 모델이다.”</em></p>
+</blockquote>
+
+<p>높은 학습 점수는 최적화 알고리즘이 관측된 데이터에 잘 맞췄다는 증거일 뿐, 다시 사용할 수 있는 규칙을 학습했다는 보장은 아닙니다. 신뢰할 수 있는 머신러닝에는 운영 환경을 닮은 검증 설계, 오류 비용을 반영한 지표, 취약점을 반복해서 개선하는 실험 과정이 필요합니다.</p>
+
+<h1 id="part-0-모델-성능은-하나의-점수가-아니라-시스템이다">Part 0. 모델 성능은 하나의 점수가 아니라 시스템이다</h1>
+
+<p>모델 개발은 통제된 피드백 루프입니다. Test Set은 개발 중 계속 확인하는 점수판이 아니라, 모든 선택을 끝낸 뒤 사용하는 최종 감사 자료입니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  P["문제와 오류 비용"] --&gt; S["누수 없는 데이터 분할"]
+  S --&gt; B["Baseline"]
+  B --&gt; E["오류 분석"]
+  E --&gt; H["개선 가설"]
+  H --&gt; V["교차 검증 실험"]
+  V --&gt; D{"성능이 안정적으로 개선됐는가?"}
+  D -- 아니요 --&gt; E
+  D -- 예 --&gt; T["한 번의 최종 Test 감사"]
+  T --&gt; M["배포와 모니터링"]
+  M --&gt; P
+</code></pre>
+
+<p>다음 네 가지를 구분해야 합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>확인할 질문</th>
+      <th>대표적인 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>최적화</td>
+      <td>학습 목적함수가 실제로 감소했는가</td>
+      <td>Loss Curve, Gradient 진단</td>
+    </tr>
+    <tr>
+      <td>일반화</td>
+      <td>보지 못한 사례에도 성능이 이어지는가</td>
+      <td>Validation/CV 점수 분포</td>
+    </tr>
+    <tr>
+      <td>의사결정 가치</td>
+      <td>지표가 현실의 오류 비용을 반영하는가</td>
+      <td>Threshold와 효용 분석</td>
+    </tr>
+    <tr>
+      <td>운영 신뢰성</td>
+      <td>분포 변화와 자원 제약에서도 유지되는가</td>
+      <td>Drift, 지연 시간, 하위 집단 지표</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-과소적합-적절한-적합과-과대적합">Part 1. 과소적합, 적절한 적합과 과대적합</h1>
+
+<h2 id="11-편향과-분산">1.1 편향과 분산</h2>
+
+<p><strong>과소적합(underfitting)</strong>은 특징·표현·모델 용량 또는 최적화가 데이터의 신호를 포착하지 못한 상태입니다. 학습 오차와 검증 오차가 모두 큽니다. <strong>과대적합(overfitting)</strong>은 표본에만 존재하는 노이즈나 지름길까지 학습한 상태입니다. 학습 오차는 작지만 검증 오차는 크게 남습니다.</p>
+
+<p>제곱 오차의 기대값은 흔히 다음처럼 분해합니다.</p>
+
+\[\mathbb{E}[(y-\hat f(x))^2]
+=\operatorname{Bias}[\hat f(x)]^2
++\operatorname{Var}[\hat f(x)]
++\sigma^2.\]
+
+<p>$\sigma^2$는 모델만 바꿔 제거할 수 없는 오차입니다. 모델 용량을 키우면 편향은 줄어들 수 있지만, 표본이 조금 달라질 때 학습 결과가 크게 바뀌어 분산이 증가할 수도 있습니다.</p>
+
+<figure>
+  <img src="/assets/images/ai/model-evaluation/underfitting-overfitting.png" alt="1차, 4차, 15차 다항식으로 과소적합, 적절한 적합과 과대적합을 비교한 그래프" />
+  <figcaption>1차 모델은 곡선 신호를 놓치고, 4차 모델은 실제 함수를 잘 따라가며, 15차 모델은 표본의 노이즈를 향해 불필요하게 굽습니다. 학습점에 눈으로 가까운지가 아니라 Validation MSE가 새로운 데이터로의 전이 성능을 보여줍니다. 출처: <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html">scikit-learn, Underfitting vs. Overfitting</a>, BSD-3-Clause.</figcaption>
+</figure>
+
+<h2 id="12-모델-복잡도와-일반화-오차">1.2 모델 복잡도와 일반화 오차</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>오차
+  ^ 검증 오차                 /
+  |              ____________/
+  |       ______/
+  |      /              학습 오차
+  |     /________________________
+  +--------------------------------&gt; 모델 복잡도
+       과소적합    적절한 영역    과대적합
+</code></pre></div></div>
+
+<p>이 그림은 진단을 위한 전형적인 모양이지 모든 모델에 적용되는 법칙은 아닙니다. Double Descent, 강한 암묵적 정규화, 데이터 증강은 곡선의 형태를 바꿀 수 있습니다. 추정으로 영역을 결정하지 말고 실제 곡선을 측정해야 합니다.</p>
+
+<h2 id="13-learning-curve-해석">1.3 Learning Curve 해석</h2>
+
+<p>Learning Curve는 정규화 기법 자체가 아니라 <strong>진단 도구</strong>입니다. 학습 데이터 크기 또는 Epoch에 따른 학습·검증 성능을 그려, 모델의 유효 복잡도를 줄일지, 데이터를 더 모을지, 최적화를 개선할지 판단하게 합니다.</p>
+
+<figure>
+  <img src="/assets/images/ai/model-evaluation/learning-curves.png" alt="Gaussian Naive Bayes와 RBF Support Vector Classifier의 Learning Curve" />
+  <figcaption>음영은 교차 검증의 변동 범위입니다. 왼쪽은 학습·검증 점수가 비교적 낮은 지점에서 수렴하므로 모델 용량이나 특징의 한계를 의심할 수 있습니다. 오른쪽은 학습 데이터가 늘면서 간격이 줄어 대표 표본을 더 확보할 가치가 남아 있습니다. 출처: <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_learning_curve.html">scikit-learn, Plotting Learning Curves</a>, BSD-3-Clause.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>관찰 패턴</th>
+      <th>가능한 원인</th>
+      <th>우선 시도할 개선</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>학습·검증 오차가 모두 크고 비슷함</td>
+      <td>높은 편향 또는 최적화 실패</td>
+      <td>특징 개선, 용량 확대, 최적화 점검</td>
+    </tr>
+    <tr>
+      <td>학습 오차는 작고 검증 오차는 큼</td>
+      <td>높은 분산</td>
+      <td>대표성 있는 데이터, 정규화, 단순한 모델</td>
+    </tr>
+    <tr>
+      <td>데이터가 늘수록 검증 성능이 개선됨</td>
+      <td>데이터가 부족한 분산 문제</td>
+      <td>데이터 수집·증강</td>
+    </tr>
+    <tr>
+      <td>특정 Epoch 이후 검증 손실 악화</td>
+      <td>학습 과정의 과대적합</td>
+      <td>Early Stopping</td>
+    </tr>
+    <tr>
+      <td>모든 점수가 비현실적으로 높음</td>
+      <td>누수 또는 중복 가능성</td>
+      <td>ID·시간·전처리·Label 감사</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="14-진단에-맞는-개선이-필요하다">1.4 진단에 맞는 개선이 필요하다</h2>
+
+<p>과소적합 모델에 정규화를 더하면 성능이 더 나빠집니다. 누수가 있는 Benchmark에 모델 용량을 늘리면 잘못된 결과만 더 그럴듯해집니다. 단순한 Baseline에서 시작해 집단별 오류를 보고, 한 번에 하나의 가설을 검증하는 것이 안전합니다.</p>
+
+<h1 id="part-2-정규화와-안정적인-학습">Part 2. 정규화와 안정적인 학습</h1>
+
+<h2 id="21-정규화된-경험적-위험">2.1 정규화된 경험적 위험</h2>
+
+<p><strong>정규화는 모델의 유효 복잡도를 제한하여 과대적합을 방지하고 일반화 성능을 향상시키는 방법입니다.</strong> 최종 점수에 장식을 더하는 것이 아니라 학습이 선호하는 해를 바꿉니다. 파라미터 수가 그대로여도 함수가 더 매끄럽거나 작은 변화에 덜 민감해질 수 있으므로, 여기서 복잡도를 줄인다는 말은 반드시 Layer나 파라미터를 삭제한다는 뜻은 아닙니다.</p>
+
+\[J(\mathbf w)=\frac{1}{n}\sum_{i=1}^{n}\ell(y_i,f(x_i;\mathbf w))
++\lambda\,\Omega(\mathbf w).\]
+
+<p>$\lambda$가 너무 작으면 유연한 모델이 불안정해지고, 너무 크면 유용한 계수까지 과도하게 줄어듭니다. 계수 페널티를 적용할 때는 보통 특징 스케일을 먼저 맞춰야 합니다.</p>
+
+<h2 id="22-l1-정규화">2.2 L1 정규화</h2>
+
+\[\Omega_1(\mathbf w)=\lVert\mathbf w\rVert_1=\sum_j |w_j|.\]
+
+<p>L1 norm은 0이 아닌 구간에서 크기가 일정한 Subgradient를 가지며 0에서 모서리가 생깁니다. 일반적인 볼록 목적함수에서는 이 기하학적 특성 때문에 일부 계수가 정확히 0이 되기 쉬워 희소한 모델을 만듭니다.</p>
+
+<p>다만 L1이 모든 불필요한 가중치를 반드시 제거하는 것은 아닙니다. 결과는 $\lambda$, 특징 스케일, 특징 간 상관관계와 Optimizer에 따라 달라집니다. 강하게 상관된 특징이 있으면 그중 하나만 다소 임의적으로 남길 수 있으며, 0이 아닌 계수가 곧 인과적으로 중요한 특징이라는 뜻도 아닙니다.</p>
+
+<h2 id="23-l2-정규화">2.3 L2 정규화</h2>
+
+\[\Omega_2(\mathbf w)=\lVert\mathbf w\rVert_2^2=\sum_j w_j^2,
+\qquad
+\frac{\partial}{\partial w_j}\lambda w_j^2=2\lambda w_j.\]
+
+<p>가중치가 커질수록 페널티와 이를 되돌리는 Gradient가 커집니다. 따라서 L2는 보통 계수를 정확히 0으로 만들기보다 전체적으로 부드럽게 축소합니다. 입력의 작은 변화에 대한 과민 반응을 줄이고, 상관된 특징에 가중치를 나누는 경향이 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>속성</th>
+      <th>L1 / Lasso</th>
+      <th>L2 / Ridge</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>페널티</td>
+      <td><code class="language-plaintext highlighter-rouge">lambda * sum(abs(w_j))</code></td>
+      <td><code class="language-plaintext highlighter-rouge">lambda * sum(w_j^2)</code></td>
+    </tr>
+    <tr>
+      <td>대표 효과</td>
+      <td>희소한 계수</td>
+      <td>전반적으로 작은 계수</td>
+    </tr>
+    <tr>
+      <td>상관된 특징</td>
+      <td>하나를 선택할 수 있음</td>
+      <td>가중치를 나누는 경향</td>
+    </tr>
+    <tr>
+      <td>주된 용도</td>
+      <td>간결한 모델, 특징 선택 보조</td>
+      <td>안정성, 다중공선성 완화</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="24-elastic-net">2.4 Elastic Net</h2>
+
+<p>Elastic Net은 두 페널티를 결합합니다.</p>
+
+\[J=\mathcal L+\lambda\left(\alpha\lVert\mathbf w\rVert_1
++(1-\alpha)\lVert\mathbf w\rVert_2^2\right).\]
+
+<p>희소성이 필요하지만 특징이 상관된 묶음으로 나타날 때 유용합니다.</p>
+
+<h2 id="25-dropout">2.5 Dropout</h2>
+
+<p>Dropout은 주로 DNN에 적용하는 정규화 기법입니다. 학습 중 Bernoulli Mask를 표본 추출합니다.</p>
+
+\[\tilde h_j=\frac{m_j}{1-p}h_j,\qquad m_j\sim\operatorname{Bernoulli}(1-p).\]
+
+<p><code class="language-plaintext highlighter-rouge">1/(1-p)</code> 스케일링으로 활성화의 기대값을 유지하므로, 추론에서는 무작위 Mask 없이 전체 Network를 사용합니다. Mini-batch마다 서로 다른 얇은 Subnetwork가 학습되고 이들이 가중치를 공유하므로, 여러 DNN을 따로 학습하지 않고도 근사적인 Ensemble 효과를 얻습니다. 특정 뉴런 조합에 지나치게 의존하는 Co-adaptation을 줄여 내부 Unit 일부가 없어져도 견디는 더 Robust한 표현을 만들고 일반화 성능을 향상시킬 수 있습니다.</p>
+
+<p>다만 전통적인 독립 모델 Ensemble과 완전히 같은 것은 아닙니다. Dropout 비율이 지나치게 높으면 과소적합하며, 일반 추론에서는 반드시 비활성화해야 합니다. PyTorch에서는 <code class="language-plaintext highlighter-rouge">model.eval()</code>이 이 모드를 전환합니다.</p>
+
+<h2 id="26-batch-normalization">2.6 Batch Normalization</h2>
+
+<p>Mini-batch $B$에 대해 다음과 같이 정규화한 뒤 학습 가능한 $\gamma$, $\beta$로 다시 변환합니다.</p>
+
+\[\hat x_i=\frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},
+\qquad y_i=\gamma\hat x_i+\beta.\]
+
+<p>Batch Normalization은 각 계층의 활성화 값을 정규화하고, 학습 가능한 Scale $\gamma$와 Shift $\beta$로 표현력을 복원하는 기법입니다. 더 큰 Learning Rate를 사용할 수 있게 하고 최적화 속도와 학습 안정성을 높이는 경우가 많습니다.</p>
+
+<p>원 논문은 이를 <strong>내부 공변량 변화(Internal Covariate Shift)</strong> 완화로 설명했습니다. 앞 계층의 파라미터가 갱신될 때 뒤 계층이 받는 입력 분포도 계속 달라지므로, 뒤 계층이 움직이는 목표에 반복해서 적응해야 하고 학습이 불안정해질 수 있다는 설명입니다. 후속 연구에서는 분포 변화 감소만으로 BatchNorm의 효과를 모두 설명할 수 있는지 논쟁이 있으므로, 이는 원래의 동기이지 유일하게 확정된 메커니즘으로 보지는 않는 편이 정확합니다.</p>
+
+<p>BatchNorm은 L1·L2 같은 가중치 페널티는 아닙니다. 학습 중에는 Batch 통계를, 추론 중에는 누적된 이동 통계를 사용합니다. Batch가 너무 작거나 운영 분포가 바뀌면 이 통계가 불안정해질 수 있습니다.</p>
+
+<h1 id="part-3-일반화-능력은-검증-설계에서-결정된다">Part 3. 일반화 능력은 검증 설계에서 결정된다</h1>
+
+<h2 id="31-먼저-무엇에-일반화할지-정의한다">3.1 먼저 무엇에 일반화할지 정의한다</h2>
+
+<p>분할 전에 다음 문장을 완성합니다. <strong>“배포 후 모델은 학습 시 사용할 수 없었던 새로운 ____을 예측해야 한다.”</strong> 빈칸에는 행, 사용자, 환자, 병원, 분자 Scaffold, 장비, 지역 또는 미래 기간이 들어갈 수 있습니다. 이 단위가 분할 방법을 결정합니다.</p>
+
+<p>무작위 행 분할은 관측치가 독립적이고 같은 분포에서 생성됐다고 볼 수 있을 때만 적절합니다. 한 환자에서 열 개의 행이 나왔는데 여덟 개는 Train, 두 개는 Validation에 들어가면 모델은 새 환자에게 일반화하는 대신 같은 환자를 알아볼 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>실제 배포 질문</th>
+      <th>적합한 분할</th>
+      <th>Fold 사이에 섞이면 안 되는 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>새로운 IID 레코드</td>
+      <td>Shuffled K-Fold</td>
+      <td>중복·파생 복사본</td>
+    </tr>
+    <tr>
+      <td>클래스 비율을 유지해야 하는 불균형 데이터</td>
+      <td>Stratified K-Fold</td>
+      <td>비율만 보존하며 Group 문제는 별도 처리</td>
+    </tr>
+    <tr>
+      <td>새로운 사용자·환자·Well·장비</td>
+      <td>Group K-Fold</td>
+      <td>Group ID</td>
+    </tr>
+    <tr>
+      <td>새로운 화학 구조 계열</td>
+      <td>Scaffold/Group Split</td>
+      <td>공통 Scaffold와 매우 유사한 분자</td>
+    </tr>
+    <tr>
+      <td>미래 사건</td>
+      <td>시간순·Walk-forward</td>
+      <td>미래 특징·Label·미래로 학습한 통계</td>
+    </tr>
+    <tr>
+      <td>새로운 기관·지역</td>
+      <td>Leave-one-site-out·공간 Block</td>
+      <td>기관 또는 인접 지역 상관 표본</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>핵심은 편리한 Splitter를 고르는 것이 아니라 <strong>운영 시 발생할 정보 경계</strong>를 재현하는 것입니다.</p>
+
+<h2 id="32-train-validation-test-set의-역할을-분리한다">3.2 Train, Validation, Test Set의 역할을 분리한다</h2>
+
+<ul>
+  <li><strong>Train Set:</strong> 모델 파라미터를 추정합니다.</li>
+  <li><strong>Validation Set 또는 Inner CV:</strong> 특징, 구조, 하이퍼파라미터, Threshold와 Early Stopping 시점을 선택합니다.</li>
+  <li><strong>Test Set:</strong> 모든 선택이 끝난 전체 절차의 성능을 마지막에 한 번 추정합니다.</li>
+</ul>
+
+<p>어떤 결과를 보고 설계를 바꿨다면 그 데이터는 이미 Validation 역할을 한 것입니다. Test 점수를 반복해서 보고 가장 좋은 시도를 고르면 Test Set에도 과대적합합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  ALL["사용 가능한 전체 데이터"] --&gt; AUDIT["최종 Test Set 잠금"]
+  ALL --&gt; DEV["개발 데이터"]
+  DEV --&gt; OUTER["Outer Fold: 성능 추정"]
+  OUTER --&gt; INNER["Inner Fold: 전처리와 튜닝"]
+  INNER --&gt; PICK["학습 절차 선택"]
+  PICK --&gt; SCORE["Outer Holdout 평가"]
+  SCORE --&gt; REPORT["Outer Fold 점수 분포"]
+  REPORT --&gt; FREEZE["Pipeline과 Threshold 동결"]
+  FREEZE --&gt; AUDIT
+</code></pre>
+
+<h2 id="33-교차-검증은-데이터-생성-구조를-보존해야-한다">3.3 교차 검증은 데이터 생성 구조를 보존해야 한다</h2>
+
+<p>$K$-Fold CV에서는 각 Fold가 한 번씩 Validation이 되고 나머지 $K-1$개가 학습에 사용됩니다. 평균만 보고하지 말고 Fold별 점수와 변동도 함께 제시해야 합니다. 5-Fold나 10-Fold를 흔히 사용하지만 $K$의 숫자보다 분할 구조가 더 중요합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>분할 방식</th>
+      <th>적합한 상황</th>
+      <th>핵심 주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Holdout</td>
+      <td>Train·Validation을 한 번 분할</td>
+      <td>매우 큰 IID 데이터, 빠른 반복</td>
+      <td>한 번의 우연한 분할에 민감</td>
+    </tr>
+    <tr>
+      <td>K-Fold</td>
+      <td>$K$개 Fold를 번갈아 검증</td>
+      <td>중간 크기 IID 회귀·일반 작업</td>
+      <td>관련 개체를 섞으면 누수</td>
+    </tr>
+    <tr>
+      <td>Stratified K-Fold</td>
+      <td>Fold마다 Class 비율 보존</td>
+      <td>불균형 분류</td>
+      <td>Group 누수를 막지 못함</td>
+    </tr>
+    <tr>
+      <td>Repeated K-Fold</td>
+      <td>다른 분할로 K-Fold 반복</td>
+      <td>분할 민감도 추정</td>
+      <td>계산량 증가, 반복값은 상관됨</td>
+    </tr>
+    <tr>
+      <td>ShuffleSplit</td>
+      <td>무작위 Train·Validation을 반복 추출</td>
+      <td>횟수와 표본 수를 유연하게 지정</td>
+      <td>표본이 여러 번 또는 한 번도 평가되지 않을 수 있음</td>
+    </tr>
+    <tr>
+      <td>Group K-Fold</td>
+      <td>한 Group을 하나의 Fold에만 배치</td>
+      <td>사용자·환자·장비·Well</td>
+      <td>Group 수가 적거나 크기가 다르면 불안정</td>
+    </tr>
+    <tr>
+      <td>Stratified Group K-Fold</td>
+      <td>Group 격리와 Class 비율을 함께 고려</td>
+      <td>Group이 있는 불균형 분류</td>
+      <td>두 조건을 완벽히 만족하지 못할 수 있음</td>
+    </tr>
+    <tr>
+      <td>Leave-One-Out</td>
+      <td>표본 하나씩 검증</td>
+      <td>극소형 IID 데이터</td>
+      <td>학습 횟수가 많고 오차 추정 분산이 클 수 있음</td>
+    </tr>
+    <tr>
+      <td>TimeSeriesSplit</td>
+      <td>과거 누적 구간으로 미래 검증</td>
+      <td>Forecasting·순서가 있는 사건</td>
+      <td>Rolling Window 중첩에는 Gap 필요</td>
+    </tr>
+    <tr>
+      <td>Blocked·Spatial CV</td>
+      <td>시간·공간 Block 전체를 제외</td>
+      <td>자기상관 데이터·새 지역</td>
+      <td>의존 범위에 맞는 Block 크기 필요</td>
+    </tr>
+    <tr>
+      <td>Nested CV</td>
+      <td>Inner 선택, Outer 성능 추정</td>
+      <td>튜닝·모델 계열의 공정한 비교</td>
+      <td>계산 비용이 큼</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Stratification</strong>은 클래스 비율을 안정화하지만 개체 누수를 막지 않습니다. <strong>Group K-Fold</strong>는 한 개체를 하나의 Fold에만 둡니다. <strong>Walk-forward Validation</strong>은 과거로 학습하고 그보다 나중 구간에서 검증합니다. Rolling Window 특징이나 가까운 사건끼리 정보를 공유하면 Train과 Validation 사이에 Gap 또는 Embargo도 필요합니다.</p>
+
+<p>전처리는 Fold 내부에서 학습해야 합니다. 전체 데이터로 Imputation, Scaling, Feature Selection, Oversampling, PCA 또는 Target Encoding을 수행한 뒤 CV를 돌리면 Validation 정보가 이미 Train으로 들어간 것입니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">sklearn.compose</span> <span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span> <span class="nn">sklearn.impute</span> <span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">GroupKFold</span><span class="p">,</span> <span class="n">cross_validate</span>
+<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+
+<span class="n">random</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">patient_id</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"age"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">patient_id</span><span class="p">)),</span>
+    <span class="s">"measurement"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">patient_id</span><span class="p">)),</span>
+    <span class="s">"site"</span><span class="p">:</span> <span class="n">random</span><span class="p">.</span><span class="n">choice</span><span class="p">([</span><span class="s">"A"</span><span class="p">,</span> <span class="s">"B"</span><span class="p">,</span> <span class="s">"C"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">patient_id</span><span class="p">)),</span>
+<span class="p">})</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">((</span><span class="mf">0.04</span> <span class="o">*</span> <span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="s">"age"</span><span class="p">]</span> <span class="o">-</span> <span class="mi">50</span><span class="p">)</span> <span class="o">+</span> <span class="n">X</span><span class="p">[</span><span class="s">"measurement"</span><span class="p">]</span>
+      <span class="o">+</span> <span class="n">random</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)))</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="n">numeric</span> <span class="o">=</span> <span class="p">[</span><span class="s">"age"</span><span class="p">,</span> <span class="s">"measurement"</span><span class="p">]</span>
+<span class="n">categorical</span> <span class="o">=</span> <span class="p">[</span><span class="s">"site"</span><span class="p">]</span>
+
+<span class="n">preprocess</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"num"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(),</span> <span class="n">StandardScaler</span><span class="p">()),</span> <span class="n">numeric</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"cat"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span>
+        <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"most_frequent"</span><span class="p">),</span>
+        <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s">"ignore"</span><span class="p">)</span>
+    <span class="p">),</span> <span class="n">categorical</span><span class="p">),</span>
+<span class="p">])</span>
+
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="n">preprocess</span><span class="p">,</span>
+    <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s">"balanced"</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">GroupKFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">cross_validate</span><span class="p">(</span>
+    <span class="n">pipeline</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="n">patient_id</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="p">{</span><span class="s">"roc_auc"</span><span class="p">:</span> <span class="s">"roc_auc"</span><span class="p">,</span> <span class="s">"average_precision"</span><span class="p">:</span> <span class="s">"average_precision"</span><span class="p">},</span>
+    <span class="n">return_train_score</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="34-nested-cross-validation으로-선택과-추정을-분리한다">3.4 Nested Cross-Validation으로 선택과 추정을 분리한다</h2>
+
+<p>하이퍼파라미터를 선택한 Fold에서 그대로 성능을 보고하면 여러 후보 중 우연히 높은 값을 고른 효과가 포함됩니다. Nested CV의 <strong>Inner Loop</strong>는 설정을 선택하고 <strong>Outer Loop</strong>는 선택된 절차의 성능을 추정합니다.</p>
+
+<p>평가 대상은 이미 학습된 모델 하나가 아니라 전처리, 탐색 규칙, Threshold 규칙과 Estimator를 모두 포함한 <strong>학습 절차 전체</strong>입니다. 실제 배포 모델 하나를 만들 때는 잠근 Test Set과 Inner CV로 충분할 수 있습니다. 데이터가 작고 여러 모델 계열을 공정하게 비교해야 할 때 Nested CV가 특히 유용합니다.</p>
+
+<h2 id="35-불확실성과-실패-구간을-함께-보고한다">3.5 불확실성과 실패 구간을 함께 보고한다</h2>
+
+<p><code class="language-plaintext highlighter-rouge">0.84</code>라는 점수 하나는 변동성을 숨깁니다. 분할 방식, Fold별 값, 평균 또는 중앙값, 표준편차나 신뢰구간, 중요한 하위 집단 결과를 함께 기록합니다. Fold가 항상 독립적인 것은 아니므로 단순한 표준 오차가 지나치게 낙관적일 수 있습니다. 필요하면 최종 예측 단위를 기준으로 Bootstrap하거나 반복 Group·시간 검증을 사용합니다.</p>
+
+<p>다음 오류를 반드시 확인합니다.</p>
+
+<ul>
+  <li>비용이 큰 집단의 False Positive와 False Negative</li>
+  <li>Calibration과 Threshold 변화에 따른 결과</li>
+  <li>결측, 희귀 Category, 저품질 입력과 OOD 사례</li>
+  <li>Dummy Model과 단순한 도메인 Baseline 대비 성능</li>
+</ul>
+
+<h2 id="36-한-번의-학습이-아닌-기록된-개선-루프">3.6 한 번의 학습이 아닌 기록된 개선 루프</h2>
+
+<p>실험마다 가설, 데이터 Snapshot, Split Manifest, 코드·모델 버전, Seed, 지표, 계산 예산과 결과를 남깁니다. 가능하면 주요 요인을 하나씩 바꿉니다. 같은 Validation Set으로 수십 번 실험하면 그 Set에도 점차 과대적합합니다. 필요하면 별도의 Shadow Validation이나 검토 절차를 운영하되, 어려운 사례를 빼서 과거 결과를 다시 쓰면 안 됩니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  B["Baseline 고정"] --&gt; A["실패 사례 분석"]
+  A --&gt; H["검증 가능한 가설"]
+  H --&gt; R["동일 Split로 반복 실험"]
+  R --&gt; C["효과·변동·비용 비교"]
+  C --&gt; G{"Guardrail 통과?"}
+  G -- 아니요 --&gt; A
+  G -- 예 --&gt; L["실험 원장과 Model Card 갱신"]
+</code></pre>
+
+<h2 id="37-배포는-새로운-검증-단계의-시작이다">3.7 배포는 새로운 검증 단계의 시작이다</h2>
+
+<p>Offline 일반화는 Validation 분포가 운영 환경을 대표한다고 가정합니다. 입력 분포와 결측률, Calibration, Label이 늦게 도착한 뒤의 실제 성능, 지연 시간과 비즈니스 효용을 감시해야 합니다. 재학습은 달력만 보고 수행하기보다 사전에 합의한 조건으로 시작하고, 새 모델은 같은 고정 평가 계약과 안전 검사를 통과한 뒤 배포합니다.</p>
+
+<h1 id="part-4-작업별-모델-평가-지표">Part 4. 작업별 모델 평가 지표</h1>
+
+<p>모든 문제에 가장 좋은 지표는 없습니다. 의사결정을 나타내는 Primary Metric을 고르고, 원인을 설명하는 진단 지표와 반드시 지켜야 하는 Guardrail을 더합니다.</p>
+
+<h2 id="41-회귀">4.1 회귀</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>측정 대상</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MAE</td>
+      <td>절대 오차 평균</td>
+      <td>모든 오차를 선형으로 취급</td>
+    </tr>
+    <tr>
+      <td>MSE / RMSE</td>
+      <td>제곱 오차와 원래 단위의 제곱근</td>
+      <td>큰 오차가 지배적</td>
+    </tr>
+    <tr>
+      <td>RMSLE</td>
+      <td>로그 스케일 제곱 오차</td>
+      <td>0과 정의역 처리 필요</td>
+    </tr>
+    <tr>
+      <td>MAPE</td>
+      <td>상대 백분율 오차</td>
+      <td>실제값이 0에 가까우면 불안정</td>
+    </tr>
+    <tr>
+      <td>$R^2$</td>
+      <td>평균 예측 대비 개선</td>
+      <td>음수가 될 수 있고 오차 단위가 아님</td>
+    </tr>
+    <tr>
+      <td>Adjusted $R^2$</td>
+      <td>변수 수를 보정한 $R^2$</td>
+      <td>주로 설명 목적의 선형 설정</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="42-분류">4.2 분류</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>적합한 상황</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Accuracy</td>
+      <td>균형 Class와 비슷한 오류 비용</td>
+      <td>다수 Class 착시</td>
+    </tr>
+    <tr>
+      <td>Precision</td>
+      <td>False Positive 비용이 큼</td>
+      <td>Threshold·유병률 의존</td>
+    </tr>
+    <tr>
+      <td>Recall / Sensitivity</td>
+      <td>False Negative 비용이 큼</td>
+      <td>Precision을 희생할 수 있음</td>
+    </tr>
+    <tr>
+      <td>Specificity</td>
+      <td>False Positive Rate 통제</td>
+      <td>단독으로 불충분</td>
+    </tr>
+    <tr>
+      <td>F1</td>
+      <td>Precision과 Recall 균형</td>
+      <td>True Negative를 무시</td>
+    </tr>
+    <tr>
+      <td>ROC-AUC</td>
+      <td>전체 Threshold의 순위 품질</td>
+      <td>극단적 불균형에서 낙관적일 수 있음</td>
+    </tr>
+    <tr>
+      <td>PR-AUC / AP</td>
+      <td>희귀 Positive 순위</td>
+      <td>기준선이 Positive 비율</td>
+    </tr>
+    <tr>
+      <td>Log Loss</td>
+      <td>확률 예측 품질</td>
+      <td>확신한 오답에 큰 페널티</td>
+    </tr>
+    <tr>
+      <td>MCC</td>
+      <td>Confusion Matrix의 균형 요약</td>
+      <td>설명이 비교적 어려움</td>
+    </tr>
+    <tr>
+      <td>Brier / Calibration Error</td>
+      <td>확률의 신뢰성</td>
+      <td>ECE는 구간 설정에 영향받음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="43-군집화">4.3 군집화</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>정답 Label</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Silhouette</td>
+      <td>불필요</td>
+      <td>군집 응집도와 가장 가까운 다른 군집의 분리도</td>
+    </tr>
+    <tr>
+      <td>Davies–Bouldin</td>
+      <td>불필요</td>
+      <td>가장 비슷한 경쟁 군집과의 평균 유사도, 낮을수록 좋음</td>
+    </tr>
+    <tr>
+      <td>Calinski–Harabasz</td>
+      <td>불필요</td>
+      <td>군집 간 분산 대비 군집 내 분산</td>
+    </tr>
+    <tr>
+      <td>ARI</td>
+      <td>필요</td>
+      <td>우연을 보정한 Pair 일치도</td>
+    </tr>
+    <tr>
+      <td>NMI</td>
+      <td>필요</td>
+      <td>정규화된 상호 정보량</td>
+    </tr>
+    <tr>
+      <td>Purity</td>
+      <td>필요</td>
+      <td>각 군집의 다수 Label 비율, 군집 수가 많을수록 유리</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>내부 지표는 거리와 군집 형태에 대한 가정을 포함합니다. Silhouette가 낮아도 비볼록 또는 밀도 기반 군집이 도메인에서는 의미 있을 수 있습니다.</p>
+
+<h2 id="44-추천-시스템">4.4 추천 시스템</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Precision@K</td>
+      <td>상위 $K$개 중 관련 Item 비율</td>
+    </tr>
+    <tr>
+      <td>Recall@K</td>
+      <td>관련 Item 중 상위 $K$개에서 찾은 비율</td>
+    </tr>
+    <tr>
+      <td>Hit Rate@K</td>
+      <td>관련 Item이 하나라도 있는지</td>
+    </tr>
+    <tr>
+      <td>MAP</td>
+      <td>관련 Rank까지의 Precision 평균</td>
+    </tr>
+    <tr>
+      <td>MRR</td>
+      <td>첫 관련 Item Rank의 역수</td>
+    </tr>
+    <tr>
+      <td>NDCG@K</td>
+      <td>Rank를 할인한 등급형 관련성</td>
+    </tr>
+    <tr>
+      <td>Coverage / Diversity / Novelty</td>
+      <td>Catalog 도달 범위와 비중복성</td>
+    </tr>
+    <tr>
+      <td>CTR / 전환 / Retention</td>
+      <td>온라인 행동 결과, 실험 설계 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>무작위 Negative Sampling은 추천 문제를 비현실적으로 쉽게 만들 수 있습니다. 시간순 평가를 사용하고 사용자가 보지 않은 Item과 싫어한 Item을 구분해야 합니다.</p>
+
+<h2 id="45-자연어-처리">4.5 자연어 처리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>대표 지표</th>
+      <th>한계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Language Modeling</td>
+      <td>Perplexity, Cross-entropy</td>
+      <td>낮은 Loss가 유용성을 보장하지 않음</td>
+    </tr>
+    <tr>
+      <td>번역</td>
+      <td>BLEU, COMET, 사람 평가</td>
+      <td>Reference와 언어에 영향받음</td>
+    </tr>
+    <tr>
+      <td>요약</td>
+      <td>ROUGE, BERTScore, 사실성 검토</td>
+      <td>문자열 중복은 Hallucination을 찾지 못함</td>
+    </tr>
+    <tr>
+      <td>추출·QA</td>
+      <td>Exact Match, Token F1</td>
+      <td>정답 표현이 여러 개일 수 있음</td>
+    </tr>
+    <tr>
+      <td>생성</td>
+      <td>작업 성공률, 사실성, 안전성, 선호</td>
+      <td>명시적인 Rubric과 Sampling 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="46-오디오와-음성">4.6 오디오와 음성</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>대표 지표</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>음성 인식</td>
+      <td>WER, CER</td>
+      <td>단어·문자 단위 편집 오류율</td>
+    </tr>
+    <tr>
+      <td>음원 분리</td>
+      <td>SDR, SI-SDR</td>
+      <td>신호 복원·분리 품질</td>
+    </tr>
+    <tr>
+      <td>음질</td>
+      <td>PESQ, MOS</td>
+      <td>지각 기반 또는 사람 평가 품질</td>
+    </tr>
+    <tr>
+      <td>명료도</td>
+      <td>STOI</td>
+      <td>음성 이해 가능성 추정</td>
+    </tr>
+    <tr>
+      <td>Audio Event Detection</td>
+      <td>mAP, Event F1</td>
+      <td>순위 또는 Threshold 기반 탐지</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="47-컴퓨터-비전">4.7 컴퓨터 비전</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>대표 지표</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>분류</td>
+      <td>Top-1, Top-$k$, Macro F1</td>
+      <td>Class 예측 품질</td>
+    </tr>
+    <tr>
+      <td>Object Detection</td>
+      <td>여러 IoU Threshold의 mAP</td>
+      <td>Class 순위와 위치 정확도</td>
+    </tr>
+    <tr>
+      <td>Segmentation</td>
+      <td>IoU, Dice, Pixel Accuracy</td>
+      <td>영역 중첩, Pixel Accuracy는 작은 Class를 숨길 수 있음</td>
+    </tr>
+    <tr>
+      <td>Image Restoration</td>
+      <td>PSNR, SSIM, LPIPS</td>
+      <td>Pixel 충실도, 구조, 지각 거리</td>
+    </tr>
+    <tr>
+      <td>Keypoint</td>
+      <td>PCK, OKS</td>
+      <td>크기를 보정한 Keypoint 거리</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="48-오류-비용에서-지표를-선택한다">4.8 오류 비용에서 지표를 선택한다</h2>
+
+<p>지표는 예측을 평가하고 Threshold는 확률을 행동으로 바꿉니다. Validation 데이터에서 명시적인 비용 또는 제약 조건으로 Threshold를 정하고 Test 감사 전에 동결합니다. 소수점 셋째 자리 경쟁보다 신뢰구간과 집단별 성능을 함께 제시하는 것이 중요합니다.</p>
+
+<h1 id="part-5-모델-선택">Part 5. 모델 선택</h1>
+
+<h2 id="51-강한-baseline부터-시작한다">5.1 강한 Baseline부터 시작한다</h2>
+
+<p>Dummy Predictor, 단순한 통계 모델과 도메인 규칙을 먼저 둡니다. 복잡한 모델이 이 기준을 조금만 넘는다면 운영 비용을 정당화하지 못할 수 있습니다.</p>
+
+<h2 id="52-성능은-여러-차원을-가진다">5.2 성능은 여러 차원을 가진다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>차원</th>
+      <th>확인할 질문</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>예측 품질</td>
+      <td>Primary Metric이 일관되게 개선되는가</td>
+    </tr>
+    <tr>
+      <td>Calibration</td>
+      <td>확률을 의사결정에 사용할 수 있는가</td>
+    </tr>
+    <tr>
+      <td>Latency·Throughput</td>
+      <td>Serving 예산을 충족하는가</td>
+    </tr>
+    <tr>
+      <td>Memory·Energy</td>
+      <td>목표 Hardware에서 실행되는가</td>
+    </tr>
+    <tr>
+      <td>Robustness</td>
+      <td>결측과 분포 변화에 견디는가</td>
+    </tr>
+    <tr>
+      <td>해석 가능성·공정성</td>
+      <td>결정 과정을 검토하고 감사할 수 있는가</td>
+    </tr>
+    <tr>
+      <td>유지보수성</td>
+      <td>팀이 재학습하고 감시할 수 있는가</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="53-같은-조건에서-절차-전체를-비교한다">5.3 같은 조건에서 절차 전체를 비교한다</h2>
+
+<p>모든 후보가 같은 정보와 계산 예산을 받아야 공정한 비교입니다. 같은 Outer Split, 전처리 규칙, 탐색 예산, 지표 구현과 Early Stopping 정책을 적용합니다. 충분히 튜닝한 모델과 기본 설정 Baseline을 비교해서는 안 되며, 이미 학습된 모델 하나가 아니라 <strong>전처리부터 선택 규칙까지 포함한 절차 전체</strong>를 비교해야 합니다.</p>
+
+<p>각 Outer Fold에서 <code class="language-plaintext highlighter-rouge">d_k = score(A, k) - score(B, k)</code>라는 Paired Difference를 계산하면 Fold 자체의 난이도로 생기는 변동을 상당 부분 제거하고 어느 모델이 일관되게 이기는지 볼 수 있습니다. 통계적 유의성만 제시하지 말고 효과 크기와 불확실성을 함께 보고합니다. 많은 모델과 지표를 확인할수록 우연히 가장 높은 후보를 고르는 Winner’s Curse가 커지므로, 작은 개선은 Nested CV나 잠근 Test Set에서 다시 확인해야 합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>확인 항목</th>
+      <th>공정한 비교</th>
+      <th>불공정한 비교</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>데이터</td>
+      <td>동일한 Outer Fold</td>
+      <td>서로 다른 운 좋은 Split</td>
+    </tr>
+    <tr>
+      <td>튜닝</td>
+      <td>비슷한 탐색 예산</td>
+      <td>선호 모델만 집중적으로 튜닝</td>
+    </tr>
+    <tr>
+      <td>특징</td>
+      <td>같은 정보 Cutoff</td>
+      <td>한 모델만 미래 파생 특징 사용</td>
+    </tr>
+    <tr>
+      <td>보고</td>
+      <td>Fold별 차이와 불확실성</td>
+      <td>가장 높은 평균만 비교</td>
+    </tr>
+    <tr>
+      <td>비용</td>
+      <td>Latency·Memory·학습비 포함</td>
+      <td>배포 제약 무시</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="54-pareto-frontier에서-선택한다">5.4 Pareto Frontier에서 선택한다</h2>
+
+<p>한 모델은 정확하고 다른 모델은 빠르다면 보편적인 승자는 없습니다. 다른 후보가 모든 평가 축에서 같거나 우수하고 적어도 한 축에서 더 좋다면 그 모델은 <strong>지배당한 후보(dominated candidate)</strong>입니다. 지배당한 후보를 제거하고 남은 모델이 Pareto Frontier를 이룹니다.</p>
+
+<p>예를 들어 A가 AP <code class="language-plaintext highlighter-rouge">0.84</code>·<code class="language-plaintext highlighter-rouge">12 ms</code>, B가 AP <code class="language-plaintext highlighter-rouge">0.86</code>·<code class="language-plaintext highlighter-rouge">40 ms</code>, C가 AP <code class="language-plaintext highlighter-rouge">0.83</code>·<code class="language-plaintext highlighter-rouge">30 ms</code>라면 C는 A보다 느리고 정확도도 낮아 제거할 수 있습니다. A와 B 중에서는 Latency SLO가 <code class="language-plaintext highlighter-rouge">20 ms</code>라면 A를, <code class="language-plaintext highlighter-rouge">40 ms</code>를 허용하면서 추가 정확도의 사업 가치가 충분하면 B를 선택합니다. Pareto Frontier가 결정을 대신하는 것은 아니며, 제품 제약이 판단할 실제 절충 관계를 드러내는 도구입니다.</p>
+
+<h1 id="part-6-하이퍼파라미터-튜닝">Part 6. 하이퍼파라미터 튜닝</h1>
+
+<h2 id="61-파라미터와-하이퍼파라미터">6.1 파라미터와 하이퍼파라미터</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>학습 위치</th>
+      <th>예</th>
+      <th>평가 기준</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>파라미터</td>
+      <td>Train 데이터로 <code class="language-plaintext highlighter-rouge">fit</code> 내부에서 학습</td>
+      <td>Weight, Bias, Tree 분할점</td>
+      <td>학습 목적함수와 검증 동작</td>
+    </tr>
+    <tr>
+      <td>하이퍼파라미터</td>
+      <td><code class="language-plaintext highlighter-rouge">fit</code> 밖에서 선택</td>
+      <td>정규화 강도, 깊이, Learning Rate, Batch Size</td>
+      <td>Validation Set 또는 Inner CV</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="62-탐색-방법-한눈에-비교하기">6.2 탐색 방법 한눈에 비교하기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>다음 Trial 선택 방식</th>
+      <th>장점</th>
+      <th>단점</th>
+      <th>적합한 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>수동</td>
+      <td>연구자가 Curve를 보고 선택</td>
+      <td>빠른 진단, 도메인 제약 반영</td>
+      <td>주관적이며 재현하기 어려움</td>
+      <td>초기 Debugging과 범위 탐색</td>
+    </tr>
+    <tr>
+      <td>Grid</td>
+      <td>Cartesian Product 전수 조사</td>
+      <td>투명하고 병렬화하기 쉬움</td>
+      <td>조합이 <code class="language-plaintext highlighter-rouge">m^d</code>로 증가, 중요하지 않은 축에 낭비</td>
+      <td>적은 이산 차원·국소 탐색</td>
+    </tr>
+    <tr>
+      <td>Random</td>
+      <td>사전 정의한 분포에서 추출</td>
+      <td>강한 기본 전략, 넓은 범위, 병렬화</td>
+      <td>이전 Trial 결과를 활용하지 않음</td>
+      <td>넓은 탐색 공간·병렬 자원</td>
+    </tr>
+    <tr>
+      <td>Bayesian</td>
+      <td>Surrogate Model과 Acquisition Function</td>
+      <td>유망 영역에 비싼 Trial 집중</td>
+      <td>구성 복잡, Noise와 대규모 병렬화에 불리</td>
+      <td>학습 비용이 큰 모델</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>하이퍼파라미터 형태</th>
+      <th>권장 탐색 Scale</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>여러 자릿수에 걸친 양수</td>
+      <td>Log-uniform</td>
+      <td>Learning Rate, L1·L2 강도</td>
+    </tr>
+    <tr>
+      <td>제한된 비율</td>
+      <td>Uniform 또는 Beta</td>
+      <td>Dropout 확률, Subsampling 비율</td>
+    </tr>
+    <tr>
+      <td>작은 정수</td>
+      <td>Discrete Integer·Categorical</td>
+      <td>Tree Depth, Layer 수</td>
+    </tr>
+    <tr>
+      <td>선택에 따라 범위가 달라짐</td>
+      <td>Conditional·Tree-structured Space</td>
+      <td>Optimizer별 Momentum</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Bayesian Optimization의 Surrogate로 Gaussian Process나 Tree-structured Parzen Estimator를 자주 사용합니다. 어떤 방법이든 모든 Trial을 기록하고 최종 Test Set을 탐색 피드백으로 사용해서는 안 됩니다.</p>
+
+<h2 id="63-방어-가능한-튜닝-절차">6.3 방어 가능한 튜닝 절차</h2>
+
+<ol>
+  <li>탐색 전에 Split과 Primary Metric을 고정합니다.</li>
+  <li>학습되는 모든 전처리를 Pipeline 안에 둡니다.</li>
+  <li>탐색 분포와 계산 예산을 정의합니다.</li>
+  <li>Train·Validation 또는 Inner Fold에서만 튜닝합니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">best_score_</code>뿐 아니라 안정성, 비용과 Guardrail을 봅니다.</li>
+  <li>선택한 절차를 전체 개발 데이터에 다시 학습합니다.</li>
+  <li>손대지 않은 Test Set에서 한 번 평가합니다.</li>
+</ol>
+
+<p>Early Stopping도 모델 선택 규칙입니다. 감시 지표, Patience와 최대 예산을 검증 절차 안에서 결정해야 합니다.</p>
+
+<h1 id="part-7-재현-가능한-평가-예제">Part 7. 재현 가능한 평가 예제</h1>
+
+<p>다음 분류 예제는 전처리를 Pipeline 안에 두고 여러 지표를 평가하며 Average Precision을 기준으로 설정을 선택합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">scipy.stats</span> <span class="kn">import</span> <span class="n">loguniform</span>
+<span class="kn">from</span> <span class="nn">sklearn.datasets</span> <span class="kn">import</span> <span class="n">make_classification</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">RandomizedSearchCV</span><span class="p">,</span> <span class="n">StratifiedKFold</span><span class="p">,</span> <span class="n">train_test_split</span>
+<span class="p">)</span>
+<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">classification_report</span><span class="p">,</span> <span class="n">average_precision_score</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">make_classification</span><span class="p">(</span>
+    <span class="n">n_samples</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">n_features</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+    <span class="n">class_sep</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+<span class="n">X_dev</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_dev</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span>
+<span class="p">)</span>
+
+<span class="n">pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span>
+    <span class="n">StandardScaler</span><span class="p">(),</span>
+    <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s">"balanced"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">search</span> <span class="o">=</span> <span class="n">RandomizedSearchCV</span><span class="p">(</span>
+    <span class="n">pipeline</span><span class="p">,</span>
+    <span class="n">param_distributions</span><span class="o">=</span><span class="p">{</span><span class="s">"logisticregression__C"</span><span class="p">:</span> <span class="n">loguniform</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">,</span> <span class="mf">1e3</span><span class="p">)},</span>
+    <span class="n">n_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="p">{</span><span class="s">"ap"</span><span class="p">:</span> <span class="s">"average_precision"</span><span class="p">,</span> <span class="s">"roc_auc"</span><span class="p">:</span> <span class="s">"roc_auc"</span><span class="p">},</span>
+    <span class="n">refit</span><span class="o">=</span><span class="s">"ap"</span><span class="p">,</span>
+    <span class="n">cv</span><span class="o">=</span><span class="n">StratifiedKFold</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">),</span>
+    <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">search</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_dev</span><span class="p">,</span> <span class="n">y_dev</span><span class="p">)</span>
+
+<span class="n">test_probability</span> <span class="o">=</span> <span class="n">search</span><span class="p">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">test_prediction</span> <span class="o">=</span> <span class="n">search</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"best params:"</span><span class="p">,</span> <span class="n">search</span><span class="p">.</span><span class="n">best_params_</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"test AP:"</span><span class="p">,</span> <span class="n">average_precision_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">test_probability</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">test_prediction</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>평가 보고서에는 데이터 Snapshot과 포함 기준, 분할 단위와 날짜, Baseline, Primary·Guardrail Metric, 불확실성, 집단별 실패, 선택한 Threshold, 계산 비용과 알려진 한계를 기록합니다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>학습·검증 오차가 모두 높으면 편향이나 최적화 문제를, 둘의 간격이 크면 높은 분산을 먼저 의심합니다.</li>
+  <li>L1은 정확한 0을 유도하고 L2는 큰 가중치를 더 강하게 억제하지만, 올바른 검증 설계를 대신하지는 않습니다.</li>
+  <li>Splitter를 고르기 전에 새로운 대상이 행·개체·기관·Scaffold·미래 시점 중 무엇인지 정의해야 합니다.</li>
+  <li>학습되는 모든 전처리는 각 Train Fold 안에서 수행하고 Test Set은 동결된 최종 감사에만 사용합니다.</li>
+  <li>오류 비용에서 지표를 선택하고 대표 점수와 함께 불확실성, Calibration과 집단별 성능을 보고합니다.</li>
+  <li>Grid·Random·Bayesian·수동 탐색은 계산 예산이 다른 도구이며 모두 반복적인 Validation 피드백에 과대적합할 수 있습니다.</li>
+  <li>배포 뒤에도 Drift, 지연 Label과 통제된 재학습으로 평가를 이어가야 합니다.</li>
+</ul>
+
+<h2 id="참고-자료">참고 자료</h2>
+
+<ul>
+  <li><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn: Cross-validation</a></li>
+  <li><a href="https://scikit-learn.org/stable/modules/model_evaluation.html">scikit-learn: Metrics and scoring</a></li>
+  <li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html">scikit-learn: GridSearchCV</a></li>
+  <li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.RandomizedSearchCV.html">scikit-learn: RandomizedSearchCV</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout.html">PyTorch: Dropout</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.BatchNorm1d.html">PyTorch: BatchNorm1d</a></li>
+  <li><a href="https://jmlr.org/papers/v15/srivastava14a.html">Srivastava et al., Dropout</a></li>
+  <li><a href="https://proceedings.mlr.press/v37/ioffe15.html">Ioffe and Szegedy, Batch Normalization</a></li>
+  <li><a href="https://jmlr.org/papers/v13/bergstra12a.html">Bergstra and Bengio, Random Search for Hyper-Parameter Optimization</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cross-validation" class="page__taxonomy-item p-category" rel="tag">cross-validation</a><span class="sep">, </span>
+    
+      <a href="/tags/#hyperparameter-tuning" class="page__taxonomy-item p-category" rel="tag">hyperparameter-tuning</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#model-evaluation" class="page__taxonomy-item p-category" rel="tag">model-evaluation</a><span class="sep">, </span>
+    
+      <a href="/tags/#regularization" class="page__taxonomy-item p-category" rel="tag">regularization</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-25T20:00:00+09:00">August 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

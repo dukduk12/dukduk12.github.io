@@ -1,0 +1,935 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Git] Git Submodule: Concepts, Daily Workflow, and Essential Commands - ChemDev.ai</title>
+<meta name="description" content="“A submodule is a pointer to a commit in another repository, not a folder that the parent repository owns.”">
+<link rel="canonical" href="https://dukduk12.github.io/git/git-submodule-guide/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/git/git-submodule-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/git/git-submodule-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Git] Git Submodule: Concepts, Daily Workflow, and Essential Commands">
+<meta property="og:url" content="https://dukduk12.github.io/git/git-submodule-guide/">
+<meta property="og:description" content="“A submodule is a pointer to a commit in another repository, not a folder that the parent repository owns.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Git] Git Submodule: Concepts, Daily Workflow, and Essential Commands">
+    <meta itemprop="description" content="  “A submodule is a pointer to a commit in another repository, not a folder that the parent repository owns.”">
+    <meta itemprop="datePublished" content="2026-12-21T21:40:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/git/git-submodule-guide/" itemprop="url">[Git] Git Submodule: Concepts, Daily Workflow, and Essential Commands
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          7 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/git/git-submodule-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/git/git-submodule-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="git" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-what-is-a-git-submodule">1. What Is a Git Submodule?</a><ul><li><a href="#11-the-problem-it-solves">1.1 The problem it solves</a></li><li><a href="#12-what-the-parent-actually-stores">1.2 What the parent actually stores</a></li></ul></li><li><a href="#2-add-a-submodule">2. Add a Submodule</a></li><li><a href="#3-clone-a-repository-with-submodules">3. Clone a Repository with Submodules</a></li><li><a href="#4-inspect-the-current-state">4. Inspect the Current State</a></li><li><a href="#5-update-a-submodule">5. Update a Submodule</a><ul><li><a href="#51-receive-a-teammates-parent-commit">5.1 Receive a teammate’s parent commit</a></li><li><a href="#52-choose-a-newer-child-commit">5.2 Choose a newer child commit</a></li><li><a href="#53-develop-inside-the-child-repository">5.3 Develop inside the child repository</a></li></ul></li><li><a href="#6-remove-or-recover-a-submodule">6. Remove or Recover a Submodule</a></li><li><a href="#7-when-is-a-submodule-a-good-fit">7. When Is a Submodule a Good Fit?</a></li><li><a href="#8-frequently-used-commands">8. Frequently Used Commands</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A submodule is a pointer to a commit in another repository, not a folder that the parent repository owns.”</em></p>
+</blockquote>
+
+<p>If Git branches and commits are new to you, start with the <a href="/git/git/">Git basics guide</a>. This article follows one example throughout: a parent application called <code class="language-plaintext highlighter-rouge">main-project</code> uses an independently maintained <code class="language-plaintext highlighter-rouge">DbConnector</code> repository under <code class="language-plaintext highlighter-rouge">vendor/DbConnector</code>. The commands change repositories only in this example; replace its URLs and paths with your own.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[Parent repository&lt;br/&gt;main-project] --&gt;|records gitlink commit abc123| B[Submodule&lt;br/&gt;vendor/DbConnector]
+  A --&gt;|records URL and path| C[.gitmodules]
+  B --&gt;|has its own history and remote| D[DbConnector repository]
+</code></pre>
+
+<h1 id="1-what-is-a-git-submodule">1. What Is a Git Submodule?</h1>
+
+<h2 id="11-the-problem-it-solves">1.1 The problem it solves</h2>
+
+<p>Suppose two applications use the same connector, but the connector has its own maintainers and release history. Copying its files into each application loses that independent history. A submodule lets a parent repository include that other repository at a path while choosing the <strong>exact commit</strong> to use. It is useful for independently managed source code or a theme whose version must be reproducible. For a published library with a normal package manager, a package dependency is usually easier to install and update.</p>
+
+<h2 id="12-what-the-parent-actually-stores">1.2 What the parent actually stores</h2>
+
+<p>The parent records a special <code class="language-plaintext highlighter-rouge">gitlink</code> entry with mode <code class="language-plaintext highlighter-rouge">160000</code>, pointing to one commit in the child repository. It also tracks <code class="language-plaintext highlighter-rouge">.gitmodules</code>, a text file mapping the submodule name and path to its repository URL. The parent’s commit does <strong>not</strong> contain the submodule’s complete file history. Consequently, a teammate needs access to that child repository and to the recorded commit.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Location</th>
+      <th>What it contains</th>
+      <th>Shared in parent commits?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.gitmodules</code></td>
+      <td>Submodule path, URL, optionally a branch</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Parent Git tree</td>
+      <td><code class="language-plaintext highlighter-rouge">160000</code> gitlink and child commit ID</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.git/config</code></td>
+      <td>Local submodule configuration</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.git/modules/</code></td>
+      <td>Local Git data for initialized submodules</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vendor/DbConnector/</code></td>
+      <td>Child working tree</td>
+      <td>No, except its commit reference</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The parent pins a <strong>commit</strong>, not a live branch. The URL tells Git where to fetch it; it does not mean every <code class="language-plaintext highlighter-rouge">git pull</code> picks up the child repository’s newest commit. Checking out the recorded commit usually leaves the child in <strong>detached HEAD</strong> state. That is normal for reading and building; create or switch to a branch before developing inside it.</p>
+
+<h1 id="2-add-a-submodule">2. Add a Submodule</h1>
+
+<p>From the parent repository, add the child and inspect the staged changes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule add https://github.com/chaconinc/DbConnector.git vendor/DbConnector
+git status
+git diff <span class="nt">--cached</span> <span class="nt">--submodule</span>
+git commit <span class="nt">-m</span> <span class="s2">"Add DbConnector submodule"</span>
+</code></pre></div></div>
+
+<p>The URL is the public sample from the <a href="https://git-scm.com/book/en/v2/Git-Tools-Submodules">Pro Git submodule chapter</a>. <code class="language-plaintext highlighter-rouge">add</code> checks out the child, stages <code class="language-plaintext highlighter-rouge">.gitmodules</code>, and stages its gitlink. Commit <strong>both</strong> in the parent. If the child is private, every developer and CI runner also needs permission to clone it; the parent’s access alone is insufficient.</p>
+
+<h1 id="3-clone-a-repository-with-submodules">3. Clone a Repository with Submodules</h1>
+
+<p>For a fresh clone, request recursive submodule initialization:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone <span class="nt">--recurse-submodules</span> &lt;parent-repository-url&gt;
+</code></pre></div></div>
+
+<p>If you already cloned the parent and the submodule directory looks empty, run this inside the parent:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule update <span class="nt">--init</span> <span class="nt">--recursive</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--init</code> copies the relevant URL into local configuration, and <code class="language-plaintext highlighter-rouge">update</code> fetches/checks out the commit recorded by the parent. <code class="language-plaintext highlighter-rouge">--recursive</code> repeats the process for nested submodules. A plain parent <code class="language-plaintext highlighter-rouge">git pull</code> should not be treated as a complete initialization step. After switching the parent branch or pulling a new gitlink, run <code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code> again.</p>
+
+<h1 id="4-inspect-the-current-state">4. Inspect the Current State</h1>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule status <span class="nt">--recursive</span>
+git diff <span class="nt">--submodule</span>
+git ls-tree HEAD vendor/DbConnector
+git <span class="nt">-C</span> vendor/DbConnector status
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">git ls-tree</code> shows the parent commit’s recorded gitlink. <code class="language-plaintext highlighter-rouge">git submodule status</code> shows the child’s checked-out commit: a leading <code class="language-plaintext highlighter-rouge">-</code> means uninitialized, <code class="language-plaintext highlighter-rouge">+</code> means the checked-out commit differs from the parent’s recorded commit, and <code class="language-plaintext highlighter-rouge">U</code> means a merge conflict. A <code class="language-plaintext highlighter-rouge">+</code> is a signal to decide whether to update the parent pointer or restore the child to the pinned commit; it is not automatically an error. <code class="language-plaintext highlighter-rouge">git -C ... status</code> checks the child repository’s own files and HEAD.</p>
+
+<h1 id="5-update-a-submodule">5. Update a Submodule</h1>
+
+<p>Two operations with similar names solve different problems:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>Command from the parent</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Match the parent commit</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code></td>
+      <td>Checks out the commit already recorded by the parent</td>
+    </tr>
+    <tr>
+      <td>Choose a newer child revision</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --remote vendor/DbConnector</code></td>
+      <td>Fetches the configured remote-tracking branch and moves the child’s working tree; the parent pointer then needs a commit</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="51-receive-a-teammates-parent-commit">5.1 Receive a teammate’s parent commit</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+git submodule update <span class="nt">--init</span> <span class="nt">--recursive</span>
+</code></pre></div></div>
+
+<p>The first command updates the parent’s gitlink. The second aligns the child working tree with it. The second command may check out a different child commit, so inspect local child changes before running it.</p>
+
+<h2 id="52-choose-a-newer-child-commit">5.2 Choose a newer child commit</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule update <span class="nt">--remote</span> vendor/DbConnector
+git diff <span class="nt">--submodule</span>
+git add vendor/DbConnector
+git commit <span class="nt">-m</span> <span class="s2">"Update DbConnector submodule"</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--remote</code> uses the submodule’s remote-tracking branch rather than the parent’s pinned commit. Unless configured otherwise, Git uses the remote’s <code class="language-plaintext highlighter-rouge">HEAD</code>; set a specific branch with <code class="language-plaintext highlighter-rouge">git submodule set-branch --branch main vendor/DbConnector</code> if that is the intended policy. That choice is recorded in <code class="language-plaintext highlighter-rouge">.gitmodules</code> and must be committed too. <strong>Updating the child working tree alone does not publish the new parent pointer.</strong> Review compatibility before committing the change.</p>
+
+<h2 id="53-develop-inside-the-child-repository">5.3 Develop inside the child repository</h2>
+
+<p>Because the child may be in detached HEAD state, first check out an appropriate branch, then commit and push <strong>inside the child</strong>. Only then commit and push the new pointer <strong>in the parent</strong>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git <span class="nt">-C</span> vendor/DbConnector switch main
+<span class="c"># Edit files in vendor/DbConnector, then:</span>
+git <span class="nt">-C</span> vendor/DbConnector add <span class="nb">.</span>
+git <span class="nt">-C</span> vendor/DbConnector commit <span class="nt">-m</span> <span class="s2">"Improve connector"</span>
+git <span class="nt">-C</span> vendor/DbConnector push origin main
+git add vendor/DbConnector
+git commit <span class="nt">-m</span> <span class="s2">"Use updated DbConnector"</span>
+git push
+</code></pre></div></div>
+
+<p>Use your child’s actual branch name and ensure your local branch is current before editing. If the parent is pushed first, collaborators or CI may be unable to fetch the commit it references. <code class="language-plaintext highlighter-rouge">git push --recurse-submodules=check</code> checks whether referenced child commits are available remotely; it does not replace an intentional child review and push.</p>
+
+<h1 id="6-remove-or-recover-a-submodule">6. Remove or Recover a Submodule</h1>
+
+<p>To stop tracking a submodule in a modern Git repository, run <code class="language-plaintext highlighter-rouge">git rm</code> from the parent, inspect the staged <code class="language-plaintext highlighter-rouge">.gitmodules</code> change, and commit:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git <span class="nb">rm </span>vendor/DbConnector
+git diff <span class="nt">--cached</span>
+git commit <span class="nt">-m</span> <span class="s2">"Remove DbConnector submodule"</span>
+</code></pre></div></div>
+
+<p>This removes the gitlink and updates <code class="language-plaintext highlighter-rouge">.gitmodules</code>. Git can retain local child repository data under <code class="language-plaintext highlighter-rouge">.git/modules/</code> for recovery. Do not delete that directory casually, especially if the child has unpushed work. <code class="language-plaintext highlighter-rouge">git submodule deinit vendor/DbConnector</code> is different: it removes the <strong>local checkout and configuration</strong> but leaves the submodule recorded in the parent. Recreate that checkout with <code class="language-plaintext highlighter-rouge">git submodule update --init vendor/DbConnector</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Check or recovery step</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Directory is empty after clone</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code></td>
+    </tr>
+    <tr>
+      <td>Child is at the wrong commit</td>
+      <td>Inspect <code class="language-plaintext highlighter-rouge">git diff --submodule</code>, then use <code class="language-plaintext highlighter-rouge">git submodule update</code> if you want the parent’s pinned commit</td>
+    </tr>
+    <tr>
+      <td>Git cannot find a referenced commit</td>
+      <td>Check whether the child commit was pushed and whether its remote URL/access is correct</td>
+    </tr>
+    <tr>
+      <td>URL changed in <code class="language-plaintext highlighter-rouge">.gitmodules</code></td>
+      <td>Commit that change, then run <code class="language-plaintext highlighter-rouge">git submodule sync --recursive</code> locally</td>
+    </tr>
+    <tr>
+      <td>Work was committed on detached HEAD</td>
+      <td>Find the commit with <code class="language-plaintext highlighter-rouge">git -C vendor/DbConnector reflog</code>, create a branch at it, and push before changing the checkout</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Avoid <code class="language-plaintext highlighter-rouge">--force</code> during recovery until you know whether local child changes need saving. For the full behavior of <code class="language-plaintext highlighter-rouge">deinit</code>, <code class="language-plaintext highlighter-rouge">update</code>, <code class="language-plaintext highlighter-rouge">sync</code>, and status prefixes, consult the <a href="https://git-scm.com/docs/git-submodule">Git submodule reference</a>.</p>
+
+<h1 id="7-when-is-a-submodule-a-good-fit">7. When Is a Submodule a Good Fit?</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th>
+      <th>Parent records</th>
+      <th>Best fit</th>
+      <th>Main cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Submodule</td>
+      <td>Child repository commit</td>
+      <td>Independently maintained source at a fixed revision</td>
+      <td>Two repositories to clone, update, and publish</td>
+    </tr>
+    <tr>
+      <td>Git subtree</td>
+      <td>Imported files in parent history</td>
+      <td>One-checkout experience while importing another project</td>
+      <td>Larger parent history and more complex upstream sync</td>
+    </tr>
+    <tr>
+      <td>Package dependency</td>
+      <td>Package name and version/lock entry</td>
+      <td>Released libraries with a package registry</td>
+      <td>Depends on packaging and registry availability</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Choose a submodule when independent Git history and exact commit pinning are requirements. If the primary goal is to consume a packaged library, use the ecosystem’s package manager. For a small amount of code that must always travel with the parent, a normal directory may be simpler. The right choice depends on maintenance and deployment, not on whether one command looks shorter.</p>
+
+<h1 id="8-frequently-used-commands">8. Frequently Used Commands</h1>
+
+<p>Run these in the <strong>parent repository</strong> unless the row says otherwise. Replace <code class="language-plaintext highlighter-rouge">vendor/DbConnector</code> and branch names with your own values.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Add</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule add &lt;url&gt; vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>Clone with children</td>
+      <td><code class="language-plaintext highlighter-rouge">git clone --recurse-submodules &lt;parent-url&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Initialize an existing clone</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code></td>
+    </tr>
+    <tr>
+      <td>Show recorded/checked-out status</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule status --recursive</code></td>
+    </tr>
+    <tr>
+      <td>Inspect pointer change</td>
+      <td><code class="language-plaintext highlighter-rouge">git diff --submodule</code></td>
+    </tr>
+    <tr>
+      <td>Match the parent’s pinned commit</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>Move to tracked remote branch</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --remote vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>Set tracked branch</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule set-branch --branch main vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>Sync changed URLs locally</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule sync --recursive</code></td>
+    </tr>
+    <tr>
+      <td>Deinitialize local checkout</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule deinit vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>Remove from parent</td>
+      <td><code class="language-plaintext highlighter-rouge">git rm vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>Check for unpublished child commits on push</td>
+      <td><code class="language-plaintext highlighter-rouge">git push --recurse-submodules=check</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>The parent tracks a child repository’s <strong>commit</strong>, not its files or its newest branch tip.</li>
+  <li><code class="language-plaintext highlighter-rouge">.gitmodules</code> is shared; <code class="language-plaintext highlighter-rouge">.git/config</code> and <code class="language-plaintext highlighter-rouge">.git/modules/</code> are local state.</li>
+  <li>Clone with <code class="language-plaintext highlighter-rouge">--recurse-submodules</code>, or initialize an existing clone with <code class="language-plaintext highlighter-rouge">update --init --recursive</code>.</li>
+  <li>Ordinary <code class="language-plaintext highlighter-rouge">update</code> follows the parent’s pin; <code class="language-plaintext highlighter-rouge">update --remote</code> selects a newer child revision.</li>
+  <li>When changing child code, publish the child commit before publishing the parent pointer.</li>
+  <li><code class="language-plaintext highlighter-rouge">deinit</code> removes a local checkout; <code class="language-plaintext highlighter-rouge">git rm</code> removes the submodule from the parent project.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#git" class="page__taxonomy-item p-category" rel="tag">git</a><span class="sep">, </span>
+    
+      <a href="/tags/#submodule" class="page__taxonomy-item p-category" rel="tag">submodule</a><span class="sep">, </span>
+    
+      <a href="/tags/#version-control" class="page__taxonomy-item p-category" rel="tag">version-control</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#git" class="page__taxonomy-item p-category" rel="tag">git</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-21T21:40:00+09:00">December 21, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

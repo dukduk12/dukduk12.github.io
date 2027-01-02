@@ -1,0 +1,1307 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[기초] SQL 치트 시트 - ChemDev.ai</title>
+<meta name="description" content="SQL의 조회, 필터, 집계, 조인과 서브쿼리를 예제와 함께 찾아보는 치트시트입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/sql/sql-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/sql/sql/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/sql/sql-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[기초] SQL 치트 시트">
+<meta property="og:url" content="https://dukduk12.github.io/sql/sql-ko/">
+<meta property="og:description" content="SQL의 조회, 필터, 집계, 조인과 서브쿼리를 예제와 함께 찾아보는 치트시트입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[기초] SQL 치트 시트">
+    
+    <meta itemprop="datePublished" content="2026-07-08T20:33:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/sql/sql-ko/" itemprop="url">[기초] SQL 치트 시트
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/sql/sql-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/sql/sql/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="sql" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#-가장-자주-사용하는-sql">🚀 가장 자주 사용하는 SQL</a></li><li><a href="#-sql-명령-유형">📌 SQL 명령 유형</a></li><li><a href="#-select와-where">📖 SELECT와 WHERE</a><ul><li><a href="#기본-열-조회">기본 열 조회</a></li><li><a href="#별칭">별칭</a></li><li><a href="#문자열-연결">문자열 연결</a></li><li><a href="#distinct">DISTINCT</a></li><li><a href="#rowid">ROWID</a></li><li><a href="#rownum">ROWNUM</a></li><li><a href="#비교-연산자">비교 연산자</a></li><li><a href="#between">BETWEEN</a></li><li><a href="#in">IN</a></li><li><a href="#exists">EXISTS</a></li><li><a href="#like">LIKE</a></li><li><a href="#is-null">IS NULL</a></li><li><a href="#논리-연산자">논리 연산자</a></li></ul></li><li><a href="#-데이터-변경dml">🧩 데이터 변경(DML)</a><ul><li><a href="#select">SELECT</a></li><li><a href="#insert">INSERT</a></li><li><a href="#update">UPDATE</a></li><li><a href="#delete">DELETE</a></li></ul></li><li><a href="#️-테이블-정의ddl">🏗️ 테이블 정의(DDL)</a><ul><li><a href="#create-table">CREATE TABLE</a></li><li><a href="#alter-table">ALTER TABLE</a></li><li><a href="#rename-table">RENAME TABLE</a></li><li><a href="#drop-table">DROP TABLE</a></li><li><a href="#truncate-table">TRUNCATE TABLE</a></li></ul></li><li><a href="#-트랜잭션과-권한">🔐 트랜잭션과 권한</a><ul><li><a href="#transaction-제어">Transaction 제어</a></li><li><a href="#권한-제어">권한 제어</a></li></ul></li><li><a href="#-join">🔗 JOIN</a><ul><li><a href="#inner-join">INNER JOIN</a></li><li><a href="#left-join">LEFT JOIN</a></li><li><a href="#right-join">RIGHT JOIN</a></li><li><a href="#full-join">FULL JOIN</a></li><li><a href="#cross-join">CROSS JOIN</a></li><li><a href="#oracle-외부-조인-연산자">Oracle 외부 조인 연산자</a></li></ul></li><li><a href="#-함수와-case">🧮 함수와 CASE</a><ul><li><a href="#단일-행-함수">단일 행 함수</a></li><li><a href="#문자-함수">문자 함수</a></li><li><a href="#숫자-함수">숫자 함수</a></li><li><a href="#날짜-함수">날짜 함수</a></li><li><a href="#변환-함수">변환 함수</a></li><li><a href="#null-함수">NULL 함수</a></li><li><a href="#case">CASE</a></li></ul></li><li><a href="#-그룹과-집계">📊 그룹과 집계</a><ul><li><a href="#집계-함수">집계 함수</a></li><li><a href="#having">HAVING</a></li><li><a href="#grouping-sets">GROUPING SETS</a></li><li><a href="#rollup">ROLLUP</a></li><li><a href="#cube">CUBE</a></li><li><a href="#grouping">GROUPING</a></li><li><a href="#grouping_id">GROUPING_ID</a></li></ul></li><li><a href="#-분석-함수와-윈도우">🪟 분석 함수와 윈도우</a><ul><li><a href="#순위-함수">순위 함수</a></li><li><a href="#top-n">Top N</a></li><li><a href="#누적-합계">누적 합계</a></li><li><a href="#비율과-분포">비율과 분포</a></li><li><a href="#ntile">NTILE</a></li><li><a href="#lag와-lead">LAG와 LEAD</a></li><li><a href="#listagg">LISTAGG</a></li></ul></li><li><a href="#-서브쿼리와-인라인-뷰">📦 서브쿼리와 인라인 뷰</a><ul><li><a href="#단일-행-subquery">단일 행 subquery</a></li><li><a href="#다중-행-subquery">다중 행 subquery</a></li><li><a href="#inline-view">Inline view</a></li></ul></li><li><a href="#-제약조건과-뷰">🧷 제약조건과 뷰</a><ul><li><a href="#열-수준-제약조건">열 수준 제약조건</a></li><li><a href="#table-수준-제약조건">Table 수준 제약조건</a></li><li><a href="#ctas">CTAS</a></li><li><a href="#create-view">CREATE VIEW</a></li><li><a href="#view-조회">View 조회</a></li><li><a href="#drop-view">DROP VIEW</a></li></ul></li><li><a href="#-시퀀스와-인덱스">🔢 시퀀스와 인덱스</a><ul><li><a href="#sequence">Sequence</a></li><li><a href="#identity-column">Identity column</a></li><li><a href="#index">Index</a></li></ul></li><li><a href="#-실행-계획-확인">⚡ 실행 계획 확인</a><ul><li><a href="#explain-plan">EXPLAIN PLAN</a></li><li><a href="#runtime-statistics">Runtime statistics</a></li><li><a href="#sqlplus-autotrace">SQL*Plus AUTOTRACE</a></li><li><a href="#optimizer-통계-갱신">Optimizer 통계 갱신</a></li></ul></li><li><a href="#-sql-작성-순서">⭐ SQL 작성 순서</a></li><li><a href="#-더-알아보기">📚 더 알아보기</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“SQL의 진정한 힘은 테이블, 필터, 조인, 그룹 규칙을 명확하게 세워 정확한 질문을 하는 데서 나옵니다.”</em></p>
+</blockquote>
+
+<h1 id="-가장-자주-사용하는-sql">🚀 가장 자주 사용하는 SQL</h1>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span> <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span><span class="p">,</span> <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">avg_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">3000</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">department_id</span>
+<span class="k">HAVING</span> <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">avg_salary</span> <span class="k">DESC</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>SQL의 논리적 처리 순서는 보통 <code class="language-plaintext highlighter-rouge">FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</code>입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구문</th>
+      <th>역할</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SELECT</code></td>
+      <td>조회할 열과 표현식 선택</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FROM</code></td>
+      <td>데이터를 읽을 테이블 지정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WHERE</code></td>
+      <td>행 필터링</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">JOIN</code></td>
+      <td>여러 테이블 연결</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GROUP BY</code></td>
+      <td>집계할 그룹 구성</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HAVING</code></td>
+      <td>집계 결과 필터링</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ORDER BY</code></td>
+      <td>결과 정렬</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DISTINCT</code></td>
+      <td>중복 제거</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">INSERT</code></td>
+      <td>행 추가</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UPDATE</code></td>
+      <td>행 수정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td>행 삭제</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="-sql-명령-유형">📌 SQL 명령 유형</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>유형</th>
+      <th>명령</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>DQL</td>
+      <td><code class="language-plaintext highlighter-rouge">SELECT</code></td>
+      <td>데이터 조회</td>
+    </tr>
+    <tr>
+      <td>DML</td>
+      <td><code class="language-plaintext highlighter-rouge">INSERT</code>, <code class="language-plaintext highlighter-rouge">UPDATE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">MERGE</code></td>
+      <td>데이터 변경</td>
+    </tr>
+    <tr>
+      <td>DDL</td>
+      <td><code class="language-plaintext highlighter-rouge">CREATE</code>, <code class="language-plaintext highlighter-rouge">ALTER</code>, <code class="language-plaintext highlighter-rouge">DROP</code>, <code class="language-plaintext highlighter-rouge">TRUNCATE</code></td>
+      <td>객체 구조 정의</td>
+    </tr>
+    <tr>
+      <td>TCL</td>
+      <td><code class="language-plaintext highlighter-rouge">COMMIT</code>, <code class="language-plaintext highlighter-rouge">ROLLBACK</code>, <code class="language-plaintext highlighter-rouge">SAVEPOINT</code></td>
+      <td>트랜잭션 제어</td>
+    </tr>
+    <tr>
+      <td>DCL</td>
+      <td><code class="language-plaintext highlighter-rouge">GRANT</code>, <code class="language-plaintext highlighter-rouge">REVOKE</code></td>
+      <td>권한 제어</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="-select와-where">📖 SELECT와 WHERE</h1>
+
+<h2 id="기본-열-조회">기본 열 조회</h2>
+
+<p><code class="language-plaintext highlighter-rouge">SELECT column1, column2 FROM table</code>처럼 필요한 열만 명시합니다.</p>
+
+<h2 id="별칭">별칭</h2>
+
+<p><code class="language-plaintext highlighter-rouge">expression AS alias</code>로 결과 열의 의미를 드러냅니다.</p>
+
+<h2 id="문자열-연결">문자열 연결</h2>
+
+<p>Oracle·PostgreSQL은 <code class="language-plaintext highlighter-rouge">first_name || ' ' || last_name</code>, MySQL은 <code class="language-plaintext highlighter-rouge">CONCAT()</code>을 사용합니다.</p>
+
+<h2 id="distinct">DISTINCT</h2>
+
+<p><code class="language-plaintext highlighter-rouge">DISTINCT</code>는 선택한 열 조합 전체의 중복을 제거하며 정렬을 보장하지 않습니다.</p>
+
+<h2 id="rowid">ROWID</h2>
+
+<p>Oracle <code class="language-plaintext highlighter-rouge">ROWID</code>는 행의 물리적 위치 식별자이므로 영구 business key로 사용하지 않습니다.</p>
+
+<h2 id="rownum">ROWNUM</h2>
+
+<p>Oracle <code class="language-plaintext highlighter-rouge">ROWNUM</code>은 결과 정렬 전에 부여될 수 있습니다. 정렬 후 Top-N은 inline view나 <code class="language-plaintext highlighter-rouge">FETCH FIRST</code>를 사용합니다.</p>
+
+<h2 id="비교-연산자">비교 연산자</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span> <span class="n">first_name</span> <span class="o">||</span> <span class="s1">' '</span> <span class="o">||</span> <span class="n">last_name</span> <span class="k">AS</span> <span class="n">full_name</span><span class="p">,</span> <span class="n">salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">department_id</span> <span class="k">IN</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+  <span class="k">AND</span> <span class="n">salary</span> <span class="k">BETWEEN</span> <span class="mi">3000</span> <span class="k">AND</span> <span class="mi">9000</span>
+  <span class="k">AND</span> <span class="n">commission_pct</span> <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>조건</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">=</code>, <code class="language-plaintext highlighter-rouge">&lt;&gt;</code>, <code class="language-plaintext highlighter-rouge">&gt;</code>, <code class="language-plaintext highlighter-rouge">&gt;=</code>, <code class="language-plaintext highlighter-rouge">&lt;</code>, <code class="language-plaintext highlighter-rouge">&lt;=</code></td>
+      <td>비교</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BETWEEN a AND b</code></td>
+      <td>양 끝을 포함하는 범위</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IN (...)</code></td>
+      <td>목록 중 하나와 일치</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LIKE 'A%'</code></td>
+      <td><code class="language-plaintext highlighter-rouge">A</code>로 시작 (<code class="language-plaintext highlighter-rouge">%</code>는 0자 이상)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LIKE '_a%'</code></td>
+      <td>두 번째 문자가 <code class="language-plaintext highlighter-rouge">a</code> (<code class="language-plaintext highlighter-rouge">_</code>는 한 문자)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IS NULL</code></td>
+      <td>NULL 검사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">EXISTS (subquery)</code></td>
+      <td>하위 쿼리 결과가 존재하는지 검사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">AND</code>, <code class="language-plaintext highlighter-rouge">OR</code>, <code class="language-plaintext highlighter-rouge">NOT</code></td>
+      <td>논리 조건 조합</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="between">BETWEEN</h2>
+
+<p>양 끝을 포함합니다. 날짜 범위는 시각 성분 때문에 <code class="language-plaintext highlighter-rouge">&gt;= start AND &lt; next_day</code>가 더 안전합니다.</p>
+
+<h2 id="in">IN</h2>
+
+<p>작은 값 목록에 적합합니다. <code class="language-plaintext highlighter-rouge">NOT IN</code> subquery에 <code class="language-plaintext highlighter-rouge">NULL</code>이 있으면 결과가 UNKNOWN이 될 수 있습니다.</p>
+
+<h2 id="exists">EXISTS</h2>
+
+<p>상관 subquery에 일치하는 행이 하나라도 있으면 참입니다. 존재 여부만 필요할 때 의도를 잘 표현합니다.</p>
+
+<h2 id="like">LIKE</h2>
+
+<p><code class="language-plaintext highlighter-rouge">%</code>는 0자 이상, <code class="language-plaintext highlighter-rouge">_</code>는 정확히 한 문자입니다. Literal wildcard에는 <code class="language-plaintext highlighter-rouge">ESCAPE</code>를 지정합니다.</p>
+
+<h2 id="is-null">IS NULL</h2>
+
+<p><code class="language-plaintext highlighter-rouge">NULL</code>은 값이 아니라 부재 상태이므로 <code class="language-plaintext highlighter-rouge">= NULL</code>이 아니라 <code class="language-plaintext highlighter-rouge">IS NULL</code>로 검사합니다.</p>
+
+<h2 id="논리-연산자">논리 연산자</h2>
+
+<p><code class="language-plaintext highlighter-rouge">NOT</code> → <code class="language-plaintext highlighter-rouge">AND</code> → <code class="language-plaintext highlighter-rouge">OR</code> 순으로 평가되므로 혼합 조건에는 괄호를 사용합니다.</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">NULL</code>은 <code class="language-plaintext highlighter-rouge">= NULL</code>로 비교하지 않고 <code class="language-plaintext highlighter-rouge">IS NULL</code> 또는 <code class="language-plaintext highlighter-rouge">IS NOT NULL</code>을 사용합니다. <code class="language-plaintext highlighter-rouge">AND</code>와 <code class="language-plaintext highlighter-rouge">OR</code>를 함께 쓸 때는 괄호로 의도를 명확히 하세요.</p>
+</blockquote>
+
+<h1 id="-데이터-변경dml">🧩 데이터 변경(DML)</h1>
+
+<h2 id="select">SELECT</h2>
+
+<p>조회는 원본을 바꾸지 않지만 lock·isolation 수준과 긴 transaction은 동시성에 영향을 줄 수 있습니다.</p>
+
+<h2 id="insert">INSERT</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">departments</span> <span class="p">(</span><span class="n">department_id</span><span class="p">,</span> <span class="n">department_name</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="mi">280</span><span class="p">,</span> <span class="s1">'Data Science'</span><span class="p">);</span>
+
+<span class="k">UPDATE</span> <span class="n">employees</span>
+<span class="k">SET</span> <span class="n">salary</span> <span class="o">=</span> <span class="n">salary</span> <span class="o">*</span> <span class="mi">1</span><span class="p">.</span><span class="mi">05</span>
+<span class="k">WHERE</span> <span class="n">department_id</span> <span class="o">=</span> <span class="mi">50</span><span class="p">;</span>
+
+<span class="k">DELETE</span> <span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">employee_id</span> <span class="o">=</span> <span class="mi">999</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="update">UPDATE</h2>
+
+<p>변경 열과 대상 조건을 분리해 읽고, 실행 전 동일한 <code class="language-plaintext highlighter-rouge">WHERE</code>로 대상 건수를 확인합니다.</p>
+
+<h2 id="delete">DELETE</h2>
+
+<p>행 단위로 제거하며 transaction에서 rollback할 수 있습니다. 전체 삭제 목적이라도 FK·trigger·복구 요구를 확인합니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">UPDATE</code>와 <code class="language-plaintext highlighter-rouge">DELETE</code>를 실행하기 전에는 같은 <code class="language-plaintext highlighter-rouge">WHERE</code> 조건으로 <code class="language-plaintext highlighter-rouge">SELECT</code>하여 대상 행을 먼저 확인하는 습관이 안전합니다.</p>
+
+<h1 id="️-테이블-정의ddl">🏗️ 테이블 정의(DDL)</h1>
+
+<h2 id="create-table">CREATE TABLE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">projects</span> <span class="p">(</span>
+  <span class="n">project_id</span> <span class="n">NUMBER</span> <span class="k">GENERATED</span> <span class="k">BY</span> <span class="k">DEFAULT</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+  <span class="n">project_name</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">department_id</span> <span class="n">NUMBER</span><span class="p">,</span>
+  <span class="n">budget</span> <span class="n">NUMBER</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">DEFAULT</span> <span class="mi">0</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">budget</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span>
+  <span class="n">created_at</span> <span class="nb">DATE</span> <span class="k">DEFAULT</span> <span class="n">SYSDATE</span><span class="p">,</span>
+  <span class="k">CONSTRAINT</span> <span class="n">fk_project_department</span>
+    <span class="k">FOREIGN</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">department_id</span><span class="p">)</span> <span class="k">REFERENCES</span> <span class="n">departments</span><span class="p">(</span><span class="n">department_id</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">ALTER</span> <span class="k">TABLE</span> <span class="n">projects</span> <span class="k">ADD</span> <span class="n">status</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span>
+<span class="k">ALTER</span> <span class="k">TABLE</span> <span class="n">projects</span> <span class="k">MODIFY</span> <span class="n">project_name</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">150</span><span class="p">);</span>
+<span class="k">ALTER</span> <span class="k">TABLE</span> <span class="n">projects</span> <span class="k">DROP</span> <span class="k">COLUMN</span> <span class="n">status</span><span class="p">;</span>
+<span class="k">RENAME</span> <span class="n">projects</span> <span class="k">TO</span> <span class="n">team_projects</span><span class="p">;</span>
+<span class="k">TRUNCATE</span> <span class="k">TABLE</span> <span class="n">team_projects</span><span class="p">;</span>
+<span class="k">DROP</span> <span class="k">TABLE</span> <span class="n">team_projects</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="alter-table">ALTER TABLE</h2>
+
+<p>열·제약조건 변경은 기존 데이터 검증과 table lock을 유발할 수 있어 운영 전 migration 계획이 필요합니다.</p>
+
+<h2 id="rename-table">RENAME TABLE</h2>
+
+<p>객체 이름을 바꾸면 application SQL, view, procedure와 권한 의존성을 함께 확인합니다.</p>
+
+<h2 id="drop-table">DROP TABLE</h2>
+
+<p>데이터와 객체 정의를 제거합니다. 복구·backup과 의존 객체를 확인합니다.</p>
+
+<h2 id="truncate-table">TRUNCATE TABLE</h2>
+
+<p>전체 행을 빠르게 제거하는 DDL이며 일반적인 <code class="language-plaintext highlighter-rouge">DELETE</code>와 rollback·trigger 동작이 다를 수 있습니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">TRUNCATE</code>는 전체 행을 빠르게 제거하는 DDL이고, <code class="language-plaintext highlighter-rouge">DROP</code>은 객체 자체를 제거합니다. 운영 환경에서는 복구 가능성과 의존 객체를 먼저 확인하세요.</p>
+
+<h1 id="-트랜잭션과-권한">🔐 트랜잭션과 권한</h1>
+
+<h2 id="transaction-제어">Transaction 제어</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">SAVEPOINT</span> <span class="n">before_raise</span><span class="p">;</span>
+<span class="k">UPDATE</span> <span class="n">employees</span> <span class="k">SET</span> <span class="n">salary</span> <span class="o">=</span> <span class="n">salary</span> <span class="o">*</span> <span class="mi">1</span><span class="p">.</span><span class="mi">1</span> <span class="k">WHERE</span> <span class="n">department_id</span> <span class="o">=</span> <span class="mi">80</span><span class="p">;</span>
+<span class="k">ROLLBACK</span> <span class="k">TO</span> <span class="n">before_raise</span><span class="p">;</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">GRANT</span> <span class="k">SELECT</span><span class="p">,</span> <span class="k">INSERT</span> <span class="k">ON</span> <span class="n">employees</span> <span class="k">TO</span> <span class="n">app_user</span><span class="p">;</span>
+<span class="k">REVOKE</span> <span class="k">INSERT</span> <span class="k">ON</span> <span class="n">employees</span> <span class="k">FROM</span> <span class="n">app_user</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="권한-제어">권한 제어</h2>
+
+<p>최소 권한 원칙에 따라 필요한 객체와 작업만 <code class="language-plaintext highlighter-rouge">GRANT</code>하고 역할(role)로 묶어 관리합니다.</p>
+
+<h1 id="-join">🔗 JOIN</h1>
+
+<h2 id="inner-join">INNER JOIN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span> <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span> <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span> <span class="k">ON</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>조인</th>
+      <th>결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">INNER JOIN</code></td>
+      <td>양쪽에 일치하는 행만</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LEFT JOIN</code></td>
+      <td>왼쪽 전체와 오른쪽 일치 행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RIGHT JOIN</code></td>
+      <td>오른쪽 전체와 왼쪽 일치 행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FULL OUTER JOIN</code></td>
+      <td>양쪽의 모든 행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CROSS JOIN</code></td>
+      <td>가능한 모든 행 조합</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>외부 조인 후 오른쪽 테이블 조건을 <code class="language-plaintext highlighter-rouge">WHERE</code>에 두면 의도치 않게 내부 조인처럼 동작할 수 있습니다. 필요하면 조건을 <code class="language-plaintext highlighter-rouge">ON</code> 절에 작성하세요.</p>
+
+<h2 id="left-join">LEFT JOIN</h2>
+
+<p>왼쪽 모든 행을 보존하고 일치하지 않는 오른쪽 열은 <code class="language-plaintext highlighter-rouge">NULL</code>로 채웁니다.</p>
+
+<h2 id="right-join">RIGHT JOIN</h2>
+
+<p>오른쪽을 보존합니다. 팀에서는 읽기 일관성을 위해 table 순서를 바꾼 <code class="language-plaintext highlighter-rouge">LEFT JOIN</code>을 선호하기도 합니다.</p>
+
+<h2 id="full-join">FULL JOIN</h2>
+
+<p>양쪽의 일치·불일치 행을 모두 반환하며 누락 key 비교에 유용합니다.</p>
+
+<h2 id="cross-join">CROSS JOIN</h2>
+
+<p>Cartesian product를 만듭니다. 두 table 행 수의 곱만큼 결과가 늘어납니다.</p>
+
+<h2 id="oracle-외부-조인-연산자">Oracle 외부 조인 연산자</h2>
+
+<p>Legacy <code class="language-plaintext highlighter-rouge">(+)</code>보다 ANSI <code class="language-plaintext highlighter-rouge">LEFT/RIGHT JOIN ... ON</code>을 사용하면 방향과 복합 조건이 명확합니다.</p>
+
+<h1 id="-함수와-case">🧮 함수와 CASE</h1>
+
+<h2 id="단일-행-함수">단일 행 함수</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="k">UPPER</span><span class="p">(</span><span class="n">first_name</span><span class="p">),</span>
+       <span class="n">ROUND</span><span class="p">(</span><span class="n">salary</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">),</span>
+       <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'YYYY-MM-DD'</span><span class="p">),</span>
+       <span class="n">NVL</span><span class="p">(</span><span class="n">commission_pct</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+       <span class="k">CASE</span> <span class="k">WHEN</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">10000</span> <span class="k">THEN</span> <span class="s1">'HIGH'</span> <span class="k">ELSE</span> <span class="s1">'NORMAL'</span> <span class="k">END</span> <span class="k">AS</span> <span class="n">salary_grade</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>종류</th>
+      <th>주요 함수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>문자</td>
+      <td><code class="language-plaintext highlighter-rouge">UPPER</code>, <code class="language-plaintext highlighter-rouge">LOWER</code>, <code class="language-plaintext highlighter-rouge">SUBSTR</code>, <code class="language-plaintext highlighter-rouge">LENGTH</code>, <code class="language-plaintext highlighter-rouge">TRIM</code>, <code class="language-plaintext highlighter-rouge">REPLACE</code></td>
+    </tr>
+    <tr>
+      <td>숫자</td>
+      <td><code class="language-plaintext highlighter-rouge">ROUND</code>, <code class="language-plaintext highlighter-rouge">TRUNC</code>, <code class="language-plaintext highlighter-rouge">CEIL</code>, <code class="language-plaintext highlighter-rouge">FLOOR</code>, <code class="language-plaintext highlighter-rouge">MOD</code></td>
+    </tr>
+    <tr>
+      <td>날짜</td>
+      <td><code class="language-plaintext highlighter-rouge">SYSDATE</code>, <code class="language-plaintext highlighter-rouge">ADD_MONTHS</code>, <code class="language-plaintext highlighter-rouge">MONTHS_BETWEEN</code>, <code class="language-plaintext highlighter-rouge">LAST_DAY</code></td>
+    </tr>
+    <tr>
+      <td>변환</td>
+      <td><code class="language-plaintext highlighter-rouge">TO_CHAR</code>, <code class="language-plaintext highlighter-rouge">TO_DATE</code>, <code class="language-plaintext highlighter-rouge">TO_NUMBER</code>, <code class="language-plaintext highlighter-rouge">CAST</code></td>
+    </tr>
+    <tr>
+      <td>NULL</td>
+      <td><code class="language-plaintext highlighter-rouge">NVL</code>, <code class="language-plaintext highlighter-rouge">NVL2</code>, <code class="language-plaintext highlighter-rouge">COALESCE</code>, <code class="language-plaintext highlighter-rouge">NULLIF</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="문자-함수">문자 함수</h2>
+
+<p>대소문자·길이·부분 문자열·공백 처리에는 <code class="language-plaintext highlighter-rouge">UPPER</code>, <code class="language-plaintext highlighter-rouge">LOWER</code>, <code class="language-plaintext highlighter-rouge">LENGTH</code>, <code class="language-plaintext highlighter-rouge">SUBSTR</code>, <code class="language-plaintext highlighter-rouge">TRIM</code>을 사용합니다.</p>
+
+<h2 id="숫자-함수">숫자 함수</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ROUND</code>는 반올림, <code class="language-plaintext highlighter-rouge">TRUNC</code>는 버림이며 음수 자릿수로 십·백 단위를 처리할 수 있습니다.</p>
+
+<h2 id="날짜-함수">날짜 함수</h2>
+
+<p>날짜 arithmetic과 timezone·월말 규칙은 DBMS마다 차이가 있으므로 명시적 함수와 타입을 사용합니다.</p>
+
+<h2 id="변환-함수">변환 함수</h2>
+
+<p>암시적 변환은 locale과 session 설정에 의존합니다. <code class="language-plaintext highlighter-rouge">TO_DATE</code>, <code class="language-plaintext highlighter-rouge">TO_CHAR</code>, <code class="language-plaintext highlighter-rouge">CAST</code>로 형식과 타입을 명시합니다.</p>
+
+<h2 id="null-함수">NULL 함수</h2>
+
+<p><code class="language-plaintext highlighter-rouge">COALESCE(a,b,c)</code>는 첫 non-NULL을, <code class="language-plaintext highlighter-rouge">NULLIF(a,b)</code>는 같을 때 NULL을 반환합니다.</p>
+
+<h2 id="case">CASE</h2>
+
+<p><code class="language-plaintext highlighter-rouge">CASE</code>는 행마다 조건부 값을 만들며 집계와 결합하면 조건부 count·sum을 표현할 수 있습니다.</p>
+
+<h1 id="-그룹과-집계">📊 그룹과 집계</h1>
+
+<h2 id="집계-함수">집계 함수</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">cnt</span><span class="p">,</span>
+       <span class="k">SUM</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">total_salary</span><span class="p">,</span>
+       <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">avg_salary</span><span class="p">,</span>
+       <span class="k">MIN</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">min_salary</span><span class="p">,</span>
+       <span class="k">MAX</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">max_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">department_id</span>
+<span class="k">HAVING</span> <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">5000</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">WHERE</code>는 그룹화 전의 행을, <code class="language-plaintext highlighter-rouge">HAVING</code>은 그룹화 후의 집계 결과를 필터링합니다. <code class="language-plaintext highlighter-rouge">COUNT(*)</code>는 모든 행을 세고 <code class="language-plaintext highlighter-rouge">COUNT(column)</code>은 NULL이 아닌 값만 셉니다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span> <span class="n">job_id</span><span class="p">,</span> <span class="k">SUM</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ROLLUP</span> <span class="p">(</span><span class="n">department_id</span><span class="p">,</span> <span class="n">job_id</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ROLLUP</code>은 계층형 소계와 총계를, <code class="language-plaintext highlighter-rouge">CUBE</code>는 가능한 모든 조합의 소계를, <code class="language-plaintext highlighter-rouge">GROUPING SETS</code>는 지정한 조합만 계산합니다.</p>
+
+<h2 id="having">HAVING</h2>
+
+<p>집계 후 group을 필터링합니다. 집계와 무관한 원본 행 조건은 <code class="language-plaintext highlighter-rouge">WHERE</code>에 두어 먼저 줄입니다.</p>
+
+<h2 id="grouping-sets">GROUPING SETS</h2>
+
+<p>필요한 group 조합만 명시해 여러 <code class="language-plaintext highlighter-rouge">GROUP BY</code>와 <code class="language-plaintext highlighter-rouge">UNION ALL</code>을 한 query로 표현합니다.</p>
+
+<h2 id="rollup">ROLLUP</h2>
+
+<p>열 순서에 따른 계층형 소계와 총계를 생성합니다.</p>
+
+<h2 id="cube">CUBE</h2>
+
+<p>지정 열의 가능한 모든 부분집합 집계를 생성하므로 차원이 늘면 결과가 급증합니다.</p>
+
+<h2 id="grouping">GROUPING</h2>
+
+<p>소계 때문에 생긴 NULL과 원본 데이터의 NULL을 구분합니다.</p>
+
+<h2 id="grouping_id">GROUPING_ID</h2>
+
+<p>여러 grouping 열의 subtotal 상태를 bit mask 정수로 반환합니다.</p>
+
+<h1 id="-분석-함수와-윈도우">🪟 분석 함수와 윈도우</h1>
+
+<h2 id="순위-함수">순위 함수</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span> <span class="n">department_id</span><span class="p">,</span> <span class="n">salary</span><span class="p">,</span>
+       <span class="n">ROW_NUMBER</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">PARTITION</span> <span class="k">BY</span> <span class="n">department_id</span> <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">)</span> <span class="k">AS</span> <span class="n">rn</span><span class="p">,</span>
+       <span class="k">SUM</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">(</span>
+         <span class="k">PARTITION</span> <span class="k">BY</span> <span class="n">department_id</span> <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">employee_id</span>
+         <span class="k">ROWS</span> <span class="k">BETWEEN</span> <span class="n">UNBOUNDED</span> <span class="k">PRECEDING</span> <span class="k">AND</span> <span class="k">CURRENT</span> <span class="k">ROW</span>
+       <span class="p">)</span> <span class="k">AS</span> <span class="n">cumulative_salary</span><span class="p">,</span>
+       <span class="n">LAG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">PARTITION</span> <span class="k">BY</span> <span class="n">department_id</span> <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">hire_date</span><span class="p">)</span> <span class="k">AS</span> <span class="n">previous_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>함수</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ROW_NUMBER</code></td>
+      <td>동률도 서로 다른 순번</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RANK</code></td>
+      <td>동률 다음 순위를 건너뜀</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DENSE_RANK</code></td>
+      <td>동률 다음 순위를 연속으로 부여</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NTILE(n)</code></td>
+      <td>행을 n개 구간으로 분할</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LAG</code>, <code class="language-plaintext highlighter-rouge">LEAD</code></td>
+      <td>이전·다음 행의 값 참조</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RATIO_TO_REPORT</code></td>
+      <td>그룹 합계 대비 비율</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LISTAGG</code></td>
+      <td>여러 행의 문자열을 연결</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="top-n">Top N</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ROW_NUMBER() OVER (ORDER BY metric DESC)</code>를 만든 뒤 바깥 query에서 순번을 제한합니다.</p>
+
+<h2 id="누적-합계">누적 합계</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>로 현재 행까지의 명확한 row window를 지정합니다.</p>
+
+<h2 id="비율과-분포">비율과 분포</h2>
+
+<p><code class="language-plaintext highlighter-rouge">RATIO_TO_REPORT</code>나 <code class="language-plaintext highlighter-rouge">SUM(x) OVER (PARTITION BY ...)</code>로 group 합계 대비 비율을 구합니다.</p>
+
+<h2 id="ntile">NTILE</h2>
+
+<p>정렬된 행을 가능한 한 균등한 $n$개 bucket으로 나눕니다.</p>
+
+<h2 id="lag와-lead">LAG와 LEAD</h2>
+
+<p>Self join 없이 이전·다음 행을 참조해 변화량과 기간 비교를 계산합니다.</p>
+
+<h2 id="listagg">LISTAGG</h2>
+
+<p>Group의 여러 문자열을 하나로 결합합니다. 결과 길이 제한과 정렬 기준을 명시합니다.</p>
+
+<h1 id="-서브쿼리와-인라인-뷰">📦 서브쿼리와 인라인 뷰</h1>
+
+<h2 id="단일-행-subquery">단일 행 subquery</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span> <span class="n">salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;</span> <span class="p">(</span><span class="k">SELECT</span> <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">FROM</span> <span class="n">employees</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>단일 행 하위 쿼리에는 <code class="language-plaintext highlighter-rouge">=</code>, <code class="language-plaintext highlighter-rouge">&gt;</code> 같은 비교 연산자를 사용하고, 여러 행을 반환한다면 <code class="language-plaintext highlighter-rouge">IN</code>, <code class="language-plaintext highlighter-rouge">ANY</code>, <code class="language-plaintext highlighter-rouge">ALL</code>, <code class="language-plaintext highlighter-rouge">EXISTS</code>를 사용합니다. <code class="language-plaintext highlighter-rouge">FROM</code> 절의 하위 쿼리는 인라인 뷰로 활용할 수 있습니다.</p>
+
+<h2 id="다중-행-subquery">다중 행 subquery</h2>
+
+<p>여러 행이 가능하면 <code class="language-plaintext highlighter-rouge">IN</code>, <code class="language-plaintext highlighter-rouge">ANY</code>, <code class="language-plaintext highlighter-rouge">ALL</code>, <code class="language-plaintext highlighter-rouge">EXISTS</code>로 비교 의미를 명확히 합니다.</p>
+
+<h2 id="inline-view">Inline view</h2>
+
+<p><code class="language-plaintext highlighter-rouge">FROM</code> 안의 subquery 결과를 임시 table처럼 사용해 집계·순위 결과를 한 단계 더 필터링합니다.</p>
+
+<h1 id="-제약조건과-뷰">🧷 제약조건과 뷰</h1>
+
+<h2 id="열-수준-제약조건">열 수준 제약조건</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>제약조건</th>
+      <th>역할</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PRIMARY KEY</code></td>
+      <td>행을 고유하게 식별</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FOREIGN KEY</code></td>
+      <td>참조 무결성 유지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UNIQUE</code></td>
+      <td>중복 값 방지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NOT NULL</code></td>
+      <td>NULL 방지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CHECK</code></td>
+      <td>값의 도메인 규칙 검사</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="table-수준-제약조건">Table 수준 제약조건</h2>
+
+<p>복합 primary key·foreign key처럼 여러 열이 참여하는 제약은 table 수준에서 선언합니다.</p>
+
+<h2 id="ctas">CTAS</h2>
+
+<p><code class="language-plaintext highlighter-rouge">CREATE TABLE new_table AS SELECT ...</code>는 query 결과로 table을 만들지만 index·constraint·default가 모두 복제되는 것은 아닙니다.</p>
+
+<h2 id="create-view">CREATE VIEW</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">OR</span> <span class="k">REPLACE</span> <span class="k">VIEW</span> <span class="n">employee_summary</span> <span class="k">AS</span>
+<span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span> <span class="n">first_name</span><span class="p">,</span> <span class="n">department_id</span><span class="p">,</span> <span class="n">salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">5000</span><span class="p">;</span>
+
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">employee_summary</span><span class="p">;</span>
+<span class="k">DROP</span> <span class="k">VIEW</span> <span class="n">employee_summary</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="view-조회">View 조회</h2>
+
+<p>일반 table처럼 조회하지만 view 정의와 underlying 권한, predicate pushdown 가능성을 확인합니다.</p>
+
+<h2 id="drop-view">DROP VIEW</h2>
+
+<p>View 정의만 제거하며 기반 table 데이터는 제거하지 않습니다.</p>
+
+<h1 id="-시퀀스와-인덱스">🔢 시퀀스와 인덱스</h1>
+
+<h2 id="sequence">Sequence</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="n">SEQUENCE</span> <span class="n">project_seq</span> <span class="k">START</span> <span class="k">WITH</span> <span class="mi">1</span> <span class="k">INCREMENT</span> <span class="k">BY</span> <span class="mi">1</span><span class="p">;</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">projects</span> <span class="p">(</span><span class="n">project_id</span><span class="p">,</span> <span class="n">project_name</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="n">project_seq</span><span class="p">.</span><span class="n">NEXTVAL</span><span class="p">,</span> <span class="s1">'Molecule Search'</span><span class="p">);</span>
+
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_employees_department</span> <span class="k">ON</span> <span class="n">employees</span><span class="p">(</span><span class="n">department_id</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>인덱스는 조회를 빠르게 할 수 있지만 저장 공간과 쓰기 비용을 늘립니다. 선택도가 낮거나 자주 변경되는 열에는 효과가 제한적일 수 있습니다.</p>
+
+<h2 id="identity-column">Identity column</h2>
+
+<p>표준·DBMS별 identity 문법은 insert 시 key 생성을 table 정의에 묶어 sequence 직접 호출을 줄입니다.</p>
+
+<h2 id="index">Index</h2>
+
+<p>Filter·join·정렬에 쓰는 열을 후보로 삼되 실행 계획과 실제 workload로 효과를 검증합니다.</p>
+
+<h1 id="-실행-계획-확인">⚡ 실행 계획 확인</h1>
+
+<h2 id="explain-plan">EXPLAIN PLAN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">EXPLAIN</span> <span class="n">PLAN</span> <span class="k">FOR</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">employees</span> <span class="k">WHERE</span> <span class="n">department_id</span> <span class="o">=</span> <span class="mi">50</span><span class="p">;</span>
+
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="k">TABLE</span><span class="p">(</span><span class="n">DBMS_XPLAN</span><span class="p">.</span><span class="n">DISPLAY</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>실행 계획에서는 전체 테이블 스캔, 인덱스 사용, 조인 순서와 방식, 예상 행 수를 확인합니다. 실제 성능은 데이터 양과 분포, 통계, 바인드 변수에 따라 달라지므로 실행 시간과 실제 행 수도 함께 측정하세요.</p>
+
+<h2 id="runtime-statistics">Runtime statistics</h2>
+
+<p>추정 row와 실제 row의 차이, buffer read, elapsed time을 확인해야 optimizer 추정 오류를 찾을 수 있습니다.</p>
+
+<h2 id="sqlplus-autotrace">SQL*Plus AUTOTRACE</h2>
+
+<p>Oracle SQL*Plus의 <code class="language-plaintext highlighter-rouge">SET AUTOTRACE ON</code>은 결과와 실행 계획·통계를 함께 보여 줍니다.</p>
+
+<h2 id="optimizer-통계-갱신">Optimizer 통계 갱신</h2>
+
+<p>대량 적재·분포 변화 뒤에는 DBMS 통계 수집 기능으로 table·index 통계를 갱신합니다. 무조건 갱신하기보다 운영 정책과 자동 통계를 확인합니다.</p>
+
+<h1 id="-sql-작성-순서">⭐ SQL 작성 순서</h1>
+
+<ol>
+  <li>필요한 결과 행과 열을 정의합니다.</li>
+  <li>기준 테이블과 조인 키를 정합니다.</li>
+  <li><code class="language-plaintext highlighter-rouge">WHERE</code>로 원본 행을 줄입니다.</li>
+  <li>필요한 경우 그룹화하고 <code class="language-plaintext highlighter-rouge">HAVING</code>을 적용합니다.</li>
+  <li>별칭과 정렬을 추가합니다.</li>
+  <li>실행 계획과 결과 건수를 확인합니다.</li>
+</ol>
+
+<h1 id="-더-알아보기">📚 더 알아보기</h1>
+
+<ul>
+  <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/">Oracle Database SQL Language Reference</a></li>
+  <li><a href="https://www.postgresql.org/docs/">PostgreSQL 공식 문서</a></li>
+  <li><a href="https://dev.mysql.com/doc/">MySQL 공식 문서</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#sql" class="page__taxonomy-item p-category" rel="tag">sql</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-08T20:33:00+09:00">July 8, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1501 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Backend Basic] Authentication and Authorization: Sessions, JWT, Cookies, Passwords, and Privacy - ChemDev.ai</title>
+<meta name="description" content="A backend security guide covering password storage, sessions, cookies, JWT, OAuth/OIDC, authorization, account recovery, logging, and Korean privacy requirem...">
+<link rel="canonical" href="https://dukduk12.github.io/backend/backend-authentication-authorization/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/backend-authentication-authorization/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/backend-authentication-authorization-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Backend Basic] Authentication and Authorization: Sessions, JWT, Cookies, Passwords, and Privacy">
+<meta property="og:url" content="https://dukduk12.github.io/backend/backend-authentication-authorization/">
+<meta property="og:description" content="A backend security guide covering password storage, sessions, cookies, JWT, OAuth/OIDC, authorization, account recovery, logging, and Korean privacy requirem...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Backend Basic] Authentication and Authorization: Sessions, JWT, Cookies, Passwords, and Privacy">
+    <meta itemprop="description" content="A backend security guide covering password storage, sessions, cookies, JWT, OAuth/OIDC, authorization, account recovery, logging, and Korean privacy requirements.">
+    <meta itemprop="datePublished" content="2026-08-27T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/backend-authentication-authorization/" itemprop="url">[Backend Basic] Authentication and Authorization: Sessions, JWT, Cookies, Passwords, and Privacy
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          20 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/backend-authentication-authorization-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/backend-authentication-authorization/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="backend" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-the-security-boundary">Part 0. The security boundary</a></li><li><a href="#part-1-registration-and-login">Part 1. Registration and login</a><ul><li><a href="#11-collect-the-minimum">1.1 Collect the minimum</a></li><li><a href="#12-ownership-verification-is-not-identity-proofing">1.2 Ownership verification is not identity proofing</a></li><li><a href="#13-login-response">1.3 Login response</a></li></ul></li><li><a href="#part-2-password-storage">Part 2. Password storage</a><ul><li><a href="#21-preferred-algorithms">2.1 Preferred algorithms</a></li><li><a href="#22-password-policy">2.2 Password policy</a></li></ul></li><li><a href="#part-3-session-based-authentication">Part 3. Session-based authentication</a></li><li><a href="#part-4-cookie-security">Part 4. Cookie security</a><ul><li><a href="#41-csrf-and-cors-are-different">4.1 CSRF and CORS are different</a></li></ul></li><li><a href="#part-5-jwt-and-token-authentication">Part 5. JWT and token authentication</a><ul><li><a href="#51-what-goes-in-each-part">5.1 What goes in each part</a></li><li><a href="#52-from-issuance-to-authorization">5.2 From issuance to authorization</a></li><li><a href="#53-mac-versus-digital-signature">5.3 MAC versus digital signature</a></li><li><a href="#54-safe-validation-order">5.4 Safe validation order</a></li><li><a href="#55-common-security-failures">5.5 Common security failures</a></li><li><a href="#56-access-and-refresh-tokens">5.6 Access and refresh tokens</a></li></ul></li><li><a href="#part-6-where-to-store-tokens">Part 6. Where to store tokens</a></li><li><a href="#part-7-oauth-20-and-openid-connect">Part 7. OAuth 2.0 and OpenID Connect</a></li><li><a href="#part-8-authorization">Part 8. Authorization</a><ul><li><a href="#81-models">8.1 Models</a></li><li><a href="#82-object-level-authorization">8.2 Object-level authorization</a></li></ul></li><li><a href="#part-9-recovery-and-stronger-authentication">Part 9. Recovery and stronger authentication</a></li><li><a href="#part-10-attacks-and-controls">Part 10. Attacks and controls</a></li><li><a href="#part-11-privacy-and-koreas-pipa">Part 11. Privacy and Korea’s PIPA</a><ul><li><a href="#111-map-legal-duties-to-engineering-controls">11.1 Map legal duties to engineering controls</a></li><li><a href="#112-categories-and-identifiers">11.2 Categories and identifiers</a></li><li><a href="#113-retention-and-deletion">11.3 Retention and deletion</a></li><li><a href="#114-vendors-third-parties-and-overseas-transfer">11.4 Vendors, third parties, and overseas transfer</a></li><li><a href="#115-rights-and-incidents">11.5 Rights and incidents</a></li></ul></li><li><a href="#part-12-logging-without-leaking-credentials">Part 12. Logging without leaking credentials</a></li><li><a href="#part-13-framework-map">Part 13. Framework map</a></li><li><a href="#part-14-verification-and-operations">Part 14. Verification and operations</a><ul><li><a href="#release-checklist">Release checklist</a></li><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Authentication establishes who controls an account; authorization decides what that account may do; privacy limits what the service should know at all.”</em></p>
+</blockquote>
+
+<p>An authentication system is not a login endpoint followed by a JWT. It is a lifecycle: enrollment, credential storage, session creation, authorization on every protected action, recovery, revocation, audit, retention, and deletion. A design is only as strong as its weakest recovery link or missing object-level permission check.</p>
+
+<p>This article is educational, not legal advice. The privacy section uses Korea’s Personal Information Protection Act (PIPA) as a practical baseline, but the applicable duties depend on the service, data, users, contracts, and other sector-specific law.</p>
+
+<h1 id="part-0-the-security-boundary">Part 0. The security boundary</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concept</th>
+      <th>Question</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>identification</td>
+      <td>Who is the claimed account?</td>
+      <td>email, username, opaque subject ID</td>
+    </tr>
+    <tr>
+      <td>authentication</td>
+      <td>Does the claimant control an authenticator?</td>
+      <td>password, passkey, TOTP</td>
+    </tr>
+    <tr>
+      <td>authorization</td>
+      <td>May this subject perform this action on this resource?</td>
+      <td>edit own invoice, approve refund</td>
+    </tr>
+    <tr>
+      <td>session</td>
+      <td>How is successful authentication continued?</td>
+      <td>opaque session ID, access token</td>
+    </tr>
+    <tr>
+      <td>privacy</td>
+      <td>Should this data be collected, retained, or disclosed?</td>
+      <td>date of birth, phone, IP log</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant U as User
+  participant B as Browser
+  participant A as Backend
+  participant S as Session store
+  participant D as Database
+  U-&gt;&gt;B: Submit identifier + password
+  B-&gt;&gt;A: POST /login over HTTPS
+  A-&gt;&gt;D: Load account and password hash
+  A-&gt;&gt;A: Verify hash + risk checks
+  A-&gt;&gt;S: Create rotated, expiring session
+  A--&gt;&gt;B: Set-Cookie: __Host-session=..., Secure, HttpOnly
+  B-&gt;&gt;A: GET /orders/42 + cookie
+  A-&gt;&gt;S: Resolve authenticated subject
+  A-&gt;&gt;D: Check subject may read order 42
+  A--&gt;&gt;B: 200 or 403
+</code></pre>
+
+<p>Authentication does not imply authorization. Knowing that the caller is user 17 does not prove that user 17 owns order 42.</p>
+
+<h1 id="part-1-registration-and-login">Part 1. Registration and login</h1>
+
+<h2 id="11-collect-the-minimum">1.1 Collect the minimum</h2>
+
+<p>Ask what the account actually needs. Many services can begin with an email address and password or a federated identity. Do not collect a legal name, birth date, gender, address, or phone “for later.” Document the purpose, legal basis, access path, retention rule, and deletion method before adding a field.</p>
+
+<p>Use an internal random or monotonic account ID as the stable key. Email addresses and phone numbers can change and should not be primary business identifiers.</p>
+
+<h2 id="12-ownership-verification-is-not-identity-proofing">1.2 Ownership verification is not identity proofing</h2>
+
+<p>An emailed link shows control of that mailbox at that moment. It does not prove a legal identity. A phone OTP similarly proves control of a communication channel, not necessarily the real-world identity of the person.</p>
+
+<p>Verification tokens should be random, single-use, short-lived, bound to one purpose and account, and stored as a hash where practical.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>raw token in email → user presents token → server hashes it
+                                   ↓
+                    compare with stored token hash
+</code></pre></div></div>
+
+<h2 id="13-login-response">1.3 Login response</h2>
+
+<p>Return a generic message such as “The credentials are incorrect” instead of revealing whether an email exists. Keep response time reasonably similar, including for unknown accounts. Log the internal reason securely for investigation.</p>
+
+<p>After successful login:</p>
+
+<ul>
+  <li>rotate the session identifier;</li>
+  <li>record the authentication time and method;</li>
+  <li>enforce disabled/locked account state;</li>
+  <li>update risk signals without logging credentials;</li>
+  <li>establish an idle and absolute expiry;</li>
+  <li>require stronger or recent authentication for sensitive actions.</li>
+</ul>
+
+<h1 id="part-2-password-storage">Part 2. Password storage</h1>
+
+<p>Passwords are not encrypted for later decryption. Store a slow, salted password hash. TLS protects the password in transit; password hashing limits damage after a verifier database leak.</p>
+
+<h2 id="21-preferred-algorithms">2.1 Preferred algorithms</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Algorithm</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Argon2id</td>
+      <td>preferred general choice when available; memory-hard</td>
+    </tr>
+    <tr>
+      <td>scrypt</td>
+      <td>acceptable memory-hard alternative</td>
+    </tr>
+    <tr>
+      <td>bcrypt</td>
+      <td>widely supported; observe its input-length behavior</td>
+    </tr>
+    <tr>
+      <td>PBKDF2</td>
+      <td>useful when required by a compliance/platform constraint</td>
+    </tr>
+    <tr>
+      <td>SHA-256/MD5 alone</td>
+      <td>not password hashing; far too fast</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>OWASP currently recommends Argon2id first and publishes minimum starting parameters, but cost must be benchmarked on the production class of hardware (<a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a>). Store the algorithm, parameters, salt, and output in an encoded verifier string so accounts can migrate on the next successful login.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$argon2id$v=19$m=19456,t=2,p=1$&lt;salt&gt;$&lt;hash&gt;
+</code></pre></div></div>
+
+<p>Each password gets a unique random salt. An optional pepper is an application-wide secret kept outside the user database in a secret manager; losing it requires a planned recovery or reset process.</p>
+
+<h2 id="22-password-policy">2.2 Password policy</h2>
+
+<p>Prefer length and compromised-password blocking over forced mixtures of uppercase, lowercase, digits, and symbols. Permit password managers and paste. Do not require periodic changes without evidence of compromise. NIST SP 800-63B-4 requires at least 15 characters for passwords used as a single factor, permits a shorter minimum of at least eight when the password is part of MFA, recommends support for at least 64 characters, and rejects arbitrary composition rules (<a href="https://pages.nist.gov/800-63-4/sp800-63b/authenticators/">NIST SP 800-63B-4</a>). Treat those figures as a documented baseline to adapt to the service’s assurance needs, not as a substitute for threat analysis.</p>
+
+<h1 id="part-3-session-based-authentication">Part 3. Session-based authentication</h1>
+
+<p>The browser holds a random, meaningless session ID. The server-side store maps it to a subject and security state.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>session_id → user_id, created_at, last_seen, auth_time, auth_method,
+             expiry, revoked_at, device metadata
+</code></pre></div></div>
+
+<p>This model is often the simplest choice for a browser application served by one backend. Revocation and role changes take effect centrally.</p>
+
+<p>Session requirements:</p>
+
+<ul>
+  <li>generate at least 128 bits of unpredictable entropy;</li>
+  <li>never accept an identifier supplied before login as the post-login session;</li>
+  <li>rotate after login, privilege elevation, and sensitive recovery;</li>
+  <li>set idle and absolute expirations server-side;</li>
+  <li>invalidate on logout and password/security changes as policy requires;</li>
+  <li>protect the store and avoid exposing IDs in URLs or logs.</li>
+</ul>
+
+<p>Redis is a common shared store for multiple application instances, but it is not automatically durable or secure. Configure authentication, network isolation, TLS where needed, expiry, capacity policy, monitoring, and failure behavior.</p>
+
+<h1 id="part-4-cookie-security">Part 4. Cookie security</h1>
+
+<p>A cookie is a browser storage and transport mechanism, not an authentication architecture. It can carry an opaque session ID or a token.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">Set-Cookie: __Host-session=&lt;random&gt;; Path=/; Secure; HttpOnly; SameSite=Lax
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Protection or scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Secure</code></td>
+      <td>send only over HTTPS, except browser-defined localhost behavior</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HttpOnly</code></td>
+      <td>hide from JavaScript; reduces token theft through XSS but does not prevent XSS actions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SameSite</code></td>
+      <td>controls cross-site sending and helps reduce CSRF</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Path</code></td>
+      <td>narrows sending path; not an authorization boundary</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Domain</code></td>
+      <td>broadens cookie to subdomains; omit when unnecessary</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Max-Age</code></td>
+      <td>persistence; server expiry must still be enforced</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">__Host-</code></td>
+      <td>requires <code class="language-plaintext highlighter-rouge">Secure</code>, <code class="language-plaintext highlighter-rouge">Path=/</code>, and no <code class="language-plaintext highlighter-rouge">Domain</code>, reducing scope confusion</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="41-csrf-and-cors-are-different">4.1 CSRF and CORS are different</h2>
+
+<p>Browsers attach cookies automatically, so a malicious site may induce a state-changing request. Use <code class="language-plaintext highlighter-rouge">SameSite</code>, an unpredictable CSRF token, Origin/Referer validation where suitable, and non-GET methods for changes. XSS can often defeat CSRF defenses, so output encoding and a sound Content Security Policy remain important.</p>
+
+<p>CORS decides whether browser JavaScript may read or issue certain cross-origin requests. It is not an authentication mechanism and does not stop requests made outside browsers.</p>
+
+<h1 id="part-5-jwt-and-token-authentication">Part 5. JWT and token authentication</h1>
+
+<p>A JWT is not an authentication method or storage location. It is a <strong>token format for carrying claims</strong>. The common signed form has three Base64url-encoded parts: header, payload, and signature or MAC. The dots delimit parts; they do not imply encryption.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>eyJ...header.eyJ...payload.Sfl...signature
+└─ header ───┘ └─ claims ───┘ └─ integrity proof ─┘
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+  H[Header&lt;br/&gt;alg, typ, kid] --&gt; E1[Base64url]
+  P[Payload&lt;br/&gt;iss, sub, aud, exp, scope] --&gt; E2[Base64url]
+  E1 --&gt; I[Signing input]
+  E2 --&gt; I
+  I --&gt; S[Signature or MAC]
+  I --&gt; T[JWT]
+  S --&gt; T
+</code></pre>
+
+<h2 id="51-what-goes-in-each-part">5.1 What goes in each part</h2>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"alg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"typ"</span><span class="p">:</span><span class="w"> </span><span class="s2">"at+jwt"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"kid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-key-1"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The header carries verification metadata. <code class="language-plaintext highlighter-rouge">alg</code> names the algorithm, <code class="language-plaintext highlighter-rouge">typ</code> distinguishes token purpose, and <code class="language-plaintext highlighter-rouge">kid</code> selects a key inside an issuer key set the verifier already trusts. The header is <strong>attacker-controlled input until verification succeeds</strong>. Blindly trusting token-supplied <code class="language-plaintext highlighter-rouge">jku</code>, <code class="language-plaintext highlighter-rouge">jwk</code>, or <code class="language-plaintext highlighter-rouge">x5u</code> values can lead to attacker-key trust, SSRF, or injection.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"iss"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://auth.example.com"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"usr_7f3a9c"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"aud"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders-api"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"iat"</span><span class="p">:</span><span class="w"> </span><span class="mi">1787832000</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"nbf"</span><span class="p">:</span><span class="w"> </span><span class="mi">1787832000</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"exp"</span><span class="p">:</span><span class="w"> </span><span class="mi">1787832900</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"jti"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tok_4d9b2e"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders:read orders:create"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The payload is a JSON object of claims. Use a stable internal ID for <code class="language-plaintext highlighter-rouge">sub</code> and include only the minimum lifetime and authorization data required.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Claim</th>
+      <th>Meaning</th>
+      <th>Validation or design point</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">iss</code></td>
+      <td>Who issued it?</td>
+      <td>Compare with the exact configured issuer</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sub</code></td>
+      <td>Who or what is it about?</td>
+      <td>Prefer immutable internal ID over email</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">aud</code></td>
+      <td>Which API may accept it?</td>
+      <td>Require the current resource server</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">exp</code></td>
+      <td>When must acceptance stop?</td>
+      <td>Reject at expiry with only small clock tolerance</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nbf</code></td>
+      <td>When does validity begin?</td>
+      <td>Prevent premature use</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">iat</code></td>
+      <td>When was it issued?</td>
+      <td>Use for lifetime and audit, not identity alone</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">jti</code></td>
+      <td>Unique token ID</td>
+      <td>Candidate for audit, replay detection, and denylists</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">scope</code>/<code class="language-plaintext highlighter-rouge">roles</code></td>
+      <td>Permitted operations</td>
+      <td>Enforce actual resource permission separately</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The signature covers <code class="language-plaintext highlighter-rouge">base64url(header) + "." + base64url(payload)</code> using issuer key material. It does not hide the payload. It proves claim integrity and issuer authenticity. If confidentiality is required, consider a separate design such as JWE, but minimize sensitive claims first.</p>
+
+<h2 id="52-from-issuance-to-authorization">5.2 From issuance to authorization</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant C as Client
+  participant A as Authorization Server
+  participant R as Resource Server
+  C-&gt;&gt;A: Credential or authorization grant
+  A-&gt;&gt;A: Authenticate user and client
+  A--&gt;&gt;C: Issue short-lived access token
+  C-&gt;&gt;R: Authorization Bearer access_token
+  R-&gt;&gt;R: Check format and allowed alg
+  R-&gt;&gt;R: Verify signature with trusted key
+  R-&gt;&gt;R: Validate typ iss aud exp nbf
+  R-&gt;&gt;R: Enforce scope and object permission
+  R--&gt;&gt;C: Result or 401 or 403
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">401 Unauthorized</code> means authentication failed because the token is missing or invalid. <code class="language-plaintext highlighter-rouge">403 Forbidden</code> means identity is established but the operation is not allowed. A valid signature does not authorize access to a particular order, document, or tenant.</p>
+
+<h2 id="53-mac-versus-digital-signature">5.3 MAC versus digital signature</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Examples</th>
+      <th>Issue</th>
+      <th>Verify</th>
+      <th>Difference and caution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Symmetric MAC</td>
+      <td><code class="language-plaintext highlighter-rouge">HS256</code></td>
+      <td>Shared secret</td>
+      <td>Same secret</td>
+      <td>Every verifier can mint tokens; minimize secret distribution</td>
+    </tr>
+    <tr>
+      <td>Asymmetric signature</td>
+      <td><code class="language-plaintext highlighter-rouge">RS256</code>, <code class="language-plaintext highlighter-rouge">ES256</code>, <code class="language-plaintext highlighter-rouge">EdDSA</code></td>
+      <td>Private key</td>
+      <td>Public key</td>
+      <td>Separates issuance from verification; requires key distribution and rotation</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>An HMAC secret must be high-entropy random key material, not a password. Asymmetric signing lets the authorization server retain the private key while resource servers receive public keys. In either design, separate access-token and ID-token validation rules and never let a token’s <code class="language-plaintext highlighter-rouge">alg</code> select server policy.</p>
+
+<h2 id="54-safe-validation-order">5.4 Safe validation order</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+  A[Receive token] --&gt; B{Valid format and size}
+  B -- No --&gt; X[Reject 401]
+  B -- Yes --&gt; C{Expected typ and allowed alg}
+  C -- No --&gt; X
+  C -- Yes --&gt; D{Valid signature with trusted key}
+  D -- No --&gt; X
+  D -- Yes --&gt; E{Exact iss and aud match}
+  E -- No --&gt; X
+  E -- Yes --&gt; F{Valid nbf and exp}
+  F -- No --&gt; X
+  F -- Yes --&gt; G{Revoked or account disabled}
+  G -- Yes --&gt; X
+  G -- No --&gt; H{Scope and object permission}
+  H -- No --&gt; Y[Reject 403]
+  H -- Yes --&gt; Z[Process request]
+</code></pre>
+
+<p>Use a maintained library and server-side policy to pin algorithms and key types and reject <code class="language-plaintext highlighter-rouge">none</code>. Resolve <code class="language-plaintext highlighter-rouge">kid</code> only inside a key set already trusted for the configured issuer. Then verify signature, <code class="language-plaintext highlighter-rouge">typ</code>, <code class="language-plaintext highlighter-rouge">iss</code>, <code class="language-plaintext highlighter-rouge">aud</code>, <code class="language-plaintext highlighter-rouge">exp</code>, and <code class="language-plaintext highlighter-rouge">nbf</code>. Give different JWT kinds mutually exclusive rules and preferably separate keys. A claim may be decoded for display before verification, but an unverified value must never become a user ID or authorization input.</p>
+
+<h2 id="55-common-security-failures">5.5 Common security failures</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Failure</th>
+      <th>Problem</th>
+      <th>Defense location</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Password, API key, or sensitive ID in payload</td>
+      <td>Signed JWT is normally readable by anyone</td>
+      <td>Claim minimization and log redaction</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">alg: none</code> or algorithm confusion</td>
+      <td>Signature bypass or key-type confusion enables forgery</td>
+      <td>Verifier allow-list and fixed key type</td>
+    </tr>
+    <tr>
+      <td>Missing <code class="language-plaintext highlighter-rouge">iss</code> or <code class="language-plaintext highlighter-rouge">aud</code> validation</td>
+      <td>Token for another issuer or API is accepted</td>
+      <td>Resource-server validation policy</td>
+    </tr>
+    <tr>
+      <td>Long expiry with no logout path</td>
+      <td>Stolen bearer token is replayed until expiry</td>
+      <td>Short lifetime, revocation, sender constraint</td>
+    </tr>
+    <tr>
+      <td>Permanently trusting role claims</td>
+      <td>Role changes and disabled accounts remain stale</td>
+      <td>Short lifetime and server checks for risky actions</td>
+    </tr>
+    <tr>
+      <td>Token in URL, query, or logs</td>
+      <td>History, referrer, proxy, and APM retain it</td>
+      <td>Authorization header or secure cookie; masking</td>
+    </tr>
+    <tr>
+      <td>Missing object authorization</td>
+      <td>Valid user accesses another user’s resource</td>
+      <td>Object and tenant checks in service or query layer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not put passwords, secrets, or unnecessary personal information in a JWT. Assume recipients, browser extensions, crash reports, proxies, and log paths may expose the payload or whole token.</p>
+
+<h2 id="56-access-and-refresh-tokens">5.6 Access and refresh tokens</h2>
+
+<p>An access token calls an API and should be short-lived and restricted by audience and scope. A refresh token is sent to the authorization server, not the resource server, to obtain a new access token. It need not be a JWT; an opaque random value often simplifies rotation and revocation.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant C as Client
+  participant A as Authorization Server
+  participant API as Resource Server
+  C-&gt;&gt;API: Access token A1
+  API--&gt;&gt;C: 200 OK
+  Note over C,API: A1 expires
+  C-&gt;&gt;A: Refresh token R1
+  A-&gt;&gt;A: Check R1 hash and token family
+  A--&gt;&gt;C: Access token A2 and refresh token R2
+  A-&gt;&gt;A: Mark R1 consumed
+  C-&gt;&gt;A: Stolen R1 reused
+  A-&gt;&gt;A: Detect reuse and revoke family
+  A--&gt;&gt;C: Require authentication
+</code></pre>
+
+<p>Protect refresh tokens more strongly, rotate on use, and detect reuse. Store verifier hashes, token-family metadata, expiry, and use or revocation state rather than raw values. For high-risk environments, also evaluate sender-constrained tokens such as DPoP or mTLS.</p>
+
+<p>JWT is useful across independently deployed resource servers and federation boundaries. It is usually unnecessary for a conventional browser and one backend. Revocation, logout, key rotation, token size, claim staleness, and accidental leakage can make JWT more complex than an opaque session.</p>
+
+<h1 id="part-6-where-to-store-tokens">Part 6. Where to store tokens</h1>
+
+<p>Design storage and transport together. Browsers send cookies automatically, while application code normally places memory or Web Storage values in an <code class="language-plaintext highlighter-rouge">Authorization: Bearer</code> header.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Location</th>
+      <th>Transport</th>
+      <th>Advantage</th>
+      <th>Main risk and mitigation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HttpOnly; Secure; SameSite</code> cookie</td>
+      <td>Browser sends automatically</td>
+      <td>JavaScript cannot directly read value</td>
+      <td>Requires CSRF and scope controls; XSS can still act as user</td>
+    </tr>
+    <tr>
+      <td>JavaScript memory</td>
+      <td>Code adds header</td>
+      <td>Vanishes on reload or tab close</td>
+      <td>Runtime XSS can read or exercise it; needs safe renewal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">localStorage</code>/<code class="language-plaintext highlighter-rouge">sessionStorage</code></td>
+      <td>Code adds header</td>
+      <td>Simple and survives reload</td>
+      <td>Same-origin XSS can read and exfiltrate it</td>
+    </tr>
+    <tr>
+      <td>Native secure storage</td>
+      <td>App adds header</td>
+      <td>Uses Keychain or Keystore</td>
+      <td>Rooted device, backup, logs, configuration errors</td>
+    </tr>
+    <tr>
+      <td>BFF server-side session</td>
+      <td>Browser carries opaque cookie</td>
+      <td>Keeps OAuth token out of browser</td>
+      <td>BFF, CSRF, and session-store operation required</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+  A{Client type} --&gt;|Browser and one backend| B[Prefer server-side session]
+  A --&gt;|Browser handles external API tokens| C[Prefer BFF]
+  A --&gt;|SPA calls API directly| D[Short access token in memory]
+  A --&gt;|Native app| E[OS secure storage]
+  B --&gt; F[Secure HttpOnly SameSite cookie]
+  C --&gt; F
+  D --&gt; G[Minimize refresh credential exposure]
+  E --&gt; H[Consider device threat and rotation]
+</code></pre>
+
+<p>For browser credentials, prefer a secure <code class="language-plaintext highlighter-rouge">HttpOnly</code> cookie or a Backend-for-Frontend design. OWASP explicitly warns against storing session IDs, JWTs, refresh tokens, or credentials in Web Storage (<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP Session Management Cheat Sheet</a>). <code class="language-plaintext highlighter-rouge">HttpOnly</code> does not solve XSS; it primarily prevents direct credential reading.</p>
+
+<p>“Cookie or JWT” is a false comparison. A JWT can be carried in a cookie, and an opaque session ID can be carried in one too. <strong>Token format, client storage, transport, and server-state strategy</strong> are separate design axes.</p>
+
+<h1 id="part-7-oauth-20-and-openid-connect">Part 7. OAuth 2.0 and OpenID Connect</h1>
+
+<p>OAuth 2.0 delegates authorization. OpenID Connect adds an identity layer and an ID Token. “Login with Google” should use OIDC where identity is required, not infer login from an arbitrary OAuth access token.</p>
+
+<p>For browser and native public clients, Authorization Code with PKCE is the mainstream flow:</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant B as Browser/App
+  participant RP as Your backend
+  participant IdP as Identity Provider
+  B-&gt;&gt;RP: Start login
+  RP--&gt;&gt;B: Redirect with state, nonce, PKCE challenge
+  B-&gt;&gt;IdP: Authenticate and consent
+  IdP--&gt;&gt;B: Redirect with authorization code
+  B-&gt;&gt;RP: Code + original state
+  RP-&gt;&gt;IdP: Code + PKCE verifier
+  IdP--&gt;&gt;RP: ID/access tokens
+  RP-&gt;&gt;RP: Validate issuer, audience, nonce, signature
+  RP--&gt;&gt;B: Establish local session
+</code></pre>
+
+<p>Use an exact allow-list of redirect URIs, validate <code class="language-plaintext highlighter-rouge">state</code>, use <code class="language-plaintext highlighter-rouge">nonce</code> for OIDC, and never treat provider email alone as a stable universal identifier. Link the provider’s issuer plus subject to an internal account after a deliberate account-linking check.</p>
+
+<h1 id="part-8-authorization">Part 8. Authorization</h1>
+
+<h2 id="81-models">8.1 Models</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Decision basis</th>
+      <th>Good fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>RBAC</td>
+      <td>roles contain permissions</td>
+      <td>staff and administrative functions</td>
+    </tr>
+    <tr>
+      <td>ABAC</td>
+      <td>subject/resource/environment attributes</td>
+      <td>context-rich policy</td>
+    </tr>
+    <tr>
+      <td>ReBAC</td>
+      <td>graph relationship</td>
+      <td>document sharing, organizations, social products</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Roles are management bundles; permissions should describe actions. <code class="language-plaintext highlighter-rouge">ADMIN</code> checks scattered through controllers become brittle. Prefer <code class="language-plaintext highlighter-rouge">invoice:read</code>, <code class="language-plaintext highlighter-rouge">invoice:refund</code>, or policy functions that also receive the resource.</p>
+
+<h2 id="82-object-level-authorization">8.2 Object-level authorization</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">.</span><span class="n">objects</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">order_id</span><span class="p">)</span>       <span class="c1"># insufficient
+</span><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">.</span><span class="n">objects</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">order_id</span><span class="p">,</span>
+                          <span class="n">owner</span><span class="o">=</span><span class="n">request</span><span class="p">.</span><span class="n">user</span><span class="p">)</span> <span class="c1"># ownership constrained
+</span></code></pre></div></div>
+
+<p>Checking only that the caller is logged in creates IDOR/BOLA: changing <code class="language-plaintext highlighter-rouge">/orders/41</code> to <code class="language-plaintext highlighter-rouge">/orders/42</code> may expose another user’s data. Enforce authorization server-side on every object and mutation, including export, search, file download, background jobs, WebSocket messages, and GraphQL resolvers.</p>
+
+<p>Use default deny, least privilege, tenant-scoped queries, and separation for high-risk administrator actions. A hidden button is not authorization.</p>
+
+<h1 id="part-9-recovery-and-stronger-authentication">Part 9. Recovery and stronger authentication</h1>
+
+<p>Password reset is an alternate login path and must be at least as carefully designed as login.</p>
+
+<ul>
+  <li>Return the same response whether the account exists.</li>
+  <li>Generate a random, single-purpose, single-use, short-lived token.</li>
+  <li>Store a token hash and invalidate it after use.</li>
+  <li>Do not automatically log the browser in unless the risk decision supports it.</li>
+  <li>Notify the account through an established channel.</li>
+  <li>Revoke relevant sessions after a reset according to policy.</li>
+</ul>
+
+<p>Offer MFA appropriate to the risk. TOTP is common but phishable. Passkeys/WebAuthn provide origin-bound public-key authentication and stronger phishing resistance. Provide one-time recovery codes, display each once, store only hashes, and let users review and revoke authenticators.</p>
+
+<p>Require recent reauthentication for changing password/email/MFA, viewing recovery codes, exporting personal data, payments, or destructive administrative actions.</p>
+
+<h1 id="part-10-attacks-and-controls">Part 10. Attacks and controls</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Threat</th>
+      <th>Controls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>brute force</td>
+      <td>account-aware and IP/device-aware throttling, monitoring, MFA</td>
+    </tr>
+    <tr>
+      <td>credential stuffing</td>
+      <td>compromised-password blocklist, MFA/passkeys, anomaly detection</td>
+    </tr>
+    <tr>
+      <td>account enumeration</td>
+      <td>generic public responses, protected internal reason codes</td>
+    </tr>
+    <tr>
+      <td>session fixation</td>
+      <td>rotate session after authentication/privilege change</td>
+    </tr>
+    <tr>
+      <td>session theft</td>
+      <td>HTTPS, secure cookies, XSS prevention, short expiry, revocation</td>
+    </tr>
+    <tr>
+      <td>CSRF</td>
+      <td>SameSite, CSRF token, Origin checks, safe method semantics</td>
+    </tr>
+    <tr>
+      <td>XSS</td>
+      <td>contextual output encoding, safe templating, CSP, dependency hygiene</td>
+    </tr>
+    <tr>
+      <td>SQL injection</td>
+      <td>parameter binding and constrained query construction</td>
+    </tr>
+    <tr>
+      <td>token substitution</td>
+      <td>validate issuer, audience, type, nonce/purpose</td>
+    </tr>
+    <tr>
+      <td>IDOR/BOLA</td>
+      <td>resource-level authorization in every access path</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Rate limiting should slow attacks without becoming a cheap denial-of-service against a victim account. Use layered limits and alerts rather than permanent lockout triggered by anyone.</p>
+
+<h1 id="part-11-privacy-and-koreas-pipa">Part 11. Privacy and Korea’s PIPA</h1>
+
+<p>Privacy is a lifecycle requirement, not a checkbox beside registration. As of this article’s date, verify the current text and sector-specific rules before deployment. The <a href="https://www.kisa.or.kr/2060301/form?lang_type=KO&amp;postSeq=32">2025 Integrated Guide to Personal Information Processing</a> published through KISA is a useful official starting point.</p>
+
+<h2 id="111-map-legal-duties-to-engineering-controls">11.1 Map legal duties to engineering controls</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Privacy principle/duty</th>
+      <th>Engineering evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>identify purpose and lawful basis</td>
+      <td>data inventory with purpose/basis fields; consent version where consent is used</td>
+    </tr>
+    <tr>
+      <td>collect only necessary data</td>
+      <td>required/optional fields separated; schema and API review</td>
+    </tr>
+    <tr>
+      <td>provide notice/transparency</td>
+      <td>versioned privacy notice linked to actual processing</td>
+    </tr>
+    <tr>
+      <td>limit use and disclosure</td>
+      <td>service authorization, purpose-scoped jobs, vendor/recipient registry</td>
+    </tr>
+    <tr>
+      <td>retain only as required</td>
+      <td>per-record retention class and scheduled deletion</td>
+    </tr>
+    <tr>
+      <td>securely destroy</td>
+      <td>deletion jobs, backup lifecycle, destruction evidence</td>
+    </tr>
+    <tr>
+      <td>ensure security</td>
+      <td>access control, encryption, audit, vulnerability and incident process</td>
+    </tr>
+    <tr>
+      <td>support data-subject rights</td>
+      <td>authenticated access/correction/deletion/restriction workflow</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Consent is not the only possible legal basis, and obtaining broad consent does not excuse excessive collection or incompatible use. Separate required and optional consent; do not bundle unrelated marketing consent into service access. Record which notice and terms the user saw, when, and through which flow.</p>
+
+<h2 id="112-categories-and-identifiers">11.2 Categories and identifiers</h2>
+
+<p>Determine whether each field is personal information, sensitive information, a unique identifying number, behavioral data, or pseudonymized information under applicable law. A random account ID may still be personal information when the service can link it back to a person. Hashing an email without a secret does not reliably anonymize it because the input space is guessable.</p>
+
+<p>Avoid collecting resident registration numbers. If legally required identity verification exists, use an approved alternative and retain only the result/identifier actually required by the service.</p>
+
+<h2 id="113-retention-and-deletion">11.3 Retention and deletion</h2>
+
+<p>“Keep forever” is not a retention policy. Define the trigger, duration, legal reason, deletion method, backup treatment, exception/hold, and owner for each data class.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>account active → withdrawal requested → operational deletion queue
+              → legal-hold data separated and access-restricted
+              → backups expire through documented lifecycle
+              → deletion/audit evidence retained without deleted content
+</code></pre></div></div>
+
+<p>Do not promise instant physical erasure from every immutable backup if the architecture cannot provide it. State and enforce the real backup expiry and prevent restored deleted data from silently re-entering production.</p>
+
+<h2 id="114-vendors-third-parties-and-overseas-transfer">11.4 Vendors, third parties, and overseas transfer</h2>
+
+<p>Maintain a data-flow map. Distinguish processing entrusted to a vendor from disclosure to an independent third party, document the correct legal/notice mechanism, contract security duties, restrict subprocessors, and verify deletion on termination. Cloud logs, analytics, support tools, email, CDN, and identity providers may all process personal information or transfer it overseas.</p>
+
+<h2 id="115-rights-and-incidents">11.5 Rights and incidents</h2>
+
+<p>Provide a usable process for access, correction, deletion, suspension/restriction, and other rights that apply. Authenticate a rights request proportionately without collecting more data than needed.</p>
+
+<p>Prepare an incident playbook before a breach: containment, evidence preservation, scope, affected data and users, risk assessment, internal escalation, regulator/user notification where required, remediation, and post-incident review. The KISA privacy portal lists reporting and remedy channels (<a href="https://privacy.kisa.or.kr/">KISA Privacy Infringement Report Center</a>).</p>
+
+<h1 id="part-12-logging-without-leaking-credentials">Part 12. Logging without leaking credentials</h1>
+
+<p>Never log:</p>
+
+<ul>
+  <li>plaintext passwords or password reset answers;</li>
+  <li>session IDs, access/refresh tokens, authorization codes, CSRF tokens;</li>
+  <li>full secrets, private keys, or API keys;</li>
+  <li>sensitive request/response bodies by default.</li>
+</ul>
+
+<p>Authentication audit events may include timestamp, pseudonymous subject/account ID, event type, result category, auth method, request/trace ID, coarse risk signal, and protected network/device metadata where justified. Apply purpose, access control, encryption, integrity protection, retention, and deletion to logs too.</p>
+
+<p>Masking is not anonymization. An IP address, email fragment, user agent, or stable pseudonym can remain linkable personal information. Keep security audit logs separate from broad application debug logs and restrict who can query them.</p>
+
+<h1 id="part-13-framework-map">Part 13. Framework map</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Framework</th>
+      <th>Use the built-in foundation</th>
+      <th>Do not invent casually</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Spring Security</td>
+      <td>filter chain, session protection, CSRF, password encoders, OAuth2 resource/client support, method authorization</td>
+      <td>custom token parser or hand-rolled security context</td>
+    </tr>
+    <tr>
+      <td>Django</td>
+      <td>authentication middleware, session framework, password hashers, permissions, CSRF middleware</td>
+      <td>custom password storage or trusting only view visibility</td>
+    </tr>
+    <tr>
+      <td>Express</td>
+      <td>maintained session/OIDC middleware, secure-cookie settings, centralized authorization policy</td>
+      <td>ad hoc middleware order and unsigned identity headers</td>
+    </tr>
+    <tr>
+      <td>NestJS</td>
+      <td>guards, Passport integration, decorators plus resource policy</td>
+      <td>role-only checks without resource/tenant context</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Framework defaults are a starting point. Configure proxy trust, HTTPS termination, cookie attributes, key storage, production error handling, dependency updates, database constraints, and deployment secrets for the actual environment.</p>
+
+<h1 id="part-14-verification-and-operations">Part 14. Verification and operations</h1>
+
+<p>Test the failure paths, not just a successful login:</p>
+
+<ul>
+  <li>unknown user and wrong password return indistinguishable public messages;</li>
+  <li>login rotates the previous session ID;</li>
+  <li>expired, malformed, wrong-audience, and wrong-issuer tokens fail;</li>
+  <li>rotated refresh-token reuse revokes or alerts on the token family;</li>
+  <li>logout and account disable prevent continued access as designed;</li>
+  <li>user A cannot read, update, export, or delete user B’s resources;</li>
+  <li>tenant A cannot reach tenant B through search, files, jobs, or admin APIs;</li>
+  <li>password reset tokens are single-use and purpose-bound;</li>
+  <li>CSRF requests and untrusted origins fail;</li>
+  <li>logs and tracing contain no credentials.</li>
+</ul>
+
+<p>Monitor success/failure rate, reset and MFA changes, refresh reuse, privilege changes, suspicious device/region changes, authorization denials, session-store errors, and key expiry. Alert thresholds must consider normal traffic and protect account identifiers from broad exposure.</p>
+
+<h2 id="release-checklist">Release checklist</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />HTTPS is enforced end to end and proxy headers are trusted only from known proxies.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Passwords use a maintained adaptive hasher with versioned parameters.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cookies use the narrowest safe scope and server-side expiry/revocation.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />CSRF and XSS controls match the credential transport model.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />JWT validation pins issuer, audience, algorithm, type, and lifetime.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Every resource access includes object/tenant authorization.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Recovery and account-linking flows receive the same threat review as login.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Secrets and signing keys live outside source code and have a rotation plan.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Personal-data flows, purposes, vendors, retention, and deletion are documented.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Logs exclude credentials and follow their own access/retention policy.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Incident and data-subject request procedures are tested, not merely written.</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Authentication proves control of an authenticator; authorization must still decide each action on each resource.</li>
+  <li>A secure server-side session is usually simpler than JWT for one browser application and one backend.</li>
+  <li>JWT payloads are readable, and short expiry does not eliminate storage, revocation, audience, or key-management duties.</li>
+  <li>Passwords require adaptive salted hashing, sensible length, compromised-password blocking, throttling, and recovery—not reversible encryption.</li>
+  <li>Secure cookies reduce credential exposure, but <code class="language-plaintext highlighter-rouge">HttpOnly</code>, <code class="language-plaintext highlighter-rouge">SameSite</code>, CSRF protection, XSS prevention, and server expiry solve different problems.</li>
+  <li>Privacy engineering starts before schema design: minimize collection, record purpose/basis, restrict access, schedule deletion, and control vendors and logs.</li>
+  <li>Use mature framework security components, test hostile paths, and measure the authentication lifecycle in production.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://pages.nist.gov/800-63-4/">NIST SP 800-63-4 Digital Identity Guidelines</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html">OWASP Authentication Cheat Sheet</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP Session Management Cheat Sheet</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519: JSON Web Token</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc8725">RFC 8725: JSON Web Token Best Current Practices</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html">OWASP JSON Web Token Cheat Sheet</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html">OWASP OAuth 2.0 Cheat Sheet</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a></li>
+  <li><a href="https://www.kisa.or.kr/2060301/form?lang_type=KO&amp;postSeq=32">KISA: 2025 Integrated Guide to Personal Information Processing</a></li>
+  <li><a href="https://privacy.kisa.or.kr/">KISA Privacy Infringement Report Center</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#authentication" class="page__taxonomy-item p-category" rel="tag">authentication</a><span class="sep">, </span>
+    
+      <a href="/tags/#authorization" class="page__taxonomy-item p-category" rel="tag">authorization</a><span class="sep">, </span>
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a><span class="sep">, </span>
+    
+      <a href="/tags/#cookie" class="page__taxonomy-item p-category" rel="tag">cookie</a><span class="sep">, </span>
+    
+      <a href="/tags/#jwt" class="page__taxonomy-item p-category" rel="tag">jwt</a><span class="sep">, </span>
+    
+      <a href="/tags/#oauth" class="page__taxonomy-item p-category" rel="tag">oauth</a><span class="sep">, </span>
+    
+      <a href="/tags/#password-security" class="page__taxonomy-item p-category" rel="tag">password-security</a><span class="sep">, </span>
+    
+      <a href="/tags/#privacy" class="page__taxonomy-item p-category" rel="tag">privacy</a><span class="sep">, </span>
+    
+      <a href="/tags/#session" class="page__taxonomy-item p-category" rel="tag">session</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-27T21:00:00+09:00">August 27, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

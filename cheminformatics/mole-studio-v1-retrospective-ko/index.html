@@ -1,0 +1,1458 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Project] Mole Studio 개발 회고 - ChemDev.ai</title>
+<meta name="description" content="Mole Studio v1.0.0에 구현한 분자 구조 분석 기능을 RDKit 코드, 아스피린 구조와 무기화학 예제로 설명합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Project] Mole Studio 개발 회고">
+<meta property="og:url" content="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective-ko/">
+<meta property="og:description" content="Mole Studio v1.0.0에 구현한 분자 구조 분석 기능을 RDKit 코드, 아스피린 구조와 무기화학 예제로 설명합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Project] Mole Studio 개발 회고">
+    
+    <meta itemprop="datePublished" content="2026-12-30T16:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective-ko/" itemprop="url">[Project] Mole Studio 개발 회고
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cheminformatics/mole-studio-v1-retrospective-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cheminformatics/mole-studio-v1-retrospective/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="project" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-rdkit-분자-구조와-물성">1. [RDKit] 분자 구조와 물성</a><ul><li><a href="#원자가와-암시적-수소--molfromsmiles-addhs">1.1 원자가와 암시적 수소 : MolFromSmiles AddHs</a><ul><li><a href="#수소-옵션--smilesparserparams">1.1.1 수소 옵션 : SmilesParserParams</a></li></ul></li><li><a href="#방향족성과-π-전자-공액--getisaromatic">1.2 방향족성과 π 전자 공액 : GetIsAromatic</a><ul><li><a href="#피리딘과-피롤의-비공유전자쌍">1.2.1 피리딘과 피롤의 비공유전자쌍</a></li><li><a href="#rdkit의-방향족성-모델--setaromaticity-sanitizemol">1.2.2 RDKit의 방향족성 모델 : SetAromaticity SanitizeMol</a></li></ul></li><li><a href="#불포화도-dbe--addhs">1.3 불포화도 (DBE) : AddHs</a><ul><li><a href="#포화-탄화수소의-수소-수">1.3.1 포화 탄화수소의 수소 수</a></li><li><a href="#질소산소할로젠의-원자가-보정">1.3.2 질소·산소·할로젠의 원자가 보정</a></li></ul></li><li><a href="#동위원소와-분자-질량--molwt-exactmolwt">1.4 동위원소와 분자 질량 : MolWt ExactMolWt</a></li><li><a href="#분배계수극성-표면적수소결합--mollogp-calctpsa">1.5 분배계수·극성 표면적·수소결합 : MolLogP CalcTPSA</a></li></ul></li><li><a href="#2-rdkit-입체화학과-rs-배치">2. [RDKit] 입체화학과 R/S 배치</a><ul><li><a href="#키랄-중심과-이중결합-입체화학--findmolchiralcenters">2.1 키랄 중심과 이중결합 입체화학 : FindMolChiralCenters</a><ul><li><a href="#이중결합의-ez--getstereo">2.1.1 이중결합의 E/Z : GetStereo</a></li></ul></li></ul></li><li><a href="#3-rdkit--xtb--pyscf-물의-양자-계산">3. [RDKit · xTB · PySCF] 물의 양자 계산</a><ul><li><a href="#루이스-구조와-분자-오비탈">3.1 루이스 구조와 분자 오비탈</a><ul><li><a href="#311-3d-좌표와-계산-파일--etkdgv3-embedmolecule-3d-좌표와-계산-파일etkdgv3-embedmolecule">3.1.1 3D 좌표와 계산 파일 : ETKDGv3 EmbedMolecule {#3d-좌표와-계산-파일–etkdgv3-embedmolecule}</a></li></ul></li><li><a href="#단일점-계산과-오비탈-에너지--xtb">3.2 단일점 계산과 오비탈 에너지 : xtb</a></li><li><a href="#오비탈-계수와-공간-격자--moldenload-cubegenorbital">3.3 오비탈 계수와 공간 격자 : molden.load cubegen.orbital</a><ul><li><a href="#homo와-lumo의-대칭성">3.3.1 HOMO와 LUMO의 대칭성</a></li></ul></li><li><a href="#부분-전하와-쌍극자--xtb-json">3.4 부분 전하와 쌍극자 : xtb –json</a><ul><li><a href="#fukui-지수--vfukui">3.4.1 Fukui 지수 : –vfukui</a></li></ul></li><li><a href="#계산-재현">3.5 계산 재현</a></li></ul></li><li><a href="#4-rdkit--gemmi-무기-구조와-배위-환경">4. [RDKit · Gemmi] 무기 구조와 배위 환경</a><ul><li><a href="#시스플라틴의-평면-사각형과-cis-배치--molfrommolblock">4.1 시스플라틴의 평면 사각형과 cis 배치 : MolFromMolBlock</a></li><li><a href="#nacl의-단위격자와-팔면체-배위--orthogonalize">4.2 NaCl의 단위격자와 팔면체 배위 : orthogonalize</a></li><li><a href="#배위-분석-재현--analyze_structure">4.3 배위 분석 재현 : analyze_structure</a></li></ul></li><li><a href="#5-rdkit-smiles-표준-표기">5. [RDKit] SMILES 표준 표기</a><ul><li><a href="#canonical-smiles--molfromsmiles-moltosmiles">5.1 Canonical SMILES : MolFromSmiles MolToSmiles</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <p>해당 글은 v1.0.0을 만들며 사용했던 함수를 학습 목적으로 쓴 글이다.</p>
+
+<h1 id="1-rdkit-분자-구조와-물성">1. <span class="chem-library-label">[RDKit]</span> 분자 구조와 물성</h1>
+
+<p><img src="/assets/images/mole-studio-v1/aspirin.png" alt="아스피린의 벤젠 고리, 카복실산, 에스터" /></p>
+
+<p>고리에 붙은 두 가지를 따라가면 양쪽에 C=O가 보인다. 한쪽 카보닐 탄소에는 OH가 붙어 카복실산을 이루고, 다른 쪽에서는 산소가 카보닐 탄소와 고리를 이어 에스터를 이룬다. 이 차이는 분자식보다 구조식에서 먼저 보인다.</p>
+
+<h2 id="원자가와-암시적-수소--molfromsmiles-addhs">1.1 원자가와 암시적 수소 <span class="chem-function-label">: <span class="chem-function-tag">MolFromSmiles</span> <span class="chem-function-tag">AddHs</span></span></h2>
+
+<p><strong>골격식은 탄소에 붙은 수소를 생략한다. 남은 결합 자리를 세면 수소 수를 알 수 있다.</strong></p>
+
+<p>골격식에서 글자 없는 꼭짓점과 선 끝은 탄소다. 중성 탄소는 보통 결합 차수의 합이 4, 중성 산소는 2가 된다. 이중결합은 두 번 센다. 아스피린의 메틸 탄소는 이웃 탄소와 결합 하나를 해서 H 세 개가 필요하다. 카보닐 탄소는 산소와 이중결합 하나, 이웃 원자와 단일결합 두 개를 해서 H가 들어갈 자리가 없다.</p>
+
+<p>이제 분자 전체를 세면 메틸에서 3개, 치환되지 않은 고리 탄소 네 자리에서 4개, 카복실산 OH에서 1개다. 합계는 $3+4+1=8$. 아래에서 첫 숫자는 SMILES를 읽을 때 생긴 원자 수, 둘째는 생략된 수소까지 원자로 펼친 뒤의 수다. 차이는 방금 손으로 센 여덟 개다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdMolDescriptors</span>
+
+<span class="n">aspirin</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">aspirin</span><span class="p">.</span><span class="n">GetNumAtoms</span><span class="p">(),</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">aspirin</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>  <span class="c1"># 13 21
+</span><span class="k">print</span><span class="p">(</span><span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcMolFormula</span><span class="p">(</span><span class="n">aspirin</span><span class="p">))</span>                  <span class="c1"># C9H8O4
+</span></code></pre></div></div>
+
+<h3 id="수소-옵션--smilesparserparams">1.1.1 수소 옵션 <span class="chem-function-label">: <span class="chem-function-tag">SmilesParserParams</span></span></h3>
+
+<p><code class="language-plaintext highlighter-rouge">removeHs</code>는 입력에 <code class="language-plaintext highlighter-rouge">[H]</code>로 적힌 수소를 <strong>별도 원자로 유지할지</strong> 정한다. <code class="language-plaintext highlighter-rouge">AddHs()</code>는 숫자로만 기록된 수소를 <strong>그래프의 원자로 펼친다</strong>. <code class="language-plaintext highlighter-rouge">explicitOnly=True</code>는 <code class="language-plaintext highlighter-rouge">[nH]</code>처럼 개수가 명시된 수소만 펼친다. <code class="language-plaintext highlighter-rouge">O</code>에 암시된 수소까지 필요하면 기본값인 <code class="language-plaintext highlighter-rouge">explicitOnly=False</code>를 쓴다. <code class="language-plaintext highlighter-rouge">removeHs=False</code>만으로 <code class="language-plaintext highlighter-rouge">O</code>에 수소 원자가 생기지는 않는다.</p>
+
+<p>v1.0.0은 물성용 SMILES를 기본 옵션으로 읽고, DBE·양자 계산에서는 <code class="language-plaintext highlighter-rouge">AddHs()</code>를 쓴다. 구조 강조용 Molfile과 무기 SDF/MOL2는 <code class="language-plaintext highlighter-rouge">removeHs=False</code>로 읽어 파일의 수소를 유지한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>옵션</th>
+      <th>RDKit 기본값</th>
+      <th>값을 바꾸면</th>
+      <th>v1.0.0</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">removeHs</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code> (SMILES)</td>
+      <td><code class="language-plaintext highlighter-rouge">False</code>면 입력의 <code class="language-plaintext highlighter-rouge">[H]</code>를 별도 원자로 유지한다.</td>
+      <td>물성 SMILES는 기본값. 구조 파일을 읽는 일부 경로는 <code class="language-plaintext highlighter-rouge">False</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">explicitOnly</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code>면 <code class="language-plaintext highlighter-rouge">O</code>의 암시적 H는 펼치지 않는다.</td>
+      <td><code class="language-plaintext highlighter-rouge">AddHs()</code> 기본값으로 DBE 및 양자 입력 준비.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">addCoords</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>기존 좌표가 있는 분자에 H를 추가할 때 H 좌표도 만든다.</td>
+      <td>기본값. 양자 경로에서는 이후 <code class="language-plaintext highlighter-rouge">EmbedMolecule()</code>이 전체 원자 좌표를 만든다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">params</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SmilesParserParams</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">removeHs</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"[H]O[H]"</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>          <span class="c1"># 1
+</span><span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"[H]O[H]"</span><span class="p">,</span> <span class="n">params</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>  <span class="c1"># 3
+</span><span class="n">water</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"O"</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">water</span><span class="p">.</span><span class="n">GetAtomWithIdx</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">GetNumImplicitHs</span><span class="p">())</span>           <span class="c1"># 2
+</span><span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">water</span><span class="p">,</span> <span class="n">explicitOnly</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>  <span class="c1"># 1
+</span><span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">water</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>                     <span class="c1"># 3
+</span></code></pre></div></div>
+
+<p><a href="https://rdkit.org/docs/source/rdkit.Chem.rdmolfiles.html#rdkit.Chem.rdmolfiles.SmilesParserParams">RDKit · SmilesParserParams</a> · <a href="https://rdkit.org/docs/source/rdkit.Chem.rdmolops.html#rdkit.Chem.rdmolops.AddHs">RDKit · AddHs</a></p>
+
+<h2 id="방향족성과-π-전자-공액--getisaromatic">1.2 방향족성과 π 전자 공액 <span class="chem-function-label">: <span class="chem-function-tag">GetIsAromatic</span></span></h2>
+
+<p><strong>방향족 고리에서는 π 전자가 고리 전체에 퍼질 수 있다.</strong></p>
+
+<p>그림 위쪽 두 분자는 모두 탄소 여섯 개짜리 고리다. 왼쪽 벤젠의 탄소 하나를 보면 이웃한 탄소 둘, 수소 하나와 σ 결합을 하고, 고리 평면에 수직인 p 오비탈 하나가 남는다. 옆 탄소에도 같은 방향의 p 오비탈이 있다. 이 겹침이 여섯 자리에서 끊김 없이 이어져 π 전자가 고리 전체에 퍼질 수 있다. 교과서에서 벤젠을 교대 이중결합 두 가지로 그리는 이유다. 실제 벤젠에서 세 결합만 짧고 나머지 세 결합이 긴 것은 아니다.</p>
+
+<p><img src="/assets/images/mole-studio-v1/aromatic-rings.png" alt="벤젠과 다이엔, 피리딘과 피롤의 구조. 색이 들어간 원자는 RDKit 기본 모델이 방향족으로 판정한 자리다." /></p>
+
+<p>오른쪽 위 1,3-사이클로헥사다이엔에서는 이중결합 하나가 단일결합으로 바뀌면서 두 탄소가 CH₂가 된다. 이 두 자리는 네 개의 σ 결합을 하는 sp³ 탄소다. 나머지 이중결합 둘 사이에는 공액이 남아 있지만 고리를 한 바퀴 도는 p 오비탈 경로는 여기서 끊긴다. <strong>전자 수를 세기 전에 먼저 연필로 그 경로를 한 바퀴 따라갈 수 있는지</strong> 보는 편이 이해하기 쉽다.</p>
+
+<h3 id="피리딘과-피롤의-비공유전자쌍">1.2.1 피리딘과 피롤의 비공유전자쌍</h3>
+
+<p>단순한 평면 공액 고리에서 휘켈의 규칙은 π 전자가 $4n+2$개일 때의 방향족 안정화를 설명한다. 벤젠은 탄소 여섯 개가 하나씩 내어 6개(n=1)다. 아래쪽 두 분자도 6개인데, 질소가 기여하는 방식이 다르다.</p>
+
+<ul>
+  <li><strong>피리딘</strong>의 질소는 고리에 수직인 p 오비탈로 전자 하나를 보탠다. 비공유전자쌍은 고리 평면에 놓인 오비탈에 있어 이 합계에서 빠진다. 탄소 다섯 개와 질소 하나가 각각 한 개씩 낸다.</li>
+  <li><strong>피롤</strong>의 NH는 탄소 둘 및 수소와 σ 결합 세 개를 한다. 질소의 비공유전자쌍이 수직 p 오비탈에 들어가 탄소 네 개의 전자와 함께 4+2를 채운다. 피롤 SMILES에서 이 질소를 <code class="language-plaintext highlighter-rouge">[nH]</code>로 적는다.</li>
+</ul>
+
+<h3 id="rdkit의-방향족성-모델--setaromaticity-sanitizemol">1.2.2 RDKit의 방향족성 모델 <span class="chem-function-label">: <span class="chem-function-tag">SetAromaticity</span> <span class="chem-function-tag">SanitizeMol</span></span></h3>
+
+<p>물성 함수의 입력은 <code class="language-plaintext highlighter-rouge">Chem.MolFromSmiles(smiles)</code> 한 줄이다. 기본값인 <code class="language-plaintext highlighter-rouge">sanitize=True</code>로 읽으면 RDKit이 원자가 검사와 고리 인식 등을 거쳐 자체 기본 모델로 방향족성을 부여한다. 이 경로에서 평면성 각도나 결합 길이 기준을 직접 입력한 적은 없다. 3D 좌표도 받지 않는다. 화면의 원자 수는 <code class="language-plaintext highlighter-rouge">GetIsAromatic()</code>가 참인 원자를 센 값이고, 고리 수는 <code class="language-plaintext highlighter-rouge">CalcNumAromaticRings()</code>의 결과다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>입력</th>
+      <th style="text-align: right">기본 모델의 방향족 원자</th>
+      <th style="text-align: right">기본 모델의 방향족 고리</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>벤젠</td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">1</td>
+    </tr>
+    <tr>
+      <td>1,3-사이클로헥사다이엔</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">0</td>
+    </tr>
+    <tr>
+      <td>피리딘</td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">1</td>
+    </tr>
+    <tr>
+      <td>피롤</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">SetAromaticity()</code>에는 모델을 지정할 수 있다. 아래는 <strong>방향족으로 표시된 원자 수</strong>다. Simple 모델은 단순한 5·6원 고리만 후보로 보므로, 5원·7원 고리가 융합된 아줄렌에서 기본 모델과 결과가 갈린다. MDL 모델은 독립된 5원 고리인 피롤을 방향족으로 표시하지 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Molecule</th>
+      <th style="text-align: right">RDKIT</th>
+      <th style="text-align: right">SIMPLE</th>
+      <th style="text-align: right">MDL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pyrrole</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">0</td>
+    </tr>
+    <tr>
+      <td>Azulene</td>
+      <td style="text-align: right">10</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">10</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"[nH]1cccc1"</span><span class="p">,</span> <span class="s">"C1=CC=C2C=CC=C2C=C1"</span><span class="p">):</span>
+    <span class="n">parsed</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"RDKIT"</span><span class="p">,</span> <span class="s">"SIMPLE"</span><span class="p">,</span> <span class="s">"MDL"</span><span class="p">):</span>
+        <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">Mol</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
+        <span class="n">Chem</span><span class="p">.</span><span class="n">Kekulize</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">clearAromaticFlags</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">AromaticityModel</span><span class="p">,</span> <span class="sa">f</span><span class="s">"AROMATICITY_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+        <span class="n">Chem</span><span class="p">.</span><span class="n">SetAromaticity</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">atom</span><span class="p">.</span><span class="n">GetIsAromatic</span><span class="p">()</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">mol</span><span class="p">.</span><span class="n">GetAtoms</span><span class="p">()))</span>
+</code></pre></div></div>
+
+<p>모델 비교와 방향족성 부여를 아예 건너뛰는 것은 별도 옵션이다. 교대 결합 표기의 벤젠을 <code class="language-plaintext highlighter-rouge">sanitize=False</code>로 읽은 뒤 아래처럼 <code class="language-plaintext highlighter-rouge">SANITIZE_SETAROMATICITY</code>만 빼면 다른 정리 단계는 실행하고 방향족성 부여만 생략한다. v1.0.0의 물성 계산은 이 우회 경로를 쓰지 않는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"C1=CC=CC=C1"</span><span class="p">,</span> <span class="n">sanitize</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">ops</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeFlags</span><span class="p">.</span><span class="n">SANITIZE_ALL</span> <span class="o">^</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeFlags</span><span class="p">.</span><span class="n">SANITIZE_SETAROMATICITY</span>
+<span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeMol</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">sanitizeOps</span><span class="o">=</span><span class="n">ops</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">atom</span><span class="p">.</span><span class="n">GetIsAromatic</span><span class="p">()</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">mol</span><span class="p">.</span><span class="n">GetAtoms</span><span class="p">()))</span>  <span class="c1"># 0
+</span></code></pre></div></div>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/RDKit_Book.html#aromaticity">RDKit Book · 방향족성 모델</a> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L179-L191">v1.0.0 · 고리와 원자 계수</a></p>
+
+<h2 id="불포화도-dbe--addhs">1.3 불포화도 (DBE) <span class="chem-function-label">: <span class="chem-function-tag">AddHs</span></span></h2>
+
+<p><strong>불포화도(DBE)는 고리와 π 결합을 합해 센 값이다.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/dbe-three-carbons.png" alt="프로페인에서 수소 둘이 줄면 프로펜의 이중결합 또는 사이클로프로페인의 고리 하나에 해당한다." /></p>
+
+<p>탄소 세 개를 단일결합으로 이으면 프로페인($\mathrm{C_3H_8}$)이다. 여기서 양 끝 탄소를 이어 고리를 닫아 보자. 새 결합에 쓸 자리 하나가 양쪽에 필요하므로 양 끝에서 수소가 하나씩 줄어든다. 이번에는 고리를 닫는 대신 가운데의 단일결합 하나를 이중결합으로 바꿔 보자. 역시 그 결합의 양쪽 탄소에서 수소가 하나씩 줄어든다.</p>
+
+<p>그래서 프로펜과 사이클로프로페인은 둘 다 $\mathrm{C_3H_6}$이고 <strong>불포화도(DBE)가 1</strong>이다. 분자식만 보고서는 이 1이 고리인지 이중결합인지 가릴 수 없다. 삼중결합은 단일결합보다 결합을 두 개 더 만들므로 2로 센다.</p>
+
+<h3 id="포화-탄화수소의-수소-수">1.3.1 포화 탄화수소의 수소 수</h3>
+
+<p>탄소가 $C$개인 열린 사슬에서 탄소가 제공하는 결합 자리는 $4C$개다. 가지가 있더라도 고리 없이 탄소를 모두 연결하려면 C–C 결합이 $C-1$개 필요하다. 결합 하나가 양 끝에서 자리 하나씩을 쓰므로 수소가 들어갈 자리는 $4C-2(C-1)=2C+2$개 남는다. 실제 수소 수 $H$와의 차를 2로 나누면 고리와 π 결합이 합해서 몇 개인지 알 수 있다.</p>
+
+<h3 id="질소산소할로젠의-원자가-보정">1.3.2 질소·산소·할로젠의 원자가 보정</h3>
+
+<p>포화 구조의 결합을 하나씩 바꿔 보면 보정 방향을 외울 필요가 없다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>원소</th>
+      <th>포화 구조에서 바꿔 보기</th>
+      <th>수소 수를 세는 법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>질소</td>
+      <td>C–C 사이에 –NH–를 넣는다. N이 세 번째 결합으로 H를 하나 더 붙인다.</td>
+      <td>기준에 $N$을 더한다.</td>
+    </tr>
+    <tr>
+      <td>산소</td>
+      <td>C–C 사이에 –O–를 넣는다. O의 두 결합이 모두 쓰인다.</td>
+      <td>수소 수가 그대로다.</td>
+    </tr>
+    <tr>
+      <td>할로젠</td>
+      <td>C–H 하나를 C–Cl로 바꾼다. Cl이 H의 자리를 차지한다.</td>
+      <td>실제 $H$와 할로젠 수 $X$를 함께 센다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>따라서 탄소·질소·수소 원자 수를 $C,N,H$, 할로젠 원자 수의 합을 $X$라 하면</p>
+
+\[\mathrm{DBE}=\frac{(2C+2+N)-(H+X)}{2}\]
+
+<p><strong>v1.0.0 코드에서는.</strong> <code class="language-plaintext highlighter-rouge">Chem.AddHs()</code>로 생략된 수소를 원자로 만든 뒤, 원자번호별로 개수를 센다. <code class="language-plaintext highlighter-rouge">_dbe()</code>는 그 개수를 식에 넣는다. 아래는 원본 함수에서 <strong>아스피린에 적용되는 계산 부분</strong>만 옮긴 것이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">molecule</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">atom</span><span class="p">.</span><span class="n">GetAtomicNum</span><span class="p">()</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">molecule</span><span class="p">).</span><span class="n">GetAtoms</span><span class="p">())</span>
+<span class="n">halogens</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">element</span><span class="p">]</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">53</span><span class="p">))</span>
+<span class="n">dbe</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">counts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">-</span> <span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">halogens</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="k">print</span><span class="p">(</span><span class="n">dbe</span><span class="p">)</span>  <span class="c1"># 6.0
+</span></code></pre></div></div>
+
+<p><strong>아스피린은 왜 6일까?</strong> 분자식 $\mathrm{C_9H_8O_4}$의 산소 네 개는 보정에 들어가지 않는다. 탄소 아홉 개 기준으로 $\mathrm{DBE}=(20-8)/2=6$이다. 글 위쪽의 구조식에서도 <strong>고리 1개 + 고리 안의 π 결합 3개 + 고리 밖의 C=O 2개</strong>로 같은 값을 얻는다. 원본 함수는 계산 전에 전하·라디칼·분리된 성분을 확인하고 적용 범위를 벗어나면 값을 비운다.</p>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://openstax.org/books/organic-chemistry/pages/7-2-calculating-the-degree-of-unsaturation">OpenStax §7.2 · 수소 수로 불포화도 구하기</a> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L130-L141">GitHub · Mole Studio의 DBE 구현</a></p>
+
+<h2 id="동위원소와-분자-질량--molwt-exactmolwt">1.4 동위원소와 분자 질량 <span class="chem-function-label">: <span class="chem-function-tag">MolWt</span> <span class="chem-function-tag">ExactMolWt</span></span></h2>
+
+<p><strong>평균 분자량은 동위원소의 자연 존재비를 반영하고, 정확 질량은 특정 동위원소의 질량을 더한다.</strong></p>
+
+<p>원자번호는 양성자 수다. 동위원소는 양성자 수가 같고 중성자 수가 다르다. 탄소-12와 탄소-13에서 12와 13은 <strong>질량수</strong>로, 양성자와 중성자를 센 정수다. 동위원소 질량은 u(통일 원자 질량 단위)로 표현하며, 기준인 탄소-12 원자 하나의 질량이 정확히 12 u다. 주기율표의 탄소 원자량 약 12.011은 천연 동위원소 조성을 반영한 상대적 평균이다.</p>
+
+<p>아스피린에 <code class="language-plaintext highlighter-rouge">MolWt()</code>를 적용하면 <strong>180.159</strong>다. 원소별 평균을 합한 값으로, 대응하는 몰 질량은 약 180.159 g/mol이다. 동위원소를 지정하지 않은 아스피린에 <code class="language-plaintext highlighter-rouge">ExactMolWt()</code>를 적용하면 ¹²C·¹H·¹⁶O의 동위원소 질량을 합한 <strong>180.042259 Da</strong>다. 두 값 사이의 약 0.117은 반올림 오차가 아니다. 질량분석 스펙트럼과 연결할 때는 중성 분자에서 출발해 양성자 첨가·제거 등으로 생긴 <strong>이온의 조성과 전하수</strong>까지 정해야 m/z를 얻는다.</p>
+
+<p>탄소 하나만 바꿔 보자. 아래 두 SMILES에서 다른 곳은 산의 카보닐 탄소 하나다. $^{12}\mathrm{C}$와 $^{13}\mathrm{C}$는 양성자 수가 같아서 같은 자리에 같은 결합을 만든다. 중성자 하나가 더 있는 쪽의 질량은 약 1.003355 Da 크다. 구조를 바꾸지 않고도 질량을 움직일 수 있는 셈이다.</p>
+
+<p><strong>탄소 하나를 ¹³C로 바꿔 질량을 비교하는 코드</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">,</span> <span class="s">"CC(=O)Oc1ccccc1[13C](=O)O"</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">Descriptors</span><span class="p">.</span><span class="n">ExactMolWt</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)),</span> <span class="mi">6</span><span class="p">))</span>
+<span class="c1"># 180.042259
+# 181.045614
+</span></code></pre></div></div>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/source/rdkit.Chem.Descriptors.html">RDKit · 평균 질량과 정확 질량</a></p>
+
+<h2 id="분배계수극성-표면적수소결합--mollogp-calctpsa">1.5 분배계수·극성 표면적·수소결합 <span class="chem-function-label">: <span class="chem-function-tag">MolLogP</span> <span class="chem-function-tag">CalcTPSA</span></span></h2>
+
+<p><strong>LogP는 분자가 물과 기름 중 어디에 더 잘 분배되는지, TPSA는 구조에 극성 표면이 얼마나 있는지 보여준다.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/oxygen-environments.png" alt="벤젠, 페놀, 아니솔의 구조. 산소 자리를 색으로 표시했다." /></p>
+
+<p>물 한 분자가 페놀 곁에 왔다고 생각해 보자. 산소는 수소보다 공유 전자쌍을 더 강하게 끌어당긴다. 그래서 페놀의 O–H에서 H는 부분 양전하를 띤다. 물의 산소가 페놀의 H 쪽으로 다가오면 $\mathrm{O-H\cdots O}$ 수소결합을 만들 수 있다. 이때 페놀은 주개다. 물이 자기 H를 페놀 산소의 비공유전자쌍 쪽으로 향하면 페놀은 받개가 된다.</p>
+
+<p>오른쪽 아니솔은 페놀의 O–H를 O–CH₃로 바꾼 분자다. 산소의 비공유전자쌍은 남고, 산소에 직접 붙은 H는 사라진다. 따라서 받개는 하나 그대로이고 주개만 0이 된다. 아래에서 세는 것은 결합을 만들 수 있는 <strong>자리</strong>다. 한순간에 물과 맺고 있는 수소결합 수는 용액 속 배치에 따라 달라진다.</p>
+
+<p><strong>v1.0.0 코드에서는.</strong> <code class="language-plaintext highlighter-rouge">NumHDonors()</code>와 <code class="language-plaintext highlighter-rouge">NumHAcceptors()</code>로 자리를 세고, <code class="language-plaintext highlighter-rouge">MolLogP()</code>와 <code class="language-plaintext highlighter-rouge">CalcTPSA()</code>로 아래 두 값을 계산한다.</p>
+
+<p>중성 용질을 물과 옥탄올 사이에서 평형에 이르게 한다. 평형에 도달했을 때 각 층에 녹아 있는 용질 농도를 비교한다. 옥탄올층 농도가 물층의 10배면 LogP는 1이다.</p>
+
+\[\log P=\log_{10}\!\left(\frac{c_{\mathrm{octanol}}}{c_{\mathrm{water}}}\right)\]
+
+<p><code class="language-plaintext highlighter-rouge">Crippen.MolLogP()</code>는 원자 유형별 경험적 기여도를 더한다. 중성 아스피린에서 얻은 1.3101은 이 모델에서 옥탄올 쪽 농도가 약 20배라는 뜻이다. 카복실산이 해리되면 용액에는 전하를 띤 종도 생긴다. 특정 pH에서 모든 종의 분포를 다룰 때 쓰는 양은 LogD다.</p>
+
+<p>TPSA는 각 극성 원자의 결합 환경에 정해진 면적 기여도를 더한 값이다. 페놀과 아니솔은 산소가 한 개씩인데도 OH와 에터 산소의 환경이 달라 각각 20.23, 9.23 Å²가 나온다. 아스피린의 산소 네 개에 같은 계산을 적용하면 63.60 Å²다.</p>
+
+<p><strong>LogP·TPSA와 수소결합 자리를 비교하는 코드</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Crippen</span><span class="p">,</span> <span class="n">Lipinski</span><span class="p">,</span> <span class="n">rdMolDescriptors</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"c1ccccc1"</span><span class="p">,</span> <span class="s">"Oc1ccccc1"</span><span class="p">,</span> <span class="s">"COc1ccccc1"</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHDonors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHAcceptors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+          <span class="nb">round</span><span class="p">(</span><span class="n">Crippen</span><span class="p">.</span><span class="n">MolLogP</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcTPSA</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>분자</th>
+      <th style="text-align: right">주개</th>
+      <th style="text-align: right">받개</th>
+      <th style="text-align: right">예측 LogP</th>
+      <th style="text-align: right">TPSA (Å²)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Benzene</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">1.69</td>
+      <td style="text-align: right">0.00</td>
+    </tr>
+    <tr>
+      <td>Phenol</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">1.39</td>
+      <td style="text-align: right">20.23</td>
+    </tr>
+    <tr>
+      <td>Anisole</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">1.70</td>
+      <td style="text-align: right">9.23</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/source/rdkit.Chem.Crippen.html">Wildman–Crippen 원자 기여도</a> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/RDKit_Book.html#implementation-of-the-tpsa-descriptor">TPSA 구현 설명</a></p>
+
+<h1 id="2-rdkit-입체화학과-rs-배치">2. <span class="chem-library-label">[RDKit]</span> 입체화학과 R/S 배치</h1>
+
+<h2 id="키랄-중심과-이중결합-입체화학--findmolchiralcenters">2.1 키랄 중심과 이중결합 입체화학 <span class="chem-function-label">: <span class="chem-function-tag">FindMolChiralCenters</span></span></h2>
+
+<p><strong>R/S는 중심 탄소에 붙은 네 치환기가 공간에서 어떤 방향으로 놓였는지 알려준다.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/lactic-acid.png" alt="젖산의 S와 R 거울상. 가운데 탄소에서 쐐기 결합의 방향이 반대다." /></p>
+
+<p>젖산의 가운데 탄소에는 OH, COOH, CH₃, H가 결합한다. 네 치환기가 서로 다르고 사면체로 배치되어, 거울에 비춘 두 구조는 회전만으로 겹칠 수 없다. SMILES의 <code class="language-plaintext highlighter-rouge">@</code>와 <code class="language-plaintext highlighter-rouge">@@</code>는 문자열을 읽을 때 만나는 이웃의 순서에 상대적인 회전 방향이다. R/S는 Cahn–Ingold–Prelog(CIP) 우선순위로 정한 절대배치다.</p>
+
+<p>젖산에서는 직접 연결된 원자의 원자번호로 O가 첫째, H가 넷째다. 두 탄소의 동률은 다음 층에서 풀린다. 카복실 탄소는 이중결합의 중복 원자를 포함해 [O,O,O]로 비교하고, 메틸 탄소는 [H,H,H]로 비교한다. 따라서 OH &gt; COOH &gt; CH₃ &gt; H. H를 뒤로 보낸 시점에서 1→2→3이 시계 방향이면 R, 반시계 방향이면 S다. 아래 둘째 행은 표지만 뒤집었고, 셋째 행은 첫 두 치환기의 등장 순서와 표지를 함께 뒤집었다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SMILES</th>
+      <th>CIP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C[C@H](O)C(=O)O</code></td>
+      <td>S</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C[C@@H](O)C(=O)O</code></td>
+      <td>R</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">O[C@@H](C)C(=O)O</code></td>
+      <td>S</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>아래 마지막 입력처럼 입체 표지를 생략하면 RDKit은 해당 탄소의 배치를 <code class="language-plaintext highlighter-rouge">?</code>로 돌려준다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>옵션</th>
+      <th>결과의 차이</th>
+      <th>v1.0.0</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">includeUnassigned</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code>면 배치 미지정 중심이 빠진다. <code class="language-plaintext highlighter-rouge">True</code>면 <code class="language-plaintext highlighter-rouge">?</code>로 남는다.</td>
+      <td><code class="language-plaintext highlighter-rouge">True</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">force</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code>면 기존 입체 배치가 있어도 다시 지정한다.</td>
+      <td><code class="language-plaintext highlighter-rouge">True</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>젖산의 R/S를 읽는 코드</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"C[C@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"C[C@@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"CC(O)C(=O)O"</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">FindMolChiralCenters</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">includeUnassigned</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+<span class="c1"># [(1, 'S')], [(1, 'R')], [(1, '?')]
+</span></code></pre></div></div>
+
+<h3 id="이중결합의-ez--getstereo">2.1.1 이중결합의 E/Z <span class="chem-function-label">: <span class="chem-function-tag">GetStereo</span></span></h3>
+
+<p>π 결합이 회전을 제한하므로, 이중결합 양쪽 치환기의 상대 위치를 구분할 수 있다. 각 탄소에서 우선순위가 높은 치환기를 고른다. 2-부텐에서는 양쪽 모두 메틸기가 H보다 우선한다. Mole Studio는 <code class="language-plaintext highlighter-rouge">bond.GetStereo()</code>로 E/Z 값을 읽는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SMILES</th>
+      <th>우선순위가 높은 두 치환기의 위치</th>
+      <th>배치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C/C=C/C</code></td>
+      <td>반대편</td>
+      <td>E</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C/C=C\C</code></td>
+      <td>같은 편</td>
+      <td>Z</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://openstax.org/books/organic-chemistry/pages/5-5-sequence-rules-for-specifying-configuration">OpenStax §5.5 · R/S 우선순위 읽기</a> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L120-L129">프로젝트 입체화학 함수</a> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/RDKit_Book.html#stereochemistry">RDKit 입체화학과 CIP 판정</a></p>
+
+<p><strong>패턴과 반응 템플릿.</strong> Daylight의 SMARTS는 원자·결합의 환경을 지정해 부분구조를 질의하는 언어이고, SMIRKS는 대응되는 원자 사이에서 어떤 결합 등이 변하는지 기술하는 반응 변환 언어다. Mole Studio는 작용기를 찾을 때 <code class="language-plaintext highlighter-rouge">MolFromSmarts()</code>를 쓰고, 반응 템플릿은 RDKit의 <code class="language-plaintext highlighter-rouge">ReactionFromSmarts()</code>로 읽는다. RDKit이 정의한 이 템플릿 문법의 이름은 Reaction SMARTS다. <a href="https://www.daylight.com/dayhtml/doc/theory/theory.smarts.html">Daylight SMARTS</a> · <a href="https://www.daylight.com/dayhtml/doc/theory/theory.smirks.html">Daylight SMIRKS</a> · <a href="https://rdkit.org/docs/RDKit_Book.html#chemical-reaction-handling">RDKit</a></p>
+
+<h1 id="3-rdkit--xtb--pyscf-물의-양자-계산">3. <span class="chem-library-label">[RDKit · xTB · PySCF]</span> 물의 양자 계산</h1>
+
+<h2 id="루이스-구조와-분자-오비탈">3.1 루이스 구조와 분자 오비탈</h2>
+
+<p><strong>루이스 구조는 전자쌍을 세는 그림이고, 오비탈은 전자가 차지할 수 있는 공간 상태다.</strong></p>
+
+<p>물의 두 O–H 결합과 산소의 비공유전자쌍 두 개를 종이에 그려 봤다. 루이스 구조에서 점 두 개는 전자 한 쌍이다. 그런데 Mole Studio의 HOMO 그림에는 산소 위아래로 색칠된 두 덩어리가 보인다. 이걸 비공유전자쌍 두 개로 읽어도 될까? 답을 확인하려고 물 한 분자가 거치는 파일 세 개를 열었다.</p>
+
+<p><img src="/assets/images/mole-studio-v1/water-lewis-homo-ko.png" alt="왼쪽은 산소에 비공유전자쌍 두 개가 있는 물의 루이스 구조, 오른쪽은 분자 평면을 사이에 두고 함수값의 부호가 바뀌는 HOMO 단면" /></p>
+
+<p>왼쪽에서 산소 옆의 점을 세면 네 개다. 점 두 개씩을 묶어 비공유전자쌍 두 개를 표시했고, O–H 선 하나에는 결합 전자 두 개가 들어 있다. 오른쪽은 이 글에서 계산한 물의 HOMO Cube를 산소 가까이에서 분자 평면에 수직으로 자른 단면이다. 검은 점은 산소의 투영 위치이고, 점선은 분자 평면이 단면과 만나는 자리다. 이 선을 지나면 <strong>같은 오비탈</strong>의 함수값이 음에서 양으로 바뀐다. 파란 엽 하나와 빨간 엽 하나를 각각 비공유전자쌍으로 세면 안 되는 이유다.</p>
+
+<h3 id="311-3d-좌표와-계산-파일--etkdgv3-embedmolecule-3d-좌표와-계산-파일etkdgv3-embedmolecule">3.1.1 3D 좌표와 계산 파일 <span class="chem-function-label">: <span class="chem-function-tag">ETKDGv3</span> <span class="chem-function-tag">EmbedMolecule</span></span> {#3d-좌표와-계산-파일–etkdgv3-embedmolecule}</h3>
+
+<p><img src="/assets/images/mole-studio-v1/water-file-flow.png" alt="RDKit 좌표 → xTB 오비탈 → PySCF 격자" /></p>
+
+<p>왼쪽부터 읽으면 된다. RDKit은 원자 위치를 제안하고, xTB는 그 위치에서 출발해 구조와 오비탈을 계산한다. PySCF가 마지막으로 받는 것은 오비탈의 계수이고, 내보내는 것은 그림에 색을 칠할 숫자다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>파일</th>
+      <th>물 한 분자에서 실제로 담긴 내용</th>
+      <th>다음에 읽는 도구</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">input.xyz</code></td>
+      <td>O, H, H의 원소 기호와 세 원자의 초기 좌표(Å)</td>
+      <td>xTB가 결합 길이와 각도를 최적화</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">molden.input</code></td>
+      <td>최적화 구조에서 구한 기저 함수, 오비탈별 계수와 점유수</td>
+      <td>PySCF가 HOMO에 해당하는 계수 열을 읽음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">homo.cube</code></td>
+      <td>64,000개 공간 지점에서 평가한 HOMO의 부호 있는 함수값</td>
+      <td>아래 단면 그림의 색과 등값선</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>사용자가 입력하는 값은 SMILES와 홀전자 수다.</strong> 물은 <code class="language-plaintext highlighter-rouge">O</code>로 입력하고 홀전자 수는 0이다. 앱이 SMILES에서 형식 전하 0을 읽고, <code class="language-plaintext highlighter-rouge">AddHs()</code>로 H 두 개를 추가한 뒤 ETKDGv3로 좌표 한 세트를 만든다. v1.0.0은 시드 <code class="language-plaintext highlighter-rouge">0xC0FFEE</code>와 최대 반복 200을 설정하고, 실패하면 무작위 초기 좌표로 한 번 더 시도한다. xTB는 그 XYZ를 받아 <code class="language-plaintext highlighter-rouge">--gfn 2 --chrg 0 --uhf 0 --opt normal</code>로 최적화한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ETKDGv3 옵션</th>
+      <th>RDKit 기본값</th>
+      <th>v1.0.0</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">randomSeed</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-1</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0xC0FFEE</code></td>
+      <td>초기 구조 생성의 난수 시드를 고정한다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">maxIterations</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0</code> (RDKit이 기본 한도 적용)</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code></td>
+      <td>좌표를 찾는 시도 횟수에 상한을 둔다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">useRandomCoords</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>첫 시도 <code class="language-plaintext highlighter-rouge">False</code>, 실패 시 <code class="language-plaintext highlighter-rouge">True</code></td>
+      <td>재시도에서 무작위 좌표를 출발점으로 쓴다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">AllChem</span>
+
+<span class="n">water</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"O"</span><span class="p">))</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">ETKDGv3</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">randomSeed</span> <span class="o">=</span> <span class="mh">0xC0FFEE</span>
+<span class="n">params</span><span class="p">.</span><span class="n">maxIterations</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">status</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMolecule</span><span class="p">(</span><span class="n">water</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">params</span><span class="p">.</span><span class="n">useRandomCoords</span> <span class="o">=</span> <span class="bp">True</span>
+    <span class="k">if</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMolecule</span><span class="p">(</span><span class="n">water</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"3D embedding failed"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToXYZBlock</span><span class="p">(</span><span class="n">water</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>좌표는 Å 단위다. 원점이나 방향은 달라질 수 있으므로, 구조의 변화는 아래 O–H 거리와 결합각으로 비교한다.</p>
+
+<details>
+  <summary>초기·최적화 XYZ 좌표 비교 (Å)</summary>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Atom</th>
+        <th>RDKit <code class="language-plaintext highlighter-rouge">input.xyz</code> (x, y, z)</th>
+        <th>xTB <code class="language-plaintext highlighter-rouge">xtbopt.xyz</code> (x, y, z)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>O</td>
+        <td>−0.006750, 0.390482, 0.000000</td>
+        <td>−0.001992, 0.379393, 0.000000</td>
+      </tr>
+      <tr>
+        <td>H₁</td>
+        <td>−0.798626, −0.197744, 0.000000</td>
+        <td>−0.771164, −0.193758, 0.000000</td>
+      </tr>
+      <tr>
+        <td>H₂</td>
+        <td>0.805376, −0.192739, 0.000000</td>
+        <td>0.773156, −0.185635, 0.000000</td>
+      </tr>
+    </tbody>
+  </table>
+
+</details>
+
+<table>
+  <thead>
+    <tr>
+      <th>물의 기하</th>
+      <th style="text-align: right">RDKit 초기값</th>
+      <th style="text-align: right">xTB 최적화 후</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>O–H₁ (Å)</td>
+      <td style="text-align: right">0.9864</td>
+      <td style="text-align: right">0.9592</td>
+    </tr>
+    <tr>
+      <td>O–H₂ (Å)</td>
+      <td style="text-align: right">0.9998</td>
+      <td style="text-align: right">0.9592</td>
+    </tr>
+    <tr>
+      <td>H–O–H (도)</td>
+      <td style="text-align: right">107.83</td>
+      <td style="text-align: right">107.22</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>각도는 산소에서 두 수소로 향하는 벡터의 내적으로 구했다. 두 결합의 길이는 최적화 뒤 거의 같아졌다. 산소의 두 결합과 두 비공유전자쌍을 생각하면 굽은 분자 형상을 정성적으로 이해할 수 있고, 표의 각도는 사용한 방법에서 얻은 계산값이다.</p>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L29-L93">좌표 준비와 최적화 코드</a> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/source/rdkit.Chem.rdDistGeom.html">RDKit 거리 기하 API</a> <span aria-hidden="true">·</span> <a href="https://xtb-docs.readthedocs.io/en/latest/optimization.html">xTB 구조 최적화</a></p>
+
+<h2 id="단일점-계산과-오비탈-에너지--xtb">3.2 단일점 계산과 오비탈 에너지 <span class="chem-function-label">: <span class="chem-function-tag">xtb</span></span></h2>
+
+<p><strong>xTB는 고정한 원자 좌표에서 오비탈의 에너지와 모양을 정하는 계수를 구한다.</strong></p>
+
+<p>최적화한 <code class="language-plaintext highlighter-rouge">xtbopt.xyz</code>에 <code class="language-plaintext highlighter-rouge">--json --molden</code>을 실행하면 핵을 그 자리에 둔 채 전자 구조를 계산한다. 중성 물의 전자는 10개지만, GFN2-xTB는 산소의 안쪽 1s 전자 두 개를 제외한 원자가전자 8개의 점유를 출력한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>오비탈 번호</th>
+      <th style="text-align: right">1</th>
+      <th style="text-align: right">2</th>
+      <th style="text-align: right">3</th>
+      <th style="text-align: right">4</th>
+      <th style="text-align: right">5</th>
+      <th style="text-align: right">6</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>전자 점유수</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right"><strong>2</strong></td>
+      <td style="text-align: right"><strong>0</strong></td>
+      <td style="text-align: right">0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>마지막으로 채워진 4번이 HOMO이고, 바로 위의 빈 5번이 LUMO다. 코드에서는 점유수가 0.5보다 큰 마지막 열과 그 뒤에서 0.5보다 작은 첫 열을 찾는다. 그래서 PySCF에 넘길 열도 여기서 정해진다.</p>
+
+<p>재실행 값은 HOMO <strong>−12.1468 eV</strong>, LUMO <strong>+2.2427 eV</strong>였다. 두 값의 차 <strong>14.3895 eV</strong>가 이 기체상 모델의 오비탈 에너지 간격이다. 광흡수는 분자 전체가 들뜬 상태로 전이하는 과정이라서 이 차이를 흡수 파장으로 곧바로 환산하면 다른 물리량을 섞게 된다. 총 에너지 <strong>−5.07054445 Hartree</strong>는 이 방법의 전체 계 에너지다. 개별 오비탈 에너지와 단위·정의를 구분해야 한다.</p>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://doi.org/10.1021/acs.jctc.8b01176">GFN2-xTB 원 논문</a> <span aria-hidden="true">·</span> <a href="https://xtb-docs.readthedocs.io/en/latest/sp.html">xTB single-point 계산</a></p>
+
+<h2 id="오비탈-계수와-공간-격자--moldenload-cubegenorbital">3.3 오비탈 계수와 공간 격자 <span class="chem-function-label">: <span class="chem-function-tag">molden.load</span> <span class="chem-function-tag">cubegen.orbital</span></span></h2>
+
+<p><strong>PySCF는 xTB가 구한 오비탈을 공간의 각 점에서 평가한다.</strong></p>
+
+<p>Molden 출력에는 기저 함수와 오비탈 계수, 점유수가 담긴다. 위치 r에서 오비탈 i의 값은 각 기저 함수 χ의 값에 그 오비탈의 계수 C를 곱해 더한 것이다. 기저 함수가 공간에 모양을 제공하고 계수는 그 모양을 얼마만큼 어떤 부호로 섞을지 정한다.</p>
+
+\[\psi_i(\mathbf r)=\sum_\mu C_{\mu i}\chi_\mu(\mathbf r)\]
+
+<p>프로젝트는 <code class="language-plaintext highlighter-rouge">pyscf.tools.molden.load()</code>로 이 정보를 읽고, <code class="language-plaintext highlighter-rouge">cubegen.orbital()</code>에 선택한 계수 열 하나를 전달한다. 이 함수가 40×40×40개 지점에서 오비탈 값을 구해 Cube 파일을 만든다. 따라서 전자 구조를 정한 모델은 계속 GFN2-xTB이고, PySCF가 이 단계에서 수행한 연산은 실공간 격자 평가다. 해상도는 점 개수와 격자 간격을 함께 봐야 한다. 같은 40점으로 더 큰 분자를 덮으면 인접한 점 사이의 거리가 길어진다.</p>
+
+<h3 id="homo와-lumo의-대칭성">3.3.1 HOMO와 LUMO의 대칭성</h3>
+
+<p><strong>물의 HOMO는 분자 평면을 경계로 부호가 바뀌고, LUMO는 위아래에서 같은 부호를 가진다.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/water-orbitals.png" alt="같은 방향에서 본 물의 HOMO와 LUMO. 점선을 기준으로 HOMO의 색은 바뀌고 LUMO의 색은 이어진다." /></p>
+
+<p>점선은 물의 세 원자가 놓인 평면을 옆에서 본 선이다. 산소 근처에서 점선 바로 위의 색을 보고, 같은 거리만큼 아래로 내려가 보자. <strong>왼쪽 HOMO는 파랑에서 빨강으로 바뀐다. 오른쪽 LUMO는 위아래 색이 같다.</strong> 두 그림은 실제 Cube 파일을 같은 위치에서 자른 단면이며 색 눈금도 같다. 색은 오비탈 함수 $\psi$의 부호를 나타낸다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>HOMO · 가장 높은 점유 오비탈</th>
+      <th>LUMO · 가장 낮은 빈 오비탈</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>바닥상태에서 들어 있는 전자</td>
+      <td>2개</td>
+      <td>0개</td>
+    </tr>
+    <tr>
+      <td>모양을 만드는 주된 성분</td>
+      <td>산소에서 분자 평면에 수직인 $p_z$</td>
+      <td>산소의 $s$와 평면 안의 $p$, 그리고 두 수소의 $1s$</td>
+    </tr>
+    <tr>
+      <td>점선을 가로지르면</td>
+      <td>부호가 뒤집힌다. 분자 평면이 마디다.</td>
+      <td>부호가 유지된다. 분자 평면을 가로질러 엽이 이어진다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>왜 다를까?</strong> 산소의 $p_z$는 원자 위와 아래에 부호가 반대인 두 엽을 가진다. 이번 계산에서 HOMO는 거의 이 함수 하나로 이루어졌다. LUMO에서는 두 수소의 $1s$가 같은 부호의 계수로 들어가고, 산소 쪽에서는 $s$와 평면 안의 $p$ 성분이 섞인다. 이 함수들은 모두 분자 평면 위와 아래에서 같은 값을 낸다. 산소와 수소 쪽 성분은 O–H 결합을 따라 일부 상쇄되므로 이 LUMO에는 <strong>반결합성</strong>이 있다. 빈 오비탈도 “전자가 들어간다면 어떤 공간 상태를 차지할까”를 나타내는 함수이므로 모양을 그릴 수 있다.</p>
+
+<p>수식으로 보면 $z$만 $-z$로 바꾸는 간단한 비교다. $x,y$는 그대로 둔다.</p>
+
+\[\begin{aligned}
+\psi_{\mathrm{HOMO}}(x,y,-z)&amp;=-\psi_{\mathrm{HOMO}}(x,y,z)\\
+\psi_{\mathrm{LUMO}}(x,y,-z)&amp;=+\psi_{\mathrm{LUMO}}(x,y,z)
+\end{aligned}\]
+
+<p>그림에 쓴 격자에서 실제로 한 쌍의 점을 골랐다. 아래에서 위로 옮겼을 때 HOMO는 $+0.981\to-0.981$, LUMO는 $+0.360\to+0.360$이었다. 오비탈 전체의 부호를 뒤집어 그리면 빨강과 파랑은 바뀌지만, 위아래에서 부호가 서로 같은지 다른지는 그대로다.</p>
+
+<p>실제 계수에서 HOMO는 산소의 $p_z$가 거의 전부였다. PySCF로 산소 아래·중심·위 세 점을 평가하면 각각 약 $+1.214$, $0$, $-1.214$였다. 좌표 단위는 보어이며, 오비탈 전체의 부호는 실행 환경에 따라 뒤집힐 수 있다.</p>
+
+<p>아래는 <code class="language-plaintext highlighter-rouge">xtbopt.xyz</code>로 xTB의 <code class="language-plaintext highlighter-rouge">--json --molden</code> 실행을 마친 폴더에서 Cube 두 개를 만드는 코드다. 앱은 같은 작업을 임시 폴더에서 수행한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">pyscf.tools</span> <span class="kn">import</span> <span class="n">cubegen</span><span class="p">,</span> <span class="n">molden</span>
+
+<span class="n">mol</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">occ</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">molden</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="s">"molden.input"</span><span class="p">)</span>
+<span class="n">homo</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">occ</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">lumo</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">homo</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">occ</span><span class="p">))</span> <span class="k">if</span> <span class="n">occ</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">((</span><span class="s">"homo"</span><span class="p">,</span> <span class="n">homo</span><span class="p">),</span> <span class="p">(</span><span class="s">"lumo"</span><span class="p">,</span> <span class="n">lumo</span><span class="p">)):</span>
+    <span class="n">cubegen</span><span class="p">.</span><span class="n">orbital</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s">.cube"</span><span class="p">,</span> <span class="n">coeff</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">nx</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">nz</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L95-L121">프로젝트의 Molden 로딩과 Cube 생성</a> <span aria-hidden="true">·</span> <a href="https://pyscf.org/pyscf_api_docs/pyscf.tools.html#pyscf.tools.cubegen.orbital">PySCF의 궤도 격자 API</a></p>
+
+<h2 id="부분-전하와-쌍극자--xtb-json">3.4 부분 전하와 쌍극자 <span class="chem-function-label">: <span class="chem-function-tag">xtb –json</span></span></h2>
+
+<p><img src="/assets/images/mole-studio-v1/water-dipole-vectors.png" alt="굽은 물에서는 두 결합의 극성이 더해지고, 직선인 이산화탄소에서는 서로 상쇄된다." /></p>
+
+<p>파란 화살표는 결합에서 전자가 더 끌리는 쪽이다. 물에서는 좌우 성분만 지워져 산소 쪽으로 향하는 성분이 남는다. 이산화탄소는 두 결합이 한 직선에 있어 같은 크기의 화살표가 서로 지운다. 빨간 화살표는 이 그림에서 남은 극성 방향을 표시한다.</p>
+
+<p><strong>부분 전하.</strong> 물의 형식 전하는 전체 0이다. 반면 전자밀도를 원자에 나누어 귀속시키면 산소가 전자를 더 끌어당기는 비대칭성이 드러난다. 이번 계산에서 산소의 부분 전하는 −0.5647 e였다. 이 값은 분할 방법에 의존한다. v1.0.0 응답은 수소 행을 걸러내므로 반환된 한 행만 합산해 분자 총전하를 복원할 수 없다.</p>
+
+<p><strong>쌍극자.</strong> 양전하와 음전하가 공간적으로 얼마나 분리되어 있는지를 방향까지 포함해 나타내는 벡터다. 물은 굽어 있어 두 O–H 결합의 극성이 서로 상쇄되지 않는다. 코드는 xTB가 준 세 성분의 벡터 크기를 구한 뒤 2.541746을 곱해 원자 단위에서 Debye로 변환한다. 물에서 재현한 크기는 <strong>2.2172 D</strong>다.</p>
+
+<h3 id="fukui-지수--vfukui">3.4.1 Fukui 지수 <span class="chem-function-label">: <span class="chem-function-tag">–vfukui</span></span></h3>
+
+<p><strong>Fukui 지수는 전자를 하나 더하거나 뺐을 때 각 원자에 배정된 전자 수가 얼마나 달라지는지 나타낸다.</strong> 이 비교에서는 원자 좌표를 고정한다.</p>
+
+<p><img src="/assets/images/mole-studio-v1/water-fukui-states.png" alt="같은 물 구조에서 전자 수 N−1, N, N+1을 비교한다." /></p>
+
+<p>중성 물을 기준으로 세 상태의 전체 전자 수는 9개, 10개, 11개다. $P_A$를 원자 $A$에 배정된 전자 수라고 하면, 왼쪽 화살표는 전자를 뺀 상태에서 중성으로 돌아올 때의 차이, 오른쪽 화살표는 중성에 전자를 더할 때의 차이다.</p>
+
+\[f_A^-\approx P_A(N)-P_A(N-1),\qquad
+f_A^+\approx P_A(N+1)-P_A(N)\]
+
+<p>앞서 실행한 xTB 결과에서 산소는 <strong>$f^-=0.597$</strong>, <strong>$f^+=0.228$</strong>이었다. 앱은 <code class="language-plaintext highlighter-rouge">--vfukui</code> 출력의 두 열을 읽고 수소 행을 제외한다. 이 값은 고정 구조에서 전자 분포가 변하는 정도다. 전자를 더한 상태를 계산했다고 해서 안정한 물 음이온이 관측됐다는 뜻은 아니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">app.infrastructure.xtb_quantum</span> <span class="kn">import</span> <span class="n">XtbQuantumCalculator</span>
+
+<span class="n">water</span> <span class="o">=</span> <span class="n">XtbQuantumCalculator</span><span class="p">().</span><span class="n">calculate</span><span class="p">(</span><span class="s">"O"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">oxygen</span> <span class="o">=</span> <span class="n">water</span><span class="p">[</span><span class="s">"fukui_indices"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">oxygen</span><span class="p">[</span><span class="s">"element"</span><span class="p">],</span> <span class="n">oxygen</span><span class="p">[</span><span class="s">"f_plus"</span><span class="p">],</span> <span class="n">oxygen</span><span class="p">[</span><span class="s">"f_minus"</span><span class="p">])</span>
+<span class="c1"># O 0.228 0.597
+</span></code></pre></div></div>
+
+<p><a href="https://xtb-docs.readthedocs.io/en/latest/sp.html#fukui-index">xTB · Fukui index</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L122-L147">v1.0.0 · <code class="language-plaintext highlighter-rouge">--vfukui</code></a></p>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L150-L205">출력 검증, 단위 변환, 수소 행 필터</a> <span aria-hidden="true">·</span> <a href="https://xtb-docs.readthedocs.io/en/latest/commandline.html">xTB 명령행 옵션</a></p>
+
+<p><strong>프로젝트 코드로 확인.</strong> Quantum 백엔드에서 아래 두 줄을 출력해 보면, 물의 쌍극자 크기와 오비탈 에너지 간격이 서로 다른 단위로 나온다. <code class="language-plaintext highlighter-rouge">calculate("O", 0)</code>의 두 번째 값은 홀전자 수다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">app.infrastructure.xtb_quantum</span> <span class="kn">import</span> <span class="n">XtbQuantumCalculator</span>
+
+<span class="n">water</span> <span class="o">=</span> <span class="n">XtbQuantumCalculator</span><span class="p">().</span><span class="n">calculate</span><span class="p">(</span><span class="s">"O"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">water</span><span class="p">[</span><span class="s">'dipole_debye'</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s"> D"</span><span class="p">)</span>      <span class="c1"># 2.2172 D
+</span><span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">water</span><span class="p">[</span><span class="s">'gap_ev'</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s"> eV"</span><span class="p">)</span>          <span class="c1"># 14.3895 eV
+</span></code></pre></div></div>
+
+<h2 id="계산-재현">3.5 계산 재현</h2>
+
+<p>아스피린 수치와 젖산 표는 RDKit 2026.03.4에서 확인했다. 물은 v1.0.0의 백엔드 소스를 Quantum 컨테이너에 연결해 RDKit 2026.09.3, xTB 6.7.1, PySCF 2.15.1로 실행했다. 초기 좌표는 릴리스의 시드 <code class="language-plaintext highlighter-rouge">0xC0FFEE</code>를 사용했다. 아래 명령은 릴리스 체크아웃에서 서비스 이름을 직접 확인할 필요 없이 같은 계산기를 실행한다. 의존성 파일은 Python 패키지 버전 범위를 허용하므로 재현 시 설치 버전도 기록해 두자.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> mole-quantum-review <span class="nt">-f</span> backend/Dockerfile.quantum backend
+docker run <span class="nt">--rm</span> mole-quantum-review python <span class="nt">-c</span> <span class="s2">"from app.infrastructure.xtb_quantum import XtbQuantumCalculator; r = XtbQuantumCalculator().calculate('O', 0); print(r['xtb_version'], r['gap_ev'], r['dipole_debye'])"</span>
+</code></pre></div></div>
+
+<p>릴리스의 물 테스트는 HOMO &lt; LUMO, gap과 에너지 차의 일치, 산소 행, 두 오비탈 Cube 출력을 검사한다. 이 테스트가 통과하면 데이터가 일관되게 흘렀다는 근거가 된다. 모델 자체의 정확도를 연구하려면 실험의 관측량과 조건을 먼저 정하고 비교할 계산량을 골라야 한다.</p>
+
+<p class="small"><strong>참고</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/tests/test_quantum.py#L124-L135">물 분자 통합 테스트</a></p>
+
+<h1 id="4-rdkit--gemmi-무기-구조와-배위-환경">4. <span class="chem-library-label">[RDKit · Gemmi]</span> 무기 구조와 배위 환경</h1>
+
+<p><strong>배위수는 중심 원자에 직접 붙거나 가장 가까이 둘러싼 원자의 수다.</strong> 시스플라틴은 파일에 기록된 결합으로, NaCl은 결정 안의 이웃 거리로 센다.</p>
+
+<h2 id="시스플라틴의-평면-사각형과-cis-배치--molfrommolblock">4.1 시스플라틴의 평면 사각형과 cis 배치 <span class="chem-function-label">: <span class="chem-function-tag">MolFromMolBlock</span></span></h2>
+
+<p><img src="/assets/images/mole-studio-v1/cisplatin-coordination.png" alt="Pt와 NH₃ 두 개, Cl 두 개의 평면 사각형 배치. 두 Cl 사이 각은 90도다." /></p>
+
+<p>Pt에 직접 붙은 원자는 암모니아의 N 두 개와 Cl 두 개다. 암모니아의 H는 Pt에 직접 붙지 않으므로 <strong>배위수는 4</strong>다. 네 자리가 한 평면에 있고, 두 Cl이 이웃해 $\angle\mathrm{Cl{-}Pt{-}Cl}=90^\circ$인 배치가 <strong>cis</strong>다. 두 Cl이 반대편이면 <strong>trans</strong>다.</p>
+
+<p>RDKit은 SDF에 기록된 결합과 좌표를 읽는다. 앱은 Pt 주위의 각도를 평면 사각형·사면체 같은 기준 형상과 비교한다. 릴리스의 이상화된 SDF를 실행하니 결과는 <code class="language-plaintext highlighter-rouge">Square planar-like</code>, <code class="language-plaintext highlighter-rouge">cis</code>였다.</p>
+
+<p><a href="https://openstax.org/books/chemistry/pages/19-2-coordination-chemistry-of-transition-metals">OpenStax · Coordination Chemistry</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/frontend/public/examples/idealized-cisplatin.sdf">idealized-cisplatin.sdf</a></p>
+
+<h2 id="nacl의-단위격자와-팔면체-배위--orthogonalize">4.2 NaCl의 단위격자와 팔면체 배위 <span class="chem-function-label">: <span class="chem-function-tag">orthogonalize</span></span></h2>
+
+<p><img src="/assets/images/mole-studio-v1/nacl-coordination.png" alt="중앙 Na⁺가 세 축의 양방향에서 Cl⁻ 여섯 개에 둘러싸여 있다." /></p>
+
+<p>Na⁺에서 왼쪽·오른쪽, 앞·뒤, 위·아래로 가장 가까운 Cl⁻가 한 개씩 있다. 이 <strong>여섯 이웃이 팔면체</strong>를 이룬다. 점선은 거리를 잰 방향이다.</p>
+
+<p>CIF의 분율 좌표는 격자 한 변을 기준으로 이동한 비율이다. 예제의 한 변은 5.64 Å이고, 원점의 Na⁺에서 반 칸 떨어진 $(\tfrac12,0,0)$의 Cl⁻까지는 <strong>2.82 Å</strong>다. 반대편 $(-\tfrac12,0,0)$에도 같은 거리의 이웃이 있다. 이 자리는 옆 단위격자까지 봐야 찾을 수 있다. Gemmi가 격자와 대칭을 읽고 <code class="language-plaintext highlighter-rouge">cell.orthogonalize()</code>로 분율 좌표를 Å 단위의 직교 좌표로 바꾼다.  Mole Studio가 반복된 이웃 좌표에서 거리를 비교한다. 코드가 반환한 배위수는 <strong>6</strong>이고 여섯 거리는 모두 <strong>2.82 Å</strong>였다.</p>
+
+<p><a href="https://gemmi.readthedocs.io/en/stable/cell.html">Gemmi · Math and Unit Cell</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/frontend/public/examples/nacl-rocksalt.cif">nacl-rocksalt.cif</a></p>
+
+<h2 id="배위-분석-재현--analyze_structure">4.3 배위 분석 재현 <span class="chem-function-label">: <span class="chem-function-tag">analyze_structure</span></span></h2>
+
+<p>백엔드 의존성을 설치한 v1.0.0 체크아웃의 루트에서 실행한다. 마지막 열은 이웃을 고른 근거다. SDF는 명시된 결합, CIF는 거리를 사용했다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+
+<span class="n">sys</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s">"backend"</span><span class="p">)</span>
+<span class="kn">from</span> <span class="nn">app.infrastructure.inorganic_structure</span> <span class="kn">import</span> <span class="n">analyze_structure</span>
+
+<span class="n">examples</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"frontend/public/examples"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fmt</span> <span class="ow">in</span> <span class="p">[(</span><span class="s">"idealized-cisplatin.sdf"</span><span class="p">,</span> <span class="s">"sdf"</span><span class="p">),</span> <span class="p">(</span><span class="s">"nacl-rocksalt.cif"</span><span class="p">,</span> <span class="s">"cif"</span><span class="p">)]:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">examples</span> <span class="o">/</span> <span class="n">name</span><span class="p">).</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span>
+    <span class="n">center</span> <span class="o">=</span> <span class="n">analyze_structure</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">fmt</span><span class="p">)[</span><span class="s">"centers"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">isomer</span> <span class="o">=</span> <span class="p">(</span><span class="n">center</span><span class="p">[</span><span class="s">"isomer"</span><span class="p">]</span> <span class="ow">or</span> <span class="p">{}).</span><span class="n">get</span><span class="p">(</span><span class="s">"label"</span><span class="p">,</span> <span class="s">"-"</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">center</span><span class="p">[</span><span class="s">"element"</span><span class="p">],</span> <span class="n">center</span><span class="p">[</span><span class="s">"coordination_number"</span><span class="p">],</span> <span class="n">center</span><span class="p">[</span><span class="s">"geometry"</span><span class="p">],</span>
+          <span class="n">isomer</span><span class="p">,</span> <span class="n">center</span><span class="p">[</span><span class="s">"donor_source"</span><span class="p">])</span>
+<span class="c1"># Pt 4 Square planar-like cis explicit
+# Na 6 Octahedral-like - proximity
+</span></code></pre></div></div>
+
+<p><a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/inorganic_structure.py#L154-L287">v1.0.0 · analyze_structure</a></p>
+
+<h1 id="5-rdkit-smiles-표준-표기">5. <span class="chem-library-label">[RDKit]</span> SMILES 표준 표기</h1>
+
+<h2 id="canonical-smiles--molfromsmiles-moltosmiles">5.1 Canonical SMILES <span class="chem-function-label">: <span class="chem-function-tag">MolFromSmiles</span> <span class="chem-function-tag">MolToSmiles</span></span></h2>
+
+<p><strong>같은 분자를 어느 쪽에서부터 읽어 적어도, RDKit이 정한 대표 문자열로 쓸 수 있다.</strong> 에탄올의 <code class="language-plaintext highlighter-rouge">CCO</code>와 <code class="language-plaintext highlighter-rouge">OCC</code>처럼 출발 원자만 다른 입력은 같은 분자 그래프로 읽힌다. v1.0.0은 이 그래프를 <code class="language-plaintext highlighter-rouge">MolToSmiles(molecule, isomericSmiles=True)</code>로 다시 써 물성 패널과 양자 계산 결과에 돌려준다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>옵션</th>
+      <th>v1.0.0</th>
+      <th>결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">canonical</code></td>
+      <td>기본값 <code class="language-plaintext highlighter-rouge">True</code></td>
+      <td>RDKit이 정한 순서로 쓴다. <code class="language-plaintext highlighter-rouge">False</code>로 바꾸면 대표 순서를 강제하지 않는다.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">isomericSmiles</code></td>
+      <td>명시적으로 <code class="language-plaintext highlighter-rouge">True</code></td>
+      <td>입력에 지정된 입체화학과 동위원소 표기를 보존한다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"CCO"</span><span class="p">,</span> <span class="s">"OCC"</span><span class="p">,</span> <span class="s">"C[C@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"C[C@@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"[Na+].[Cl-]"</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s">"-&gt;"</span><span class="p">,</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">canonical</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">isomericSmiles</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>에탄올 두 표기는 모두 <code class="language-plaintext highlighter-rouge">CCO</code>가 된다. 젖산의 두 거울상은 각각의 입체 표기를 유지한다. <code class="language-plaintext highlighter-rouge">[Na+].[Cl-]</code>는 <code class="language-plaintext highlighter-rouge">[Cl-].[Na+]</code>로 순서가 바뀌어도 두 이온이 남는다. 염 제거, 전하 조정, 호변이성질체 통일은 분자에 적용할 규칙을 정하는 별도 작업으로, RDKit의 <code class="language-plaintext highlighter-rouge">MolStandardize</code> 모듈에서 다룬다.</p>
+
+<p><a href="https://rdkit.org/docs/source/rdkit.Chem.rdmolfiles.html#rdkit.Chem.rdmolfiles.MolToSmiles">RDKit · MolToSmiles options</a> · <a href="https://rdkit.org/docs/source/rdkit.Chem.MolStandardize.rdMolStandardize.html">RDKit · MolStandardize</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L169-L173">Mole Studio v1.0.0 · canonical_smiles</a></p>
+
+<p><a href="https://github.com/dukduk12/mole-visualization/tree/v1.0.0">Mole Studio v1.0.0 소스</a> · <a href="https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0">릴리스와 데모</a></p>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#pyscf" class="page__taxonomy-item p-category" rel="tag">pyscf</a><span class="sep">, </span>
+    
+      <a href="/tags/#quantum-chemistry" class="page__taxonomy-item p-category" rel="tag">quantum-chemistry</a><span class="sep">, </span>
+    
+      <a href="/tags/#rdkit" class="page__taxonomy-item p-category" rel="tag">rdkit</a><span class="sep">, </span>
+    
+      <a href="/tags/#stereochemistry" class="page__taxonomy-item p-category" rel="tag">stereochemistry</a><span class="sep">, </span>
+    
+      <a href="/tags/#xtb" class="page__taxonomy-item p-category" rel="tag">xtb</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#project" class="page__taxonomy-item p-category" rel="tag">project</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T16:00:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

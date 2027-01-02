@@ -1,0 +1,1485 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Backend Basic] 인증과 인가: Session, JWT, Cookie, 비밀번호와 개인정보 보호 - ChemDev.ai</title>
+<meta name="description" content="비밀번호 저장, session, cookie, JWT, OAuth/OIDC, 권한 검사, 계정 복구, 보안 logging과 개인정보 보호법 대응을 연결해 설명합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/backend/backend-authentication-authorization-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/backend-authentication-authorization/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/backend-authentication-authorization-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Backend Basic] 인증과 인가: Session, JWT, Cookie, 비밀번호와 개인정보 보호">
+<meta property="og:url" content="https://dukduk12.github.io/backend/backend-authentication-authorization-ko/">
+<meta property="og:description" content="비밀번호 저장, session, cookie, JWT, OAuth/OIDC, 권한 검사, 계정 복구, 보안 logging과 개인정보 보호법 대응을 연결해 설명합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Backend Basic] 인증과 인가: Session, JWT, Cookie, 비밀번호와 개인정보 보호">
+    <meta itemprop="description" content="비밀번호 저장, session, cookie, JWT, OAuth/OIDC, 권한 검사, 계정 복구, 보안 logging과 개인정보 보호법 대응을 연결해 설명합니다.">
+    <meta itemprop="datePublished" content="2026-08-27T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/backend-authentication-authorization-ko/" itemprop="url">[Backend Basic] 인증과 인가: Session, JWT, Cookie, 비밀번호와 개인정보 보호
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/backend-authentication-authorization-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/backend-authentication-authorization/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="backend" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-보안-경계부터-그리기">Part 0. 보안 경계부터 그리기</a></li><li><a href="#part-1-회원가입과-로그인">Part 1. 회원가입과 로그인</a><ul><li><a href="#11-필요한-것만-수집한다">1.1 필요한 것만 수집한다</a></li><li><a href="#12-소유-확인과-실명-본인확인은-다르다">1.2 소유 확인과 실명 본인확인은 다르다</a></li><li><a href="#13-login-response">1.3 Login response</a></li></ul></li><li><a href="#part-2-비밀번호-저장">Part 2. 비밀번호 저장</a><ul><li><a href="#21-algorithm-선택">2.1 Algorithm 선택</a></li><li><a href="#22-password-정책">2.2 Password 정책</a></li></ul></li><li><a href="#part-3-session-기반-인증">Part 3. Session 기반 인증</a></li><li><a href="#part-4-cookie-보안">Part 4. Cookie 보안</a><ul><li><a href="#41-csrf와-cors는-다르다">4.1 CSRF와 CORS는 다르다</a></li></ul></li><li><a href="#part-5-jwt와-token-인증">Part 5. JWT와 Token 인증</a><ul><li><a href="#51-세-부분에는-무엇이-들어가는가">5.1 세 부분에는 무엇이 들어가는가</a></li><li><a href="#52-발급부터-인가까지의-흐름">5.2 발급부터 인가까지의 흐름</a></li><li><a href="#53-mac과-digital-signature">5.3 MAC과 digital signature</a></li><li><a href="#54-안전한-검증-순서">5.4 안전한 검증 순서</a></li><li><a href="#55-대표적인-보안-실패">5.5 대표적인 보안 실패</a></li><li><a href="#56-access-token과-refresh-token">5.6 Access token과 refresh token</a></li></ul></li><li><a href="#part-6-token-저장-위치">Part 6. Token 저장 위치</a></li><li><a href="#part-7-oauth-20과-openid-connect">Part 7. OAuth 2.0과 OpenID Connect</a></li><li><a href="#part-8-인가-설계">Part 8. 인가 설계</a><ul><li><a href="#81-모델">8.1 모델</a></li><li><a href="#82-객체-수준-인가">8.2 객체 수준 인가</a></li></ul></li><li><a href="#part-9-계정-복구와-추가-인증">Part 9. 계정 복구와 추가 인증</a></li><li><a href="#part-10-공격과-방어">Part 10. 공격과 방어</a></li><li><a href="#part-11-개인정보-보호법과-개발">Part 11. 개인정보 보호법과 개발</a><ul><li><a href="#111-법적-원칙과-개발-통제-연결하기">11.1 법적 원칙과 개발 통제 연결하기</a></li><li><a href="#112-정보의-종류와-식별자">11.2 정보의 종류와 식별자</a></li><li><a href="#113-보유-기간과-파기">11.3 보유 기간과 파기</a></li><li><a href="#114-처리-위탁-제3자-제공-국외-이전">11.4 처리 위탁, 제3자 제공, 국외 이전</a></li><li><a href="#115-정보주체-권리와-사고-대응">11.5 정보주체 권리와 사고 대응</a></li></ul></li><li><a href="#part-12-credential을-유출하지-않는-logging">Part 12. Credential을 유출하지 않는 logging</a></li><li><a href="#part-13-널리-쓰이는-framework-지도">Part 13. 널리 쓰이는 framework 지도</a></li><li><a href="#part-14-검증과-운영">Part 14. 검증과 운영</a><ul><li><a href="#배포-전-checklist">배포 전 checklist</a></li><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#참고-자료">참고 자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“인증은 누가 계정을 통제하는지 확인하고, 인가는 그 계정이 무엇을 할 수 있는지 판단하며, 개인정보 보호는 서비스가 애초에 무엇을 알아야 하는지 제한한다.”</em></p>
+</blockquote>
+
+<p>인증 시스템은 로그인 API 뒤에 JWT를 붙이는 기능이 아니다. 가입, credential 저장, session 생성, 모든 보호 작업의 권한 검사, 계정 복구, 강제 만료, 감사, 보유와 파기까지 이어지는 lifecycle이다. 본인 확인이 강해도 비밀번호 재설정이 허술하거나 객체 단위 권한 검사가 빠지면 계정과 데이터는 보호되지 않는다.</p>
+
+<p>이 글은 기술 학습 자료이며 법률 자문이 아니다. 개인정보 부분은 대한민국 「개인정보 보호법」을 실무 출발점으로 삼지만, 실제 의무는 서비스·정보·이용자·계약과 금융·의료·전자상거래 등 다른 적용 법령에 따라 달라질 수 있다.</p>
+
+<h1 id="part-0-보안-경계부터-그리기">Part 0. 보안 경계부터 그리기</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>개념</th>
+      <th>질문</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>식별</td>
+      <td>어떤 계정이라고 주장하는가?</td>
+      <td>email, username, 내부 subject ID</td>
+    </tr>
+    <tr>
+      <td>인증(Authentication)</td>
+      <td>그 계정의 authenticator를 통제하는가?</td>
+      <td>password, passkey, TOTP</td>
+    </tr>
+    <tr>
+      <td>인가(Authorization)</td>
+      <td>이 주체가 이 resource에 이 작업을 해도 되는가?</td>
+      <td>자신의 주문 조회, 환불 승인</td>
+    </tr>
+    <tr>
+      <td>Session</td>
+      <td>성공한 인증 상태를 어떻게 이어 가는가?</td>
+      <td>opaque session ID, access token</td>
+    </tr>
+    <tr>
+      <td>개인정보 보호</td>
+      <td>이 정보를 수집·보유·제공해도 되는가?</td>
+      <td>생년월일, 전화번호, IP log</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant U as 사용자
+  participant B as Browser
+  participant A as Backend
+  participant S as Session store
+  participant D as Database
+  U-&gt;&gt;B: ID + password 입력
+  B-&gt;&gt;A: HTTPS로 POST /login
+  A-&gt;&gt;D: 계정과 password hash 조회
+  A-&gt;&gt;A: Hash 검증 + 위험 검사
+  A-&gt;&gt;S: 만료되는 새 session 생성
+  A--&gt;&gt;B: Set-Cookie: __Host-session=..., Secure, HttpOnly
+  B-&gt;&gt;A: GET /orders/42 + cookie
+  A-&gt;&gt;S: 인증된 subject 확인
+  A-&gt;&gt;D: 해당 subject가 order 42를 볼 수 있는지 검사
+  A--&gt;&gt;B: 200 또는 403
+</code></pre>
+
+<p>인증 성공은 인가 성공이 아니다. 호출자가 사용자 17이라는 사실만으로 주문 42의 소유자라는 결론을 낼 수 없다.</p>
+
+<h1 id="part-1-회원가입과-로그인">Part 1. 회원가입과 로그인</h1>
+
+<h2 id="11-필요한-것만-수집한다">1.1 필요한 것만 수집한다</h2>
+
+<p>계정에 실제로 필요한 정보를 먼저 적는다. 많은 서비스는 email과 password 또는 외부 identity만으로 시작할 수 있다. “나중에 쓸 수 있다”는 이유로 이름, 생년월일, 성별, 주소, 전화번호를 받지 않는다. Field를 추가하기 전에 처리 목적, 법적 근거, 접근 경로, 보유 기간, 파기 방법을 정한다.</p>
+
+<p>내부의 random 또는 순차 account ID를 안정적인 key로 사용한다. Email과 전화번호는 바뀔 수 있으므로 business primary key로 사용하지 않는다.</p>
+
+<h2 id="12-소유-확인과-실명-본인확인은-다르다">1.2 소유 확인과 실명 본인확인은 다르다</h2>
+
+<p>Email link는 그 시점에 mailbox를 통제한다는 사실을 보여 준다. 법적 실명을 증명하지는 않는다. 휴대전화 OTP도 통신 수단의 통제를 확인할 뿐, 실제 사람의 신원을 항상 증명하는 것은 아니다.</p>
+
+<p>Verification token은 충분히 random하고, 한 번만 사용할 수 있고, 짧게 만료되며, 하나의 계정과 목적에만 연결해야 한다. 가능한 경우 원문 token이 아니라 hash를 DB에 저장한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>email로 보낸 raw token → 사용자가 제출 → server가 hash 계산
+                                          ↓
+                                저장된 token hash와 비교
+</code></pre></div></div>
+
+<h2 id="13-login-response">1.3 Login response</h2>
+
+<p>“존재하지 않는 email”과 “password 오류”를 외부에 구분해서 알려 주면 계정 목록을 추측할 수 있다. Public response는 “인증 정보가 올바르지 않습니다”처럼 통일하고, 내부 원인은 접근이 통제된 log에 남긴다. 존재하지 않는 계정도 처리 시간이 지나치게 다르지 않게 한다.</p>
+
+<p>로그인 성공 뒤에는 다음을 수행한다.</p>
+
+<ul>
+  <li>기존 session ID를 폐기하고 새로 발급한다.</li>
+  <li>인증 시각과 방법을 기록한다.</li>
+  <li>비활성·정지 계정 상태를 적용한다.</li>
+  <li>credential을 남기지 않고 필요한 위험 signal만 기록한다.</li>
+  <li>idle timeout과 absolute timeout을 설정한다.</li>
+  <li>중요 작업에는 더 강하거나 최근의 인증을 요구한다.</li>
+</ul>
+
+<h1 id="part-2-비밀번호-저장">Part 2. 비밀번호 저장</h1>
+
+<p>Password는 나중에 복호화하려고 암호화하는 값이 아니다. 느리고 salt가 적용된 password hash를 저장한다. TLS는 전송 중 password를 보호하고, password hashing은 verifier DB가 유출된 뒤의 offline guessing 비용을 높인다.</p>
+
+<h2 id="21-algorithm-선택">2.1 Algorithm 선택</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Algorithm</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Argon2id</td>
+      <td>지원된다면 일반적으로 우선 선택하는 memory-hard algorithm</td>
+    </tr>
+    <tr>
+      <td>scrypt</td>
+      <td>사용할 수 있는 memory-hard 대안</td>
+    </tr>
+    <tr>
+      <td>bcrypt</td>
+      <td>널리 지원되지만 입력 길이 동작을 확인해야 함</td>
+    </tr>
+    <tr>
+      <td>PBKDF2</td>
+      <td>compliance나 platform 제약이 요구할 때 사용 가능</td>
+    </tr>
+    <tr>
+      <td>SHA-256/MD5 단독</td>
+      <td>너무 빠르며 password hashing으로 사용하면 안 됨</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>OWASP는 현재 Argon2id를 우선 권고하며 최소 시작 parameter도 제시한다. 그러나 production과 비슷한 hardware에서 응답 시간과 동시 부하를 benchmark하여 cost를 정해야 한다(<a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a>). Algorithm, parameter, salt, hash를 함께 표현하는 verifier 문자열을 저장하면 다음 로그인 성공 때 새 설정으로 migration할 수 있다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$argon2id$v=19$m=19456,t=2,p=1$&lt;salt&gt;$&lt;hash&gt;
+</code></pre></div></div>
+
+<p>각 password에는 서로 다른 random salt를 사용한다. 선택적으로 쓰는 pepper는 사용자 DB 밖의 secret manager에 저장하는 application 공통 secret이다. Pepper를 잃거나 노출했을 때의 reset·rotation 계획도 필요하다.</p>
+
+<h2 id="22-password-정책">2.2 Password 정책</h2>
+
+<p>대문자·소문자·숫자·특수문자 조합을 강제하기보다 길이와 유출·흔한 password 차단을 우선한다. Password manager와 붙여넣기를 허용한다. 유출 증거가 없는데 주기적으로 변경하도록 강제하지 않는다.</p>
+
+<p>NIST SP 800-63B-4는 password 단독 인증에는 최소 15자, MFA 일부로 쓰는 password에는 최소 8자를 요구하고 최소 64자까지 허용할 것을 권고하며 임의의 문자 조합 규칙을 두지 않도록 한다(<a href="https://pages.nist.gov/800-63-4/sp800-63b/authenticators/">NIST SP 800-63B-4</a>). 이 숫자는 서비스의 위험 분석을 대신하는 만능값이 아니라 문서화된 출발점이다.</p>
+
+<h1 id="part-3-session-기반-인증">Part 3. Session 기반 인증</h1>
+
+<p>Browser는 의미 없는 random session ID만 들고 있고, server-side store가 이를 사용자와 보안 상태에 연결한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>session_id → user_id, created_at, last_seen, auth_time, auth_method,
+             expiry, revoked_at, device metadata
+</code></pre></div></div>
+
+<p>하나의 backend가 browser application을 제공한다면 대개 가장 단순한 선택이다. 강제 logout과 권한 변경을 중앙에서 즉시 적용하기 쉽다.</p>
+
+<p>안전한 session은 다음을 만족해야 한다.</p>
+
+<ul>
+  <li>예측할 수 없는 entropy를 충분히 사용한다.</li>
+  <li>로그인 전에 받은 ID를 로그인 후 session으로 그대로 사용하지 않는다.</li>
+  <li>로그인·권한 상승·중요 복구 뒤에 ID를 rotation한다.</li>
+  <li>Idle timeout과 absolute timeout을 server에서 강제한다.</li>
+  <li>Logout, 계정 정지, 필요한 password 변경 시 무효화한다.</li>
+  <li>Session ID를 URL과 log에 노출하지 않는다.</li>
+</ul>
+
+<p>여러 application instance가 Redis를 공용 session store로 사용하는 경우가 많다. 하지만 Redis라고 자동으로 안전하거나 영속적인 것은 아니다. Network 격리, 인증, 필요한 TLS, expiry, capacity 정책, monitoring, 장애 시 동작을 별도로 설계한다.</p>
+
+<h1 id="part-4-cookie-보안">Part 4. Cookie 보안</h1>
+
+<p>Cookie는 browser의 저장·전송 수단이지 인증 방식 자체가 아니다. Opaque session ID도, token도 담을 수 있다.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">Set-Cookie: __Host-session=&lt;random&gt;; Path=/; Secure; HttpOnly; SameSite=Lax
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>속성</th>
+      <th>보호 또는 범위</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Secure</code></td>
+      <td>HTTPS에서만 전송하도록 제한</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HttpOnly</code></td>
+      <td>JavaScript의 직접 읽기를 차단하지만 XSS 동작 자체를 막지는 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SameSite</code></td>
+      <td>cross-site 전송을 제한하여 CSRF 위험을 줄임</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Path</code></td>
+      <td>전송 path를 좁히지만 authorization 경계는 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Domain</code></td>
+      <td>하위 domain까지 범위를 넓히므로 필요 없으면 생략</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Max-Age</code></td>
+      <td>browser 보존 시간이며 server 만료도 별도로 필요</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">__Host-</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Secure</code>, <code class="language-plaintext highlighter-rouge">Path=/</code>, <code class="language-plaintext highlighter-rouge">Domain</code> 없음이 요구되어 scope 혼동을 줄임</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="41-csrf와-cors는-다르다">4.1 CSRF와 CORS는 다르다</h2>
+
+<p>Browser는 cookie를 자동으로 붙이므로 공격자 site가 사용자의 권한으로 상태 변경 request를 유도할 수 있다. <code class="language-plaintext highlighter-rouge">SameSite</code>, 예측할 수 없는 CSRF token, 상황에 맞는 Origin/Referer 검사, GET으로 상태를 바꾸지 않는 설계를 함께 사용한다. XSS는 CSRF 방어를 우회할 수 있으므로 문맥별 output encoding과 적절한 Content Security Policy도 필요하다.</p>
+
+<p>CORS는 browser JavaScript가 cross-origin response를 읽거나 특정 request를 보낼 수 있는지를 통제한다. 인증 방식이 아니며 browser 밖에서 보내는 request를 막지 않는다.</p>
+
+<h1 id="part-5-jwt와-token-인증">Part 5. JWT와 Token 인증</h1>
+
+<p>JWT는 인증 방식이나 저장 위치가 아니라 <strong>claim을 전달하는 token format</strong>이다. 가장 흔한 signed JWT는 Base64url로 표현한 header, payload, signature 또는 MAC의 세 부분으로 구성된다. 점(<code class="language-plaintext highlighter-rouge">.</code>)은 경계일 뿐 암호화를 뜻하지 않는다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>eyJ...header.eyJ...payload.Sfl...signature
+└─ header ───┘ └─ claims ───┘ └─ 위변조 검증값 ─┘
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+  H[Header&lt;br/&gt;alg, typ, kid] --&gt; E1[Base64url]
+  P[Payload&lt;br/&gt;iss, sub, aud, exp, scope] --&gt; E2[Base64url]
+  E1 --&gt; I[Signing input]
+  E2 --&gt; I
+  I --&gt; S[Signature 또는 MAC]
+  I --&gt; T[JWT]
+  S --&gt; T
+</code></pre>
+
+<h2 id="51-세-부분에는-무엇이-들어가는가">5.1 세 부분에는 무엇이 들어가는가</h2>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"alg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"typ"</span><span class="p">:</span><span class="w"> </span><span class="s2">"at+jwt"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"kid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-08-key-1"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Header는 검증 metadata다. <code class="language-plaintext highlighter-rouge">alg</code>는 algorithm, <code class="language-plaintext highlighter-rouge">typ</code>는 token 용도, <code class="language-plaintext highlighter-rouge">kid</code>는 issuer가 미리 공개한 신뢰 가능한 key set 안의 key 식별자다. Header도 서명 입력에 포함되지만 <strong>검증 전에는 공격자가 만든 입력</strong>이다. Token의 <code class="language-plaintext highlighter-rouge">jku</code>, <code class="language-plaintext highlighter-rouge">jwk</code>, <code class="language-plaintext highlighter-rouge">x5u</code>가 가리키는 key나 URL을 그대로 신뢰하면 공격자 key 신뢰, SSRF, injection으로 이어질 수 있다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"iss"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://auth.example.com"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"sub"</span><span class="p">:</span><span class="w"> </span><span class="s2">"usr_7f3a9c"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"aud"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders-api"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"iat"</span><span class="p">:</span><span class="w"> </span><span class="mi">1787832000</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"nbf"</span><span class="p">:</span><span class="w"> </span><span class="mi">1787832000</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"exp"</span><span class="p">:</span><span class="w"> </span><span class="mi">1787832900</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"jti"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tok_4d9b2e"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"scope"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orders:read orders:create"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Payload는 claim의 JSON object다. 안정적인 내부 ID를 <code class="language-plaintext highlighter-rouge">sub</code>로 사용하고 필요한 최소 권한과 수명만 담는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Claim</th>
+      <th>의미</th>
+      <th>검증·설계 포인트</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">iss</code></td>
+      <td>누가 발급했는가</td>
+      <td>설정에 고정한 issuer와 정확히 비교</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sub</code></td>
+      <td>누구 또는 무엇의 token인가</td>
+      <td>email보다 변경되지 않는 내부 ID 권장</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">aud</code></td>
+      <td>어느 API가 받아야 하는가</td>
+      <td>현재 resource server가 포함되는지 검사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">exp</code></td>
+      <td>언제부터 거부해야 하는가</td>
+      <td>도달하면 거부하고 작은 clock tolerance만 적용</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">nbf</code></td>
+      <td>언제부터 유효한가</td>
+      <td>미래 token의 조기 사용 차단</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">iat</code></td>
+      <td>언제 발급했는가</td>
+      <td>수명·감사에 사용하며 단독 인증 근거로 삼지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">jti</code></td>
+      <td>token 고유 ID</td>
+      <td>감사, replay 탐지, denylist key 후보</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">scope</code>/<code class="language-plaintext highlighter-rouge">roles</code></td>
+      <td>허용 작업 범위</td>
+      <td>실제 resource 권한은 server가 별도 검사</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Signature는 <code class="language-plaintext highlighter-rouge">base64url(header) + "." + base64url(payload)</code>를 issuer key로 계산한 값이다. Payload를 숨기는 장치가 아니라, 신뢰하는 issuer가 발급했고 내용이 바뀌지 않았음을 확인하는 장치다. 기밀성이 필요하면 JWE 같은 별도 암호화를 검토하되 민감한 claim을 넣지 않는 것이 먼저다.</p>
+
+<h2 id="52-발급부터-인가까지의-흐름">5.2 발급부터 인가까지의 흐름</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant C as Client
+  participant A as Authorization Server
+  participant R as Resource Server
+  C-&gt;&gt;A: Credential 또는 authorization grant
+  A-&gt;&gt;A: 사용자와 client 확인
+  A--&gt;&gt;C: 짧은 access token 발급
+  C-&gt;&gt;R: Authorization Bearer access_token
+  R-&gt;&gt;R: 형식과 허용 alg 확인
+  R-&gt;&gt;R: 신뢰한 key로 signature 확인
+  R-&gt;&gt;R: typ iss aud exp nbf 검사
+  R-&gt;&gt;R: scope와 객체 권한 검사
+  R--&gt;&gt;C: 결과 또는 401 또는 403
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">401 Unauthorized</code>는 token이 없거나 유효하지 않아 인증이 성립하지 않은 경우다. <code class="language-plaintext highlighter-rouge">403 Forbidden</code>은 신원은 확인했지만 작업 권한이 없는 경우다. Signature 통과는 claim의 무결성을 뜻할 뿐 주문·문서·tenant의 인가를 자동으로 해결하지 않는다.</p>
+
+<h2 id="53-mac과-digital-signature">5.3 MAC과 digital signature</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방식</th>
+      <th>예</th>
+      <th>발급</th>
+      <th>검증</th>
+      <th>차이와 주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>대칭 MAC</td>
+      <td><code class="language-plaintext highlighter-rouge">HS256</code></td>
+      <td>shared secret</td>
+      <td>같은 secret</td>
+      <td>모든 검증자가 token도 만들 수 있어 secret 배포 범위를 좁혀야 함</td>
+    </tr>
+    <tr>
+      <td>비대칭 signature</td>
+      <td><code class="language-plaintext highlighter-rouge">RS256</code>, <code class="language-plaintext highlighter-rouge">ES256</code>, <code class="language-plaintext highlighter-rouge">EdDSA</code></td>
+      <td>private key</td>
+      <td>public key</td>
+      <td>발급 권한을 분리할 수 있지만 key 배포·rotation이 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>HMAC secret은 password 문자열이 아니라 충분한 entropy의 무작위 key여야 한다. 비대칭 방식은 private key를 authorization server에만 두고 resource server에는 public key만 배포할 수 있다. 어느 방식이든 access token과 ID token의 검증 규칙을 분리하고, token의 <code class="language-plaintext highlighter-rouge">alg</code>가 server 정책을 고르게 해서는 안 된다.</p>
+
+<h2 id="54-안전한-검증-순서">5.4 안전한 검증 순서</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+  A[Token 수신] --&gt; B{형식과 크기가 정상인가}
+  B -- 아니오 --&gt; X[401 거부]
+  B -- 예 --&gt; C{typ와 허용 alg가 일치하는가}
+  C -- 아니오 --&gt; X
+  C -- 예 --&gt; D{신뢰한 key로 signature가 유효한가}
+  D -- 아니오 --&gt; X
+  D -- 예 --&gt; E{iss와 aud가 정확한가}
+  E -- 아니오 --&gt; X
+  E -- 예 --&gt; F{nbf와 exp가 유효한가}
+  F -- 아니오 --&gt; X
+  F -- 예 --&gt; G{폐기 또는 비활성 계정인가}
+  G -- 예 --&gt; X
+  G -- 아니오 --&gt; H{scope와 객체 권한이 있는가}
+  H -- 아니오 --&gt; Y[403 거부]
+  H -- 예 --&gt; Z[요청 처리]
+</code></pre>
+
+<p>검증된 library와 server-side 설정으로 허용 algorithm과 key type을 고정하고 <code class="language-plaintext highlighter-rouge">none</code>을 거부한다. <code class="language-plaintext highlighter-rouge">kid</code>는 신뢰하도록 구성한 issuer의 key set 안에서만 조회한다. 이어 signature, <code class="language-plaintext highlighter-rouge">typ</code>, <code class="language-plaintext highlighter-rouge">iss</code>, <code class="language-plaintext highlighter-rouge">aud</code>, <code class="language-plaintext highlighter-rouge">exp</code>, <code class="language-plaintext highlighter-rouge">nbf</code>를 확인한다. 서로 다른 JWT 종류에는 서로 배타적인 규칙과 가능하면 별도 key를 사용한다. Claim을 먼저 decode해 볼 수는 있어도 검증 전 값을 사용자 ID나 권한 판단에 사용하면 안 된다.</p>
+
+<h2 id="55-대표적인-보안-실패">5.5 대표적인 보안 실패</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>실패</th>
+      <th>문제</th>
+      <th>방어 위치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Payload에 password, API key, 주민번호 저장</td>
+      <td>Signed JWT는 기본적으로 누구나 decode 가능</td>
+      <td>발급 단계의 claim 최소화, log redaction</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">alg: none</code> 또는 algorithm confusion</td>
+      <td>서명 생략이나 key type 혼동으로 위조 가능</td>
+      <td>verifier의 allow-list와 key type 고정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">iss</code>/<code class="language-plaintext highlighter-rouge">aud</code> 미검증</td>
+      <td>다른 issuer·API용 token을 수락</td>
+      <td>resource server validation policy</td>
+    </tr>
+    <tr>
+      <td>긴 만료와 logout 처리 없음</td>
+      <td>탈취된 bearer token을 만료까지 replay</td>
+      <td>짧은 수명, 폐기 상태, sender constraint</td>
+    </tr>
+    <tr>
+      <td>Role claim을 영구 신뢰</td>
+      <td>role 변경·계정 정지가 즉시 반영되지 않음</td>
+      <td>짧은 수명, 고위험 작업의 server-side 재확인</td>
+    </tr>
+    <tr>
+      <td>URL, query, log에 token 노출</td>
+      <td>history, referrer, proxy, APM에 남음</td>
+      <td>Authorization header 또는 secure cookie, masking</td>
+    </tr>
+    <tr>
+      <td>객체 인가 생략</td>
+      <td>정상 사용자가 다른 사용자의 resource에 접근</td>
+      <td>service/query 계층의 객체·tenant 검사</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>JWT에 password, secret, 불필요한 개인정보를 넣지 않는다. Token을 받는 주체, browser extension, crash report, proxy와 log 경로가 payload나 token 전체를 볼 수 있다고 가정한다.</p>
+
+<h2 id="56-access-token과-refresh-token">5.6 Access token과 refresh token</h2>
+
+<p>Access token은 API 호출용이고 짧게 만료되며 특정 audience와 scope를 가져야 한다. Refresh token은 resource server로 보내지 않고 authorization server에서 새 access token으로 교환하는 credential이다. Refresh token은 JWT일 필요가 없으며 opaque random value가 rotation과 폐기를 더 단순하게 만들 수 있다.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant C as Client
+  participant A as Authorization Server
+  participant API as Resource Server
+  C-&gt;&gt;API: Access token A1
+  API--&gt;&gt;C: 200 OK
+  Note over C,API: A1 만료
+  C-&gt;&gt;A: Refresh token R1
+  A-&gt;&gt;A: R1 hash와 token family 확인
+  A--&gt;&gt;C: Access token A2와 refresh token R2
+  A-&gt;&gt;A: R1을 사용 완료로 표시
+  C-&gt;&gt;A: 탈취된 R1 재사용
+  A-&gt;&gt;A: Reuse 탐지와 family 폐기
+  A--&gt;&gt;C: 재인증 요구
+</code></pre>
+
+<p>Refresh token은 더 강하게 보호하고 사용할 때 rotation하며, 이미 교체된 token의 재사용을 탐지한다. Server에는 raw token보다 verifier용 hash, token family, 만료, 사용·폐기 상태를 저장한다. Bearer token은 가진 사람이 사용할 수 있으므로 고위험 환경에서는 DPoP나 mTLS 같은 sender-constrained token도 검토한다.</p>
+
+<p>JWT는 독립적으로 배포되는 여러 resource server나 federation 경계에서 유용하다. 일반 browser와 backend 하나에는 불필요한 경우가 많다. 강제 만료, logout, key rotation, 큰 token, 오래된 claim, 유출 경로 때문에 opaque session보다 복잡해질 수 있다.</p>
+
+<h1 id="part-6-token-저장-위치">Part 6. Token 저장 위치</h1>
+
+<p>저장 위치와 전달 방식은 함께 설계한다. Cookie는 browser가 자동 전송하고, memory나 Web Storage의 값은 application code가 보통 <code class="language-plaintext highlighter-rouge">Authorization: Bearer</code> header에 넣는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>위치</th>
+      <th>전송</th>
+      <th>장점</th>
+      <th>주요 위험·보완</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HttpOnly; Secure; SameSite</code> cookie</td>
+      <td>browser 자동 전송</td>
+      <td>JavaScript가 값을 직접 읽지 못함</td>
+      <td>CSRF와 scope 통제 필요, XSS의 대리 요청은 가능</td>
+    </tr>
+    <tr>
+      <td>JavaScript memory</td>
+      <td>code가 header에 추가</td>
+      <td>새로고침·tab 종료 시 사라짐</td>
+      <td>실행 중 XSS가 읽거나 악용, 안전한 재발급 필요</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">localStorage</code>/<code class="language-plaintext highlighter-rouge">sessionStorage</code></td>
+      <td>code가 header에 추가</td>
+      <td>구현이 단순하고 새로고침 뒤 유지</td>
+      <td>같은 origin의 XSS가 읽어 반출 가능</td>
+    </tr>
+    <tr>
+      <td>Native secure storage</td>
+      <td>app이 header에 추가</td>
+      <td>Keychain/Keystore 보호 활용</td>
+      <td>rooted device, backup, log, 설정 오류</td>
+    </tr>
+    <tr>
+      <td>BFF server-side session</td>
+      <td>browser에는 opaque cookie</td>
+      <td>OAuth token을 browser에 노출하지 않음</td>
+      <td>BFF, CSRF, session store 운영 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+  A{Client 종류} --&gt;|Browser와 단일 backend| B[Server-side session 우선]
+  A --&gt;|Browser가 외부 API token을 다룸| C[BFF 우선]
+  A --&gt;|SPA가 API를 직접 호출| D[짧은 access token은 memory]
+  A --&gt;|Native app| E[OS secure storage]
+  B --&gt; F[Secure HttpOnly SameSite cookie]
+  C --&gt; F
+  D --&gt; G[Refresh credential 노출 최소화]
+  E --&gt; H[Device 위협과 rotation 고려]
+</code></pre>
+
+<p>Browser credential은 secure <code class="language-plaintext highlighter-rouge">HttpOnly</code> cookie 또는 Backend-for-Frontend 구조를 우선 검토한다. OWASP는 Web Storage에 session ID, JWT, refresh token과 credential을 보관하지 말라고 명시한다(<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP Session Management Cheat Sheet</a>). <code class="language-plaintext highlighter-rouge">HttpOnly</code>는 XSS를 해결하지 않고 credential 직접 탈취를 어렵게 하는 한 가지 통제다.</p>
+
+<p>“Cookie냐 JWT냐”는 잘못된 비교다. JWT도 cookie에 담을 수 있고 opaque session ID도 cookie에 담을 수 있다. <strong>Token format(JWT/opaque), 저장 위치(cookie/memory/secure storage), 전달 방식(cookie/Bearer), server 상태 유지 방식</strong>은 서로 다른 설계 축이다.</p>
+
+<h1 id="part-7-oauth-20과-openid-connect">Part 7. OAuth 2.0과 OpenID Connect</h1>
+
+<p>OAuth 2.0은 권한 위임 framework다. OpenID Connect는 identity layer와 ID Token을 추가한다. Identity가 필요하다면 “Google 로그인”은 OIDC를 사용해야 하며 임의의 OAuth access token만으로 로그인을 추론하면 안 된다.</p>
+
+<p>Browser와 native public client에는 Authorization Code + PKCE가 보편적인 흐름이다.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+  participant B as Browser/App
+  participant RP as 우리 Backend
+  participant IdP as Identity Provider
+  B-&gt;&gt;RP: Login 시작
+  RP--&gt;&gt;B: state, nonce, PKCE challenge와 redirect
+  B-&gt;&gt;IdP: 인증과 동의
+  IdP--&gt;&gt;B: Authorization code로 redirect
+  B-&gt;&gt;RP: Code + 원래 state
+  RP-&gt;&gt;IdP: Code + PKCE verifier
+  IdP--&gt;&gt;RP: ID/access token
+  RP-&gt;&gt;RP: Issuer, audience, nonce, signature 검증
+  RP--&gt;&gt;B: 내부 session 생성
+</code></pre>
+
+<p>Redirect URI는 정확한 allow-list로 제한하고 <code class="language-plaintext highlighter-rouge">state</code>를 검증하며 OIDC에서는 <code class="language-plaintext highlighter-rouge">nonce</code>를 사용한다. Provider email만을 영구적인 전역 ID로 보지 않는다. Provider의 issuer + subject를 신중한 account linking 검사 뒤 내부 account에 연결한다.</p>
+
+<h1 id="part-8-인가-설계">Part 8. 인가 설계</h1>
+
+<h2 id="81-모델">8.1 모델</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>모델</th>
+      <th>판단 근거</th>
+      <th>잘 맞는 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>RBAC</td>
+      <td>Role에 permission을 묶음</td>
+      <td>직원·관리자 기능</td>
+    </tr>
+    <tr>
+      <td>ABAC</td>
+      <td>Subject/resource/environment attribute</td>
+      <td>문맥이 많은 policy</td>
+    </tr>
+    <tr>
+      <td>ReBAC</td>
+      <td>관계 graph</td>
+      <td>문서 공유, 조직, social product</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Role은 관리 편의를 위한 permission 묶음으로 본다. Controller 곳곳의 <code class="language-plaintext highlighter-rouge">ADMIN</code> 비교는 쉽게 깨진다. <code class="language-plaintext highlighter-rouge">invoice:read</code>, <code class="language-plaintext highlighter-rouge">invoice:refund</code>처럼 action을 표현하는 permission이나 resource까지 받는 policy function을 사용한다.</p>
+
+<h2 id="82-객체-수준-인가">8.2 객체 수준 인가</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">.</span><span class="n">objects</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">order_id</span><span class="p">)</span>        <span class="c1"># 불충분
+</span><span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">.</span><span class="n">objects</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">pk</span><span class="o">=</span><span class="n">order_id</span><span class="p">,</span>
+                          <span class="n">owner</span><span class="o">=</span><span class="n">request</span><span class="p">.</span><span class="n">user</span><span class="p">)</span> <span class="c1"># 소유권까지 제한
+</span></code></pre></div></div>
+
+<p>로그인 여부만 검사하면 IDOR/BOLA가 발생한다. <code class="language-plaintext highlighter-rouge">/orders/41</code>을 <code class="language-plaintext highlighter-rouge">/orders/42</code>로 바꾸는 것만으로 다른 사용자의 정보가 노출될 수 있다. 조회, 변경, export, 검색, file download, background job, WebSocket message, GraphQL resolver를 포함한 모든 경로에서 server가 객체와 권한을 검사해야 한다.</p>
+
+<p>Default deny, least privilege, tenant-scoped query를 사용하고 위험한 관리자 작업은 분리한다. UI에서 button을 숨기는 것은 인가가 아니다.</p>
+
+<h1 id="part-9-계정-복구와-추가-인증">Part 9. 계정 복구와 추가 인증</h1>
+
+<p>Password reset은 또 하나의 로그인 경로이므로 일반 로그인만큼 강하게 설계한다.</p>
+
+<ul>
+  <li>계정 존재 여부와 관계없이 같은 public response를 반환한다.</li>
+  <li>충분히 random하고 한 목적에만 쓰며 한 번 사용 후 폐기되는 단기 token을 만든다.</li>
+  <li>Token hash를 저장하고 성공 뒤 무효화한다.</li>
+  <li>위험 판단 없이 자동 로그인시키지 않는다.</li>
+  <li>기존에 확인된 channel로 변경 사실을 알린다.</li>
+  <li>정책에 따라 기존 session을 무효화한다.</li>
+</ul>
+
+<p>위험에 맞는 MFA를 제공한다. TOTP는 널리 쓰이지만 phishing에 취약하다. Passkey/WebAuthn은 origin에 묶인 public-key 인증으로 더 강한 phishing 저항성을 제공한다. Recovery code는 한 번만 표시하고 hash만 저장하며 사용자가 authenticator를 확인·폐기할 수 있게 한다.</p>
+
+<p>Password/email/MFA 변경, recovery code 조회, 개인정보 export, 결제, 파괴적인 관리자 작업에는 최근 재인증을 요구한다.</p>
+
+<h1 id="part-10-공격과-방어">Part 10. 공격과 방어</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>위협</th>
+      <th>주요 통제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Brute force</td>
+      <td>account와 IP/device를 함께 보는 throttling, monitoring, MFA</td>
+    </tr>
+    <tr>
+      <td>Credential stuffing</td>
+      <td>유출 password blocklist, MFA/passkey, 이상 탐지</td>
+    </tr>
+    <tr>
+      <td>Account enumeration</td>
+      <td>통일된 public response, 보호된 내부 원인 code</td>
+    </tr>
+    <tr>
+      <td>Session fixation</td>
+      <td>인증·권한 변경 뒤 session rotation</td>
+    </tr>
+    <tr>
+      <td>Session theft</td>
+      <td>HTTPS, secure cookie, XSS 방지, 짧은 만료, revocation</td>
+    </tr>
+    <tr>
+      <td>CSRF</td>
+      <td>SameSite, CSRF token, Origin 검사, 안전한 HTTP method 의미</td>
+    </tr>
+    <tr>
+      <td>XSS</td>
+      <td>문맥별 output encoding, 안전한 template, CSP, dependency 관리</td>
+    </tr>
+    <tr>
+      <td>SQL injection</td>
+      <td>parameter binding과 제한된 query 구성</td>
+    </tr>
+    <tr>
+      <td>Token substitution</td>
+      <td>issuer, audience, type, nonce/목적 검증</td>
+    </tr>
+    <tr>
+      <td>IDOR/BOLA</td>
+      <td>모든 접근 경로의 resource-level authorization</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Rate limit은 공격을 늦추면서 피해자 계정에 대한 값싼 denial-of-service 수단이 되지 않아야 한다. 누구나 유발할 수 있는 영구 잠금보다 여러 계층의 제한과 alert를 사용한다.</p>
+
+<h1 id="part-11-개인정보-보호법과-개발">Part 11. 개인정보 보호법과 개발</h1>
+
+<p>개인정보 보호는 가입 화면의 checkbox가 아니라 data lifecycle 요구사항이다. 배포 전 현행 법령과 업종별 규정을 다시 확인한다. KISA를 통해 공개된 <a href="https://www.kisa.or.kr/2060301/form?lang_type=KO&amp;postSeq=32">2025 개인정보 처리 통합 안내서</a>는 공식적인 실무 출발점으로 활용할 수 있다.</p>
+
+<h2 id="111-법적-원칙과-개발-통제-연결하기">11.1 법적 원칙과 개발 통제 연결하기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>원칙·의무</th>
+      <th>개발과 운영에서 남길 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>목적과 적법한 처리 근거 식별</td>
+      <td>목적·근거가 포함된 data inventory, 동의 사용 시 동의 version</td>
+    </tr>
+    <tr>
+      <td>필요한 정보만 수집</td>
+      <td>필수·선택 field 분리, schema와 API review</td>
+    </tr>
+    <tr>
+      <td>처리 내용 투명하게 안내</td>
+      <td>실제 처리와 연결된 versioned 개인정보 처리방침</td>
+    </tr>
+    <tr>
+      <td>목적 외 이용·제공 제한</td>
+      <td>Service authorization, 목적별 job, 수탁자·제공받는 자 목록</td>
+    </tr>
+    <tr>
+      <td>필요한 기간만 보유</td>
+      <td>Record별 retention class와 자동 파기 schedule</td>
+    </tr>
+    <tr>
+      <td>안전한 파기</td>
+      <td>삭제 job, backup lifecycle, 파기 확인 근거</td>
+    </tr>
+    <tr>
+      <td>안전성 확보</td>
+      <td>접근 통제, 암호화, 감사, 취약점·사고 대응 절차</td>
+    </tr>
+    <tr>
+      <td>정보주체 권리 지원</td>
+      <td>인증된 열람·정정·삭제·처리정지 workflow</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>동의만이 유일한 처리 근거는 아니며, 넓은 동의를 받았다고 과도한 수집이나 목적과 맞지 않는 사용이 허용되는 것도 아니다. 필수와 선택 동의를 나누고, 무관한 marketing 동의를 서비스 이용 조건에 묶지 않는다. 사용자가 어떤 안내와 약관의 어느 version을 언제 어떤 흐름에서 보았는지 기록한다.</p>
+
+<h2 id="112-정보의-종류와-식별자">11.2 정보의 종류와 식별자</h2>
+
+<p>각 field가 개인정보, 민감정보, 고유식별정보, 행태정보, 가명정보 중 어디에 해당하는지 적용 법령에 따라 판단한다. Random account ID도 service가 개인과 다시 연결할 수 있으면 개인정보일 수 있다. Email을 secret 없이 hash하는 것만으로는 입력 후보를 쉽게 추측할 수 있어 익명화가 되지 않는다.</p>
+
+<p>주민등록번호는 원칙적으로 수집 대상에서 제외한다. 법적 본인확인이 필요하면 승인된 대체 수단을 검토하고 service에 정말 필요한 결과와 identifier만 보관한다.</p>
+
+<h2 id="113-보유-기간과-파기">11.3 보유 기간과 파기</h2>
+
+<p>“영구 보관”은 보유 정책이 아니다. Data 종류마다 시작·종료 trigger, 기간, 법적 이유, 파기 방법, backup 처리, 예외·보존 명령, 담당자를 정한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>계정 사용 → 탈퇴 요청 → 운영 DB 삭제 queue
+                       → 법적 보존 data는 분리하고 접근 제한
+                       → Backup은 정해진 lifecycle로 만료
+                       → 삭제된 내용 없이 파기·감사 증거만 보존
+</code></pre></div></div>
+
+<p>구조상 모든 immutable backup에서 즉시 물리 삭제할 수 없다면 그렇게 약속해서는 안 된다. 실제 backup 만료 기간을 밝히고 지키며, 복원 과정에서 이미 삭제된 data가 production에 조용히 되살아나지 않게 한다.</p>
+
+<h2 id="114-처리-위탁-제3자-제공-국외-이전">11.4 처리 위탁, 제3자 제공, 국외 이전</h2>
+
+<p>Data-flow map을 유지한다. 업무를 맡긴 수탁자와 독립적으로 정보를 제공받는 제3자를 구분하고, 올바른 법적·고지 절차, 계약상 안전조치, 재수탁 통제, 계약 종료 후 삭제 확인을 설계한다. Cloud log, analytics, 고객 지원, email, CDN, identity provider도 개인정보를 처리하거나 국외로 이전할 수 있다.</p>
+
+<h2 id="115-정보주체-권리와-사고-대응">11.5 정보주체 권리와 사고 대응</h2>
+
+<p>적용되는 열람, 정정, 삭제, 처리정지와 그 밖의 권리를 행사할 수 있는 절차를 제공한다. 권리 요청자는 위험에 비례해 인증하되 요청 처리 때문에 불필요한 개인정보를 더 수집하지 않는다.</p>
+
+<p>침해 사고 전에 playbook을 준비한다. 확산 차단, 증거 보존, 범위와 영향 정보·사용자 식별, 위험 평가, 내부 escalation, 필요한 감독기관·사용자 통지·신고, 개선, 사후 review를 포함한다. KISA 개인정보 포털에서 신고와 구제 창구를 확인할 수 있다(<a href="https://privacy.kisa.or.kr/">KISA 개인정보침해 신고센터</a>).</p>
+
+<h1 id="part-12-credential을-유출하지-않는-logging">Part 12. Credential을 유출하지 않는 logging</h1>
+
+<p>다음은 기록하지 않는다.</p>
+
+<ul>
+  <li>평문 password와 password reset 답변</li>
+  <li>Session ID, access/refresh token, authorization code, CSRF token</li>
+  <li>전체 secret, private key, API key</li>
+  <li>기본 설정에서의 민감한 request/response body</li>
+</ul>
+
+<p>인증 감사 event에는 시각, 가명화한 subject/account ID, event 종류, 결과 분류, 인증 방식, request/trace ID, 정당한 범위의 위험 signal과 보호된 network/device metadata를 포함할 수 있다. Log에도 목적, 접근 통제, 암호화, 무결성, 보유와 파기 정책을 적용한다.</p>
+
+<p>Masking은 익명화가 아니다. IP, email 일부, User-Agent, 안정적인 pseudonym도 개인과 연결될 수 있다. Security audit log와 넓게 수집하는 application debug log를 분리하고 조회 권한을 제한한다.</p>
+
+<h1 id="part-13-널리-쓰이는-framework-지도">Part 13. 널리 쓰이는 framework 지도</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Framework</th>
+      <th>기본 기능을 활용할 부분</th>
+      <th>가볍게 직접 만들지 않을 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Spring Security</td>
+      <td>Filter chain, session 보호, CSRF, password encoder, OAuth2 resource/client, method authorization</td>
+      <td>직접 만든 token parser와 security context</td>
+    </tr>
+    <tr>
+      <td>Django</td>
+      <td>Authentication middleware, session framework, password hasher, permission, CSRF middleware</td>
+      <td>독자 password 저장과 화면 노출 여부만 믿는 인가</td>
+    </tr>
+    <tr>
+      <td>Express</td>
+      <td>관리되는 session/OIDC middleware, secure cookie 설정, 중앙 authorization policy</td>
+      <td>임의 middleware 순서와 서명 없는 identity header</td>
+    </tr>
+    <tr>
+      <td>NestJS</td>
+      <td>Guard, Passport integration, decorator와 resource policy</td>
+      <td>Resource·tenant 문맥 없는 role 비교만의 검사</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Framework default는 출발점이다. 실제 환경에 맞춰 proxy trust, HTTPS termination, cookie 속성, key 저장, production error, dependency update, DB constraint, 배포 secret을 설정해야 한다.</p>
+
+<h1 id="part-14-검증과-운영">Part 14. 검증과 운영</h1>
+
+<p>성공하는 login만 test하지 않고 실패 경로를 검증한다.</p>
+
+<ul>
+  <li>존재하지 않는 사용자와 틀린 password가 구분되지 않는 public response를 반환한다.</li>
+  <li>Login 뒤 기존 session ID가 rotation된다.</li>
+  <li>만료·변조·다른 audience·다른 issuer token이 거부된다.</li>
+  <li>교체된 refresh token 재사용을 token family 단위로 차단하거나 경고한다.</li>
+  <li>Logout과 계정 정지 뒤 정책대로 접근이 중단된다.</li>
+  <li>사용자 A가 사용자 B의 resource를 조회·변경·export·삭제할 수 없다.</li>
+  <li>Tenant A가 검색·file·job·관리 API를 통해 tenant B에 접근하지 못한다.</li>
+  <li>Password reset token은 한 번만 쓰고 한 목적에만 사용된다.</li>
+  <li>CSRF request와 신뢰하지 않는 origin이 거부된다.</li>
+  <li>Log와 trace에 credential이 없다.</li>
+</ul>
+
+<p>인증 성공·실패율, reset과 MFA 변경, refresh reuse, 권한 변경, 수상한 device·region 변화, authorization deny, session store 오류, key 만료를 monitoring한다. Alert threshold는 정상 traffic을 고려해야 하며 account identifier를 광범위하게 노출하지 않는다.</p>
+
+<h2 id="배포-전-checklist">배포 전 checklist</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />HTTPS를 end-to-end로 강제하고 알려진 proxy의 header만 신뢰한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Password는 versioned parameter를 가진 관리되는 adaptive hasher로 저장한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cookie 범위를 최소화하고 server-side expiry와 revocation을 적용한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Credential 전송 방식에 맞춰 CSRF·XSS 통제를 적용한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />JWT의 issuer, audience, algorithm, type, lifetime을 고정해 검증한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />모든 resource 접근에서 object·tenant authorization을 수행한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Recovery와 account linking도 login과 같은 수준으로 threat review한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Secret과 signing key를 source code 밖에 보관하고 rotation 계획을 둔다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />개인정보 흐름, 목적, 수탁자, 보유 기간과 파기를 문서화한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Log에서 credential을 제외하고 별도의 접근·보유 정책을 적용한다.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />침해 대응과 정보주체 권리 요청 절차를 실제로 test한다.</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>인증은 authenticator의 통제를 확인할 뿐이며 인가는 각 resource의 각 action마다 별도로 판단해야 한다.</li>
+  <li>Browser application과 backend 하나에는 안전한 server-side session이 JWT보다 단순한 경우가 많다.</li>
+  <li>JWT payload는 읽을 수 있으며 짧은 만료도 저장·폐기·audience·key 관리 책임을 없애지 않는다.</li>
+  <li>Password는 복호화 가능한 암호화가 아니라 adaptive salted hashing, 충분한 길이, 유출 password 차단, throttling과 안전한 복구로 보호한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">HttpOnly</code>, <code class="language-plaintext highlighter-rouge">SameSite</code>, CSRF 방어, XSS 방지, server 만료는 서로 다른 문제를 해결한다.</li>
+  <li>개인정보 보호는 schema 설계 전부터 최소 수집, 처리 목적·근거, 접근 제한, 자동 파기, 수탁자와 log 통제로 구현한다.</li>
+  <li>성숙한 framework 보안 기능을 사용하고 공격 경로를 test하며 production에서 전체 인증 lifecycle을 monitoring한다.</li>
+</ul>
+
+<h2 id="참고-자료">참고 자료</h2>
+
+<ul>
+  <li><a href="https://pages.nist.gov/800-63-4/">NIST SP 800-63-4 Digital Identity Guidelines</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html">OWASP Authentication Cheat Sheet</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP Session Management Cheat Sheet</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519: JSON Web Token</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc8725">RFC 8725: JSON Web Token Best Current Practices</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html">OWASP JSON Web Token Cheat Sheet</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html">OWASP OAuth 2.0 Cheat Sheet</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a></li>
+  <li><a href="https://www.kisa.or.kr/2060301/form?lang_type=KO&amp;postSeq=32">KISA 개인정보 처리 통합 안내서</a></li>
+  <li><a href="https://privacy.kisa.or.kr/">KISA 개인정보침해 신고센터</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#authentication" class="page__taxonomy-item p-category" rel="tag">authentication</a><span class="sep">, </span>
+    
+      <a href="/tags/#authorization" class="page__taxonomy-item p-category" rel="tag">authorization</a><span class="sep">, </span>
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a><span class="sep">, </span>
+    
+      <a href="/tags/#cookie" class="page__taxonomy-item p-category" rel="tag">cookie</a><span class="sep">, </span>
+    
+      <a href="/tags/#jwt" class="page__taxonomy-item p-category" rel="tag">jwt</a><span class="sep">, </span>
+    
+      <a href="/tags/#oauth" class="page__taxonomy-item p-category" rel="tag">oauth</a><span class="sep">, </span>
+    
+      <a href="/tags/#password-security" class="page__taxonomy-item p-category" rel="tag">password-security</a><span class="sep">, </span>
+    
+      <a href="/tags/#privacy" class="page__taxonomy-item p-category" rel="tag">privacy</a><span class="sep">, </span>
+    
+      <a href="/tags/#session" class="page__taxonomy-item p-category" rel="tag">session</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-27T21:00:00+09:00">August 27, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

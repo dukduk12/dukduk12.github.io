@@ -1,0 +1,2119 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Rust] Rust 치트시트: 문법, 자료형, 소유권, Cargo와 Clippy - ChemDev.ai</title>
+<meta name="description" content="Rust 기본 문법과 자료형부터 소유권, 빌림, trait, lifetime, Cargo, Clippy, 테스트 및 Java/JVM과의 차이까지 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/rust/rust-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/rust/rust-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/rust/rust-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Rust] Rust 치트시트: 문법, 자료형, 소유권, Cargo와 Clippy">
+<meta property="og:url" content="https://dukduk12.github.io/rust/rust-cheatsheet-ko/">
+<meta property="og:description" content="Rust 기본 문법과 자료형부터 소유권, 빌림, trait, lifetime, Cargo, Clippy, 테스트 및 Java/JVM과의 차이까지 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Rust] Rust 치트시트: 문법, 자료형, 소유권, Cargo와 Clippy">
+    <meta itemprop="description" content="Rust 기본 문법과 자료형부터 소유권, 빌림, trait, lifetime, Cargo, Clippy, 테스트 및 Java/JVM과의 차이까지 정리합니다.">
+    <meta itemprop="datePublished" content="2026-08-20T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/rust/rust-cheatsheet-ko/" itemprop="url">[Rust] Rust 치트시트: 문법, 자료형, 소유권, Cargo와 Clippy
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/rust/rust-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/rust/rust-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="rust" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-rust란-무엇인가">Part 0. Rust란 무엇인가</a></li><li><a href="#part-1-rust와-javajvm의-차이">Part 1. Rust와 Java/JVM의 차이</a></li><li><a href="#part-2-toolchain과-첫-프로젝트">Part 2. Toolchain과 첫 프로젝트</a><ul><li><a href="#a-compiler-rustc-rustup과-cargo">A. Compiler, rustc, rustup과 Cargo</a></li><li><a href="#b-설치-확인">B. 설치 확인</a></li><li><a href="#c-cargo-new로-새-폴더까지-만들기">C. cargo new로 새 폴더까지 만들기</a></li><li><a href="#d-cargo-init으로-기존-폴더를-package로-바꾸기">D. cargo init으로 기존 폴더를 package로 바꾸기</a></li><li><a href="#e-작성검사실행의-차이">E. 작성·검사·실행의 차이</a></li><li><a href="#f-cargo가-출력하는-문장-읽기">F. Cargo가 출력하는 문장 읽기</a></li></ul></li><li><a href="#part-3-코드-구조와-주석">Part 3. 코드 구조와 주석</a></li><li><a href="#part-4-변수-상수와-이름-규칙">Part 4. 변수, 상수와 이름 규칙</a></li><li><a href="#part-5-기초-스칼라-자료형">Part 5. 기초 스칼라 자료형</a><ul><li><a href="#a-bit와-정수-이름-읽기">A. Bit와 정수 이름 읽기</a></li><li><a href="#b-type-annotation과-suffix">B. Type annotation과 suffix</a></li><li><a href="#c-부동소수점-bool과-char">C. 부동소수점, bool과 char</a></li></ul></li><li><a href="#part-6-복합-자료형과-문자열">Part 6. 복합 자료형과 문자열</a></li><li><a href="#part-7-연산자와-형-변환">Part 7. 연산자와 형 변환</a></li><li><a href="#part-8-조건문과-반복문">Part 8. 조건문과 반복문</a></li><li><a href="#part-9-패턴-매칭">Part 9. 패턴 매칭</a></li><li><a href="#part-10-함수와-closure">Part 10. 함수와 Closure</a></li><li><a href="#part-11-소유권">Part 11. 소유권</a><ul><li><a href="#a-왜-소유권이-필요한가">A. 왜 소유권이 필요한가</a></li><li><a href="#b-move를-단계별로-이해하기">B. Move를 단계별로 이해하기</a></li></ul></li><li><a href="#part-12-참조와-빌림">Part 12. 참조와 빌림</a><ul><li><a href="#a-왜-공유와-변경을-동시에-제한하는가">A. 왜 공유와 변경을 동시에 제한하는가</a></li><li><a href="#b-dangling-reference를-막는-방법">B. Dangling reference를 막는 방법</a></li></ul></li><li><a href="#part-13-구조체와-method">Part 13. 구조체와 Method</a></li><li><a href="#part-14-enum-option과-result">Part 14. Enum, Option과 Result</a></li><li><a href="#part-15-collection">Part 15. Collection</a></li><li><a href="#part-16-iterator">Part 16. Iterator</a></li><li><a href="#part-17-package-crate와-module">Part 17. Package, Crate와 Module</a></li><li><a href="#part-18-generic과-trait">Part 18. Generic과 Trait</a></li><li><a href="#part-19-lifetime">Part 19. Lifetime</a></li><li><a href="#part-20-오류-처리">Part 20. 오류 처리</a></li><li><a href="#part-21-cargo-명령어">Part 21. Cargo 명령어</a></li><li><a href="#part-22-rustfmt와-cargo-clippy">Part 22. rustfmt와 Cargo Clippy</a></li><li><a href="#part-23-테스트와-문서화">Part 23. 테스트와 문서화</a></li><li><a href="#part-24-자주-만나는-compiler-오류">Part 24. 자주 만나는 Compiler 오류</a></li><li><a href="#part-25-코드-검사-흐름">Part 25. 코드 검사 흐름</a></li><li><a href="#part-26-smart-pointer와-내부-가변성">Part 26. Smart Pointer와 내부 가변성</a></li><li><a href="#part-27-trait-dispatch">Part 27. Trait Dispatch</a></li><li><a href="#part-28-thread-send와-sync">Part 28. Thread, Send와 Sync</a></li><li><a href="#part-29-async-rust">Part 29. Async Rust</a></li><li><a href="#part-30-macro와-조건부-컴파일">Part 30. Macro와 조건부 컴파일</a></li><li><a href="#part-31-unsafe-rust">Part 31. Unsafe Rust</a></li><li><a href="#part-32-cargo-workspace-feature와-profile">Part 32. Cargo Workspace, Feature와 Profile</a></li><li><a href="#part-33-상황별-선택표">Part 33. 상황별 선택표</a></li><li><a href="#closing">Closing</a><ul><li><a href="#핵심-정리">핵심 정리</a></li><li><a href="#참고-자료">참고 자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Rust는 많은 실패를 실행 시점에서 컴파일러의 피드백 단계로 옮긴다.”</em></p>
+</blockquote>
+
+<h1 id="part-0-rust란-무엇인가">Part 0. Rust란 무엇인가</h1>
+
+<p>Rust는 소스 코드를 네이티브 기계어로 미리 컴파일하는 정적 타입 언어다. 소유권과 빌림 규칙을 통해 추적형 Garbage Collector 없이 use-after-free, double-free, dangling reference와 여러 data race를 방지한다. 높은 수준의 추상화도 효율적인 저수준 연산으로 컴파일되도록 설계됐다.</p>
+
+<p>처음 프로그래밍을 접한다면 이 문장부터 낯설 수 있다. 먼저 핵심 용어를 나누어 보자.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>아주 간단한 뜻</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source code</td>
+      <td>사람이 작성한 <code class="language-plaintext highlighter-rouge">.rs</code> 텍스트 파일</td>
+    </tr>
+    <tr>
+      <td>Compiler</td>
+      <td>source code를 컴퓨터가 실행할 형태로 번역하는 프로그램</td>
+    </tr>
+    <tr>
+      <td>Compile</td>
+      <td>번역과 검사를 수행하는 과정</td>
+    </tr>
+    <tr>
+      <td>Machine code</td>
+      <td>CPU가 직접 실행할 수 있는 명령</td>
+    </tr>
+    <tr>
+      <td>Type</td>
+      <td>값의 종류와 가능한 연산을 정한 규칙</td>
+    </tr>
+    <tr>
+      <td>Static typing</td>
+      <td>실행 전에 값과 연산의 타입을 검사하는 방식</td>
+    </tr>
+    <tr>
+      <td>Runtime</td>
+      <td>compile된 프로그램이 실제로 실행되는 동안</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>프로그램의 값과 명령이 저장되는 공간</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>예를 들어 <code class="language-plaintext highlighter-rouge">2 + 3</code>은 두 정수를 더하므로 유효하지만 <code class="language-plaintext highlighter-rouge">2 + "사과"</code>는 정수와 문자열을 바로 더할 방법이 정의되지 않았다. Rust compiler는 프로그램을 실행하기 전에 이런 오류를 찾는다. Rust를 배운다는 것은 문법만 암기하는 것이 아니라 “compiler가 어떤 코드를 안전하다고 판단하는가?”를 이해하는 과정이다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">apples</span><span class="p">:</span> <span class="nb">i32</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">more</span><span class="p">:</span> <span class="nb">i32</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"사과는 모두 {}개입니다."</span><span class="p">,</span> <span class="n">apples</span> <span class="o">+</span> <span class="n">more</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>한 줄씩 읽으면 다음과 같다.</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">fn</code>은 함수를 정의한다는 뜻이다.</li>
+  <li><code class="language-plaintext highlighter-rouge">main</code>은 실행 프로그램이 시작되는 특별한 함수 이름이다.</li>
+  <li><code class="language-plaintext highlighter-rouge">{ ... }</code>는 함수에 포함된 코드 범위를 나타낸다.</li>
+  <li><code class="language-plaintext highlighter-rouge">let</code>은 새로운 변수를 만든다.</li>
+  <li><code class="language-plaintext highlighter-rouge">apples: i32</code>는 <code class="language-plaintext highlighter-rouge">apples</code>가 32bit 부호 있는 정수라는 뜻이다.</li>
+  <li><code class="language-plaintext highlighter-rouge">println!</code>은 화면에 한 줄을 출력하는 macro다.</li>
+  <li><code class="language-plaintext highlighter-rouge">{}</code>에는 뒤의 <code class="language-plaintext highlighter-rouge">apples + more</code> 결과가 들어간다.</li>
+</ol>
+
+<pre><code class="language-mermaid">flowchart LR
+    S[".rs 소스"] --&gt; C["Cargo를 통한 rustc 실행"]
+    C --&gt; M["타입·빌림 검사"]
+    M --&gt; L["LLVM 최적화·링크"]
+    L --&gt; B["네이티브 실행 파일·라이브러리"]
+</code></pre>
+
+<h1 id="part-1-rust와-javajvm의-차이">Part 1. Rust와 Java/JVM의 차이</h1>
+
+<p>Java는 일반적으로 소스 코드를 플랫폼 독립적인 바이트코드로 컴파일한다. JVM은 바이트코드를 로드하고 검증하며, 메모리와 thread를 관리하고, 코드를 해석하거나 자주 실행되는 부분을 JIT 컴파일하며 Garbage Collection을 수행한다. Rust는 <code class="language-plaintext highlighter-rouge">x86_64-pc-windows-msvc</code> 같은 target을 위한 기계어를 생성하므로 실행 시 Rust 전용 VM이 필요하지 않다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>Java/JVM</th>
+      <th>Rust</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>컴파일 결과</td>
+      <td>class·JAR 내부의 JVM 바이트코드</td>
+      <td>target별 네이티브 바이너리·라이브러리</td>
+    </tr>
+    <tr>
+      <td>최적화</td>
+      <td>실행 중 관측 정보를 이용한 JIT</td>
+      <td>실행 전 AOT 최적화</td>
+    </tr>
+    <tr>
+      <td>메모리</td>
+      <td>추적형 Garbage Collector</td>
+      <td>소유권, 빌림, RAII, <code class="language-plaintext highlighter-rouge">Drop</code></td>
+    </tr>
+    <tr>
+      <td>시작 과정</td>
+      <td>JVM 시작과 warm-up 가능성</td>
+      <td>네이티브 코드 직접 시작</td>
+    </tr>
+    <tr>
+      <td>지연</td>
+      <td>collector와 workload에 따른 GC 동작</td>
+      <td>추적형 GC pause 없음. 다른 blocking은 가능</td>
+    </tr>
+    <tr>
+      <td>값의 부재</td>
+      <td><code class="language-plaintext highlighter-rouge">null</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Option&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>실패</td>
+      <td>exception</td>
+      <td><code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code>, panic</td>
+    </tr>
+    <tr>
+      <td>Generic</td>
+      <td>보통 type erasure</td>
+      <td>보통 monomorphization</td>
+    </tr>
+    <tr>
+      <td>배포</td>
+      <td>JAR와 호환 runtime 또는 runtime image</td>
+      <td>바이너리와 필요한 native library</td>
+    </tr>
+    <tr>
+      <td>이식성</td>
+      <td>호환 JVM에서 같은 bytecode 실행</td>
+      <td>target마다 다시 컴파일</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이를 단순히 “JVM은 느리고 Rust는 빠르다”라고 해석하면 안 된다. 충분히 warm-up된 JVM은 실행 정보를 바탕으로 hot path를 강하게 최적화할 수 있고, Rust 코드도 잘못된 알고리즘이나 과도한 할당 때문에 느릴 수 있다. 핵심 차이는 비용과 검사가 발생하는 시점이다. Java는 관리형 runtime에 더 많은 역할을 맡기고, Rust는 값의 수명과 메모리 접근 규칙을 컴파일 시점에 더 많이 결정한다.</p>
+
+<p>Java의 thread, executor, virtual thread는 풍부한 동시성 도구를 제공한다. Rust는 여기에 <code class="language-plaintext highlighter-rouge">Send</code>와 <code class="language-plaintext highlighter-rouge">Sync</code> 같은 trait 및 소유권 규칙을 적용해 안전하지 않은 thread 간 값 공유를 컴파일 단계에서 거부한다. 어느 언어든 공유 가변 상태의 논리적 동기화는 여전히 개발자가 설계해야 한다.</p>
+
+<h1 id="part-2-toolchain과-첫-프로젝트">Part 2. Toolchain과 첫 프로젝트</h1>
+
+<h2 id="a-compiler-rustc-rustup과-cargo">A. Compiler, rustc, rustup과 Cargo</h2>
+
+<p>Rust를 설치하면 비슷해 보이는 도구가 여러 개 등장한다. 역할을 분리해 기억하면 쉽다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>역할</th>
+      <th>비유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">rustc</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.rs</code> 파일을 검사하고 compile</td>
+      <td>번역기</td>
+    </tr>
+    <tr>
+      <td>Cargo</td>
+      <td>여러 파일, dependency, build, test를 관리하고 <code class="language-plaintext highlighter-rouge">rustc</code>를 호출</td>
+      <td>프로젝트 관리자</td>
+    </tr>
+    <tr>
+      <td>rustup</td>
+      <td>Rust toolchain과 component의 설치·업데이트</td>
+      <td>도구 설치 관리자</td>
+    </tr>
+    <tr>
+      <td>rustfmt</td>
+      <td>정해진 스타일로 code format 정리</td>
+      <td>문서 서식 정리기</td>
+    </tr>
+    <tr>
+      <td>Clippy</td>
+      <td>컴파일은 되지만 수상하거나 비효율적인 코드 지적</td>
+      <td>교정 선생님</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>작은 파일 하나는 <code class="language-plaintext highlighter-rouge">rustc hello.rs</code>로 직접 compile할 수 있다. 하지만 파일과 dependency가 늘어나면 매번 긴 compiler option을 직접 적기 어렵다. Cargo는 프로젝트 구조를 정하고 필요한 <code class="language-plaintext highlighter-rouge">rustc</code> 호출을 대신 구성한다. 따라서 학습 과정에서도 대부분 Cargo를 사용한다.</p>
+
+<h2 id="b-설치-확인">B. 설치 확인</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rustup show
+rustc <span class="nt">--version</span>
+cargo <span class="nt">--version</span>
+rustup component list <span class="nt">--installed</span>
+</code></pre></div></div>
+
+<p>각 명령어는 PowerShell, Terminal 또는 명령 프롬프트에서 실행한다. <code class="language-plaintext highlighter-rouge">rustc 1.x.x</code>, <code class="language-plaintext highlighter-rouge">cargo 1.x.x</code>처럼 버전이 나오면 설치된 것이다. “명령을 찾을 수 없다”면 terminal을 다시 열어 PATH 설정을 반영하거나 rustup 설치 상태를 확인한다.</p>
+
+<h2 id="c-cargo-new로-새-폴더까지-만들기">C. <code class="language-plaintext highlighter-rouge">cargo new</code>로 새 폴더까지 만들기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cargo new hello-rust
+<span class="nb">cd </span>hello-rust
+cargo run
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cargo new hello-rust</code>는 현재 위치 아래에 <code class="language-plaintext highlighter-rouge">hello-rust</code> 폴더를 새로 만들고 기본 package를 구성한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hello-rust/
+├── Cargo.toml
+└── src/
+    └── main.rs
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Cargo.toml</code>: package 이름, 버전, Rust edition과 dependency를 기록한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">src/main.rs</code>: 실행 프로그램의 시작 파일이다.</li>
+  <li><code class="language-plaintext highlighter-rouge">cd hello-rust</code>: terminal의 현재 위치를 새 폴더로 이동한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">cargo run</code>: compile한 뒤 성공하면 프로그램을 실행한다.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">cargo new hello-rust --lib</code>를 사용하면 <code class="language-plaintext highlighter-rouge">main.rs</code> 대신 재사용 가능한 library의 시작점인 <code class="language-plaintext highlighter-rouge">src/lib.rs</code>를 만든다.</p>
+
+<h2 id="d-cargo-init으로-기존-폴더를-package로-바꾸기">D. <code class="language-plaintext highlighter-rouge">cargo init</code>으로 기존 폴더를 package로 바꾸기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">cargo new</code>는 폴더까지 새로 만들지만 <code class="language-plaintext highlighter-rouge">cargo init</code>은 <strong>이미 존재하는 현재 폴더</strong>에 Cargo 구성을 추가한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir </span>calculator
+<span class="nb">cd </span>calculator
+cargo init
+</code></pre></div></div>
+
+<p>이미 <code class="language-plaintext highlighter-rouge">src/main.rs</code>가 있다면 Cargo가 이를 활용한다. 빈 폴더라면 기본 <code class="language-plaintext highlighter-rouge">Cargo.toml</code>과 <code class="language-plaintext highlighter-rouge">src/main.rs</code>를 만든다. 현재 폴더가 무엇인지 모른 상태에서 실행하면 엉뚱한 위치에 파일이 생길 수 있으므로 먼저 <code class="language-plaintext highlighter-rouge">pwd</code> 또는 PowerShell의 <code class="language-plaintext highlighter-rouge">Get-Location</code>으로 확인한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>원하는 상황</th>
+      <th>명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>새 폴더와 실행 package를 함께 생성</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo new 이름</code></td>
+    </tr>
+    <tr>
+      <td>새 library package 생성</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo new 이름 --lib</code></td>
+    </tr>
+    <tr>
+      <td>현재 폴더를 실행 package로 초기화</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo init</code></td>
+    </tr>
+    <tr>
+      <td>현재 폴더를 library로 초기화</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo init --lib</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="e-작성검사실행의-차이">E. 작성·검사·실행의 차이</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cargo check
+cargo run
+cargo build
+cargo build <span class="nt">--release</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">cargo check</code>: 타입·문법·소유권을 검사하지만 최종 실행 파일 생성을 생략해 빠르다.</li>
+  <li><code class="language-plaintext highlighter-rouge">cargo build</code>: compile하여 실행 파일을 만들지만 실행하지 않는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">cargo run</code>: 필요하면 build한 뒤 프로그램도 실행한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">cargo build --release</code>: 더 오래 걸리는 최적화를 적용한 배포용 build를 만든다.</li>
+</ul>
+
+<p>초보 단계에서는 코드를 조금 바꿀 때마다 <code class="language-plaintext highlighter-rouge">cargo check</code>로 compiler 메시지를 짧게 확인하고, 동작을 보고 싶을 때 <code class="language-plaintext highlighter-rouge">cargo run</code>을 사용하면 된다.</p>
+
+<h2 id="f-cargo가-출력하는-문장-읽기">F. Cargo가 출력하는 문장 읽기</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>   Compiling hello-rust v0.1.0 (...)
+    Finished `dev` profile [unoptimized + debuginfo]
+     Running `target/debug/hello-rust`
+Hello, world!
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Compiling</code>은 번역 중, <code class="language-plaintext highlighter-rouge">Finished</code>는 build 완료, <code class="language-plaintext highlighter-rouge">Running</code>은 생성된 실행 파일을 시작한다는 뜻이다. 오류가 발생하면 compiler가 오류 코드, 파일과 줄 번호, 문제 설명, 도움말을 출력한다. 맨 아래만 보지 말고 <strong>가장 먼저 발생한 error부터</strong> 읽는다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">rustup</code>: toolchain, component와 compile target을 설치한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">rustc</code>: Rust compiler다.</li>
+  <li>Cargo: package, dependency, build, test와 documentation을 관리한다.</li>
+  <li>stable은 일반적인 기본 선택이고 beta는 다음 stable을 미리 제공하며 nightly는 불안정 기능을 노출한다.</li>
+  <li>debug 결과는 <code class="language-plaintext highlighter-rouge">target/debug</code>, 최적화 결과는 <code class="language-plaintext highlighter-rouge">target/release</code>에 생성된다.</li>
+</ul>
+
+<h1 id="part-3-코드-구조와-주석">Part 3. 코드 구조와 주석</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cd">//! crate 전체를 설명하는 문서화 주석이다.</span>
+
+<span class="cd">/// 두 정수를 더한다.</span>
+<span class="k">fn</span> <span class="nf">add</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span>
+    <span class="c1">// 마지막 표현식에는 세미콜론이 없으며 반환값이 된다.</span>
+    <span class="n">left</span> <span class="o">+</span> <span class="n">right</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="cm">/* 여러 줄에 걸친 block comment */</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"2 + 3 = {}"</span><span class="p">,</span> <span class="nf">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">));</span>
+    <span class="nd">eprintln!</span><span class="p">(</span><span class="s">"debug value: {:#?}"</span><span class="p">,</span> <span class="nf">Some</span><span class="p">(</span><span class="mi">5</span><span class="p">));</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Statement는 동작을 수행하고 일반적으로 <code class="language-plaintext highlighter-rouge">;</code>로 끝난다. Expression은 값을 만든다. 함수나 block의 마지막 표현식에 세미콜론을 붙이면 statement가 되어 block 결과가 보통 unit <code class="language-plaintext highlighter-rouge">()</code>으로 바뀐다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">println!</code> 끝의 <code class="language-plaintext highlighter-rouge">!</code>는 일반 함수가 아니라 macro임을 나타낸다. Macro는 입력받은 코드를 바탕으로 다른 코드를 만들어 compiler에 전달할 수 있다. 지금은 “형식 문자열에 값을 넣어 출력하는 도구”로 이해해도 충분하다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">language</span> <span class="o">=</span> <span class="s">"Rust"</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">year</span> <span class="o">=</span> <span class="mi">2015</span><span class="p">;</span>
+
+<span class="nd">println!</span><span class="p">(</span><span class="s">"언어: {language}"</span><span class="p">);</span>        <span class="c1">// 이름으로 변수 삽입</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"공개 연도: {}"</span><span class="p">,</span> <span class="n">year</span><span class="p">);</span>     <span class="c1">// 순서대로 삽입</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"debug: {:?}"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]);</span> <span class="c1">// 한 줄 debug 표현</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"pretty: {:#?}"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]);</span>  <span class="c1">// 여러 줄 debug 표현</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">//</code>와 <code class="language-plaintext highlighter-rouge">/* ... */</code>는 code를 읽는 사람에게 설명하지만 생성 문서에는 포함되지 않는다. <code class="language-plaintext highlighter-rouge">///</code>는 바로 뒤의 함수·구조체 같은 item을, <code class="language-plaintext highlighter-rouge">//!</code>는 현재 module이나 crate 전체를 설명하며 <code class="language-plaintext highlighter-rouge">cargo doc</code> 결과에 포함된다.</p>
+
+<h1 id="part-4-변수-상수와-이름-규칙">Part 4. 변수, 상수와 이름 규칙</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">const</span> <span class="n">MAX_RETRIES</span><span class="p">:</span> <span class="nb">u32</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+<span class="k">static</span> <span class="n">APP_NAME</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span> <span class="o">=</span> <span class="s">"atlas"</span><span class="p">;</span>
+
+<span class="k">let</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>          <span class="c1">// 기본은 불변</span>
+<span class="k">let</span> <span class="k">mut</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>      <span class="c1">// 가변 변수</span>
+<span class="n">total</span> <span class="o">+=</span> <span class="n">count</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">count</span> <span class="o">=</span> <span class="s">"one"</span><span class="p">;</span>     <span class="c1">// shadowing은 타입도 바꿀 수 있다</span>
+</code></pre></div></div>
+
+<p>함수와 변수에는 <code class="language-plaintext highlighter-rouge">snake_case</code>, 타입과 trait에는 <code class="language-plaintext highlighter-rouge">PascalCase</code>, 상수와 static에는 <code class="language-plaintext highlighter-rouge">SCREAMING_SNAKE_CASE</code>를 사용한다. <code class="language-plaintext highlighter-rouge">const</code>는 compile-time 값이어야 하며 개념적으로 사용 위치에 들어간다. <code class="language-plaintext highlighter-rouge">static</code>은 하나의 고정된 저장 위치를 가리킨다. 공유 가변 static은 안전한 동기화를 보장할 수 없어 <code class="language-plaintext highlighter-rouge">unsafe</code>가 필요하다.</p>
+
+<h1 id="part-5-기초-스칼라-자료형">Part 5. 기초 스칼라 자료형</h1>
+
+<h2 id="a-bit와-정수-이름-읽기">A. Bit와 정수 이름 읽기</h2>
+
+<p>컴퓨터는 값을 0과 1의 조합인 bit로 저장한다. Rust 정수 이름은 <strong>부호 여부를 나타내는 글자 + bit 수</strong>로 구성된다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">i</code>는 signed integer, 즉 음수·0·양수를 표현하는 정수다.</li>
+  <li><code class="language-plaintext highlighter-rouge">u</code>는 unsigned integer, 즉 0과 양수만 표현하는 정수다.</li>
+  <li>뒤 숫자는 저장에 사용하는 bit 수다.</li>
+  <li>따라서 <code class="language-plaintext highlighter-rouge">i8</code>은 8bit 부호 있는 정수, <code class="language-plaintext highlighter-rouge">u8</code>은 8bit 부호 없는 정수다.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">u8</code>은 8개의 bit로 <code class="language-plaintext highlighter-rouge">0</code>부터 <code class="language-plaintext highlighter-rouge">2^8-1</code>, 즉 <code class="language-plaintext highlighter-rouge">0..=255</code>를 표현한다. <code class="language-plaintext highlighter-rouge">i8</code>은 음수 표현에 한쪽 영역을 사용하므로 <code class="language-plaintext highlighter-rouge">-128..=127</code>이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>타입</th>
+      <th style="text-align: right">최소값</th>
+      <th style="text-align: right">최대값</th>
+      <th>대표 사용 예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i8</code></td>
+      <td style="text-align: right">-128</td>
+      <td style="text-align: right">127</td>
+      <td>아주 작은 부호 있는 값</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">u8</code></td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">255</td>
+      <td>byte, RGB 색상 성분</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i32</code></td>
+      <td style="text-align: right">약 -21억</td>
+      <td style="text-align: right">약 21억</td>
+      <td>일반적인 정수의 기본 타입</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">u32</code></td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">약 42억</td>
+      <td>음수가 없는 비교적 큰 수</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i64</code></td>
+      <td style="text-align: right">약 -9.22×10¹⁸</td>
+      <td style="text-align: right">약 9.22×10¹⁸</td>
+      <td>큰 정수, timestamp 일부 표현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">usize</code></td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">platform에 따라 다름</td>
+      <td>index, collection 길이, memory 크기</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">isize</code>와 <code class="language-plaintext highlighter-rouge">usize</code>의 bit 수는 실행 target의 pointer 너비를 따른다. 64bit 환경에서는 보통 64bit다. Array index가 음수가 될 수 없고 memory 위치를 나타낼 수 있어야 하므로 index에는 <code class="language-plaintext highlighter-rouge">usize</code>를 사용한다.</p>
+
+<h2 id="b-type-annotation과-suffix">B. Type annotation과 suffix</h2>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">inferred</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>       <span class="c1">// 문맥이 없으면 보통 i32</span>
+<span class="k">let</span> <span class="n">annotated</span><span class="p">:</span> <span class="nb">u8</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>  <span class="c1">// 변수 이름 뒤에 타입 지정</span>
+<span class="k">let</span> <span class="n">suffixed</span> <span class="o">=</span> <span class="mi">10_u8</span><span class="p">;</span>    <span class="c1">// literal 뒤에 타입 suffix 지정</span>
+<span class="k">let</span> <span class="n">readable</span> <span class="o">=</span> <span class="mi">1_000_000_u64</span><span class="p">;</span> <span class="c1">// _는 숫자 가독성용</span>
+</code></pre></div></div>
+
+<p>Compiler가 타입을 추론할 수 있으면 생략할 수 있다. 범위나 외부 API 때문에 정확한 타입이 중요할 때는 annotation을 적는다. 서로 다른 정수 타입은 자동으로 섞이지 않는다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">small</span><span class="p">:</span> <span class="nb">u8</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">large</span><span class="p">:</span> <span class="nb">u32</span> <span class="o">=</span> <span class="mi">20</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">sum</span> <span class="o">=</span> <span class="nn">u32</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="n">small</span><span class="p">)</span> <span class="o">+</span> <span class="n">large</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="c-부동소수점-bool과-char">C. 부동소수점, bool과 char</h2>
+
+<p><code class="language-plaintext highlighter-rouge">f32</code>는 32bit, <code class="language-plaintext highlighter-rouge">f64</code>는 64bit 부동소수점이며 기본은 정밀도가 더 높은 <code class="language-plaintext highlighter-rouge">f64</code>다. 부동소수점은 많은 실수를 근삿값으로 저장하므로 <code class="language-plaintext highlighter-rouge">0.1 + 0.2 == 0.3</code> 같은 비교가 기대와 다를 수 있다. 금융 금액에는 정수 단위나 decimal 전용 library를 고려한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">bool</code>은 오직 <code class="language-plaintext highlighter-rouge">true</code>와 <code class="language-plaintext highlighter-rouge">false</code>다. Rust는 <code class="language-plaintext highlighter-rouge">if 1</code> 같은 정수 조건을 허용하지 않고 <code class="language-plaintext highlighter-rouge">if count &gt; 0</code>처럼 명확한 Boolean 표현을 요구한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">char</code>는 작은따옴표를 사용하고 하나의 Unicode scalar value를 저장한다. <code class="language-plaintext highlighter-rouge">char</code> 하나가 사용자가 눈으로 보는 글자 하나와 항상 일치하는 것은 아니다. 문자열은 큰따옴표를 사용한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>계열</th>
+      <th>자료형</th>
+      <th>특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>부호 있는 정수</td>
+      <td><code class="language-plaintext highlighter-rouge">i8</code>…<code class="language-plaintext highlighter-rouge">i128</code>, <code class="language-plaintext highlighter-rouge">isize</code></td>
+      <td><code class="language-plaintext highlighter-rouge">isize</code>는 pointer 너비를 따름</td>
+    </tr>
+    <tr>
+      <td>부호 없는 정수</td>
+      <td><code class="language-plaintext highlighter-rouge">u8</code>…<code class="language-plaintext highlighter-rouge">u128</code>, <code class="language-plaintext highlighter-rouge">usize</code></td>
+      <td><code class="language-plaintext highlighter-rouge">usize</code>는 index와 길이에 사용</td>
+    </tr>
+    <tr>
+      <td>부동소수점</td>
+      <td><code class="language-plaintext highlighter-rouge">f32</code>, <code class="language-plaintext highlighter-rouge">f64</code></td>
+      <td>IEEE 754, 기본은 <code class="language-plaintext highlighter-rouge">f64</code></td>
+    </tr>
+    <tr>
+      <td>Boolean</td>
+      <td><code class="language-plaintext highlighter-rouge">bool</code></td>
+      <td><code class="language-plaintext highlighter-rouge">true</code>, <code class="language-plaintext highlighter-rouge">false</code>; 정수를 조건으로 사용 불가</td>
+    </tr>
+    <tr>
+      <td>문자</td>
+      <td><code class="language-plaintext highlighter-rouge">char</code></td>
+      <td>4byte Unicode scalar value</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">decimal</span> <span class="o">=</span> <span class="mi">98_222</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">hex</span> <span class="o">=</span> <span class="mi">0xff</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">binary</span> <span class="o">=</span> <span class="mi">0b1111_0000</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">byte</span> <span class="o">=</span> <span class="sc">b'A'</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">ratio</span><span class="p">:</span> <span class="nb">f64</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">crab</span><span class="p">:</span> <span class="nb">char</span> <span class="o">=</span> <span class="sc">'🦀'</span><span class="p">;</span>
+
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="nn">u8</span><span class="p">::</span><span class="n">MAX</span><span class="nf">.checked_add</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="nb">None</span><span class="p">);</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="mi">250_u8</span><span class="nf">.saturating_add</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="mi">255</span><span class="p">);</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="mi">250_u8</span><span class="nf">.wrapping_add</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span> <span class="mi">14</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Debug build에서는 정수 overflow가 보통 panic을 일으킨다. Overflow 자체가 의미를 가진다면 <code class="language-plaintext highlighter-rouge">checked_*</code>, <code class="language-plaintext highlighter-rouge">saturating_*</code>, <code class="language-plaintext highlighter-rouge">wrapping_*</code>, <code class="language-plaintext highlighter-rouge">overflowing_*</code> 계열로 동작을 명시한다.</p>
+
+<h1 id="part-6-복합-자료형과-문자열">Part 6. 복합 자료형과 문자열</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">pair</span><span class="p">:</span> <span class="p">(</span><span class="nb">i32</span><span class="p">,</span> <span class="o">&amp;</span><span class="nb">str</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="s">"days"</span><span class="p">);</span>
+<span class="k">let</span> <span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="o">=</span> <span class="n">pair</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">bytes</span><span class="p">:</span> <span class="p">[</span><span class="nb">u8</span><span class="p">;</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">];</span>
+<span class="k">let</span> <span class="n">middle</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="nb">u8</span><span class="p">]</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">bytes</span><span class="p">[</span><span class="mi">1</span><span class="o">..</span><span class="mi">3</span><span class="p">];</span>
+
+<span class="k">let</span> <span class="n">owned</span><span class="p">:</span> <span class="nb">String</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"안녕 Rust"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">borrowed</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">owned</span><span class="p">;</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">borrowed</span><span class="nf">.chars</span><span class="p">()</span><span class="nf">.count</span><span class="p">(),</span> <span class="mi">7</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Array는 길이가 고정되고 slice는 연속된 구간을 빌린다. <code class="language-plaintext highlighter-rouge">String</code>은 Heap의 확장 가능한 UTF-8 buffer를 소유하고 <code class="language-plaintext highlighter-rouge">&amp;str</code>은 UTF-8 text를 빌린다. UTF-8의 한 byte가 완전한 문자라고 보장할 수 없으므로 <code class="language-plaintext highlighter-rouge">text[0]</code>은 허용되지 않는다. 문제에 따라 <code class="language-plaintext highlighter-rouge">.bytes()</code>, <code class="language-plaintext highlighter-rouge">.chars()</code> 또는 Unicode grapheme 처리를 선택한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>타입</th>
+      <th style="text-align: right">소유권</th>
+      <th style="text-align: right">변경</th>
+      <th>대표 사용 위치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">String</code></td>
+      <td style="text-align: right">있음</td>
+      <td style="text-align: right">가능</td>
+      <td>저장해야 하는 문자열 데이터</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;String</code></td>
+      <td style="text-align: right">없음</td>
+      <td style="text-align: right">불가</td>
+      <td>대부분 <code class="language-plaintext highlighter-rouge">&amp;str</code>로 받는 편이 나음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;str</code></td>
+      <td style="text-align: right">없음</td>
+      <td style="text-align: right">불가</td>
+      <td>함수 입력, 문자열 literal</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-7-연산자와-형-변환">Part 7. 연산자와 형 변환</h1>
+
+<p>Rust는 산술·비교·논리·비트·복합 대입·범위 연산자를 제공하며 형 변환을 명시적으로 수행한다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">convert</span><span class="p">::</span><span class="n">TryFrom</span><span class="p">;</span>
+
+<span class="k">let</span> <span class="n">small</span> <span class="o">=</span> <span class="mi">42_u8</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">wide</span> <span class="o">=</span> <span class="nn">u32</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="n">small</span><span class="p">);</span>       <span class="c1">// 손실 없음</span>
+<span class="k">let</span> <span class="n">checked</span> <span class="o">=</span> <span class="nn">u8</span><span class="p">::</span><span class="nf">try_from</span><span class="p">(</span><span class="mi">300</span><span class="p">);</span>   <span class="c1">// overflow를 Result로 알림</span>
+<span class="k">let</span> <span class="n">truncated</span> <span class="o">=</span> <span class="mi">300_u16</span> <span class="k">as</span> <span class="nb">u8</span><span class="p">;</span>     <span class="c1">// 명시적이지만 잘림</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">wide</span><span class="p">,</span> <span class="mi">42</span><span class="p">);</span>
+<span class="nd">assert!</span><span class="p">(</span><span class="n">checked</span><span class="nf">.is_err</span><span class="p">());</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">truncated</span><span class="p">,</span> <span class="mi">44</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>실패할 수 없는 변환에는 <code class="language-plaintext highlighter-rouge">From</code>/<code class="language-plaintext highlighter-rouge">Into</code>, 범위를 검사해야 하는 변환에는 <code class="language-plaintext highlighter-rouge">TryFrom</code>/<code class="language-plaintext highlighter-rouge">TryInto</code>를 우선한다. <code class="language-plaintext highlighter-rouge">as</code>는 검증 도구가 아니라 잘림과 정밀도 손실까지 허용하는 의도적인 저수준 변환으로 취급한다.</p>
+
+<h1 id="part-8-조건문과-반복문">Part 8. 조건문과 반복문</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">temperature</span> <span class="o">=</span> <span class="mi">21</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">label</span> <span class="o">=</span> <span class="k">if</span> <span class="n">temperature</span> <span class="o">&gt;=</span> <span class="mi">20</span> <span class="p">{</span> <span class="s">"warm"</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="s">"cool"</span> <span class="p">};</span>
+
+<span class="k">let</span> <span class="k">mut</span> <span class="n">n</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">doubled</span> <span class="o">=</span> <span class="k">loop</span> <span class="p">{</span>
+    <span class="n">n</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">5</span> <span class="p">{</span> <span class="k">break</span> <span class="n">n</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">for</span> <span class="n">value</span> <span class="k">in</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span> <span class="p">{</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{value}"</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">doubled</span><span class="p">,</span> <span class="mi">10</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">if</code>는 표현식이므로 각 branch는 호환 가능한 타입을 반환해야 한다. 중첩 반복문에서는 <code class="language-plaintext highlighter-rouge">'outer: loop</code>처럼 label을 붙이고 <code class="language-plaintext highlighter-rouge">break 'outer</code>, <code class="language-plaintext highlighter-rouge">continue 'outer</code>로 대상을 명확히 지정할 수 있다.</p>
+
+<h1 id="part-9-패턴-매칭">Part 9. 패턴 매칭</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">describe</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="o">&amp;</span><span class="k">'static</span> <span class="nb">str</span> <span class="p">{</span>
+    <span class="k">match</span> <span class="n">value</span> <span class="p">{</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">=&gt;</span> <span class="s">"negative"</span><span class="p">,</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="s">"zero"</span><span class="p">,</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="mi">1</span><span class="o">..=</span><span class="mi">9</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="s">"one digit"</span><span class="p">,</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="s">"other number"</span><span class="p">,</span>
+        <span class="nb">None</span> <span class="k">=&gt;</span> <span class="s">"missing"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="nf">Some</span><span class="p">(</span><span class="n">port</span><span class="p">)</span> <span class="o">=</span> <span class="s">"8080"</span><span class="py">.parse</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">u16</span><span class="o">&gt;</span><span class="p">()</span><span class="nf">.ok</span><span class="p">()</span> <span class="k">else</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">};</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"port={port}"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">match</code>는 모든 경우를 처리해야 한다. 하나의 관심 pattern만 처리할 때는 <code class="language-plaintext highlighter-rouge">if let</code>, 실패하는 pattern에서 일찍 빠져나갈 때는 <code class="language-plaintext highlighter-rouge">let else</code>, pattern이 계속 일치하는 동안 반복할 때는 <code class="language-plaintext highlighter-rouge">while let</code>이 간결하다.</p>
+
+<h1 id="part-10-함수와-closure">Part 10. 함수와 Closure</h1>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">apply_twice</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">operation</span><span class="p">:</span> <span class="k">impl</span> <span class="nf">Fn</span><span class="p">(</span><span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span>
+    <span class="nf">operation</span><span class="p">(</span><span class="nf">operation</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="n">offset</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">add_offset</span> <span class="o">=</span> <span class="p">|</span><span class="n">value</span><span class="p">|</span> <span class="n">value</span> <span class="o">+</span> <span class="n">offset</span><span class="p">;</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="nf">apply_twice</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">add_offset</span><span class="p">),</span> <span class="mi">10</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Closure는 주변 환경을 capture한다. <code class="language-plaintext highlighter-rouge">Fn</code>은 capture를 불변으로 빌리고, <code class="language-plaintext highlighter-rouge">FnMut</code>은 변경할 수 있으며, <code class="language-plaintext highlighter-rouge">FnOnce</code>는 소비할 수 있다. Compiler는 closure가 수행하는 동작을 바탕으로 가능한 한 덜 제한적인 trait을 추론한다.</p>
+
+<h1 id="part-11-소유권">Part 11. 소유권</h1>
+
+<p>모든 값에는 owner가 하나 있고, owner가 scope를 벗어나면 값이 drop되며, 소유권은 다른 변수나 함수로 이동할 수 있다.</p>
+
+<h2 id="a-왜-소유권이-필요한가">A. 왜 소유권이 필요한가</h2>
+
+<p>프로그램이 <code class="language-plaintext highlighter-rouge">String</code>처럼 실행 중 크기가 달라지는 데이터를 만들면 보통 Heap memory를 사용한다. 사용이 끝난 memory를 해제하지 않으면 leak이 생기고, 너무 일찍 해제하면 이미 사라진 값을 읽는 오류가 생긴다. 같은 영역을 두 번 해제해도 위험하다.</p>
+
+<p>Java는 runtime의 Garbage Collector가 더 이상 참조되지 않는 object를 찾아 회수한다. Rust는 compiler가 “누가 이 값을 소유하고 언제 사용이 끝나는가?”를 검사하고, owner가 scope를 벗어나는 정확한 위치에 <code class="language-plaintext highlighter-rouge">drop</code> 코드를 넣는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stack</th>
+      <th>Heap</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>크기가 compile 시점에 알려진 값에 적합</td>
+      <td>크기가 실행 중 달라지는 값에 적합</td>
+    </tr>
+    <tr>
+      <td>push/pop 구조로 빠르게 관리</td>
+      <td>allocator를 통해 공간을 요청·반환</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i32</code>, <code class="language-plaintext highlighter-rouge">bool</code>, pointer 등</td>
+      <td><code class="language-plaintext highlighter-rouge">String</code>의 실제 text buffer, <code class="language-plaintext highlighter-rouge">Vec</code> element 등</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">String</code> 변수 자체에는 Heap buffer의 주소, 길이와 용량 같은 작은 metadata가 들어 있고 실제 UTF-8 byte는 Heap에 있다.</p>
+
+<h2 id="b-move를-단계별로-이해하기">B. Move를 단계별로 이해하기</h2>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"rust"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">second</span> <span class="o">=</span> <span class="n">first</span><span class="p">;</span>          <span class="c1">// move: first는 더 이상 사용할 수 없음</span>
+<span class="k">let</span> <span class="n">third</span> <span class="o">=</span> <span class="n">second</span><span class="nf">.clone</span><span class="p">();</span>  <span class="c1">// 명시적인 깊은 복사</span>
+
+<span class="k">let</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">;</span>                   <span class="c1">// i32는 Copy</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"{second} {third} {x} {y}"</span><span class="p">);</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["first: String"] --&gt;|move| B["second가 buffer 소유"]
+    B --&gt;|clone| C["third가 복사된 buffer 소유"]
+    B --&gt;|scope 종료| D["원본 buffer Drop"]
+    C --&gt;|scope 종료| E["복사 buffer Drop"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">Copy</code>는 저렴한 bitwise copy가 가능한 타입에 적합하며 <code class="language-plaintext highlighter-rouge">Drop</code>과 함께 구현할 수 없다. <code class="language-plaintext highlighter-rouge">clone()</code>은 allocation이나 큰 복사를 수행할 가능성이 있으므로 비용을 코드에 명시적으로 드러낸다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">let second = first;</code>에서 Heap text 전체를 복사하면 비용이 크다. 주소 metadata만 복사한 뒤 두 변수가 모두 같은 buffer를 해제하면 double-free가 발생한다. Rust는 metadata를 <code class="language-plaintext highlighter-rouge">second</code>로 이동시키고 <code class="language-plaintext highlighter-rouge">first</code>를 무효화해 이 문제를 막는다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">second</span> <span class="o">=</span> <span class="n">first</span><span class="p">;</span>
+
+<span class="c1">// println!("{first}"); // error[E0382]: moved value 사용</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"{second}"</span><span class="p">);</span>   <span class="c1">// 새 owner이므로 사용 가능</span>
+</code></pre></div></div>
+
+<p>함수에 값을 넘기는 것도 변수에 대입하는 것과 같은 규칙을 따른다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">consume</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">String</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{text}"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="n">message</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+<span class="nf">consume</span><span class="p">(</span><span class="n">message</span><span class="p">);</span>
+<span class="c1">// message는 함수로 move됐으므로 여기서 사용할 수 없다.</span>
+</code></pre></div></div>
+
+<p>함수가 값을 소유할 필요 없이 읽기만 한다면 다음 Part의 참조를 사용한다.</p>
+
+<h1 id="part-12-참조와-빌림">Part 12. 참조와 빌림</h1>
+
+<p>참조는 값의 소유권을 가져오지 않고 잠시 접근할 수 있게 하는 주소다. 다른 사람의 책을 빌려 읽어도 책의 소유자가 바뀌지 않는 것과 비슷하다. <code class="language-plaintext highlighter-rouge">&amp;T</code>는 읽기용 공유 참조, <code class="language-plaintext highlighter-rouge">&amp;mut T</code>는 읽고 변경할 수 있는 배타적 참조다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="nf">length</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">usize</span> <span class="p">{</span> <span class="n">text</span><span class="nf">.len</span><span class="p">()</span> <span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">append_bang</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="nb">String</span><span class="p">)</span> <span class="p">{</span> <span class="n">text</span><span class="nf">.push</span><span class="p">(</span><span class="sc">'!'</span><span class="p">);</span> <span class="p">}</span>
+
+<span class="k">let</span> <span class="k">mut</span> <span class="n">message</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">before</span> <span class="o">=</span> <span class="nf">length</span><span class="p">(</span><span class="o">&amp;</span><span class="n">message</span><span class="p">);</span>
+<span class="nf">append_bang</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span> <span class="n">message</span><span class="p">);</span>
+<span class="nd">assert_eq!</span><span class="p">((</span><span class="n">before</span><span class="p">,</span> <span class="n">message</span><span class="nf">.as_str</span><span class="p">()),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s">"hello!"</span><span class="p">));</span>
+</code></pre></div></div>
+
+<p>특정 사용 지점에서 여러 개의 공유 참조 또는 하나의 배타적 가변 참조만 허용된다. Non-Lexical Lifetime은 block 끝이 아니라 마지막 사용 후 borrow를 끝낼 수 있게 한다. 참조는 참조 대상보다 오래 살아남을 수 없다.</p>
+
+<h2 id="a-왜-공유와-변경을-동시에-제한하는가">A. 왜 공유와 변경을 동시에 제한하는가</h2>
+
+<p>한쪽 코드가 값을 읽는 중 다른 쪽이 같은 값을 변경하거나 memory 위치를 옮기면 읽는 쪽은 일관되지 않은 데이터를 볼 수 있다. Rust는 다음 두 상태 중 하나만 허용해 이를 막는다.</p>
+
+<ol>
+  <li>여러 곳에서 읽기: <code class="language-plaintext highlighter-rouge">&amp;T</code>, <code class="language-plaintext highlighter-rouge">&amp;T</code>, <code class="language-plaintext highlighter-rouge">&amp;T</code>처럼 공유 가능</li>
+  <li>한 곳에서 변경: <code class="language-plaintext highlighter-rouge">&amp;mut T</code> 하나만 존재</li>
+</ol>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="k">mut</span> <span class="n">text</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">text</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">second</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">text</span><span class="p">;</span>
+<span class="nd">println!</span><span class="p">(</span><span class="s">"{first} {second}"</span><span class="p">);</span> <span class="c1">// 두 공유 참조의 마지막 사용</span>
+
+<span class="k">let</span> <span class="n">exclusive</span> <span class="o">=</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="n">text</span><span class="p">;</span>   <span class="c1">// 이제 공유 borrow가 끝나 사용 가능</span>
+<span class="n">exclusive</span><span class="nf">.push</span><span class="p">(</span><span class="sc">'!'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="b-dangling-reference를-막는-방법">B. Dangling reference를 막는 방법</h2>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// 다음 함수는 compile되지 않는다.</span>
+<span class="c1">// fn dangling() -&gt; &amp;String {</span>
+<span class="c1">//     let local = String::from("곧 사라짐");</span>
+<span class="c1">//     &amp;local</span>
+<span class="c1">// }</span>
+
+<span class="k">fn</span> <span class="nf">not_dangling</span><span class="p">()</span> <span class="k">-&gt;</span> <span class="nb">String</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">local</span> <span class="o">=</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"소유권을 반환"</span><span class="p">);</span>
+    <span class="n">local</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>첫 함수는 종료될 때 <code class="language-plaintext highlighter-rouge">local</code>을 drop하면서 이미 사라진 값의 주소를 반환하려 한다. Rust는 이를 compile 단계에서 거부한다. 두 번째 함수는 <code class="language-plaintext highlighter-rouge">String</code>의 소유권 자체를 caller에게 이동하므로 안전하다.</p>
+
+<h1 id="part-13-구조체와-method">Part 13. 구조체와 Method</h1>
+
+<p>구조체(struct)는 서로 관련된 여러 값을 하나의 새로운 타입으로 묶는다. 이름과 나이를 따로 전달하는 대신 <code class="language-plaintext highlighter-rouge">User { name, age }</code>로 묶으면 두 값이 한 사용자를 설명한다는 관계가 타입에 드러난다. Class와 비슷해 보이지만 상속은 없으며, 데이터는 <code class="language-plaintext highlighter-rouge">struct</code>, 동작은 <code class="language-plaintext highlighter-rouge">impl</code> block에 정의한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Receiver</th>
+      <th>의미</th>
+      <th>호출 후 원래 값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;self</code></td>
+      <td>읽기 위해 잠시 빌림</td>
+      <td>계속 사용 가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&amp;mut self</code></td>
+      <td>변경하기 위해 배타적으로 빌림</td>
+      <td>borrow 종료 후 사용 가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">self</code></td>
+      <td>method가 소유권을 가져감</td>
+      <td>보통 더 이상 사용 불가</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">#[derive(Debug,</span> <span class="nd">Clone)]</span>
+<span class="k">struct</span> <span class="n">Rectangle</span> <span class="p">{</span> <span class="n">width</span><span class="p">:</span> <span class="nb">u32</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">u32</span> <span class="p">}</span>
+
+<span class="k">impl</span> <span class="n">Rectangle</span> <span class="p">{</span>
+    <span class="k">fn</span> <span class="nf">square</span><span class="p">(</span><span class="n">size</span><span class="p">:</span> <span class="nb">u32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="k">Self</span> <span class="p">{</span> <span class="k">Self</span> <span class="p">{</span> <span class="n">width</span><span class="p">:</span> <span class="n">size</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n">size</span> <span class="p">}</span> <span class="p">}</span>
+    <span class="k">fn</span> <span class="nf">area</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">u32</span> <span class="p">{</span> <span class="k">self</span><span class="py">.width</span> <span class="o">*</span> <span class="k">self</span><span class="py">.height</span> <span class="p">}</span>
+    <span class="k">fn</span> <span class="nf">scale</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span> <span class="k">self</span><span class="p">,</span> <span class="n">factor</span><span class="p">:</span> <span class="nb">u32</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">self</span><span class="py">.width</span> <span class="o">*=</span> <span class="n">factor</span><span class="p">;</span>
+        <span class="k">self</span><span class="py">.height</span> <span class="o">*=</span> <span class="n">factor</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">&amp;self</code>는 불변으로 빌리고 <code class="language-plaintext highlighter-rouge">&amp;mut self</code>는 배타적으로 빌리며 <code class="language-plaintext highlighter-rouge">self</code>는 값을 소비한다. <code class="language-plaintext highlighter-rouge">impl</code> 내부에서 receiver가 없는 함수는 associated function이며 <code class="language-plaintext highlighter-rouge">Type::function()</code>으로 호출한다.</p>
+
+<h1 id="part-14-enum-option과-result">Part 14. Enum, Option과 Result</h1>
+
+<p>Enum은 “가능한 상태가 정해져 있고 그중 정확히 하나만 존재한다”는 사실을 타입으로 표현한다. 신호등은 빨강·노랑·초록 중 하나이고 network 요청은 대기·성공·실패 중 하나다. 각 variant가 서로 다른 자료형을 보관할 수 있다는 점이 단순한 숫자 상수와 다르다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">Option&lt;T&gt;</code>의 <code class="language-plaintext highlighter-rouge">T</code>는 아직 정해지지 않은 타입 자리다. <code class="language-plaintext highlighter-rouge">Option&lt;i32&gt;</code>는 “정수가 있거나 없음”, <code class="language-plaintext highlighter-rouge">Option&lt;String&gt;</code>은 “소유 문자열이 있거나 없음”을 뜻한다. <code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code>의 <code class="language-plaintext highlighter-rouge">Ok(T)</code>는 성공값, <code class="language-plaintext highlighter-rouge">Err(E)</code>는 실패 정보를 담는다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">enum</span> <span class="n">Command</span> <span class="p">{</span>
+    <span class="n">Quit</span><span class="p">,</span>
+    <span class="n">Move</span> <span class="p">{</span> <span class="n">x</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">i32</span> <span class="p">},</span>
+    <span class="nf">Write</span><span class="p">(</span><span class="nb">String</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">divide</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">f64</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">f64</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="nb">f64</span><span class="p">,</span> <span class="o">&amp;</span><span class="k">'static</span> <span class="nb">str</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">b</span> <span class="o">==</span> <span class="mf">0.0</span> <span class="p">{</span> <span class="nf">Err</span><span class="p">(</span><span class="s">"division by zero"</span><span class="p">)</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="nf">Ok</span><span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">let</span> <span class="n">maybe_name</span><span class="p">:</span> <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="nb">str</span><span class="o">&gt;</span> <span class="o">=</span> <span class="nf">Some</span><span class="p">(</span><span class="s">"Ferris"</span><span class="p">);</span>
+<span class="k">let</span> <span class="n">length</span> <span class="o">=</span> <span class="n">maybe_name</span><span class="nf">.map</span><span class="p">(</span><span class="nn">str</span><span class="p">::</span><span class="n">len</span><span class="p">)</span><span class="nf">.unwrap_or</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Rust의 안전한 참조는 null이 될 수 없다. 값의 부재는 <code class="language-plaintext highlighter-rouge">Option&lt;T&gt;</code>, 복구 가능한 실패는 <code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code>로 표현하므로 caller가 타입을 통해 해당 경우를 처리하게 한다. Java의 <code class="language-plaintext highlighter-rouge">null</code> 또는 unchecked exception과 달리 가능성이 함수 signature에 드러난다.</p>
+
+<h1 id="part-15-collection">Part 15. Collection</h1>
+
+<p>Collection은 같은 종류의 값을 여러 개 보관하는 표준 자료구조다. Array <code class="language-plaintext highlighter-rouge">[T; N]</code>은 길이가 compile 시점에 고정되지만 <code class="language-plaintext highlighter-rouge">Vec&lt;T&gt;</code>는 실행 중 늘고 줄 수 있다. 선택할 때는 저장 모양보다 “어떻게 가장 자주 찾고 추가하고 제거하는가?”를 먼저 생각한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Collection</th>
+      <th>잘하는 작업</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Vec&lt;T&gt;</code></td>
+      <td>index 조회, 끝에 추가</td>
+      <td>중간 삽입·삭제는 값 이동 발생</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">VecDeque&lt;T&gt;</code></td>
+      <td>앞뒤 추가·제거</td>
+      <td>완전히 연속된 memory가 아닐 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HashMap&lt;K,V&gt;</code></td>
+      <td>key로 값 조회</td>
+      <td>반복 순서가 보장되지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HashSet&lt;T&gt;</code></td>
+      <td>포함 여부, 중복 제거</td>
+      <td>index 접근이 없음</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">collections</span><span class="p">::{</span><span class="n">HashMap</span><span class="p">,</span> <span class="n">HashSet</span><span class="p">,</span> <span class="n">VecDeque</span><span class="p">};</span>
+
+<span class="k">let</span> <span class="k">mut</span> <span class="n">scores</span> <span class="o">=</span> <span class="nn">HashMap</span><span class="p">::</span><span class="nf">new</span><span class="p">();</span>
+<span class="o">*</span><span class="n">scores</span><span class="nf">.entry</span><span class="p">(</span><span class="s">"blue"</span><span class="p">)</span><span class="nf">.or_insert</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span>
+<span class="k">let</span> <span class="n">unique</span><span class="p">:</span> <span class="n">HashSet</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span><span class="nf">.into_iter</span><span class="p">()</span><span class="nf">.collect</span><span class="p">();</span>
+<span class="k">let</span> <span class="k">mut</span> <span class="n">queue</span> <span class="o">=</span> <span class="nn">VecDeque</span><span class="p">::</span><span class="nf">from</span><span class="p">([</span><span class="s">"first"</span><span class="p">,</span> <span class="s">"second"</span><span class="p">]);</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">queue</span><span class="nf">.pop_front</span><span class="p">(),</span> <span class="nf">Some</span><span class="p">(</span><span class="s">"first"</span><span class="p">));</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">unique</span><span class="nf">.len</span><span class="p">(),</span> <span class="mi">3</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>연속된 index 접근에는 <code class="language-plaintext highlighter-rouge">Vec&lt;T&gt;</code>, 양 끝 삽입·제거에는 <code class="language-plaintext highlighter-rouge">VecDeque&lt;T&gt;</code>, key 조회에는 <code class="language-plaintext highlighter-rouge">HashMap&lt;K,V&gt;</code>, 중복 제거와 membership에는 <code class="language-plaintext highlighter-rouge">HashSet&lt;T&gt;</code>가 적합하다. 잘못된 index를 <code class="language-plaintext highlighter-rouge">None</code>으로 처리하려면 <code class="language-plaintext highlighter-rouge">.get()</code>을 사용한다. <code class="language-plaintext highlighter-rouge">values[index]</code>는 범위를 벗어나면 panic한다.</p>
+
+<h1 id="part-16-iterator">Part 16. Iterator</h1>
+
+<p>Iterator는 “다음 값을 하나씩 생산할 수 있는 대상”을 공통 방식으로 다룬다. <code class="language-plaintext highlighter-rouge">for</code> 문도 내부적으로 iterator를 사용한다. 여러 임시 collection을 만들지 않고 변환 과정을 연결한 뒤 마지막에 필요한 결과만 만들 수 있다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">map</code>: 각 element를 다른 값으로 변환한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">filter</code>: 조건을 만족하는 element만 남긴다.</li>
+  <li><code class="language-plaintext highlighter-rouge">fold</code>: 누적값 하나로 결합한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">collect</code>: iterator를 <code class="language-plaintext highlighter-rouge">Vec</code>, <code class="language-plaintext highlighter-rouge">HashMap</code> 같은 collection으로 만든다.</li>
+  <li>Adapter는 lazy하므로 consumer가 없으면 실제 반복도 시작되지 않는다.</li>
+</ul>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">let</span> <span class="n">values</span> <span class="o">=</span> <span class="nd">vec!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">];</span>
+<span class="k">let</span> <span class="n">doubled_even</span><span class="p">:</span> <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span> <span class="o">=</span> <span class="n">values</span>
+    <span class="nf">.iter</span><span class="p">()</span>
+    <span class="nf">.filter</span><span class="p">(|</span><span class="n">value</span><span class="p">|</span> <span class="o">**</span><span class="n">value</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="nf">.map</span><span class="p">(|</span><span class="n">value</span><span class="p">|</span> <span class="n">value</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="nf">.collect</span><span class="p">();</span>
+<span class="nd">assert_eq!</span><span class="p">(</span><span class="n">doubled_even</span><span class="p">,</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">]);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">iter()</code>는 공유 참조, <code class="language-plaintext highlighter-rouge">iter_mut()</code>은 가변 참조, <code class="language-plaintext highlighter-rouge">into_iter()</code>는 collection을 소비하고 소유한 element를 만든다. <code class="language-plaintext highlighter-rouge">map</code>, <code class="language-plaintext highlighter-rouge">filter</code> 같은 adapter는 lazy하며 <code class="language-plaintext highlighter-rouge">collect</code>, <code class="language-plaintext highlighter-rouge">sum</code>, <code class="language-plaintext highlighter-rouge">fold</code> 같은 consumer가 호출될 때 평가된다.</p>
+
+<h1 id="part-17-package-crate와-module">Part 17. Package, Crate와 Module</h1>
+
+<p>이 용어들은 서로 다른 계층이다. <strong>Package</strong>는 Cargo가 관리하는 build·배포 단위, <strong>crate</strong>는 compiler가 한 번에 처리하는 module tree, <strong>module</strong>은 crate 내부 이름 공간이다. 한 package에는 library crate를 최대 하나, binary crate를 여러 개 둘 수 있다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">crate::</code>는 현재 crate root, <code class="language-plaintext highlighter-rouge">self::</code>는 현재 module, <code class="language-plaintext highlighter-rouge">super::</code>는 부모 module에서 경로를 시작한다. <code class="language-plaintext highlighter-rouge">use</code>는 item을 복사하지 않고 긴 경로를 현재 scope에서 짧게 부를 수 있게 한다. Module을 <code class="language-plaintext highlighter-rouge">pub</code>으로 만들어도 내부 item은 자동으로 공개되지 않는다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>package/
+├── Cargo.toml
+├── src/lib.rs          # 선택적인 library crate root
+├── src/main.rs         # 기본 binary crate root
+├── src/bin/admin.rs    # 추가 binary
+└── tests/api.rs        # integration test crate
+</code></pre></div></div>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">mod</span> <span class="n">geometry</span> <span class="p">{</span>
+    <span class="k">pub</span> <span class="k">struct</span> <span class="n">Point</span> <span class="p">{</span> <span class="k">pub</span> <span class="n">x</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="k">pub</span> <span class="n">y</span><span class="p">:</span> <span class="nb">i32</span> <span class="p">}</span>
+    <span class="k">pub</span> <span class="k">fn</span> <span class="nf">origin</span><span class="p">()</span> <span class="k">-&gt;</span> <span class="n">Point</span> <span class="p">{</span> <span class="n">Point</span> <span class="p">{</span> <span class="n">x</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="mi">0</span> <span class="p">}</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">use</span> <span class="k">crate</span><span class="p">::</span><span class="nn">geometry</span><span class="p">::</span><span class="n">Point</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Package는 <code class="language-plaintext highlighter-rouge">Cargo.toml</code>로 기술된다. 각 target은 crate이고, crate는 module tree이며, module은 path·scope·privacy를 제어한다. Item은 기본적으로 private다.</p>
+
+<h1 id="part-18-generic과-trait">Part 18. Generic과 Trait</h1>
+
+<p>Generic은 타입만 다르고 동작이 같은 코드를 반복하지 않게 한다. <code class="language-plaintext highlighter-rouge">T</code>는 실제 타입 이름이 아니라 호출할 때 결정될 자리 표시자다. Trait은 여러 타입이 공통으로 제공해야 하는 동작의 계약이다. Java interface와 비슷하지만 static dispatch, associated type 등 Rust 타입 시스템과 더 직접 연결된다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="n">largest</span><span class="o">&lt;</span><span class="n">T</span><span class="p">:</span> <span class="nb">Ord</span><span class="o">&gt;</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="n">T</span><span class="p">])</span> <span class="k">-&gt;</span> <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="n">T</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="n">values</span><span class="nf">.iter</span><span class="p">()</span><span class="nf">.max</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">T: Ord</code>는 모든 타입이 아니라 순서를 비교할 수 있는 <code class="language-plaintext highlighter-rouge">Ord</code> trait 구현 타입만 허용한다는 뜻이다. 이를 trait bound라고 한다. Bound가 없으면 compiler는 <code class="language-plaintext highlighter-rouge">T</code>에서 어떤 method와 연산이 가능한지 알 수 없다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">trait</span> <span class="n">Summary</span> <span class="p">{</span>
+    <span class="k">fn</span> <span class="nf">summary</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">String</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="n">print_summary</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="o">&amp;</span><span class="n">T</span><span class="p">)</span>
+<span class="k">where</span>
+    <span class="n">T</span><span class="p">:</span> <span class="n">Summary</span><span class="p">,</span>
+<span class="p">{</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">item</span><span class="nf">.summary</span><span class="p">());</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Generic 또는 <code class="language-plaintext highlighter-rouge">impl Trait</code>을 이용한 static dispatch는 일반적으로 concrete type별 code를 생성하는 monomorphization을 수행한다. <code class="language-plaintext highlighter-rouge">dyn Trait</code>은 <code class="language-plaintext highlighter-rouge">&amp;dyn Summary</code>, <code class="language-plaintext highlighter-rouge">Box&lt;dyn Summary&gt;</code> 같은 pointer 뒤에서 runtime dispatch를 사용한다. Java generic은 보통 type erasure를 사용하므로 runtime 표현과 code 생성 방식이 다르다.</p>
+
+<h1 id="part-19-lifetime">Part 19. Lifetime</h1>
+
+<p>Lifetime은 값이 몇 초 동안 사는지 정하는 기능이 아니다. 참조가 가리키는 값보다 오래 사용되지 않는다는 관계를 compiler가 검증하기 위한 표기다. 대부분의 local code에서는 추론되며 여러 입력 참조와 반환 참조의 관계가 모호할 때 직접 적는다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">longest</code>의 <code class="language-plaintext highlighter-rouge">'a</code>는 두 문자열이 반드시 똑같은 기간 동안 살아야 한다는 뜻이 아니다. 반환 참조가 두 입력 중 더 짧은 유효 범위를 넘어설 수 없다는 제약을 표현한다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">fn</span> <span class="n">longest</span><span class="o">&lt;</span><span class="nv">'a</span><span class="o">&gt;</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">left</span><span class="nf">.len</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">right</span><span class="nf">.len</span><span class="p">()</span> <span class="p">{</span> <span class="n">left</span> <span class="p">}</span> <span class="k">else</span> <span class="p">{</span> <span class="n">right</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">struct</span> <span class="n">Excerpt</span><span class="o">&lt;</span><span class="nv">'a</span><span class="o">&gt;</span> <span class="p">{</span> <span class="n">text</span><span class="p">:</span> <span class="o">&amp;</span><span class="nv">'a</span> <span class="nb">str</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>Lifetime annotation은 참조 사이의 유효 범위 관계를 설명할 뿐 어떤 값의 수명을 연장하지 않는다. Elision 규칙 덕분에 <code class="language-plaintext highlighter-rouge">fn first(text: &amp;str) -&gt; &amp;str</code> 같은 일반적인 signature에서는 annotation을 생략할 수 있다. <code class="language-plaintext highlighter-rouge">'static</code>은 참조가 프로그램 전체 동안 유효할 수 있다는 뜻이지 <code class="language-plaintext highlighter-rouge">'static</code> bound를 가진 모든 값이 영원히 저장된다는 뜻은 아니다.</p>
+
+<h1 id="part-20-오류-처리">Part 20. 오류 처리</h1>
+
+<p>오류를 두 종류로 나누어 생각한다. 파일이 없거나 입력 형식이 잘못된 상황은 caller가 다른 값을 선택해 <strong>복구할 수 있는 오류</strong>다. 내부 invariant가 깨져 계속 실행할 수 없는 상황은 <strong>복구하기 어려운 오류</strong>다. Rust는 전자에 <code class="language-plaintext highlighter-rouge">Result</code>, 후자에 panic을 주로 사용한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">?</code>는 성공이면 <code class="language-plaintext highlighter-rouge">Ok</code> 내부 값을 꺼내 계속하고, 실패면 현재 함수에서 <code class="language-plaintext highlighter-rouge">Err</code>를 즉시 반환하는 축약 문법이다. 그래서 <code class="language-plaintext highlighter-rouge">?</code>를 사용하는 함수도 일반적으로 <code class="language-plaintext highlighter-rouge">Result</code> 또는 <code class="language-plaintext highlighter-rouge">Option</code>을 반환해야 한다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::{</span><span class="n">fs</span><span class="p">,</span> <span class="n">io</span><span class="p">};</span>
+
+<span class="k">fn</span> <span class="nf">read_config</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="o">&amp;</span><span class="nb">str</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span> <span class="nn">io</span><span class="p">::</span><span class="n">Error</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">content</span> <span class="o">=</span> <span class="nn">fs</span><span class="p">::</span><span class="nf">read_to_string</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="nf">Ok</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Caller가 대응할 수 있는 실패에는 <code class="language-plaintext highlighter-rouge">Result</code>와 <code class="language-plaintext highlighter-rouge">?</code>를 사용한다. 실패할 수 없다는 invariant가 실제로 존재할 때만 설명적인 메시지와 함께 <code class="language-plaintext highlighter-rouge">expect</code>를 사용한다. <code class="language-plaintext highlighter-rouge">unwrap</code>은 invariant가 명백한 작은 test나 proof에 제한한다. <code class="language-plaintext highlighter-rouge">panic!</code>은 설정에 따라 unwind하거나 abort하며 일반 입력 검증의 대체물이 아니다.</p>
+
+<h1 id="part-21-cargo-명령어">Part 21. Cargo 명령어</h1>
+
+<p>Cargo 명령은 원칙적으로 해당 package의 <code class="language-plaintext highlighter-rouge">Cargo.toml</code>이 있는 폴더 또는 그 하위 폴더에서 실행한다. Cargo는 현재 위치에서 부모 방향으로 manifest를 찾는다. 다른 package를 검사해야 한다면 먼저 <code class="language-plaintext highlighter-rouge">cd</code>로 이동하거나 <code class="language-plaintext highlighter-rouge">--manifest-path path/to/Cargo.toml</code>을 지정한다.</p>
+
+<p>Dependency를 추가하면 Cargo는 registry에서 source를 내려받고 dependency까지 compile한다. <code class="language-plaintext highlighter-rouge">Cargo.toml</code>은 허용 버전 범위, <code class="language-plaintext highlighter-rouge">Cargo.lock</code>은 실제 선택된 정확한 버전을 기록한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Package 생성</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo new NAME</code>, <code class="language-plaintext highlighter-rouge">cargo init</code></td>
+    </tr>
+    <tr>
+      <td>빠른 타입 검사</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo check --all-targets --all-features</code></td>
+    </tr>
+    <tr>
+      <td>Build</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo build</code>, <code class="language-plaintext highlighter-rouge">cargo build --release</code></td>
+    </tr>
+    <tr>
+      <td>Binary 실행</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo run --bin NAME -- ARGS</code></td>
+    </tr>
+    <tr>
+      <td>Test</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo test --all-features</code></td>
+    </tr>
+    <tr>
+      <td>문서 생성</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo doc --no-deps --open</code></td>
+    </tr>
+    <tr>
+      <td>Dependency tree</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo tree</code></td>
+    </tr>
+    <tr>
+      <td>Lock 범위 내 업데이트</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo update</code></td>
+    </tr>
+    <tr>
+      <td>Package 검증</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo package</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[package]</span>
+<span class="py">name</span> <span class="p">=</span> <span class="s">"rust-cheatsheet-example"</span>
+<span class="py">version</span> <span class="p">=</span> <span class="s">"0.1.0"</span>
+<span class="py">edition</span> <span class="p">=</span> <span class="s">"2024"</span>
+<span class="py">rust-version</span> <span class="p">=</span> <span class="s">"1.85"</span>
+
+<span class="nn">[dependencies]</span>
+
+<span class="nn">[dev-dependencies]</span>
+</code></pre></div></div>
+
+<p>Binary와 application에서는 재현 가능한 build를 위해 <code class="language-plaintext highlighter-rouge">Cargo.lock</code>을 commit한다. Library도 자체 검사의 재현성을 위해 commit할 수 있지만, 다른 package의 dependency로 해석될 때 library의 lock file은 사용되지 않는다. 배포 가능한 호환 범위는 <code class="language-plaintext highlighter-rouge">Cargo.toml</code> 제약이 결정한다.</p>
+
+<h1 id="part-22-rustfmt와-cargo-clippy">Part 22. rustfmt와 Cargo Clippy</h1>
+
+<p>Compiler가 통과했다는 것은 타입과 안전 규칙을 만족한다는 뜻이지 코드가 읽기 쉽고 효율적이라는 뜻은 아니다. rustfmt는 사람마다 다른 줄바꿈·들여쓰기를 통일하고, Clippy는 compiler보다 넓은 관점에서 수상하거나 불필요하게 복잡한 표현을 알려준다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">cargo fmt</code>는 파일을 실제로 바꾸고 <code class="language-plaintext highlighter-rouge">cargo fmt --check</code>는 변경이 필요한지만 검사한다. <code class="language-plaintext highlighter-rouge">cargo clippy -- -D warnings</code>에서 <code class="language-plaintext highlighter-rouge">--</code> 뒤는 Cargo가 아니라 Clippy/rustc에 전달하는 option이다. <code class="language-plaintext highlighter-rouge">-D warnings</code>는 warning 하나도 허용하지 않으므로 자동 검사에 적합하지만 toolchain 업데이트로 새 lint가 추가될 수 있다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>rustup component add rustfmt clippy
+cargo <span class="nb">fmt</span> <span class="nt">--check</span>
+cargo clippy <span class="nt">--all-targets</span> <span class="nt">--all-features</span> <span class="nt">--</span> <span class="nt">-D</span> warnings
+</code></pre></div></div>
+
+<p>rustfmt는 layout을 표준화하고 Clippy는 correctness, suspicious code, style, complexity와 performance 문제를 찾는다. <code class="language-plaintext highlighter-rouge">-D warnings</code>는 Clippy뿐 아니라 rustc warning도 error로 바꾼다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>그룹</th>
+      <th>기본 수준</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::correctness</code></td>
+      <td>Deny</td>
+      <td>거의 확실히 잘못되거나 무의미함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::suspicious</code></td>
+      <td>Warn</td>
+      <td>의도하지 않았을 가능성이 큼</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::style</code></td>
+      <td>Warn</td>
+      <td>덜 관용적인 표현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::complexity</code></td>
+      <td>Warn</td>
+      <td>불필요하게 복잡한 표현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::perf</code></td>
+      <td>Warn</td>
+      <td>더 느릴 가능성이 있는 표현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::pedantic</code></td>
+      <td>Allow</td>
+      <td>더 엄격하며 예외가 필요할 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::nursery</code></td>
+      <td>Allow</td>
+      <td>아직 발전 중인 새로운 lint</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">clippy::cargo</code></td>
+      <td>Allow</td>
+      <td>Cargo manifest 관련 lint</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">clippy::restriction</code> 전체를 활성화하면 서로 충돌하거나 정상적인 언어 기능을 금지하는 lint까지 켜질 수 있으므로 권장되지 않는다. 필요한 restriction lint만 개별적으로 선택한다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// 예외가 필요한 이유를 예외와 가까운 위치에 기록한다.</span>
+<span class="nd">#[allow(clippy::too_many_arguments,</span> <span class="nd">reason</span> <span class="nd">=</span> <span class="s">"wire protocol field와 동일한 구조"</span><span class="nd">)]</span>
+<span class="k">fn</span> <span class="nf">decode_header</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">e</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">f</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">g</span><span class="p">:</span> <span class="nb">u8</span><span class="p">,</span> <span class="n">h</span><span class="p">:</span> <span class="nb">u8</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">_</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">h</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cargo clippy --fix</code>는 기계적으로 적용 가능한 제안을 반영하며 모든 target 검사를 포함한다. 자동 수정 후에는 반드시 diff를 검토한다.</p>
+
+<h1 id="part-23-테스트와-문서화">Part 23. 테스트와 문서화</h1>
+
+<p>Test는 입력을 주고 실제 결과가 기대 결과와 같은지 자동으로 확인하는 함수다. <code class="language-plaintext highlighter-rouge">#[test]</code> attribute가 붙은 함수는 일반 실행에서는 제외되고 <code class="language-plaintext highlighter-rouge">cargo test</code>가 수집한다. Test 하나가 panic하면 실패로 기록된다.</p>
+
+<ul>
+  <li>Unit test: private 구현까지 가까이에서 검사한다.</li>
+  <li>Integration test: <code class="language-plaintext highlighter-rouge">tests/</code> 폴더에서 외부 사용자처럼 public API를 검사한다.</li>
+  <li>Doctest: 문서 속 예제가 실제로 compile·실행되는지 검사한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">assert!</code>는 Boolean, <code class="language-plaintext highlighter-rouge">assert_eq!</code>는 같은 값, <code class="language-plaintext highlighter-rouge">assert_ne!</code>는 다른 값을 기대한다.</li>
+</ul>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cd">/// 두 값을 더한다.</span>
+<span class="cd">///</span>
+<span class="cd">/// ```</span>
+<span class="cd">/// assert_eq!(rust_cheatsheet_example::add(2, 3), 5);</span>
+<span class="cd">/// ```</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="nf">add</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="nb">i32</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="nb">i32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span> <span class="n">left</span> <span class="o">+</span> <span class="n">right</span> <span class="p">}</span>
+
+<span class="nd">#[cfg(test)]</span>
+<span class="k">mod</span> <span class="n">tests</span> <span class="p">{</span>
+    <span class="k">use</span> <span class="k">super</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+
+    <span class="nd">#[test]</span>
+    <span class="k">fn</span> <span class="nf">adds_values</span><span class="p">()</span> <span class="p">{</span>
+        <span class="nd">assert_eq!</span><span class="p">(</span><span class="nf">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">5</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Unit test는 구현 가까이에 두고 <code class="language-plaintext highlighter-rouge">tests/</code> 아래 integration test는 public API를 사용한다. 문서의 Rust code block은 <code class="language-plaintext highlighter-rouge">text</code>, <code class="language-plaintext highlighter-rouge">ignore</code>, <code class="language-plaintext highlighter-rouge">no_run</code> 등으로 제외하지 않으면 doctest가 된다.</p>
+
+<h1 id="part-24-자주-만나는-compiler-오류">Part 24. 자주 만나는 Compiler 오류</h1>
+
+<p>Rust compiler error는 학습 자료다. 오류 코드 <code class="language-plaintext highlighter-rouge">E0382</code> 같은 식별자, 문제가 발생한 줄, 원인이 시작된 줄, 마지막 사용 위치와 <code class="language-plaintext highlighter-rouge">help</code>를 함께 읽는다. 여러 오류가 나오면 첫 오류 때문에 뒤의 오류가 연쇄적으로 생겼을 수 있으므로 위에서부터 하나씩 고친다.</p>
+
+<p>무조건 <code class="language-plaintext highlighter-rouge">clone()</code>을 붙여 ownership error를 없애면 compile은 될 수 있지만 필요 없는 allocation을 만들고 설계 문제를 숨길 수 있다. 먼저 함수가 값을 소유해야 하는지, <code class="language-plaintext highlighter-rouge">&amp;T</code>로 읽기만 하면 되는지, <code class="language-plaintext highlighter-rouge">&amp;mut T</code>로 변경해야 하는지를 판단한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>원인</th>
+      <th>대표 수정 방향</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>E0382 moved value</td>
+      <td>소유권이 다른 곳으로 이동</td>
+      <td>빌리기, 의도적으로 clone, 소유권 반환</td>
+    </tr>
+    <tr>
+      <td>E0499 multiple mutable borrows</td>
+      <td>배타적 borrow가 겹침</td>
+      <td>scope 축소, 서로 다른 field/slice 분리</td>
+    </tr>
+    <tr>
+      <td>E0502 shared·mutable 충돌</td>
+      <td>읽기와 쓰기 borrow가 겹침</td>
+      <td>읽기 종료 후 변경</td>
+    </tr>
+    <tr>
+      <td>E0597 does not live long enough</td>
+      <td>참조가 대상보다 오래 존재</td>
+      <td>소유한 값 반환, 소유 구조 변경</td>
+    </tr>
+    <tr>
+      <td>E0308 mismatched types</td>
+      <td>branch 또는 signature 타입 불일치</td>
+      <td>명시적 변환 또는 API 변경</td>
+    </tr>
+    <tr>
+      <td>E0277 trait bound 미충족</td>
+      <td>연산에 필요한 trait 없음</td>
+      <td>bound 추가, derive 또는 구현</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Compiler 메시지는 첫 오류부터 읽는다. Move나 borrow가 시작되고 끝나는 위치를 표시한 label을 확인하면 원인을 찾기 쉽다. 뒤의 오류는 첫 오류의 연쇄 결과인 경우가 많다.</p>
+
+<h1 id="part-25-코드-검사-흐름">Part 25. 코드 검사 흐름</h1>
+
+<p>각 명령은 서로 다른 질문에 답한다. <code class="language-plaintext highlighter-rouge">check</code>가 통과해도 format이 다를 수 있고, Clippy warning이 있을 수 있으며, 논리 결과가 틀려 test가 실패할 수 있다. Release build는 최적화 환경에서만 나타나는 문제와 최종 artifact 생성을 확인한다.</p>
+
+<p>처음에는 <code class="language-plaintext highlighter-rouge">cargo check</code>와 <code class="language-plaintext highlighter-rouge">cargo run</code>만 자주 사용해도 된다. 프로젝트에 익숙해지면 저장 전 <code class="language-plaintext highlighter-rouge">fmt</code>, 변경 완료 후 <code class="language-plaintext highlighter-rouge">clippy</code>와 <code class="language-plaintext highlighter-rouge">test</code>, 최종 확인에서 release build 순서로 범위를 넓힌다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    W["작성"] --&gt; C["cargo check"]
+    C --&gt; F["cargo fmt --check"]
+    F --&gt; L["cargo clippy -D warnings"]
+    L --&gt; T["cargo test"]
+    T --&gt; D["cargo test --doc"]
+    D --&gt; B["cargo build --release"]
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>cargo check <span class="nt">--all-targets</span> <span class="nt">--all-features</span>
+cargo <span class="nb">fmt</span> <span class="nt">--check</span>
+cargo clippy <span class="nt">--all-targets</span> <span class="nt">--all-features</span> <span class="nt">--</span> <span class="nt">-D</span> warnings
+cargo <span class="nb">test</span> <span class="nt">--all-features</span>
+cargo <span class="nb">test</span> <span class="nt">--doc</span>
+cargo build <span class="nt">--release</span>
+</code></pre></div></div>
+
+<h1 id="part-26-smart-pointer와-내부-가변성">Part 26. Smart Pointer와 내부 가변성</h1>
+
+<p><code class="language-plaintext highlighter-rouge">&amp;T</code>는 값을 빌리지만 smart pointer는 데이터를 소유하면서 pointer처럼 동작한다. 누가 소유하는지, 소유권을 공유하는지, 변경 규칙을 언제 검사할지에 따라 선택한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>소유권</th>
+      <th>Thread</th>
+      <th>변경 검사</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Box&lt;T&gt;</code></td>
+      <td>한 소유자</td>
+      <td><code class="language-plaintext highlighter-rouge">T</code>에 따라 다름</td>
+      <td>일반 빌림</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Rc&lt;T&gt;</code></td>
+      <td>공유</td>
+      <td>한 thread</td>
+      <td>일반적으로 불변</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Arc&lt;T&gt;</code></td>
+      <td>공유</td>
+      <td>여러 thread</td>
+      <td>보통 lock과 결합</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RefCell&lt;T&gt;</code></td>
+      <td>한 소유자</td>
+      <td>한 thread</td>
+      <td>runtime에 빌림 검사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Mutex&lt;T&gt;</code></td>
+      <td>lock을 통한 공유</td>
+      <td>여러 thread</td>
+      <td>한 번에 한 guard</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// 재귀 값이 자신을 직접 포함하면 크기가 무한해져 계산할 수 없다.</span>
+<span class="k">enum</span> <span class="n">List</span> <span class="p">{</span>
+    <span class="c1">// Box는 pointer 하나의 고정 크기이므로 재귀적인 크기 계산을 끊는다.</span>
+    <span class="nf">Node</span><span class="p">(</span><span class="nb">i32</span><span class="p">,</span> <span class="nb">Box</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&gt;</span><span class="p">),</span>
+    <span class="n">Empty</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// 안쪽 node를 먼저 만들고 heap에 배치한다.</span>
+    <span class="k">let</span> <span class="n">tail</span> <span class="o">=</span> <span class="nn">Box</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">List</span><span class="p">::</span><span class="nf">Node</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nn">Box</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">List</span><span class="p">::</span><span class="n">Empty</span><span class="p">)));</span>
+    <span class="c1">// tail의 소유권이 바깥 node로 이동하며 List 자체는 복사되지 않는다.</span>
+    <span class="k">let</span> <span class="n">list</span> <span class="o">=</span> <span class="nn">List</span><span class="p">::</span><span class="nf">Node</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">tail</span><span class="p">);</span>
+    <span class="c1">// 최상위 owner를 버리면 소유한 Box가 재귀적으로 모두 정리된다.</span>
+    <span class="nf">drop</span><span class="p">(</span><span class="n">list</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">Rc::clone</code>은 <code class="language-plaintext highlighter-rouge">T</code>를 깊은 복사하지 않고 strong owner count만 늘린다. Strong <code class="language-plaintext highlighter-rouge">Rc</code>끼리 순환하면 count가 0이 되지 않으므로 역방향 연결에는 <code class="language-plaintext highlighter-rouge">Weak&lt;T&gt;</code>를 쓴다. <code class="language-plaintext highlighter-rouge">Arc&lt;T&gt;</code>는 count를 원자적으로 관리하지만 내부 변경까지 자동으로 안전하게 만들지는 않는다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">cell</span><span class="p">::</span><span class="n">RefCell</span><span class="p">;</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// Binding은 불변이지만 RefCell 내부는 통제된 방식으로 변경할 수 있다.</span>
+    <span class="k">let</span> <span class="n">messages</span> <span class="o">=</span> <span class="nn">RefCell</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">Vec</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">::</span><span class="nf">new</span><span class="p">());</span>
+    <span class="p">{</span>
+        <span class="c1">// 활성화된 다른 borrow가 없는지 runtime에 검사한다.</span>
+        <span class="k">let</span> <span class="k">mut</span> <span class="n">writable</span> <span class="o">=</span> <span class="n">messages</span><span class="nf">.borrow_mut</span><span class="p">();</span>
+        <span class="n">writable</span><span class="nf">.push</span><span class="p">(</span><span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"컴파일 완료"</span><span class="p">));</span>
+    <span class="p">}</span> <span class="c1">// Guard가 drop되어 mutable borrow가 여기서 끝난다.</span>
+    <span class="c1">// 이제 shared runtime borrow가 유효하다.</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">messages</span><span class="nf">.borrow</span><span class="p">()[</span><span class="mi">0</span><span class="p">]);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="part-27-trait-dispatch">Part 27. Trait Dispatch</h1>
+
+<p>Generic은 보통 static dispatch를 사용하여 concrete type별 코드를 만든다. <code class="language-plaintext highlighter-rouge">dyn Trait</code>은 data pointer와 vtable을 통한 dynamic dispatch를 사용한다. 전자는 inline에 유리하고 후자는 서로 다른 concrete type을 interface 하나 뒤에 둘 수 있다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">trait</span> <span class="n">Summary</span> <span class="p">{</span>
+    <span class="c1">// &amp;self는 구현체를 소비하지 않고 빌린다.</span>
+    <span class="k">fn</span> <span class="nf">summary</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">String</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">struct</span> <span class="n">Note</span> <span class="p">{</span> <span class="n">text</span><span class="p">:</span> <span class="nb">String</span> <span class="p">}</span>
+
+<span class="k">impl</span> <span class="n">Summary</span> <span class="k">for</span> <span class="n">Note</span> <span class="p">{</span>
+    <span class="k">fn</span> <span class="nf">summary</span><span class="p">(</span><span class="o">&amp;</span><span class="k">self</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">String</span> <span class="p">{</span>
+        <span class="k">self</span><span class="py">.text</span><span class="nf">.clone</span><span class="p">()</span> <span class="c1">// Note는 text를 유지하고 caller에게 새 String을 준다.</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">print_static</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="o">&amp;</span><span class="k">impl</span> <span class="n">Summary</span><span class="p">)</span> <span class="p">{</span> <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">item</span><span class="nf">.summary</span><span class="p">());</span> <span class="p">}</span>
+<span class="k">fn</span> <span class="nf">print_dynamic</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="o">&amp;</span><span class="k">dyn</span> <span class="n">Summary</span><span class="p">)</span> <span class="p">{</span> <span class="nd">println!</span><span class="p">(</span><span class="s">"{}"</span><span class="p">,</span> <span class="n">item</span><span class="nf">.summary</span><span class="p">());</span> <span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">note</span> <span class="o">=</span> <span class="n">Note</span> <span class="p">{</span> <span class="n">text</span><span class="p">:</span> <span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"소유권부터 이해하기"</span><span class="p">)</span> <span class="p">};</span>
+    <span class="nf">print_static</span><span class="p">(</span><span class="o">&amp;</span><span class="n">note</span><span class="p">);</span>  <span class="c1">// Compile time에 Note 구현을 선택한다.</span>
+    <span class="nf">print_dynamic</span><span class="p">(</span><span class="o">&amp;</span><span class="n">note</span><span class="p">);</span> <span class="c1">// &amp;Note를 trait-object 참조로 coercion한다.</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Associated type은 구현 하나가 선택하는 type 하나를 이름 붙인다. Orphan rule은 trait이나 대상 type이 현재 crate 소유일 때만 구현을 허용하여 제3자 구현의 충돌을 막는다.</p>
+
+<h1 id="part-28-thread-send와-sync">Part 28. Thread, <code class="language-plaintext highlighter-rouge">Send</code>와 <code class="language-plaintext highlighter-rouge">Sync</code></h1>
+
+<p><code class="language-plaintext highlighter-rouge">Send</code>는 값의 소유권을 다른 thread로 보낼 수 있다는 뜻이고 <code class="language-plaintext highlighter-rouge">Sync</code>는 <code class="language-plaintext highlighter-rouge">&amp;T</code>를 여러 thread가 공유할 수 있다는 뜻이다. <code class="language-plaintext highlighter-rouge">move</code> closure는 capture한 소유권을 새 thread로 넘긴다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="nn">sync</span><span class="p">::{</span><span class="nb">Arc</span><span class="p">,</span> <span class="n">Mutex</span><span class="p">};</span>
+<span class="k">use</span> <span class="nn">std</span><span class="p">::</span><span class="n">thread</span><span class="p">;</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="c1">// Arc는 소유권을 공유하고 Mutex는 한 번에 한 변경만 허용한다.</span>
+    <span class="k">let</span> <span class="n">counter</span> <span class="o">=</span> <span class="nn">Arc</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="nn">Mutex</span><span class="p">::</span><span class="nf">new</span><span class="p">(</span><span class="mi">0_u32</span><span class="p">));</span>
+    <span class="k">let</span> <span class="k">mut</span> <span class="n">handles</span> <span class="o">=</span> <span class="nn">Vec</span><span class="p">::</span><span class="nf">new</span><span class="p">();</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="k">in</span> <span class="mi">0</span><span class="o">..</span><span class="mi">4</span> <span class="p">{</span>
+        <span class="k">let</span> <span class="n">worker_counter</span> <span class="o">=</span> <span class="nn">Arc</span><span class="p">::</span><span class="nf">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counter</span><span class="p">);</span> <span class="c1">// u32가 아니라 handle을 복제한다.</span>
+        <span class="n">handles</span><span class="nf">.push</span><span class="p">(</span><span class="nn">thread</span><span class="p">::</span><span class="nf">spawn</span><span class="p">(</span><span class="k">move</span> <span class="p">||</span> <span class="p">{</span> <span class="c1">// Handle 소유권을 thread로 이동한다.</span>
+            <span class="k">let</span> <span class="k">mut</span> <span class="n">guard</span> <span class="o">=</span> <span class="n">worker_counter</span><span class="nf">.lock</span><span class="p">()</span><span class="nf">.unwrap</span><span class="p">();</span> <span class="c1">// Lock을 기다린다.</span>
+            <span class="o">*</span><span class="n">guard</span> <span class="o">+=</span> <span class="mi">1</span><span class="p">;</span> <span class="c1">// Guard를 dereference하여 u32를 변경한다.</span>
+        <span class="p">}));</span> <span class="c1">// Guard가 drop되면서 lock이 풀린다.</span>
+    <span class="p">}</span>
+
+    <span class="k">for</span> <span class="n">handle</span> <span class="k">in</span> <span class="n">handles</span> <span class="p">{</span>
+        <span class="n">handle</span><span class="nf">.join</span><span class="p">()</span><span class="nf">.unwrap</span><span class="p">();</span> <span class="c1">// 각 thread를 기다리고 panic을 드러낸다.</span>
+    <span class="p">}</span>
+    <span class="k">let</span> <span class="n">final_count</span> <span class="o">=</span> <span class="o">*</span><span class="n">counter</span><span class="nf">.lock</span><span class="p">()</span><span class="nf">.unwrap</span><span class="p">();</span> <span class="c1">// Guard를 통해 u32를 복사한다.</span>
+    <span class="nd">assert_eq!</span><span class="p">(</span><span class="n">final_count</span><span class="p">,</span> <span class="mi">4</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Rust가 여러 data race를 막아도 deadlock까지 막지는 않는다. Critical section을 짧게 유지하고 여러 lock은 항상 같은 순서로 얻는다.</p>
+
+<h1 id="part-29-async-rust">Part 29. Async Rust</h1>
+
+<p><code class="language-plaintext highlighter-rouge">async fn</code> 호출은 즉시 함수 전체를 실행하지 않고 <code class="language-plaintext highlighter-rouge">Future</code>를 만든다. Executor가 이를 poll하고 <code class="language-plaintext highlighter-rouge">.await</code>에서 task가 양보했다가 준비되면 재개된다. Async는 기다리는 작업을 조정하지만 CPU 계산을 빠르게 만들지는 않는다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Runtime이 이 future를 실행해야 한다.</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="nf">fetch_label</span><span class="p">(</span><span class="n">id</span><span class="p">:</span> <span class="nb">u32</span><span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="nb">String</span><span class="p">,</span> <span class="nb">String</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">id</span> <span class="o">==</span> <span class="mi">0</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="nf">Err</span><span class="p">(</span><span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"id는 0일 수 없습니다"</span><span class="p">));</span> <span class="c1">// 복구 가능한 실패다.</span>
+    <span class="p">}</span>
+    <span class="nf">Ok</span><span class="p">(</span><span class="nd">format!</span><span class="p">(</span><span class="s">"item-{id}"</span><span class="p">))</span> <span class="c1">// 소유한 String을 Ok에 넣는다.</span>
+<span class="p">}</span>
+
+<span class="k">async</span> <span class="k">fn</span> <span class="nf">main_task</span><span class="p">()</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="p">(),</span> <span class="nb">String</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="c1">// await는 양보할 수 있고 ?는 Err를 이 함수 밖으로 전파한다.</span>
+    <span class="k">let</span> <span class="n">label</span> <span class="o">=</span> <span class="nf">fetch_label</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="k">.await</span><span class="o">?</span><span class="p">;</span>
+    <span class="nd">println!</span><span class="p">(</span><span class="s">"{label}"</span><span class="p">);</span>
+    <span class="nf">Ok</span><span class="p">(())</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>긴 blocking 작업은 executor thread를 막을 수 있다. Runtime의 blocking-task 기능을 사용한다. Pinning은 poll 이후 이동하면 안 되는 future 상태를 지원하며, 처음에는 주로 library API를 통해 접한다.</p>
+
+<h1 id="part-30-macro와-조건부-컴파일">Part 30. Macro와 조건부 컴파일</h1>
+
+<p>함수는 type이 정해진 값을 받고 macro는 Rust token을 받아 type checking 전에 문법을 생성한다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">macro_rules!</span> <span class="n">repeat_twice</span> <span class="p">{</span>
+    <span class="c1">// Caller의 expression 하나를 capture한다.</span>
+    <span class="p">(</span><span class="nv">$expression:expr</span><span class="p">)</span> <span class="k">=&gt;</span> <span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">pair</span> <span class="o">=</span> <span class="nd">repeat_twice!</span><span class="p">(</span><span class="nn">String</span><span class="p">::</span><span class="nf">from</span><span class="p">(</span><span class="s">"Rust"</span><span class="p">));</span> <span class="c1">// 확장 후 type checking된다.</span>
+    <span class="nd">assert_eq!</span><span class="p">(</span><span class="n">pair</span><span class="na">.0</span><span class="p">,</span> <span class="s">"Rust"</span><span class="p">);</span> <span class="c1">// 두 field가 각각 유효한 String을 소유한다.</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">#[cfg(...)]</code>는 조건이 거짓이면 item을 제외한다. <code class="language-plaintext highlighter-rouge">cfg!(...)</code>는 Boolean을 만들므로 일반 branch 양쪽이 parsing과 type checking 대상이다. Cargo feature는 additive하므로 여러 feature가 동시에 켜져도 동작해야 한다.</p>
+
+<h1 id="part-31-unsafe-rust">Part 31. Unsafe Rust</h1>
+
+<p><code class="language-plaintext highlighter-rouge">unsafe</code>는 borrow checker를 끄지 않는다. Compiler가 증명할 수 없는 일부 연산을 허용한다. 경계를 작게 두고 필요한 invariant를 문서화한다.</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cd">/// # Safety</span>
+<span class="cd">/// Caller는 slice에 원소가 하나 이상 있음을 보장해야 한다.</span>
+<span class="k">unsafe</span> <span class="k">fn</span> <span class="nf">first_unchecked</span><span class="p">(</span><span class="n">slice</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="nb">i32</span><span class="p">])</span> <span class="k">-&gt;</span> <span class="nb">i32</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">pointer</span> <span class="o">=</span> <span class="n">slice</span><span class="nf">.as_ptr</span><span class="p">();</span> <span class="c1">// 첫 storage 위치의 raw pointer다.</span>
+    <span class="k">unsafe</span> <span class="p">{</span> <span class="o">*</span><span class="n">pointer</span> <span class="p">}</span> <span class="c1">// Dereference가 유효하다는 책임은 caller에게 있다.</span>
+<span class="p">}</span>
+
+<span class="k">fn</span> <span class="nf">first</span><span class="p">(</span><span class="n">slice</span><span class="p">:</span> <span class="o">&amp;</span><span class="p">[</span><span class="nb">i32</span><span class="p">])</span> <span class="k">-&gt;</span> <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">i32</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="n">slice</span><span class="nf">.is_empty</span><span class="p">()</span> <span class="p">{</span>
+        <span class="nb">None</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+        <span class="c1">// SAFETY: 위 조건으로 0번 원소가 존재함을 증명했다.</span>
+        <span class="nf">Some</span><span class="p">(</span><span class="k">unsafe</span> <span class="p">{</span> <span class="nf">first_unchecked</span><span class="p">(</span><span class="n">slice</span><span class="p">)</span> <span class="p">})</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>FFI 경계에서는 pointer validity, length, alignment, initialization, ownership transfer, nullability와 panic 동작을 확인한다. Raw handle은 작은 safe wrapper 안에 감춘다.</p>
+
+<h1 id="part-32-cargo-workspace-feature와-profile">Part 32. Cargo Workspace, Feature와 Profile</h1>
+
+<p>Workspace는 여러 package가 lockfile과 target directory를 공유하게 한다. Feature는 조건부 코드와 optional dependency를 켠다. Build script는 compile 전에 실행되며 생성 파일은 <code class="language-plaintext highlighter-rouge">OUT_DIR</code>에만 써야 한다.</p>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[workspace]</span>
+<span class="py">members</span> <span class="p">=</span> <span class="p">[</span><span class="s">"crates/core"</span><span class="p">,</span> <span class="s">"crates/cli"</span><span class="p">]</span> <span class="c"># 각 member에 Cargo.toml이 있다.</span>
+<span class="py">resolver</span> <span class="p">=</span> <span class="s">"3"</span>                           <span class="c"># Rust 2024 resolver 동작이다.</span>
+
+<span class="nn">[workspace.package]</span>
+<span class="py">edition</span> <span class="p">=</span> <span class="s">"2024"</span>     <span class="c"># Member가 `edition.workspace = true`로 상속한다.</span>
+<span class="py">rust-version</span> <span class="p">=</span> <span class="s">"1.85"</span>
+
+<span class="nn">[profile.release]</span>
+<span class="py">opt-level</span> <span class="p">=</span> <span class="mi">3</span>         <span class="c"># 최적화가 늘면 보통 compile time도 늘어난다.</span>
+<span class="py">lto</span> <span class="p">=</span> <span class="s">"thin"</span>         <span class="c"># Crate 경계를 넘는 최적화를 허용한다.</span>
+</code></pre></div></div>
+
+<div class="language-toml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[features]</span>
+<span class="py">default</span> <span class="p">=</span> <span class="p">[]</span>          <span class="c"># Caller가 끄지 않으면 활성화된다.</span>
+<span class="py">json</span> <span class="p">=</span> <span class="nn">["dep:serde"]</span> <span class="c"># 이 feature가 optional dependency를 켠다.</span>
+
+<span class="nn">[dependencies]</span>
+<span class="nn">serde</span> <span class="o">=</span> <span class="p">{</span> <span class="py">version</span> <span class="p">=</span> <span class="s">"1"</span><span class="p">,</span> <span class="py">optional</span> <span class="p">=</span> <span class="kc">true</span><span class="p">,</span> <span class="py">features</span> <span class="p">=</span> <span class="nn">["derive"]</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="part-33-상황별-선택표">Part 33. 상황별 선택표</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>선택</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Text를 읽기만 하는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">&amp;str</code></td>
+      <td><code class="language-plaintext highlighter-rouge">String</code> borrow와 literal을 모두 받음</td>
+    </tr>
+    <tr>
+      <td>Text를 보관하는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">String</code></td>
+      <td>받는 쪽에 소유권이 필요함</td>
+    </tr>
+    <tr>
+      <td>한 owner가 heap에 두는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Box&lt;T&gt;</code></td>
+      <td>단순하고 결정적인 소유권</td>
+    </tr>
+    <tr>
+      <td>한 thread에서 공유하는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Rc&lt;T&gt;</code></td>
+      <td>원자 연산이 없는 reference count</td>
+    </tr>
+    <tr>
+      <td>여러 thread에서 공유하는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Arc&lt;T&gt;</code></td>
+      <td>Atomic ownership, 변경에는 lock 필요</td>
+    </tr>
+    <tr>
+      <td>상태 집합이 닫혀 있는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">enum</code></td>
+      <td>Exhaustive matching</td>
+    </tr>
+    <tr>
+      <td>Caller가 복구할 수 있는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Result&lt;T, E&gt;</code></td>
+      <td>실패를 함수 계약에 포함</td>
+    </tr>
+    <tr>
+      <td>여러 type에 한 algorithm인가?</td>
+      <td>Generic trait bound</td>
+      <td>Static checking과 dispatch</td>
+    </tr>
+    <tr>
+      <td>서로 다른 type의 collection인가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Box&lt;dyn Trait&gt;</code></td>
+      <td>하나의 runtime interface</td>
+    </tr>
+    <tr>
+      <td>I/O를 기다리는 작업이 많은가?</td>
+      <td>Async</td>
+      <td>대기 중 다른 task에 양보</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Compiler가 설계를 거절하면 누가 소유하고, 누가 빌리며, 어디서 변경하고, 참조가 언제까지 필요한지 먼저 문장으로 쓴다. <code class="language-plaintext highlighter-rouge">clone()</code>, reference count, lock, <code class="language-plaintext highlighter-rouge">unsafe</code>를 추가하기 전에 data flow부터 확인한다.</p>
+
+<h1 id="closing">Closing</h1>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>Rust는 target별 네이티브 code로 컴파일되며 Java는 일반적으로 JVM에서 bytecode를 실행한다.</li>
+  <li>소유권, 빌림과 lifetime은 추적형 GC 없이 여러 memory 오류를 compile 단계로 옮긴다.</li>
+  <li><code class="language-plaintext highlighter-rouge">String</code>은 UTF-8 text를 소유하고 <code class="language-plaintext highlighter-rouge">&amp;str</code>은 빌리며 <code class="language-plaintext highlighter-rouge">Option</code>은 부재, <code class="language-plaintext highlighter-rouge">Result</code>는 복구 가능한 실패를 표현한다.</li>
+  <li>Pattern matching, enum, trait과 iterator는 정확한 타입을 유지하면서 동작을 표현한다.</li>
+  <li>Cargo는 dependency, build, test, documentation과 package 명령을 표준화한다.</li>
+  <li>rustfmt는 형식을 정리하고 Clippy는 수상하거나 비관용적이고 복잡하거나 비효율적인 코드를 찾는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">cargo check</code>, <code class="language-plaintext highlighter-rouge">fmt --check</code>, <code class="language-plaintext highlighter-rouge">clippy -D warnings</code>, test, doctest와 release build는 서로 다른 문제를 검증한다.</li>
+</ul>
+
+<h2 id="참고-자료">참고 자료</h2>
+
+<ul>
+  <li><a href="https://doc.rust-lang.org/book/">The Rust Programming Language</a></li>
+  <li><a href="https://doc.rust-lang.org/cargo/">The Cargo Book</a></li>
+  <li><a href="https://doc.rust-lang.org/stable/clippy/">Clippy Documentation</a></li>
+  <li><a href="https://docs.oracle.com/en/java/javase/24/vm/java-virtual-machine-guide.pdf">Oracle Java Virtual Machine Guide</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cargo" class="page__taxonomy-item p-category" rel="tag">cargo</a><span class="sep">, </span>
+    
+      <a href="/tags/#clippy" class="page__taxonomy-item p-category" rel="tag">clippy</a><span class="sep">, </span>
+    
+      <a href="/tags/#ownership" class="page__taxonomy-item p-category" rel="tag">ownership</a><span class="sep">, </span>
+    
+      <a href="/tags/#rust" class="page__taxonomy-item p-category" rel="tag">rust</a><span class="sep">, </span>
+    
+      <a href="/tags/#systems-programming" class="page__taxonomy-item p-category" rel="tag">systems-programming</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#rust" class="page__taxonomy-item p-category" rel="tag">rust</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-20T21:00:00+09:00">August 20, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

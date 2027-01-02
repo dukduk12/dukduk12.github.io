@@ -1,0 +1,1615 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Backend Basic] 데이터베이스 시스템: 트랜잭션, 인덱스, 분산 시스템과 NoSQL - ChemDev.ai</title>
+<meta name="description" content="트랜잭션과 인덱스의 기본부터 복제, 분산 시스템, NoSQL과 저장소 선택 기준까지 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/backend/database-system-fundamentals-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/database-system-fundamentals/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/database-system-fundamentals-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Backend Basic] 데이터베이스 시스템: 트랜잭션, 인덱스, 분산 시스템과 NoSQL">
+<meta property="og:url" content="https://dukduk12.github.io/backend/database-system-fundamentals-ko/">
+<meta property="og:description" content="트랜잭션과 인덱스의 기본부터 복제, 분산 시스템, NoSQL과 저장소 선택 기준까지 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Backend Basic] 데이터베이스 시스템: 트랜잭션, 인덱스, 분산 시스템과 NoSQL">
+    
+    <meta itemprop="datePublished" content="2026-08-24T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/database-system-fundamentals-ko/" itemprop="url">[Backend Basic] 데이터베이스 시스템: 트랜잭션, 인덱스, 분산 시스템과 NoSQL
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/database-system-fundamentals-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/database-system-fundamentals/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="backend" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#데이터베이스-시스템">데이터베이스 시스템</a></li><li><a href="#part-0-요청이-영속-데이터가-되기까지">Part 0. 요청이 영속 데이터가 되기까지</a></li><li><a href="#part-1-관계형-모델과-sql">Part 1. 관계형 모델과 SQL</a><ul><li><a href="#11-테이블-행-열-스키마">1.1 테이블, 행, 열, 스키마</a></li><li><a href="#12-식별과-참조">1.2 식별과 참조</a></li><li><a href="#13-sql의-역할과-crud">1.3 SQL의 역할과 CRUD</a></li><li><a href="#14-선언형-쿼리">1.4 선언형 쿼리</a></li></ul></li><li><a href="#part-2-트랜잭션과-acid">Part 2. 트랜잭션과 ACID</a><ul><li><a href="#21-트랜잭션-경계">2.1 트랜잭션 경계</a></li><li><a href="#22-acid의-네-가지-성질">2.2 ACID의 네 가지 성질</a></li><li><a href="#23-서로-다른-두-가지-일관성">2.3 서로 다른 두 가지 일관성</a></li><li><a href="#24-wal과-장애-복구">2.4 WAL과 장애 복구</a></li><li><a href="#25-트랜잭션이-길어질-때의-비용">2.5 트랜잭션이 길어질 때의 비용</a></li></ul></li><li><a href="#part-3-동시성-제어와-격리-수준">Part 3. 동시성 제어와 격리 수준</a><ul><li><a href="#31-동시-실행에서-생기는-이상-현상">3.1 동시 실행에서 생기는 이상 현상</a></li><li><a href="#32-격리-수준">3.2 격리 수준</a></li><li><a href="#33-lock과-deadlock">3.3 Lock과 deadlock</a></li><li><a href="#34-mvcc">3.4 MVCC</a></li><li><a href="#35-낙관적-제어와-비관적-제어">3.5 낙관적 제어와 비관적 제어</a></li></ul></li><li><a href="#part-4-저장-구조와-인덱스">Part 4. 저장 구조와 인덱스</a><ul><li><a href="#41-page와-buffer-pool">4.1 Page와 buffer pool</a></li><li><a href="#42-heap과-clustered-storage">4.2 Heap과 clustered storage</a></li><li><a href="#43-b-tree와-btree의-탐색-구조">4.3 B-tree와 B+tree의 탐색 구조</a></li><li><a href="#44-hash-gin-gist-brin과-역색인">4.4 Hash, GIN, GiST, BRIN과 역색인</a></li><li><a href="#45-복합coveringpartialunique-index">4.5 복합·covering·partial·unique index</a></li><li><a href="#46-index가-더-느린-경우">4.6 Index가 더 느린 경우</a></li><li><a href="#47-실행-계획으로-확인하기">4.7 실행 계획으로 확인하기</a></li></ul></li><li><a href="#part-5-단일-노드를-넘어선-데이터베이스">Part 5. 단일 노드를 넘어선 데이터베이스</a><ul><li><a href="#51-scale-up과-scale-out">5.1 Scale-up과 scale-out</a></li><li><a href="#52-replication">5.2 Replication</a></li><li><a href="#53-partitioning과-sharding">5.3 Partitioning과 sharding</a></li><li><a href="#54-분산-트랜잭션">5.4 분산 트랜잭션</a></li><li><a href="#55-일관성-요구를-문장으로-쓰기">5.5 일관성 요구를 문장으로 쓰기</a></li></ul></li><li><a href="#part-6-cap-정리와-pacelc">Part 6. CAP 정리와 PACELC</a><ul><li><a href="#61-cap가-말하는-상황">6.1 CAP가 말하는 상황</a></li><li><a href="#62-셋-중-둘이라는-표현의-한계">6.2 “셋 중 둘”이라는 표현의 한계</a></li><li><a href="#63-partition-중의-두-응답-방식">6.3 Partition 중의 두 응답 방식</a></li><li><a href="#64-pacelc">6.4 PACELC</a></li><li><a href="#65-여러-일관성-모델">6.5 여러 일관성 모델</a></li></ul></li><li><a href="#part-7-nosql의-여러-계열">Part 7. NoSQL의 여러 계열</a></li><li><a href="#part-8-sql과-nosql-선택하기">Part 8. SQL과 NoSQL 선택하기</a><ul><li><a href="#81-데이터-모양보다-접근-패턴">8.1 데이터 모양보다 접근 패턴</a></li><li><a href="#82-관계형-데이터베이스가-출발점인-경우">8.2 관계형 데이터베이스가 출발점인 경우</a></li><li><a href="#83-다른-모델을-추가할-근거">8.3 다른 모델을 추가할 근거</a></li><li><a href="#84-여러-저장소와-책임-경계">8.4 여러 저장소와 책임 경계</a></li><li><a href="#85-선택-흐름">8.5 선택 흐름</a></li></ul></li><li><a href="#part-9-애플리케이션과-데이터베이스의-경계">Part 9. 애플리케이션과 데이터베이스의 경계</a><ul><li><a href="#91-connection-pool">9.1 Connection pool</a></li><li><a href="#92-n1-query">9.2 N+1 query</a></li><li><a href="#93-문자열-조립-대신-parameter">9.3 문자열 조립 대신 parameter</a></li><li><a href="#94-timeout-retry-idempotency">9.4 Timeout, retry, idempotency</a></li><li><a href="#95-expand-and-contract-migration">9.5 Expand-and-contract migration</a></li><li><a href="#96-백업과-복구">9.6 백업과 복구</a></li><li><a href="#97-관측-항목">9.7 관측 항목</a></li></ul></li><li><a href="#part-10-주문-저장-예제">Part 10. 주문 저장 예제</a></li><li><a href="#part-11-자주-생기는-오해와-점검표">Part 11. 자주 생기는 오해와 점검표</a><ul><li><a href="#기억할-내용">기억할 내용</a></li></ul></li><li><a href="#참고-자료">참고 자료</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“데이터베이스는 동시 요청과 장애, 변화 속에서도 사실을 보존하는 장치다.”</em></p>
+</blockquote>
+
+<h1 id="데이터베이스-시스템">데이터베이스 시스템</h1>
+
+<p>데이터베이스는 API가 JSON을 넣어 두는 공간에 그치지 않는다. 어떤 상태를 함께 저장할 수 있는지, 동시에 들어온 요청이 무엇을 볼 수 있는지, 장애 뒤에 무엇이 남는지를 결정한다. 이 글에서는 트랜잭션부터 저장 구조, 인덱스, 복제, CAP, NoSQL, 복구까지 데이터베이스가 움직이는 원리를 따라간다.</p>
+
+<p>기존 <a href="/database/database-design-ko/">데이터베이스 설계 치트시트</a>가 엔터티·관계·제약조건을 모델링하는 법을 다뤘다면, 이 글은 <strong>그 모델을 DBMS가 어떻게 실행하고 조정하며 복구하는가</strong>를 다룬다. 별도 표시가 없다면 예제 기준은 PostgreSQL 18이다.</p>
+
+<h1 id="part-0-요청이-영속-데이터가-되기까지">Part 0. 요청이 영속 데이터가 되기까지</h1>
+
+<p><strong>데이터베이스</strong>는 조직화된 데이터 집합이고, <strong>DBMS</strong>는 쿼리 해석, 동시 접근 제어, 페이지와 로그 기록, 장애 복구를 담당하는 소프트웨어다. <strong>SQL</strong>은 작업을 선언하는 언어이지 저장 엔진 그 자체가 아니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    C[Client] --&gt; A[API handler]
+    A --&gt; P[Connection pool]
+    P --&gt; Q[Parser and planner]
+    Q --&gt; E[Executor]
+    E &lt;--&gt; B[Buffer pool]
+    B &lt;--&gt; F[(Data and index pages)]
+    E --&gt; W[(Write-ahead log)]
+    W --&gt; R[Replica / archive]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">COMMIT</code> 성공 응답은 DBMS가 휘발성 메모리, 영속 로그, 데이터 페이지, lock 또는 row version, 경우에 따라 replica까지 조정했기 때문에 의미가 있다. 각 층이 견딜 수 있는 장애의 범위는 서로 다르다.</p>
+
+<h1 id="part-1-관계형-모델과-sql">Part 1. 관계형 모델과 SQL</h1>
+
+<h2 id="11-테이블-행-열-스키마">1.1 테이블, 행, 열, 스키마</h2>
+
+<p>관계는 이름이 있는 속성과 tuple의 집합이다. SQL 테이블에서는 열에 자료형이 있고 행에 값이 들어가며, 제약조건이 허용되지 않는 상태를 차단한다. 스키마는 namespace를 뜻하기도 하고, 더 넓게는 데이터의 형태와 규칙을 뜻하기도 한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">NULL</code>은 0이나 빈 문자열이 아니라 “알려진 값이 없음”이다. 미지의 값과 비교하면 삼값 논리가 적용되므로 <code class="language-plaintext highlighter-rouge">column = NULL</code>이 아니라 <code class="language-plaintext highlighter-rouge">IS NULL</code>을 사용한다.</p>
+
+<h2 id="12-식별과-참조">1.2 식별과 참조</h2>
+
+<p>기본키는 행을 식별한다. 외래키는 update·delete 정책에 따라 참조 대상의 존재를 보장한다. 이 제약조건은 동시 요청에도 적용된다. 애플리케이션에서 먼저 조회한 뒤 insert하는 방식만으로는 두 요청 사이의 race condition을 막지 못한다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 이메일 주소가 중복되지 않는 고객 테이블을 만든다.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">customer</span> <span class="p">(</span>
+    <span class="n">customer_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">email</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">UNIQUE</span>
+<span class="p">);</span>
+
+<span class="c1">-- 고객 참조를 데이터베이스가 검사하는 주문 테이블을 만든다.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">customer_order</span> <span class="p">(</span>
+    <span class="n">order_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">customer_id</span> <span class="nb">bigint</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> <span class="n">customer</span><span class="p">(</span><span class="n">customer_id</span><span class="p">),</span>
+    <span class="n">status</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">status</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">'pending'</span><span class="p">,</span> <span class="s1">'paid'</span><span class="p">,</span> <span class="s1">'cancelled'</span><span class="p">)),</span>
+    <span class="n">created_at</span> <span class="n">timestamptz</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="n">now</span><span class="p">()</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="13-sql의-역할과-crud">1.3 SQL의 역할과 CRUD</h2>
+
+<p>DDL은 객체를 정의하고(<code class="language-plaintext highlighter-rouge">CREATE</code>, <code class="language-plaintext highlighter-rouge">ALTER</code>, <code class="language-plaintext highlighter-rouge">DROP</code>), DML은 행을 변경하며(<code class="language-plaintext highlighter-rouge">INSERT</code>, <code class="language-plaintext highlighter-rouge">UPDATE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">MERGE</code>), <code class="language-plaintext highlighter-rouge">SELECT</code>는 데이터를 조회한다. <code class="language-plaintext highlighter-rouge">BEGIN</code>, <code class="language-plaintext highlighter-rouge">COMMIT</code>, <code class="language-plaintext highlighter-rouge">ROLLBACK</code>은 트랜잭션 경계를 정하고, <code class="language-plaintext highlighter-rouge">GRANT</code> 같은 DCL은 권한을 제어한다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 고객 한 명을 추가하고 생성된 식별자를 돌려받는다.</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">customer</span> <span class="p">(</span><span class="n">email</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="s1">'ada@example.com'</span><span class="p">)</span>
+<span class="n">RETURNING</span> <span class="n">customer_id</span><span class="p">;</span>
+
+<span class="c1">-- 호출자에게 필요한 열만 조회한다.</span>
+<span class="k">SELECT</span> <span class="n">customer_id</span><span class="p">,</span> <span class="n">email</span>
+<span class="k">FROM</span> <span class="n">customer</span>
+<span class="k">WHERE</span> <span class="n">email</span> <span class="o">=</span> <span class="s1">'ada@example.com'</span><span class="p">;</span>
+
+<span class="c1">-- 예상했던 현재 상태와 일치할 때만 주문 상태를 바꾼다.</span>
+<span class="k">UPDATE</span> <span class="n">customer_order</span>
+<span class="k">SET</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'paid'</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="mi">42</span>
+  <span class="k">AND</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'pending'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="14-선언형-쿼리">1.4 선언형 쿼리</h2>
+
+<p>SQL은 파일을 어떤 순서로 순회할지가 아니라 원하는 결과를 선언한다. PostgreSQL은 문장을 parse하고 rewrite한 뒤, 통계와 비용 설정을 이용해 후보 실행 계획을 만들고 하나를 선택하여 실행한다. 같은 SQL도 데이터 분포가 달라지면 다른 계획을 택할 수 있다.</p>
+
+<h1 id="part-2-트랜잭션과-acid">Part 2. 트랜잭션과 ACID</h1>
+
+<h2 id="21-트랜잭션-경계">2.1 트랜잭션 경계</h2>
+
+<p>트랜잭션은 여러 문장을 하나의 처리 단위로 묶는다. 경계는 하나의 불변식을 포함해야 하며, HTTP 요청 사이의 긴 대화 전체를 감싸서는 안 된다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 하나의 원자적인 계좌 이체를 시작한다.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+
+<span class="c1">-- 잔액이 충분할 때만 출금한다.</span>
+<span class="k">UPDATE</span> <span class="n">account</span>
+<span class="k">SET</span> <span class="n">balance</span> <span class="o">=</span> <span class="n">balance</span> <span class="o">-</span> <span class="mi">100</span>
+<span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">1</span>
+  <span class="k">AND</span> <span class="n">balance</span> <span class="o">&gt;=</span> <span class="mi">100</span><span class="p">;</span>
+
+<span class="c1">-- 애플리케이션은 바로 앞 문장이 한 행을 변경했는지 확인해야 한다.</span>
+<span class="c1">-- 확인에 성공한 경우에만 목적지 계좌에 입금한다.</span>
+<span class="k">UPDATE</span> <span class="n">account</span>
+<span class="k">SET</span> <span class="n">balance</span> <span class="o">=</span> <span class="n">balance</span> <span class="o">+</span> <span class="mi">100</span>
+<span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+
+<span class="c1">-- 두 변경을 함께 공개한다.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+<span class="c1">-- 조건이 하나라도 실패했다면 COMMIT 대신 ROLLBACK한다.</span>
+</code></pre></div></div>
+
+<p>트랜잭션을 연 상태로 느린 외부 API를 호출하지 않는다. 기다리는 동안 lock, 오래된 row version, pool에서 빌린 connection이 계속 점유된다.</p>
+
+<h2 id="22-acid의-네-가지-성질">2.2 ACID의 네 가지 성질</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>성질</th>
+      <th>보장하는 것</th>
+      <th>막으려는 실패</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Atomicity, 원자성</td>
+      <td>모든 변경이 반영되거나 모두 취소된다</td>
+      <td>일부만 반영된 처리</td>
+    </tr>
+    <tr>
+      <td>Consistency, 일관성</td>
+      <td>commit된 트랜잭션이 선언된 불변식을 지킨다</td>
+      <td>잘못된 데이터 상태</td>
+    </tr>
+    <tr>
+      <td>Isolation, 격리성</td>
+      <td>동시 실행 결과가 선택한 가시성 규칙을 따른다</td>
+      <td>요청 간 간섭</td>
+    </tr>
+    <tr>
+      <td>Durability, 지속성</td>
+      <td>성공으로 알린 commit이 약속한 장애 뒤에도 남는다</td>
+      <td>성공 응답 뒤의 데이터 소실</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>ACID는 속도를 조절하는 단일 설정이 아니다. 제약조건과 애플리케이션 로직, 동시성 제어, WAL, 저장 장치의 보장, 때로는 동기 복제가 함께 작동한 결과다.</p>
+
+<h2 id="23-서로-다른-두-가지-일관성">2.3 서로 다른 두 가지 일관성</h2>
+
+<p>ACID의 consistency는 트랜잭션이 유효한 상태에서 다른 유효한 상태로 이동한다는 뜻이다. 분산 시스템의 consistency는 여러 client나 replica가 어떤 값을 관찰하는지를 뜻한다. CAP에서 말하는 consistency는 단일 복사본처럼 보이는 linearizable 동작에 가깝다. 같은 단어이지만 같은 성질이 아니다.</p>
+
+<h2 id="24-wal과-장애-복구">2.4 WAL과 장애 복구</h2>
+
+<p>PostgreSQL은 변경된 데이터 페이지보다 먼저 Write-Ahead Log(WAL)를 영속 저장한다. 비정상 종료 뒤에는 WAL을 재생해 페이지를 일관된 상태로 되돌린다. checkpoint는 일반적인 복구에서 읽어야 할 로그 범위를 줄인다. WAL은 물리 복제와 Point-in-Time Recovery에도 사용된다.</p>
+
+<h2 id="25-트랜잭션이-길어질-때의-비용">2.5 트랜잭션이 길어질 때의 비용</h2>
+
+<p>긴 트랜잭션은 snapshot을 오래 붙잡고 vacuum의 row version 정리를 늦추며, 충돌 구간과 connection 점유 시간을 늘린다. 트랜잭션은 짧게 유지하고, 여러 자원을 같은 순서로 갱신하며, 재시도가 안전하도록 만든다. timeout은 rollback의 증거가 아니다. 서버는 commit했지만 client가 응답만 잃었을 수도 있다.</p>
+
+<h1 id="part-3-동시성-제어와-격리-수준">Part 3. 동시성 제어와 격리 수준</h1>
+
+<h2 id="31-동시-실행에서-생기는-이상-현상">3.1 동시 실행에서 생기는 이상 현상</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>현상</th>
+      <th>관찰되는 결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dirty read</td>
+      <td>다른 트랜잭션의 commit 전 변경을 읽는다</td>
+    </tr>
+    <tr>
+      <td>Non-repeatable read</td>
+      <td>같은 행을 다시 읽었을 때 더 최근 값이 보인다</td>
+    </tr>
+    <tr>
+      <td>Phantom read</td>
+      <td>같은 조건을 다시 조회했을 때 행 집합이 달라진다</td>
+    </tr>
+    <tr>
+      <td>Lost update</td>
+      <td>한 변경이 다른 판단을 소리 없이 덮어쓴다</td>
+    </tr>
+    <tr>
+      <td>Write skew</td>
+      <td>공통 조건을 읽은 두 트랜잭션이 서로 다른 행을 바꿔 불변식을 깬다</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>이상 현상</th>
+      <th>세션 A</th>
+      <th>세션 B</th>
+      <th>최종 문제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dirty read</td>
+      <td>아직 commit하지 않은 잔액 <code class="language-plaintext highlighter-rouge">50</code>을 기록</td>
+      <td>그 <code class="language-plaintext highlighter-rouge">50</code>을 읽어 출금 판단</td>
+      <td>A가 rollback하면 존재하지 않았던 값을 사용</td>
+    </tr>
+    <tr>
+      <td>Non-repeatable read</td>
+      <td>주문 상태를 <code class="language-plaintext highlighter-rouge">pending</code>으로 읽음</td>
+      <td>같은 행을 <code class="language-plaintext highlighter-rouge">paid</code>로 commit</td>
+      <td>A의 두 번째 조회가 <code class="language-plaintext highlighter-rouge">paid</code></td>
+    </tr>
+    <tr>
+      <td>Phantom read</td>
+      <td><code class="language-plaintext highlighter-rouge">status='ready'</code>가 10건임을 확인</td>
+      <td>조건에 맞는 행 1건을 insert·commit</td>
+      <td>A의 같은 범위 조회가 11건</td>
+    </tr>
+    <tr>
+      <td>Lost update</td>
+      <td>재고 <code class="language-plaintext highlighter-rouge">10</code>을 읽고 <code class="language-plaintext highlighter-rouge">9</code>를 쓸 준비</td>
+      <td>같은 <code class="language-plaintext highlighter-rouge">10</code>을 읽고 <code class="language-plaintext highlighter-rouge">9</code>를 commit</td>
+      <td>A도 <code class="language-plaintext highlighter-rouge">9</code>를 써서 두 주문 중 하나가 사라짐</td>
+    </tr>
+    <tr>
+      <td>Write skew</td>
+      <td>당직 의사가 2명임을 확인하고 의사 1을 off</td>
+      <td>같은 snapshot에서 의사 2를 off</td>
+      <td>서로 다른 행이지만 당직 0명이라는 규칙 위반</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>앞의 세 현상은 주로 <strong>무엇을 읽어 보았는가</strong>, 뒤의 두 현상은 읽은 값으로 <strong>어떤 결정을 써 버렸는가</strong>에 관한 문제다. 특히 lost update와 write skew는 “dirty read가 없으니 안전하다”는 판단이 왜 부족한지를 보여 준다. 조건부 <code class="language-plaintext highlighter-rouge">UPDATE</code>, row lock, unique/check constraint, 또는 진짜 serializable 실행 중 필요한 것을 불변식 단위로 선택해야 한다.</p>
+
+<h2 id="32-격리-수준">3.2 격리 수준</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>DBMS / 수준</th>
+      <th>Read Uncommitted</th>
+      <th>Read Committed</th>
+      <th>Repeatable Read</th>
+      <th>Serializable</th>
+      <th>기본값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PostgreSQL 18</td>
+      <td>이름은 허용하지만 RC처럼 동작</td>
+      <td>문장마다 새 snapshot</td>
+      <td>트랜잭션 snapshot, phantom도 방지하지만 write skew 가능</td>
+      <td>SSI가 위험한 실행을 감지해 <code class="language-plaintext highlighter-rouge">40001</code>로 중단</td>
+      <td>Read Committed</td>
+    </tr>
+    <tr>
+      <td>Oracle Database</td>
+      <td>제공하지 않음</td>
+      <td>문장 시작 시점의 일관된 snapshot</td>
+      <td>별도 수준으로 제공하지 않음</td>
+      <td>트랜잭션 시작 시점 snapshot, 충돌 시 <code class="language-plaintext highlighter-rouge">ORA-08177</code> 가능</td>
+      <td>Read Committed</td>
+    </tr>
+    <tr>
+      <td>MySQL 8.4 InnoDB</td>
+      <td>dirty read 가능</td>
+      <td>consistent read마다 새 snapshot, 일반적으로 gap lock 감소</td>
+      <td>첫 consistent read가 snapshot을 만들고 locking range에는 next-key/gap lock 사용</td>
+      <td>plain <code class="language-plaintext highlighter-rouge">SELECT</code>도 조건에 따라 shared locking read로 변환</td>
+      <td>Repeatable Read</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SQL 표준 이름만으로 실제 보장을 단정하면 안 된다. PostgreSQL의 Repeatable Read는 표준의 최소 요구보다 강하게 phantom read를 막지만 serialization anomaly는 허용한다. Oracle의 <code class="language-plaintext highlighter-rouge">SERIALIZABLE</code>은 snapshot 기반이라 충돌을 기다려 순서대로 실행시키기보다 <code class="language-plaintext highlighter-rouge">ORA-08177</code>로 실패시킬 수 있다. InnoDB의 Repeatable Read에서는 일반 <code class="language-plaintext highlighter-rouge">SELECT</code>의 snapshot 읽기와 <code class="language-plaintext highlighter-rouge">SELECT ... FOR UPDATE</code> 같은 최신 상태의 locking read가 서로 다른 view를 볼 수 있으므로 한 트랜잭션에서 무심코 섞지 않는다.</p>
+
+<p>DBMS별 상세 동작은 <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html">Oracle Data Concurrency and Consistency</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">MySQL InnoDB Transaction Isolation Levels</a>에서 추가로 확인할 수 있다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- PostgreSQL에서 가장 강한 격리 수준으로 트랜잭션을 시작한다.</span>
+<span class="k">BEGIN</span> <span class="n">TRANSACTION</span> <span class="k">ISOLATION</span> <span class="k">LEVEL</span> <span class="k">SERIALIZABLE</span><span class="p">;</span>
+
+<span class="c1">-- 하나의 불변식에 필요한 읽기와 쓰기를 같은 트랜잭션에 둔다.</span>
+<span class="k">SELECT</span> <span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="n">doctor_on_call</span>
+<span class="k">WHERE</span> <span class="n">shift_date</span> <span class="o">=</span> <span class="k">CURRENT_DATE</span>
+  <span class="k">AND</span> <span class="n">active</span><span class="p">;</span>
+
+<span class="c1">-- 충돌한 동시 실행은 SQLSTATE 40001 오류로 COMMIT에 실패할 수 있다.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Serializable은 동시성을 없앤다는 뜻이 아니다. PostgreSQL의 Serializable Snapshot Isolation은 안전하게 직렬화할 수 없는 실행을 찾아 한쪽을 실패시킨다. 마지막 문장만이 아니라 트랜잭션 전체를 다시 실행해야 한다.</p>
+
+<h2 id="33-lock과-deadlock">3.3 Lock과 deadlock</h2>
+
+<p>shared lock과 exclusive lock은 양립할 수 없는 작업을 조정한다. PostgreSQL에는 <code class="language-plaintext highlighter-rouge">FOR UPDATE</code> 같은 row lock도 있다. 트랜잭션 A가 B를 기다리고 B가 다시 A를 기다리면 deadlock이 된다. DBMS는 참여자 하나를 중단시킨다. 자원 접근 순서를 통일하면 발생 가능성을 낮출 수 있지만 재시도 처리는 여전히 필요하다.</p>
+
+<p>다음 예시는 두 콘솔에서 그대로 순서대로 실행하면 된다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 세션 A: id=1을 먼저 잠근다.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="c1">-- 세션 B: id=2를 먼저 잠근다.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="c1">-- 세션 A: B가 가진 id=2를 기다린다.</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="c1">-- 세션 B: A가 가진 id=1을 요청하면 cycle이 완성된다.</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+<span class="c1">-- PostgreSQL: deadlock detected (SQLSTATE 40P01), 한쪽 transaction abort</span>
+</code></pre></div></div>
+
+<p>예방의 핵심은 모든 코드 경로가 <code class="language-plaintext highlighter-rouge">account_id</code> 오름차순처럼 <strong>같은 순서</strong>로 잠그게 하는 것이다. <code class="language-plaintext highlighter-rouge">lock_timeout</code>은 긴 대기를 끊고, <code class="language-plaintext highlighter-rouge">NOWAIT</code>는 즉시 실패하며, <code class="language-plaintext highlighter-rouge">SKIP LOCKED</code>는 이미 잠긴 작업을 건너뛰는 queue worker에 유용하다. 다만 <code class="language-plaintext highlighter-rouge">SKIP LOCKED</code> 결과는 전체의 일관된 snapshot이 아니므로 일반 조회 의미로 사용하지 않는다. Deadlock이나 timeout 뒤에는 해당 문장만이 아니라 transaction 상태를 확인하고 보통 transaction 전체를 rollback·재시도한다.</p>
+
+<h2 id="34-mvcc">3.4 MVCC</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant R as Reader snapshot
+    participant T as Table versions
+    participant W as Writer
+    R-&gt;&gt;T: read visible version v1
+    W-&gt;&gt;T: create version v2
+    W-&gt;&gt;T: commit v2
+    R-&gt;&gt;T: continue under snapshot rules
+</code></pre>
+
+<p>Multi-Version Concurrency Control은 reader가 알맞은 row version을 읽게 하여 모든 writer와 직접 충돌하지 않도록 한다. 오래된 version은 언젠가 정리해야 하므로 PostgreSQL에서는 vacuum과 transaction age도 함께 관찰해야 한다.</p>
+
+<h2 id="35-낙관적-제어와-비관적-제어">3.5 낙관적 제어와 비관적 제어</h2>
+
+<p>비관적 방식은 판단 전에 lock을 잡는다. 낙관적 방식은 조건부 갱신을 시도한 뒤 충돌을 확인한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>선택</th>
+      <th>정확한 절차</th>
+      <th>적합한 상황</th>
+      <th>반드시 처리할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>비관적</td>
+      <td><code class="language-plaintext highlighter-rouge">BEGIN</code> → <code class="language-plaintext highlighter-rouge">SELECT ... FOR UPDATE</code> → 검증 → <code class="language-plaintext highlighter-rouge">UPDATE</code> → <code class="language-plaintext highlighter-rouge">COMMIT</code></td>
+      <td>충돌이 잦고 잠깐 기다린 뒤 처리하는 편이 싼 재고·잔액</td>
+      <td>lock 순서, timeout, deadlock retry</td>
+    </tr>
+    <tr>
+      <td>낙관적</td>
+      <td>version을 읽음 → <code class="language-plaintext highlighter-rouge">WHERE id=? AND version=?</code> 조건부 <code class="language-plaintext highlighter-rouge">UPDATE</code> → 영향 행 수 확인</td>
+      <td>충돌이 드물고 사용자가 오래 편집하는 문서·설정</td>
+      <td>0행이면 reload/merge/409 응답</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 비관적 재고 차감: 확인과 변경 사이를 다른 writer가 끼어들지 못한다.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="n">quantity</span>
+<span class="k">FROM</span> <span class="n">inventory</span>
+<span class="k">WHERE</span> <span class="n">sku</span> <span class="o">=</span> <span class="s1">'A-42'</span>
+<span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="k">UPDATE</span> <span class="n">inventory</span>
+<span class="k">SET</span> <span class="n">quantity</span> <span class="o">=</span> <span class="n">quantity</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">sku</span> <span class="o">=</span> <span class="s1">'A-42'</span> <span class="k">AND</span> <span class="n">quantity</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">;</span>
+<span class="c1">-- 영향 행이 1개인지 확인한 뒤</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 호출자가 읽었던 version과 여전히 같을 때만 수정한다.</span>
+<span class="k">UPDATE</span> <span class="n">document</span>
+<span class="k">SET</span> <span class="n">body</span> <span class="o">=</span> <span class="s1">'새 본문'</span><span class="p">,</span>
+    <span class="k">version</span> <span class="o">=</span> <span class="k">version</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">document_id</span> <span class="o">=</span> <span class="mi">7</span>
+  <span class="k">AND</span> <span class="k">version</span> <span class="o">=</span> <span class="mi">12</span><span class="p">;</span>
+
+<span class="c1">-- 변경된 행이 0개라면 데이터를 다시 읽거나 충돌을 조정해야 한다.</span>
+</code></pre></div></div>
+
+<p>낙관적 방식에서는 애플리케이션이 <code class="language-plaintext highlighter-rouge">affected_rows == 1</code>을 성공 조건으로 삼는다. 0이면 최신 <code class="language-plaintext highlighter-rouge">body, version</code>을 다시 읽어 자동 병합하거나 사용자에게 <code class="language-plaintext highlighter-rouge">409 Conflict</code>를 돌려준다. 먼저 <code class="language-plaintext highlighter-rouge">SELECT</code>한 뒤 version 조건 없이 <code class="language-plaintext highlighter-rouge">UPDATE</code>하면 낙관적 제어가 아니라 lost update다. 단순 counter는 <code class="language-plaintext highlighter-rouge">SET value = value + 1</code>처럼 DB 안의 한 atomic statement로 끝낼 수 있어 read-modify-write 자체를 없애는 편이 더 낫다.</p>
+
+<h1 id="part-4-저장-구조와-인덱스">Part 4. 저장 구조와 인덱스</h1>
+
+<h2 id="41-page와-buffer-pool">4.1 Page와 buffer pool</h2>
+
+<p>DBMS는 고정 크기의 page 단위로 저장 장치와 메모리 사이에서 데이터를 옮긴다. PostgreSQL의 shared buffers가 데이터베이스 page를 보관하고 운영체제도 같은 파일을 cache할 수 있다. 한 행을 찾는 과정은 메모리에서 끝날 수도 있고, 저장 장치에서 page 하나 또는 index를 거친 여러 page를 읽을 수도 있다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Q[INSERT / UPDATE] --&gt; L[WAL · redo 먼저 기록]
+    Q --&gt; B[메모리의 dirty page]
+    L --&gt; D1[(영속 log file)]
+    B --&gt;|checkpoint / background writer| D2[(table · index data file)]
+    D2 --&gt;|page read| B
+    D1 --&gt;|crash recovery replay| D2
+</code></pre>
+
+<p>행 하나가 SQL 문자열 그대로 한 파일에 저장되는 것은 아니다. column 값은 row/record header와 함께 page 안에 배치되고, index는 key와 row locator 또는 실제 row를 별도 page 구조에 둔다. 변경 시에는 보통 복구용 WAL/redo가 먼저 영속화되고 dirty data page는 나중에 내려간다. 그래서 commit 직후 data file에 최신 row가 없더라도 log replay로 복구할 수 있다.</p>
+
+<h2 id="42-heap과-clustered-storage">4.2 Heap과 clustered storage</h2>
+
+<p>PostgreSQL은 보통 테이블 행을 heap에 두고 index가 tuple 위치를 가리키게 한다. <code class="language-plaintext highlighter-rouge">CLUSTER</code>는 특정 index 순서로 테이블을 한 번 다시 쓰지만 이후 변경까지 그 순서를 계속 보장하지는 않는다. 다른 엔진은 primary index 자체에 행을 배치하기도 한다. SQL 문법이 같다고 물리 동작도 같다고 가정해서는 안 된다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>DBMS / 엔진</th>
+      <th>테이블 row 저장</th>
+      <th>Primary/secondary index가 가리키는 것</th>
+      <th>갱신·복구의 핵심</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PostgreSQL</td>
+      <td>heap page의 tuple; index와 table은 별도 relation file</td>
+      <td>B-tree leaf가 heap의 TID(block, offset)를 가리킴</td>
+      <td>새 tuple version과 WAL을 만들고 vacuum이 오래된 version 정리</td>
+    </tr>
+    <tr>
+      <td>Oracle Database</td>
+      <td>기본은 heap-organized table의 data block; 선택적으로 Index-Organized Table</td>
+      <td>일반 index entry는 key와 ROWID를 저장; IOT는 primary-key B-tree leaf에 row 저장</td>
+      <td>buffer cache의 block 변경, redo로 재실행, undo로 일관된 과거 image 제공</td>
+    </tr>
+    <tr>
+      <td>MySQL InnoDB</td>
+      <td>clustered primary-key B+tree leaf에 row 전체 저장</td>
+      <td>secondary leaf는 row 주소 대신 primary-key 값을 저장</td>
+      <td>buffer pool에서 page 변경, redo로 durability, undo로 MVCC/rollback</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>따라서 InnoDB에서 긴 primary key는 모든 secondary index에도 반복 저장되어 공간과 cache 비용을 키운다. PostgreSQL secondary index는 heap TID를 통해 table을 다시 확인할 수 있고, Oracle heap index는 ROWID로 block 위치를 찾는다. Oracle의 저장 계층은 <code class="language-plaintext highlighter-rouge">tablespace → segment → extent → data block</code>이며 자세한 구조는 <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/logical-storage-structures.html">Oracle Logical Storage Structures</a>에서 확인할 수 있다. InnoDB 구조는 <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html">MySQL InnoDB Physical Structure</a>, PostgreSQL 파일·page 구조는 <a href="https://www.postgresql.org/docs/18/storage-file-layout.html">PostgreSQL Database File Layout</a>을 참고한다.</p>
+
+<h2 id="43-b-tree와-btree의-탐색-구조">4.3 B-tree와 B+tree의 탐색 구조</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+    R[Root: separator keys] --&gt; I1[Internal page]
+    R --&gt; I2[Internal page]
+    I1 --&gt; L1[Leaf: key → tuple]
+    I1 --&gt; L2[Leaf: key → tuple]
+    I2 --&gt; L3[Leaf: key → tuple]
+    L1 --- L2
+    L2 --- L3
+</code></pre>
+
+<p>PostgreSQL의 기본 B-tree index는 동등 조건, 정렬된 범위, index 순서의 결과 반환을 지원한다. 균형 잡힌 얕은 경로 덕분에 테이블이 커져도 탐색 비용은 완만하게 증가한다. leaf page의 정렬된 항목과 sibling 연결은 범위 조회에도 유리하다.</p>
+
+<h2 id="44-hash-gin-gist-brin과-역색인">4.4 Hash, GIN, GiST, BRIN과 역색인</h2>
+
+<p>Hash index는 동등 비교를 겨냥한다. GiST와 SP-GiST는 여러 검색 구조를 확장할 수 있고, GIN은 배열 원소나 전문 검색 lexeme처럼 한 값에 여러 검색 항목이 들어갈 때 유용하다. BRIN은 물리적으로 가까운 page 범위의 요약을 저장하므로 시간순으로 쌓이는 큰 테이블처럼 값과 물리 위치가 잘 맞을 때 작은 크기로 효과를 낼 수 있다.</p>
+
+<p>검색 엔진의 inverted index는 단어에서 문서로 이어지는 목록과 분석·순위 기능을 제공한다. 하지만 검색 기능이 좋다는 사실만으로 원본 데이터의 유일한 저장소가 되는 것은 아니다.</p>
+
+<h2 id="45-복합coveringpartialunique-index">4.5 복합·covering·partial·unique index</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 고객별 주문을 최신 순으로 범위 조회할 수 있게 한다.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_customer_created</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">customer_id</span><span class="p">,</span> <span class="n">created_at</span> <span class="k">DESC</span><span class="p">);</span>
+
+<span class="c1">-- 조건 검색에는 쓰지 않는 status와 created_at을 index payload에 포함한다.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_customer_cover</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">customer_id</span><span class="p">)</span>
+<span class="n">INCLUDE</span> <span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="n">created_at</span><span class="p">);</span>
+
+<span class="c1">-- pending 주문을 처리하는 worker가 읽을 행만 index에 넣는다.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_pending</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">created_at</span><span class="p">)</span>
+<span class="k">WHERE</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'pending'</span><span class="p">;</span>
+
+<span class="c1">-- 대소문자를 무시한 이메일 중복을 막으면서 조회도 지원한다.</span>
+<span class="k">CREATE</span> <span class="k">UNIQUE</span> <span class="k">INDEX</span> <span class="n">uq_customer_lower_email</span>
+<span class="k">ON</span> <span class="n">customer</span> <span class="p">(</span><span class="k">lower</span><span class="p">(</span><span class="n">email</span><span class="p">));</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">(customer_id, created_at)</code> index는 선두 열인 <code class="language-plaintext highlighter-rouge">customer_id</code> 조건으로 검색 범위를 효율적으로 좁힌다. <code class="language-plaintext highlighter-rouge">created_at</code>만 조건에 있으면 같은 효과를 기대하기 어렵다. PostgreSQL이 skip scan이나 bitmap plan을 택할 수도 있지만, 열 순서는 “선택도가 높은 열이 먼저” 같은 한 문장이 아니라 실제 조건과 정렬 방식으로 정해야 한다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">INCLUDE</code> 열은 검색 key가 아니라 payload다. Index-only scan도 page의 visibility 상태에 영향을 받으므로 covering index가 heap 접근을 항상 0으로 만들지는 않는다. Partial index는 query predicate가 index predicate를 포함한다는 사실을 planner가 증명할 수 있어야 한다.</p>
+
+<p>선택도는 조건이 전체 행 중 얼마나 적은 행을 남기는지를 나타낸다. Cardinality는 문맥에 따라 전체 행 수 또는 서로 다른 값의 수를 뜻하므로 수치가 무엇을 세는지 명시해야 한다.</p>
+
+<h2 id="46-index가-더-느린-경우">4.6 Index가 더 느린 경우</h2>
+
+<p>Index마다 저장 공간, WAL, cache 점유와 갱신 비용이 붙는다. 작거나 조건 선택도가 낮아 대부분의 행을 읽는 테이블이라면 sequential scan이 더 저렴할 수 있다. 열에 함수나 암시적 cast를 적용하면 기존 index expression과 조건이 맞지 않을 수도 있다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- lower(email)을 사용하는 조건과 정확히 맞는 expression index를 만든다.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_customer_lower_email</span>
+<span class="k">ON</span> <span class="n">customer</span> <span class="p">(</span><span class="k">lower</span><span class="p">(</span><span class="n">email</span><span class="p">));</span>
+
+<span class="c1">-- 같은 expression을 사용하므로 planner가 위 index를 검토할 수 있다.</span>
+<span class="k">SELECT</span> <span class="n">customer_id</span>
+<span class="k">FROM</span> <span class="n">customer</span>
+<span class="k">WHERE</span> <span class="k">lower</span><span class="p">(</span><span class="n">email</span><span class="p">)</span> <span class="o">=</span> <span class="k">lower</span><span class="p">(</span><span class="s1">'Ada@example.com'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="47-실행-계획으로-확인하기">4.7 실행 계획으로 확인하기</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- EXPLAIN은 예상 계획만 만들며 이 SELECT를 실행하지 않는다.</span>
+<span class="k">EXPLAIN</span>
+<span class="k">SELECT</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">status</span>
+<span class="k">FROM</span> <span class="n">customer_order</span>
+<span class="k">WHERE</span> <span class="n">customer_id</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">created_at</span> <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="mi">20</span><span class="p">;</span>
+
+<span class="c1">-- ANALYZE는 SELECT를 실제 실행하고 소요 시간과 실제 행 수를 기록한다.</span>
+<span class="k">EXPLAIN</span> <span class="p">(</span><span class="k">ANALYZE</span><span class="p">,</span> <span class="n">BUFFERS</span><span class="p">)</span>
+<span class="k">SELECT</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">status</span>
+<span class="k">FROM</span> <span class="n">customer_order</span>
+<span class="k">WHERE</span> <span class="n">customer_id</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">created_at</span> <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="mi">20</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>node 이름만 보고 index를 추가하기 전에 예상 행 수와 실제 행 수를 비교한다. 차이가 크다면 통계가 오래되었거나 열 사이의 상관관계를 planner가 충분히 알지 못할 수 있다. <code class="language-plaintext highlighter-rouge">EXPLAIN ANALYZE</code>는 <code class="language-plaintext highlighter-rouge">UPDATE</code>와 <code class="language-plaintext highlighter-rouge">DELETE</code>도 실제 실행한다. 쓰기 쿼리를 확인할 때는 아래처럼 되돌릴 수 있는 트랜잭션에서 수행한다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 분석할 UPDATE가 실제 실행되므로 폐기할 트랜잭션을 연다.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+
+<span class="c1">-- 쓰기 작업과 buffer 사용량을 측정한다.</span>
+<span class="k">EXPLAIN</span> <span class="p">(</span><span class="k">ANALYZE</span><span class="p">,</span> <span class="n">BUFFERS</span><span class="p">)</span>
+<span class="k">UPDATE</span> <span class="n">customer_order</span>
+<span class="k">SET</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'cancelled'</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+
+<span class="c1">-- 측정 과정에서 생긴 변경을 취소한다.</span>
+<span class="k">ROLLBACK</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">pg_stat_user_indexes</code>는 사용하지 않는 index 후보를 찾는 출발점이다. <code class="language-plaintext highlighter-rouge">idx_scan</code> 값이 낮다는 이유만으로 바로 삭제해서는 안 된다. 통계 초기화 시점, 드물게 실행되는 정산 작업, replica의 조회, constraint 지원 여부, 전체 업무 주기를 함께 확인한다. 이름만 다른 중복 index와 더 긴 복합 index에 완전히 포함되는 index도 검토 대상이다.</p>
+
+<h1 id="part-5-단일-노드를-넘어선-데이터베이스">Part 5. 단일 노드를 넘어선 데이터베이스</h1>
+
+<pre><code class="language-mermaid">flowchart LR
+    C[Client] --&gt; R[Router / proxy]
+    R --&gt; P[(Primary&lt;br/&gt;write owner)]
+    P --&gt;|WAL / redo stream| A[(Sync replica)]
+    P -.-&gt;|async stream| B[(Read replica)]
+    R --&gt;|stale read 허용| B
+    R --&gt;|read-your-writes| P
+    P --&gt; O[Outbox]
+    O --&gt; E[Event relay]
+    E --&gt; S1[(Shard 1)]
+    E --&gt; S2[(Shard 2)]
+</code></pre>
+
+<p>이 그림에는 서로 다른 세 축이 있다. <strong>Replication</strong>은 같은 데이터의 복사본을 만들고, <strong>partitioning/sharding</strong>은 서로 다른 데이터를 나누며, <strong>routing</strong>은 요청을 올바른 소유 노드로 보낸다. 이들을 “scale-out” 한 단어로 뭉치면 장애 시 어떤 데이터가 최신이고 누가 쓰기를 받아야 하는지 설명할 수 없다.</p>
+
+<h2 id="51-scale-up과-scale-out">5.1 Scale-up과 scale-out</h2>
+
+<p>Scale-up은 한 노드에 CPU, memory, storage를 더한다. Scale-out은 작업을 여러 노드에 분산하지만 조정, 부분 장애, 데이터 배치라는 문제를 새로 만든다. 후자가 전자의 비용 없는 상위 단계는 아니다.</p>
+
+<h2 id="52-replication">5.2 Replication</h2>
+
+<p>Primary–replica 복제는 writer가 확정한 변경을 복사본으로 보낸다. 비동기 복제에서는 replica가 변경을 반영하기 전에 primary가 응답할 수 있으므로 replication lag와 stale read가 생긴다. 동기 acknowledgement는 데이터 소실 구간을 줄이지만 latency를 늘리고, 응답할 replica가 없을 때 availability를 낮출 수 있다.</p>
+
+<h2 id="53-partitioning과-sharding">5.3 Partitioning과 sharding</h2>
+
+<p>Partitioning은 한 데이터베이스 안에서 논리 테이블을 나눈다. Sharding은 데이터를 독립적으로 운영되는 여러 database node에 배치한다. Shard key는 부하를 분산하면서 중요한 처리를 한 shard 안에 모아야 한다. 시간이나 tenant 하나만 단순히 key로 택하면 hotspot이 생길 수 있고, 나중에 key를 바꾸려면 데이터를 이동해야 한다.</p>
+
+<h2 id="54-분산-트랜잭션">5.4 분산 트랜잭션</h2>
+
+<p>Two-phase commit은 참여 노드에 prepare를 요청한 뒤 commit을 결정한다. 원자적 조정을 제공하지만 중간 상태의 block과 운영 부담이 따른다. Saga는 local transaction을 차례로 commit하고 실패하면 보상 작업을 수행한다. 보상은 외부 세계를 과거로 돌리는 마법 같은 rollback이 아니라 취소·환불처럼 도메인에 정의된 새 행동이다.</p>
+
+<h2 id="55-일관성-요구를-문장으로-쓰기">5.5 일관성 요구를 문장으로 쓰기</h2>
+
+<p>트랜잭션 격리, replica 최신성, linearizability, eventual convergence는 서로 다른 질문에 답한다. “사용자는 방금 쓴 값을 읽어야 한다”, “재고는 음수가 되면 안 된다”, “검색 결과는 30초 늦어도 된다”처럼 관찰 가능한 요구로 적는다. “강한 일관성이 필요하다”만으로는 설계를 정하기 어렵다.</p>
+
+<h1 id="part-6-cap-정리와-pacelc">Part 6. CAP 정리와 PACELC</h1>
+
+<pre><code class="language-mermaid">flowchart TB
+    C((C&lt;br/&gt;Consistency))
+    A((A&lt;br/&gt;Availability))
+    P((P&lt;br/&gt;Partition))
+    C --- CA[정상 네트워크에서는&lt;br/&gt;C와 A를 함께 제공 가능]
+    A --- CA
+    C --- CP[Partition 중 C 선택:&lt;br/&gt;일부 요청 거절·대기]
+    P --- CP
+    A --- AP[Partition 중 A 선택:&lt;br/&gt;응답 후 임시 불일치 조정]
+    P --- AP
+</code></pre>
+
+<p>세 원을 제품의 기능 점수처럼 읽지 않는다. <code class="language-plaintext highlighter-rouge">C</code>는 모든 replica가 항상 같은 byte라는 뜻이 아니라 CAP 논문의 atomic/linearizable consistency이고, <code class="language-plaintext highlighter-rouge">A</code>는 살아 있는 node가 받은 <strong>모든</strong> 요청이 유한 시간 안에 응답한다는 뜻이다. <code class="language-plaintext highlighter-rouge">P</code>는 선택 기능이 아니라 메시지가 유실·지연되어 node 집합이 서로 통신하지 못하는 사건이다. 그러므로 실제 선택은 P가 발생한 순간, 특정 operation에 대해 C를 지킬지 A를 지킬지다.</p>
+
+<h2 id="61-cap가-말하는-상황">6.1 CAP가 말하는 상황</h2>
+
+<p>Gilbert–Lynch의 모델에서는 통신이 partition된 동안 복제 서비스가 atomic consistency와 모든 실패하지 않은 요청에 대한 응답을 동시에 보장할 수 없다. Partition tolerance는 데이터베이스에서 끄는 옵션이 아니라 이 정리가 다루는 환경 조건이다.</p>
+
+<h2 id="62-셋-중-둘이라는-표현의-한계">6.2 “셋 중 둘”이라는 표현의 한계</h2>
+
+<p>Partition이 없다면 replica가 일관된 응답과 정상 서비스를 함께 제공할 수 있다. Partition이 발생하면 어떤 작업은 consistency를 지키기 위해 거절하거나 기다리고, 다른 작업은 조정 없이 응답한 뒤 replica divergence를 해결할 수 있다. 실제 시스템의 선택은 영구적인 CP/AP 스티커보다 세밀하다.</p>
+
+<h2 id="63-partition-중의-두-응답-방식">6.3 Partition 중의 두 응답 방식</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+    X[Network partition] --&gt; C{Require one-copy result?}
+    C --&gt;|Yes| CP[Reject or delay requests lacking quorum]
+    C --&gt;|No| AP[Accept locally and reconcile later]
+    CP --&gt; R1[Reduced availability]
+    AP --&gt; R2[Temporary divergence]
+</code></pre>
+
+<h2 id="64-pacelc">6.4 PACELC</h2>
+
+<p>PACELC는 질문을 정상 상태까지 넓힌다. <strong>Partition이 있으면 Availability와 Consistency 사이를, 그렇지 않으면 Latency와 Consistency 사이를 선택한다.</strong> 네트워크가 정상이어도 원격 replica의 확인을 기다리면 보통 일관성은 높아지고 응답 시간은 늘어난다.</p>
+
+<h2 id="65-여러-일관성-모델">6.5 여러 일관성 모델</h2>
+
+<p>Linearizable operation은 호출과 응답 사이의 어느 한 순간에 단 한 번 일어난 것처럼 보인다. Eventual consistency는 write가 멈추면 언젠가 수렴한다고 보장하지만 그 사이의 read가 무엇을 볼지는 충분히 말해 주지 않는다. Causal consistency는 원인과 결과의 순서를 보존한다. Read-your-writes와 monotonic reads 같은 session 보장은 모든 작업을 linearizable하게 만들지 않고도 한 사용자에게 자연스러운 흐름을 제공할 수 있다.</p>
+
+<h1 id="part-7-nosql의-여러-계열">Part 7. NoSQL의 여러 계열</h1>
+
+<p>NoSQL은 경계가 느슨한 제품군 이름이며 흔히 “Not Only SQL”로 풀이한다. Schema도 transaction도 없다는 뜻이 아니고, 자동으로 scale-out된다는 뜻도 아니다. 저장되는 record에는 언제나 기대하는 형태가 있고 시스템마다 atomicity와 query 범위가 다르다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>계열</th>
+      <th>대표 DB / 제품</th>
+      <th>자연스러운 접근 방식</th>
+      <th>자주 쓰이는 곳</th>
+      <th>모델링에서 먼저 보는 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>관계형</td>
+      <td>PostgreSQL, Oracle Database, MySQL, SQL Server</td>
+      <td>조건, join, transaction</td>
+      <td>주문, 금융, 기록 관리</td>
+      <td>관계와 constraint</td>
+    </tr>
+    <tr>
+      <td>Key–value</td>
+      <td>Redis, Amazon DynamoDB, Aerospike</td>
+      <td>정확한 key 조회</td>
+      <td>cache, session, counter</td>
+      <td>key 구조와 만료</td>
+    </tr>
+    <tr>
+      <td>Document</td>
+      <td>MongoDB, Couchbase, CouchDB</td>
+      <td>aggregate 단위 조회·수정</td>
+      <td>catalog, content</td>
+      <td>document 경계와 중복</td>
+    </tr>
+    <tr>
+      <td>Wide-column</td>
+      <td>Apache Cassandra, ScyllaDB, HBase</td>
+      <td>partition key 중심 조회</td>
+      <td>대량 event·시계열</td>
+      <td>query 기반 partition 배치</td>
+    </tr>
+    <tr>
+      <td>Graph</td>
+      <td>Neo4j, Amazon Neptune, JanusGraph</td>
+      <td>깊이가 달라지는 관계 순회</td>
+      <td>identity, fraud, knowledge graph</td>
+      <td>node와 edge의 의미</td>
+    </tr>
+    <tr>
+      <td>Search</td>
+      <td>Elasticsearch, OpenSearch, Apache Solr</td>
+      <td>token·filter·ranking</td>
+      <td>전문 검색, log 탐색</td>
+      <td>analyzer, mapping, 재색인</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Redis는 key–value와 여러 data structure를 제공하는 server로 많이 사용한다. MongoDB는 BSON document를 저장하고 정의된 범위와 비용 안에서 transaction을 지원한다. Cassandra 계열은 partition key와 미리 정한 query에 맞춰 데이터를 배치한다. Neo4j 계열의 property graph는 path를 일급 요소로 취급한다. 제품 기능은 계속 바뀌므로 계열 이름보다 필요한 보장과 측정된 동작을 보고 선택한다.</p>
+
+<p>검색 엔진은 분석된 inverted index를 만들어 검색과 ranking을 제공한다. 보통은 다시 만들 수 있는 파생 read model이다. 유일한 원본으로 사용하려면 durability, concurrency, recovery를 별도로 검토해야 한다.</p>
+
+<h1 id="part-8-sql과-nosql-선택하기">Part 8. SQL과 NoSQL 선택하기</h1>
+
+<h2 id="81-데이터-모양보다-접근-패턴">8.1 데이터 모양보다 접근 패턴</h2>
+
+<p>예상 predicate, 정렬, write 빈도, 객체 크기, transaction 범위, 허용 가능한 지연, 증가량, 보존 기간, 복구 목표를 먼저 적는다. “데이터가 JSON이다”만으로 document database를 선택할 수는 없다. PostgreSQL도 JSON을 저장할 수 있다.</p>
+
+<h2 id="82-관계형-데이터베이스가-출발점인-경우">8.2 관계형 데이터베이스가 출발점인 경우</h2>
+
+<p>관계, constraint, 여러 행의 transaction, join, 아직 정해지지 않은 query가 중요하다면 관계형 데이터베이스가 안정적인 출발점이다. 오랜 기간 축적된 관측·백업·복구 도구도 제품 특성에 포함된다.</p>
+
+<h2 id="83-다른-모델을-추가할-근거">8.3 다른 모델을 추가할 근거</h2>
+
+<p>Key와 만료 시간이 명확한 접근에는 key–value, 함께 읽고 바꾸는 aggregate에는 document, 알려진 대량 partition query에는 wide-column, 여러 단계의 관계 순회가 중심이면 graph를 검토한다. 정상 상황의 latency만큼 장애 시의 동작도 검증한다.</p>
+
+<h2 id="84-여러-저장소와-책임-경계">8.4 여러 저장소와 책임 경계</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    API[Order API] --&gt; PG[(PostgreSQL&lt;br/&gt;source of truth)]
+    PG --&gt; O[Transactional outbox]
+    O --&gt; W[Event worker]
+    W --&gt; RD[(Redis&lt;br/&gt;derived cache)]
+    W --&gt; ES[(Search index&lt;br/&gt;derived view)]
+</code></pre>
+
+<p>저장소가 늘어날수록 동기화와 복구 작업도 늘어난다. 사실마다 authoritative source를 하나 정한다. Cache miss는 원본에서 복구할 수 있어야 하고 search index는 다시 만들 수 있어야 한다.</p>
+
+<h2 id="85-선택-흐름">8.5 선택 흐름</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    A[Define queries and guarantees] --&gt; B{Cross-record constraints or joins?}
+    B --&gt;|Yes| R[Start with a relational DB]
+    B --&gt;|No| C{Dominant specialized access?}
+    C --&gt;|Exact key / expiry| K[Evaluate key–value]
+    C --&gt;|Aggregate document| D[Evaluate document]
+    C --&gt;|Huge partitioned writes| W[Evaluate wide-column]
+    C --&gt;|Deep paths| G[Evaluate graph]
+    R --&gt; M[Measure and add derived stores only when justified]
+    K --&gt; M
+    D --&gt; M
+    W --&gt; M
+    G --&gt; M
+</code></pre>
+
+<h1 id="part-9-애플리케이션과-데이터베이스의-경계">Part 9. 애플리케이션과 데이터베이스의 경계</h1>
+
+<h2 id="91-connection-pool">9.1 Connection pool</h2>
+
+<p>Pool은 생성 비용이 큰 connection을 재사용할 뿐 데이터베이스의 처리 용량을 늘리지는 않는다. 모든 application instance의 pool 크기를 합산해 제한하고, connection 획득 timeout과 statement timeout을 두며, 대기 시간을 관찰한다. 놀거나 경합하는 session 수백 개는 오히려 데이터베이스를 느리게 할 수 있다.</p>
+
+<p>예를 들어 DB가 application용 connection 120개를 안전하게 처리하고 web instance가 6개라면 instance당 20개를 바로 배정하지 않는다. migration·admin·worker를 위한 20개를 남기면 web budget은 100개이고, instance당 최대치는 <code class="language-plaintext highlighter-rouge">floor(100 / 6) = 16</code> 정도다. 연결 획득 대기 시간이 늘면서 DB CPU는 낮다면 pool 누수나 긴 transaction을, DB CPU·I/O도 함께 포화라면 query와 용량을 먼저 본다.</p>
+
+<h2 id="92-n1-query">9.2 N+1 query</h2>
+
+<p>ORM이 parent 목록을 한 번 읽은 뒤 각 행의 child를 한 번씩 조회하면 N+1 query가 된다. 생성된 SQL을 확인하고 join, prefetch 또는 크기가 제한된 batch를 사용한다. 하나의 거대한 join도 항상 낫지는 않다. 결과 중복, memory, latency를 함께 비교한다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- N+1: 주문 100개를 읽은 뒤 이 문장을 order_id마다 100번 실행한다.</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">order_item</span> <span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="err">$</span><span class="mi">1</span><span class="p">;</span>
+
+<span class="c1">-- bounded batch: parent id 묶음을 한 번에 조회한다.</span>
+<span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">order_item</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="k">ANY</span><span class="p">(</span><span class="err">$</span><span class="mi">1</span><span class="p">::</span><span class="nb">bigint</span><span class="p">[])</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">item_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>요청 한 건의 SQL 횟수와 각 쿼리의 반환 행 수를 함께 계측한다. Join fetch는 왕복을 줄이지만 parent 열을 item 수만큼 중복 전송할 수 있으므로 pagination과 큰 collection에서는 두 번의 bounded query가 더 나을 수 있다.</p>
+
+<h2 id="93-문자열-조립-대신-parameter">9.3 문자열 조립 대신 parameter</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- 애플리케이션은 $1을 데이터로 bind하고 SQL 문자열에 이어 붙이지 않는다.</span>
+<span class="k">SELECT</span> <span class="n">customer_id</span><span class="p">,</span> <span class="n">email</span>
+<span class="k">FROM</span> <span class="n">customer</span>
+<span class="k">WHERE</span> <span class="n">email</span> <span class="o">=</span> <span class="err">$</span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Parameter는 code와 value를 분리하여 해당 값 위치의 SQL injection을 막는다. 동적으로 붙인 table 이름이나 <code class="language-plaintext highlighter-rouge">ORDER BY</code> 조각까지 안전하게 만들지는 않는다. 구조를 바꿀 선택지는 allow-list로 제한한다.</p>
+
+<h2 id="94-timeout-retry-idempotency">9.4 Timeout, retry, idempotency</h2>
+
+<p>일시적인 deadlock, serialization failure, 선별된 connection 오류는 횟수와 총 시간을 제한하고 jitter를 넣어 재시도한다. Non-idempotent 작업을 무조건 다시 보내서는 안 된다. 중복 요청이 같은 결과로 모여야 한다면 idempotency key와 결과를 unique constraint 아래 함께 저장한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>attempt 1 → 40P01/40001 → rollback 전체 transaction
+          → 25~75ms jitter → attempt 2
+          → 결과를 idempotency_key와 함께 commit
+client timeout → 같은 key로 재호출 → 저장된 같은 결과 반환
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">connect timeout</code>은 연결 수립, <code class="language-plaintext highlighter-rouge">pool acquisition timeout</code>은 pool 대기, <code class="language-plaintext highlighter-rouge">statement timeout</code>은 SQL 실행, <code class="language-plaintext highlighter-rouge">transaction timeout</code>은 업무 단위 전체를 제한한다. Client timeout은 server rollback을 증명하지 않으므로 결제·주문 요청에는 client가 만든 idempotency key가 필요하다. 재시도는 <code class="language-plaintext highlighter-rouge">40P01</code> deadlock, <code class="language-plaintext highlighter-rouge">40001</code> serialization failure처럼 분류한 오류만 대상으로 하고 validation·constraint 오류는 그대로 반환한다.</p>
+
+<h2 id="95-expand-and-contract-migration">9.5 Expand-and-contract migration</h2>
+
+<p>무중단 변경은 먼저 이전 code와 호환되는 새 구조를 추가하고, 새 구조를 이해하는 code를 배포한 뒤, 제한된 batch로 backfill하고, read를 전환한 다음, 마지막에 이전 구조를 제거한다. 큰 table rewrite나 오래 잡히는 lock은 확인되지 않은 배포 시간에 바로 실행하지 않는다.</p>
+
+<p>예를 들어 <code class="language-plaintext highlighter-rouge">full_name</code>을 <code class="language-plaintext highlighter-rouge">given_name</code>, <code class="language-plaintext highlighter-rouge">family_name</code>으로 나눈다면 (1) nullable 새 열 추가, (2) 새 code의 dual write 배포, (3) primary key 범위별 backfill과 진행률 기록, (4) 새 열 우선 read 및 불일치 관측, (5) constraint 검증, (6) 구 code가 모두 사라진 뒤 <code class="language-plaintext highlighter-rouge">full_name</code> 제거 순서다. 배포 두 개가 동시에 존재하는 rolling deployment에서는 어느 버전도 중간 schema 때문에 깨지지 않아야 한다.</p>
+
+<h2 id="96-백업과-복구">9.6 백업과 복구</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방식</th>
+      <th>담는 것</th>
+      <th>알맞은 용도</th>
+      <th>한계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pg_dump</code></td>
+      <td>논리 객체와 행</td>
+      <td>선택 복원, 이전</td>
+      <td>단독으로 WAL replay와 PITR 불가</td>
+    </tr>
+    <tr>
+      <td>Base backup</td>
+      <td>물리 cluster 파일</td>
+      <td>cluster 전체 복구</td>
+      <td>version·platform 제약</td>
+    </tr>
+    <tr>
+      <td>WAL archive</td>
+      <td>base backup 이후 변경 흐름</td>
+      <td>PITR, 연속 보관</td>
+      <td>보존량과 복구 절차의 복잡성</td>
+    </tr>
+    <tr>
+      <td>Storage snapshot</td>
+      <td>block volume 상태</td>
+      <td>빠른 image 확보</td>
+      <td>DB 일관성과 복원 시험 필요</td>
+    </tr>
+    <tr>
+      <td>Replica</td>
+      <td>동작 중인 복사본</td>
+      <td>read 확장, failover</td>
+      <td>삭제와 손상도 복제될 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Full backup은 정한 범위 전체를 복사한다. Incremental backup은 이전 backup 이후의 변경을, differential backup은 마지막 full backup 이후의 변경을 보관한다. 제품마다 용어와 의존 관계가 다를 수 있으므로 복구에 필요한 backup chain을 문서에 명시한다.</p>
+
+<p>PostgreSQL에서 <code class="language-plaintext highlighter-rouge">pg_dump</code>는 논리 backup이며 상대적으로 version 이동에 유연하다. <code class="language-plaintext highlighter-rouge">pg_basebackup</code>은 실행 중인 cluster의 물리 사본을 만든다. Base backup과 끊기지 않은 WAL archive를 결합하면 backup 뒤의 지정 시점으로 되돌리는 <strong>Point-in-Time Recovery(PITR)</strong>가 가능하다. PostgreSQL 17부터는 WAL summary를 이용하는 incremental <code class="language-plaintext highlighter-rouge">pg_basebackup</code>도 지원하므로 version 호환성을 확인한 뒤 사용한다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 데이터베이스 하나를 compressed logical archive로 저장한다.</span><span class="w">
+</span><span class="n">pg_dump</span><span class="w"> </span><span class="nt">--format</span><span class="o">=</span><span class="n">custom</span><span class="w"> </span><span class="nt">--file</span><span class="o">=</span><span class="n">orders.dump</span><span class="w"> </span><span class="nx">orders</span><span class="w">
+
+</span><span class="c"># 선택 복원 절차를 믿기 전에 archive 목록을 확인한다.</span><span class="w">
+</span><span class="n">pg_restore</span><span class="w"> </span><span class="nt">--list</span><span class="w"> </span><span class="nx">orders.dump</span><span class="w">
+
+</span><span class="c"># 운영 DB 위에서 시험하지 않고 별도의 검증 DB를 만든다.</span><span class="w">
+</span><span class="n">createdb</span><span class="w"> </span><span class="nx">orders_restore_check</span><span class="w">
+
+</span><span class="c"># 별도 검증 DB에 복원하여 객체와 데이터를 확인한다.</span><span class="w">
+</span><span class="n">pg_restore</span><span class="w"> </span><span class="nt">--dbname</span><span class="o">=</span><span class="n">orders_restore_check</span><span class="w"> </span><span class="nt">--clean</span><span class="w"> </span><span class="nt">--if-exists</span><span class="w"> </span><span class="nx">orders.dump</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">RPO</code>는 허용 가능한 데이터 소실 시간이고 <code class="language-plaintext highlighter-rouge">RTO</code>는 서비스를 되살리는 데 허용되는 시간이다. 이를 backup 주기, WAL 보존 기간, off-site 사본, 담당자의 접근 권한, 시간을 재는 복원 훈련으로 바꿔야 한다. Backup은 암호화하고 credential을 제한하며, ransomware에 대비한 immutable 또는 격리 사본을 두고, checksum과 보관 만료를 기록한다.</p>
+
+<p>Backup job의 성공은 byte를 썼다는 뜻일 뿐 복구 성공을 증명하지 않는다. 정기적인 restore drill에서 backup chain, 암호화 key, 권한, DNS 전환, application 연결까지 확인해야 한다. 실수로 삭제한 행은 PITR용 별도 cluster를 목표 시점에 띄운 뒤 필요한 데이터를 추출할 수 있고, disk 손상은 물리 backup과 WAL로, region 장애는 다른 지역의 격리 사본과 재구성 절차로 대응한다.</p>
+
+<p>설정 파일과 외부 의존성도 별도로 보관한다. PostgreSQL WAL은 수동으로 편집한 <code class="language-plaintext highlighter-rouge">postgresql.conf</code>, <code class="language-plaintext highlighter-rouge">pg_hba.conf</code>, <code class="language-plaintext highlighter-rouge">pg_ident.conf</code>를 복원하지 않는다. Region 단위 복구 계획에는 secret, object storage, queue, DNS, application artifact도 들어가야 한다.</p>
+
+<h2 id="97-관측-항목">9.7 관측 항목</h2>
+
+<p>Query latency percentile, 오류 code, lock wait, deadlock, 사용 중·대기 중 connection, buffer 동작, temporary file, table/index 증가량, vacuum age, replication lag, 마지막 backup 시각, restore test 결과를 관찰한다. Slow-query log와 <code class="language-plaintext highlighter-rouge">pg_stat_statements</code>는 개인정보와 sampling 정책을 정한 뒤 사용한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>신호</th>
+      <th>먼저 묻는 질문</th>
+      <th>흔한 다음 확인</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>p95/p99 query latency 상승</td>
+      <td>모든 query인가 특정 fingerprint인가?</td>
+      <td>실행 계획 변화, 통계, I/O, 반환 행 수</td>
+    </tr>
+    <tr>
+      <td>pool wait 상승</td>
+      <td>DB 포화인가 connection 미반환인가?</td>
+      <td>active/idle-in-transaction, instance별 pool 합계</td>
+    </tr>
+    <tr>
+      <td>lock wait/deadlock</td>
+      <td>누가 blocker이고 lock 순서가 같은가?</td>
+      <td>transaction age, blocking query, retry율</td>
+    </tr>
+    <tr>
+      <td>replication lag</td>
+      <td>전송 지연인가 apply 지연인가?</td>
+      <td>network, replica I/O/CPU, long query</td>
+    </tr>
+    <tr>
+      <td>table/index 급증</td>
+      <td>정상 유입인가 dead tuple/bloat인가?</td>
+      <td>vacuum, retention, 중복 index</td>
+    </tr>
+    <tr>
+      <td>backup age 정상·restore test 실패</td>
+      <td>파일은 있으나 chain이 끊겼는가?</td>
+      <td>WAL 보존, key/권한, 실제 RPO·RTO</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>평균만 보면 tail latency와 드문 lock storm을 놓친다. 알람은 단일 임계치보다 사용자 증상과 연결한다. 예를 들어 “p99 주문 transaction &gt; 800ms이면서 pool wait &gt; 100ms가 10분 지속”처럼 정의하고, trace의 request ID를 query fingerprint·transaction ID와 연결하되 bind value와 개인정보는 무분별하게 기록하지 않는다.</p>
+
+<h1 id="part-10-주문-저장-예제">Part 10. 주문 저장 예제</h1>
+
+<p>주문은 한 번만 기록되어야 하고 재고는 음수가 되면 안 되며 검색 결과는 30초 늦어도 된다고 가정한다. PostgreSQL이 주문과 재고의 원본을 소유하고, Redis는 파생 read를 cache하며, search index는 다시 만들 수 있는 데이터로 둔다.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Client가 만든 요청 key 하나당 주문 하나만 저장되게 한다.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">purchase_order</span> <span class="p">(</span>
+    <span class="n">order_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">idempotency_key</span> <span class="n">uuid</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">UNIQUE</span><span class="p">,</span>
+    <span class="n">customer_id</span> <span class="nb">bigint</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> <span class="n">customer</span><span class="p">(</span><span class="n">customer_id</span><span class="p">),</span>
+    <span class="n">status</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">status</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">'accepted'</span><span class="p">,</span> <span class="s1">'cancelled'</span><span class="p">)),</span>
+    <span class="n">created_at</span> <span class="n">timestamptz</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="n">now</span><span class="p">()</span>
+<span class="p">);</span>
+
+<span class="c1">-- 주문과 같은 database transaction 안에 전달할 event를 저장한다.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">outbox_event</span> <span class="p">(</span>
+    <span class="n">event_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">aggregate_type</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">aggregate_id</span> <span class="nb">bigint</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">event_type</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">payload</span> <span class="n">jsonb</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">published_at</span> <span class="n">timestamptz</span>
+<span class="p">);</span>
+
+<span class="c1">-- 주문 한 건을 만드는 transaction을 시작한다.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+
+<span class="c1">-- 수량이 음수가 되지 않을 때만 재고를 하나 줄인다.</span>
+<span class="k">UPDATE</span> <span class="n">inventory</span>
+<span class="k">SET</span> <span class="n">quantity</span> <span class="o">=</span> <span class="n">quantity</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">sku</span> <span class="o">=</span> <span class="s1">'SKU-42'</span>
+  <span class="k">AND</span> <span class="n">quantity</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">;</span>
+
+<span class="c1">-- 변경된 행이 0개라면 애플리케이션은 즉시 ROLLBACK해야 한다.</span>
+<span class="c1">-- 같은 idempotency key가 이미 있으면 재요청으로 판단할 수 있다.</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">purchase_order</span> <span class="p">(</span><span class="n">idempotency_key</span><span class="p">,</span> <span class="n">customer_id</span><span class="p">,</span> <span class="n">status</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="s1">'018f6b95-3d34-7d91-a25a-1c4e8ce43210'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s1">'accepted'</span><span class="p">)</span>
+<span class="n">RETURNING</span> <span class="n">order_id</span><span class="p">;</span>
+
+<span class="c1">-- 반환된 order_id를 application parameter로 bind해 event를 기록한다.</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">outbox_event</span>
+    <span class="p">(</span><span class="n">aggregate_type</span><span class="p">,</span> <span class="n">aggregate_id</span><span class="p">,</span> <span class="n">event_type</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span>
+<span class="k">VALUES</span>
+    <span class="p">(</span><span class="s1">'order'</span><span class="p">,</span> <span class="err">$</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'order.accepted'</span><span class="p">,</span> <span class="n">jsonb_build_object</span><span class="p">(</span><span class="s1">'order_id'</span><span class="p">,</span> <span class="err">$</span><span class="mi">1</span><span class="p">));</span>
+
+<span class="c1">-- 이 commit이 성공하기 전에는 cache나 message broker에 공개하지 않는다.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Worker는 아직 보내지 않은 outbox row를 publish하고 broker의 acknowledgement를 받은 뒤 표시한다. 그래도 delivery는 반복될 수 있으므로 consumer는 event ID로 중복을 제거한다. Replica lag가 있다면 read-after-write 요청은 primary로 보내거나 session guarantee를 제공해야 한다. Cache miss는 PostgreSQL에서 복구하고, search index가 사라지면 원본 row와 event에서 다시 만든다.</p>
+
+<h1 id="part-11-자주-생기는-오해와-점검표">Part 11. 자주 생기는 오해와 점검표</h1>
+
+<ul>
+  <li><strong>“NoSQL에는 schema가 없다.”</strong> Schema가 validator, reader, index, migration code로 옮겨간다.</li>
+  <li><strong>“CAP는 언제나 셋 중 둘을 고르는 문제다.”</strong> 강제되는 C/A trade-off는 partition 중의 동작에 관한 것이다.</li>
+  <li><strong>“Redis가 빠르므로 기본 DB를 대신하면 된다.”</strong> Latency만으로 durability, query, recovery 요구는 결정되지 않는다.</li>
+  <li><strong>“Index는 많을수록 조회가 빨라진다.”</strong> 각 index에는 특정 query의 이점과 write 비용이 함께 있다.</li>
+  <li><strong>“Repeatable Read면 모든 race가 사라진다.”</strong> Write skew와 DBMS별 동작을 따로 봐야 한다.</li>
+  <li><strong>“ORM을 쓰면 SQL을 몰라도 된다.”</strong> 생성된 SQL의 plan, lock, round trip은 그대로 존재한다.</li>
+  <li><strong>“Replica가 있으므로 backup은 필요 없다.”</strong> 실수로 지운 데이터와 손상까지 그대로 복제할 수 있다.</li>
+</ul>
+
+<p>저장소를 고르거나 바꾸기 전에 다음 질문에 답한다.</p>
+
+<ol>
+  <li>이 저장소가 소유하는 사실과 constraint는 무엇인가?</li>
+  <li>정확한 read·write 접근 패턴은 무엇인가?</li>
+  <li>어떤 작업이 어느 격리 수준에서 atomic해야 하는가?</li>
+  <li>각 read는 얼마나 오래된 값을 허용하는가?</li>
+  <li>과부하, timeout, retry, 중복 delivery는 어떻게 처리되는가?</li>
+  <li>Index가 실제 실행 계획과 workload로 확인되었는가?</li>
+  <li>RPO와 RTO는 얼마이며 마지막 restore test는 언제였는가?</li>
+</ol>
+
+<h2 id="기억할-내용">기억할 내용</h2>
+
+<ul>
+  <li>DBMS는 query, concurrency, durability, recovery를 조정하는 소프트웨어이며 단순한 영속 memory가 아니다.</li>
+  <li>ACID의 transaction consistency와 분산 read consistency는 서로 다른 개념이다.</li>
+  <li>격리 수준은 이상 현상과 재시도 방식이 포함된 계약이지 모든 문제를 없애는 switch가 아니다.</li>
+  <li>Index는 특정 접근 경로를 얻는 대신 write, 공간, cache 비용을 낸다. 실행 계획과 workload로 확인한다.</li>
+  <li>CAP는 partition 중의 불가능성을 설명하고, PACELC는 정상 상태의 latency–consistency 관계까지 드러낸다.</li>
+  <li>SQL과 NoSQL은 접근 방식이 다른 저장 모델이지 발전 단계나 우열 순서가 아니다.</li>
+  <li>Backup 정책은 정한 RPO·RTO 안에서 실제 restore가 검증되어야 완성된다.</li>
+</ul>
+
+<p>백엔드 기초의 다음 글에서는 인증(authentication), 즉 신원을 확인하는 과정과 인가(authorization), 즉 그 신원이 할 수 있는 일을 결정하는 과정을 나누어 살펴본다.</p>
+
+<h1 id="참고-자료">참고 자료</h1>
+
+<ul>
+  <li><a href="https://www.postgresql.org/docs/18/mvcc.html">PostgreSQL 18: Concurrency Control</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL 18: Transaction Isolation</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/indexes.html">PostgreSQL 18: Indexes</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/sql-explain.html">PostgreSQL 18: EXPLAIN</a></li>
+  <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html">Oracle AI Database 26: Data Concurrency and Consistency</a></li>
+  <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/logical-storage-structures.html">Oracle AI Database 26: Logical Storage Structures</a></li>
+  <li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">MySQL 8.4: InnoDB Transaction Isolation Levels</a></li>
+  <li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html">MySQL 8.4: InnoDB Physical Structure</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/backup.html">PostgreSQL 18: Backup and Restore</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL 18: Continuous Archiving and PITR</a></li>
+  <li>Seth Gilbert, Nancy Lynch, <a href="https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf">Brewer’s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services</a></li>
+  <li>Daniel Abadi, <a href="https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf">Consistency Tradeoffs in Modern Distributed Database System Design</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a><span class="sep">, </span>
+    
+      <a href="/tags/#database" class="page__taxonomy-item p-category" rel="tag">database</a><span class="sep">, </span>
+    
+      <a href="/tags/#dbms" class="page__taxonomy-item p-category" rel="tag">dbms</a><span class="sep">, </span>
+    
+      <a href="/tags/#distributed-systems" class="page__taxonomy-item p-category" rel="tag">distributed-systems</a><span class="sep">, </span>
+    
+      <a href="/tags/#indexing" class="page__taxonomy-item p-category" rel="tag">indexing</a><span class="sep">, </span>
+    
+      <a href="/tags/#nosql" class="page__taxonomy-item p-category" rel="tag">nosql</a><span class="sep">, </span>
+    
+      <a href="/tags/#transaction" class="page__taxonomy-item p-category" rel="tag">transaction</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-24T20:00:00+09:00">August 24, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

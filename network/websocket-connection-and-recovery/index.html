@@ -1,0 +1,1109 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Network] WebSocket: Handshake, Frames, and Heartbeat - ChemDev.ai</title>
+<meta name="description" content="“A browser message and a network packet are different units.”">
+<link rel="canonical" href="https://dukduk12.github.io/network/websocket-connection-and-recovery/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/network/websocket-connection-and-recovery/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/network/websocket-connection-and-recovery-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Network] WebSocket: Handshake, Frames, and Heartbeat">
+<meta property="og:url" content="https://dukduk12.github.io/network/websocket-connection-and-recovery/">
+<meta property="og:description" content="“A browser message and a network packet are different units.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Network] WebSocket: Handshake, Frames, and Heartbeat">
+    <meta itemprop="description" content="  “A browser message and a network packet are different units.”">
+    <meta itemprop="datePublished" content="2026-12-30T23:40:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/network/websocket-connection-and-recovery/" itemprop="url">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          11 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/network/websocket-connection-and-recovery-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/network/websocket-connection-and-recovery/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="network" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-connection-layers">1. Connection Layers</a><ul><li><a href="#11-ip-packets-tcp-segments-and-websocket-frames">1.1 IP Packets, TCP Segments, and WebSocket Frames</a></li><li><a href="#12-tcp-connection-and-proxy-boundary">1.2 TCP Connection and Proxy Boundary</a></li><li><a href="#13-tcp-udp-and-application-protocols">1.3 TCP, UDP, and Application Protocols</a></li></ul></li><li><a href="#2-http-upgrade">2. HTTP Upgrade</a><ul><li><a href="#21-request-and-101-response">2.1 Request and 101 Response</a></li><li><a href="#22-upgrade-configuration-at-the-proxy">2.2 Upgrade Configuration at the Proxy</a></li></ul></li><li><a href="#3-frames-and-wire-bytes">3. Frames and Wire Bytes</a><ul><li><a href="#31-header-opcode-and-masking">3.1 Header, Opcode, and Masking</a></li><li><a href="#32-one-frame-carrying-hi">3.2 One Frame Carrying Hi</a></li><li><a href="#33-mapping-a-frame-to-ip-and-tcp">3.3 Mapping a Frame to IP and TCP</a></li><li><a href="#websocket-payloads">3.4 Chat, Audio, and Image Payloads</a></li></ul></li><li><a href="#4-pingpong-and-polling">4. Ping/Pong and Polling</a><ul><li><a href="#41-liveness-and-data-subscription">4.1 Liveness and Data Subscription</a></li><li><a href="#42-closure-and-reconnection">4.2 Closure and Reconnection</a></li><li><a href="#43-failure-signals-and-diagnosis">4.3 Failure Signals and Diagnosis</a></li><li><a href="#44-retry-and-session-recovery">4.4 Retry and Session Recovery</a></li></ul></li><li><a href="#5-local-send-and-receive-lab">5. Local Send and Receive Lab</a><ul><li><a href="#51-fastapi-echo-server-and-browser">5.1 FastAPI Echo Server and Browser</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A browser message and a network packet are different units.”</em></p>
+</blockquote>
+
+<p>This article follows HTTP/1.1 WebSocket from the opening bytes on the wire to message framing and Ping/Pong on an idle connection.</p>
+
+<h1 id="1-connection-layers">1. Connection Layers</h1>
+
+<h2 id="11-ip-packets-tcp-segments-and-websocket-frames">1.1 IP Packets, TCP Segments, and WebSocket Frames</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Unit</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IP</td>
+      <td>Packet</td>
+      <td>Routes data toward the destination IP</td>
+    </tr>
+    <tr>
+      <td>TCP</td>
+      <td>Segment</td>
+      <td>Identifies connections by ports and handles ordering, acknowledgments, and retransmission</td>
+    </tr>
+    <tr>
+      <td>TLS (<code class="language-plaintext highlighter-rouge">wss://</code>)</td>
+      <td>Record</td>
+      <td>Protects bytes between the browser and the TLS endpoint</td>
+    </tr>
+    <tr>
+      <td>WebSocket</td>
+      <td>Frame</td>
+      <td>Encodes text, binary, Ping, Pong, and Close</td>
+    </tr>
+    <tr>
+      <td>Application</td>
+      <td>Message</td>
+      <td>A JSON payload, a line of text, or binary data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>TCP is an ordered byte stream.</strong> One <code class="language-plaintext highlighter-rouge">send("Hi")</code> call does not imply one TCP segment. A segment can carry parts of multiple frames, and one frame can span segments. A WebSocket message may itself be fragmented into frames. The browser’s <code class="language-plaintext highlighter-rouge">message</code> event receives the assembled message.</p>
+
+<h2 id="12-tcp-connection-and-proxy-boundary">1.2 TCP Connection and Proxy Boundary</h2>
+
+<p><img src="/assets/images/live-translation/websocket-handshake.png" alt="TCP setup, HTTP upgrade, and text frame exchange across the browser, reverse proxy, and server." /></p>
+
+<p>Once it has an address, the client opens TCP with <code class="language-plaintext highlighter-rouge">SYN → SYN-ACK → ACK</code>. <code class="language-plaintext highlighter-rouge">wss://</code> adds a TLS handshake. With a reverse proxy, <strong>browser ↔ proxy</strong> and <strong>proxy ↔ server</strong> are separate TCP connections. The proxy forwards the upgrade and relays WebSocket bytes after <code class="language-plaintext highlighter-rouge">101</code>. The diagram shows HTTP/1.1. HTTP/2 can use Extended CONNECT on a stream when supported.</p>
+
+<p><a href="https://www.rfc-editor.org/rfc/rfc9293.html">TCP · RFC 9293</a> · <a href="https://www.rfc-editor.org/rfc/rfc8441.html">WebSocket over HTTP/2 · RFC 8441</a></p>
+
+<h2 id="13-tcp-udp-and-application-protocols">1.3 TCP, UDP, and Application Protocols</h2>
+
+<p>TCP and UDP are transport protocols. WebSocket, SSE, and HTTP polling describe what applications exchange over a transport.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mechanism</th>
+      <th>Unit and direction</th>
+      <th>What happens when a packet is lost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TCP</td>
+      <td>Ordered bytes in both directions</td>
+      <td>Retransmission recovers missing bytes. Later bytes on the same stream can wait behind the gap.</td>
+    </tr>
+    <tr>
+      <td>UDP</td>
+      <td>Separate datagrams in either direction</td>
+      <td>UDP supplies no delivery, ordering, or retransmission guarantee. The next datagram can arrive independently. Applications or higher protocols decide how to handle loss and congestion.</td>
+    </tr>
+    <tr>
+      <td>WebSocket over HTTP/1.1</td>
+      <td>Text and binary messages in both directions over TCP after the upgrade</td>
+      <td>An earlier TCP gap can delay later WebSocket messages on that connection.</td>
+    </tr>
+    <tr>
+      <td>SSE</td>
+      <td>UTF-8 events from the server over an open HTTP response</td>
+      <td>The HTTP transport delivers the byte stream. With event IDs, EventSource can send <code class="language-plaintext highlighter-rouge">Last-Event-ID</code> when it reconnects, and the server decides what to replay.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For a live meter showing the latest position, an old sample may be useless once a newer one arrives. For an ordered sequence of edits, a missing earlier edit can change the meaning of later ones. That is the transport trade-off. WebSocket can also run via Extended CONNECT over HTTP/3 when supported. In that case HTTP/3 runs over QUIC over UDP, and the WebSocket still uses a reliable, ordered QUIC stream. <a href="https://www.rfc-editor.org/rfc/rfc8085.html">UDP · RFC 8085</a> · <a href="https://datatracker.ietf.org/doc/html/rfc9000">QUIC · RFC 9000</a> · <a href="https://datatracker.ietf.org/doc/html/rfc9220">WebSocket over HTTP/3 · RFC 9220</a> · <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html">SSE · WHATWG</a></p>
+
+<h1 id="2-http-upgrade">2. HTTP Upgrade</h1>
+
+<h2 id="21-request-and-101-response">2.1 Request and 101 Response</h2>
+
+<p>This HTTP/1.1 exchange uses the RFC’s sample key. The client requests an upgrade and the accepting server responds with <code class="language-plaintext highlighter-rouge">101 Switching Protocols</code>. The browser checks the <code class="language-plaintext highlighter-rouge">Sec-WebSocket-Accept</code> derived from that key before firing <code class="language-plaintext highlighter-rouge">open</code>. The key checks the handshake; user authorization is separate.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">GET</span> <span class="nn">/ws</span> <span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="p">:</span> <span class="s">localhost:8080</span>
+<span class="na">Upgrade</span><span class="p">:</span> <span class="s">websocket</span>
+<span class="na">Connection</span><span class="p">:</span> <span class="s">Upgrade</span>
+<span class="na">Sec-WebSocket-Key</span><span class="p">:</span> <span class="s">dGhlIHNhbXBsZSBub25jZQ==</span>
+<span class="na">Sec-WebSocket-Version</span><span class="p">:</span> <span class="s">13</span>
+</code></pre></div></div>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">101</span> <span class="ne">Switching Protocols</span>
+<span class="na">Upgrade</span><span class="p">:</span> <span class="s">websocket</span>
+<span class="na">Connection</span><span class="p">:</span> <span class="s">Upgrade</span>
+<span class="na">Sec-WebSocket-Accept</span><span class="p">:</span> <span class="s">s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</span>
+</code></pre></div></div>
+
+<h2 id="22-upgrade-configuration-at-the-proxy">2.2 Upgrade Configuration at the Proxy</h2>
+
+<p><code class="language-plaintext highlighter-rouge">Upgrade</code> and <code class="language-plaintext highlighter-rouge">Connection</code> are hop-by-hop HTTP headers. Ask Nginx to request the upgrade on the upstream connection too. This example uses a dedicated WebSocket location. <code class="language-plaintext highlighter-rouge">proxy_read_timeout</code> limits the interval <strong>between upstream reads</strong>, so a value of 70 seconds is not a hard cap on the lifetime of an active socket.</p>
+
+<div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">location</span> <span class="n">/ws</span> <span class="p">{</span>
+    <span class="kn">proxy_pass</span> <span class="s">http://api:8000</span><span class="p">;</span>
+    <span class="kn">proxy_http_version</span> <span class="mi">1</span><span class="s">.1</span><span class="p">;</span>
+    <span class="kn">proxy_set_header</span> <span class="s">Upgrade</span> <span class="nv">$http_upgrade</span><span class="p">;</span>
+    <span class="kn">proxy_set_header</span> <span class="s">Connection</span> <span class="s">"upgrade"</span><span class="p">;</span>
+    <span class="kn">proxy_read_timeout</span> <span class="s">70s</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-4">RFC 6455 §4</a> · <a href="https://nginx.org/en/docs/http/websocket.html">Nginx WebSocket proxying</a></p>
+
+<h1 id="3-frames-and-wire-bytes">3. Frames and Wire Bytes</h1>
+
+<h2 id="31-header-opcode-and-masking">3.1 Header, Opcode, and Masking</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th style="text-align: right">Size</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FIN</code>, <code class="language-plaintext highlighter-rouge">RSV</code>, <code class="language-plaintext highlighter-rouge">opcode</code></td>
+      <td style="text-align: right">First byte</td>
+      <td>Final fragment, extension bits, frame kind</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MASK</code>, length</td>
+      <td style="text-align: right">Next byte</td>
+      <td>Mask bit and base payload length</td>
+    </tr>
+    <tr>
+      <td>Extended length</td>
+      <td style="text-align: right">0, 2, or 8 bytes</td>
+      <td>Actual length when the base indicator is 126 or 127</td>
+    </tr>
+    <tr>
+      <td>Masking key</td>
+      <td style="text-align: right">4 bytes for client frames</td>
+      <td>Key repeated across the payload for XOR</td>
+    </tr>
+    <tr>
+      <td>Payload</td>
+      <td style="text-align: right">Variable</td>
+      <td>Message fragment or control data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Opcodes include text <code class="language-plaintext highlighter-rouge">0x1</code>, binary <code class="language-plaintext highlighter-rouge">0x2</code>, continuation <code class="language-plaintext highlighter-rouge">0x0</code>, Close <code class="language-plaintext highlighter-rouge">0x8</code>, Ping <code class="language-plaintext highlighter-rouge">0x9</code>, and Pong <code class="language-plaintext highlighter-rouge">0xA</code>. Control frames are unfragmented and their payloads are at most 125 bytes. They can be interleaved with fragments of a longer message.</p>
+
+<h2 id="32-one-frame-carrying-hi">3.2 One Frame Carrying Hi</h2>
+
+<p>This short text message uses no extensions or compression. A server frame carrying <code class="language-plaintext highlighter-rouge">Hi</code> is <code class="language-plaintext highlighter-rouge">81 02 48 69</code>. <code class="language-plaintext highlighter-rouge">81</code> means <code class="language-plaintext highlighter-rouge">FIN=1</code> and <code class="language-plaintext highlighter-rouge">opcode=1</code>. <code class="language-plaintext highlighter-rouge">02</code> means unmasked with a payload length of two. A client sets the mask bit, includes a four-byte key, and XORs the payload. The fixed key below is for demonstration. Browsers choose a fresh key per frame. TLS is separate from masking.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">payload</span> <span class="o">=</span> <span class="sa">b</span><span class="s">"Hi"</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s">"37 fa 21 3d"</span><span class="p">)</span>
+<span class="n">masked</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">value</span> <span class="o">^</span> <span class="n">mask</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">payload</span><span class="p">))</span>
+<span class="n">client_frame</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="mh">0x81</span><span class="p">,</span> <span class="mh">0x82</span><span class="p">])</span> <span class="o">+</span> <span class="n">mask</span> <span class="o">+</span> <span class="n">masked</span>
+<span class="n">server_frame</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="mh">0x81</span><span class="p">,</span> <span class="mh">0x02</span><span class="p">])</span> <span class="o">+</span> <span class="n">payload</span>
+
+<span class="k">assert</span> <span class="n">client_frame</span><span class="p">.</span><span class="nb">hex</span><span class="p">(</span><span class="s">" "</span><span class="p">)</span> <span class="o">==</span> <span class="s">"81 82 37 fa 21 3d 7f 93"</span>
+<span class="k">assert</span> <span class="n">server_frame</span><span class="p">.</span><span class="nb">hex</span><span class="p">(</span><span class="s">" "</span><span class="p">)</span> <span class="o">==</span> <span class="s">"81 02 48 69"</span>
+</code></pre></div></div>
+
+<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-5.2">RFC 6455 §5.2–5.5</a></p>
+
+<h2 id="33-mapping-a-frame-to-ip-and-tcp">3.3 Mapping a Frame to IP and TCP</h2>
+
+<p><img src="/assets/images/live-translation/websocket-frame-on-wire.png" alt="One eight-byte masked WebSocket frame carried as four TCP payload bytes in each of two IP packets" /></p>
+
+<p>Suppose the plaintext client frame above starts at TCP sequence number 1001. The first segment carries <code class="language-plaintext highlighter-rouge">81 82 37 fa</code> and the second carries <code class="language-plaintext highlighter-rouge">21 3d 7f 93</code>. If the first arrives alone in order, the next expected byte is 1005. Once all eight bytes arrive in order, a cumulative ACK of 1009 acknowledges them. The receiver reconstructs the stream, the WebSocket parser extracts and unmasks the frame, and the application receives <code class="language-plaintext highlighter-rouge">Hi</code>. The TCP split and numbers are illustrative. TCP can combine segments or delay ACKs. An ACK only says the peer TCP received those bytes. At a reverse proxy, that peer can be the proxy rather than the application server.</p>
+
+<p>The reply is a separate server-to-client frame, <code class="language-plaintext highlighter-rouge">81 02 48 69</code>, in the reverse byte stream with its own sequence space. Once the connection uses TLS, TCP carries TLS records, so the same frame bytes are encrypted inside the record layer. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4">TCP sequence numbers · RFC 9293 §3.4</a></p>
+
+<h2 id="websocket-payloads">3.4 Chat, Audio, and Image Payloads</h2>
+
+<p><strong>WebSocket distinguishes text from binary messages.</strong> The application decides what the binary bytes mean. Chat and microphone audio can both use <code class="language-plaintext highlighter-rouge">send()</code>, with different preparation on the sender and interpretation on the receiver.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Data</th>
+      <th>What the sender prepares</th>
+      <th>How the receiver reads it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Chat</td>
+      <td>A serialized object such as <code class="language-plaintext highlighter-rouge">{type: "chat", text: "Hi"}</code></td>
+      <td>Parse the text message as JSON and read the message type and body.</td>
+    </tr>
+    <tr>
+      <td>Microphone audio</td>
+      <td>Sample the amplitude at regular intervals, convert to PCM16, and group values into small blocks</td>
+      <td>Read the binary message using the agreed sample rate, channel count, and byte order.</td>
+    </tr>
+    <tr>
+      <td>Image</td>
+      <td>Encoded PNG/JPEG file bytes or a <code class="language-plaintext highlighter-rouge">Blob</code> encoded by a Canvas</td>
+      <td>Use an application header or metadata message to identify the MIME type, then decode the image bytes.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A PCM amplitude is one measurement of the waveform. Below, <code class="language-plaintext highlighter-rouge">+0.5</code> and <code class="language-plaintext highlighter-rouge">-0.5</code> become signed 16-bit integers <code class="language-plaintext highlighter-rouge">16384</code> and <code class="language-plaintext highlighter-rouge">-16384</code>. In little-endian order the payload is <strong><code class="language-plaintext highlighter-rouge">00 40 00 c0</code></strong>. At 16 kHz, a 20 ms mono PCM16 block contains 320 samples, or 640 payload bytes. A PNG or JPEG file is already encoded in its image format and can be sent as file bytes.</p>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Examples for an open socket and a server that implements these message types.</span>
+<span class="c1">// Chat: one UTF-8 text message.</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span> <span class="na">type</span><span class="p">:</span> <span class="dl">'</span><span class="s1">chat</span><span class="dl">'</span><span class="p">,</span> <span class="na">text</span><span class="p">:</span> <span class="dl">'</span><span class="s1">Hi</span><span class="dl">'</span> <span class="p">}));</span>
+
+<span class="c1">// Audio: two PCM16 samples, explicitly written little-endian.</span>
+<span class="kd">const</span> <span class="nx">pcm</span> <span class="o">=</span> <span class="k">new</span> <span class="nb">DataView</span><span class="p">(</span><span class="k">new</span> <span class="nb">ArrayBuffer</span><span class="p">(</span><span class="mi">4</span><span class="p">));</span>
+<span class="nx">pcm</span><span class="p">.</span><span class="nx">setInt16</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">16384</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>   <span class="c1">// +0.5 amplitude -&gt; 00 40</span>
+<span class="nx">pcm</span><span class="p">.</span><span class="nx">setInt16</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">16384</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>  <span class="c1">// -0.5 amplitude -&gt; 00 c0</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span> <span class="na">type</span><span class="p">:</span> <span class="dl">'</span><span class="s1">audio</span><span class="dl">'</span><span class="p">,</span> <span class="na">format</span><span class="p">:</span> <span class="dl">'</span><span class="s1">pcm_s16le</span><span class="dl">'</span><span class="p">,</span>
+  <span class="na">sampleRate</span><span class="p">:</span> <span class="mi">16000</span><span class="p">,</span> <span class="na">channels</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="na">byteLength</span><span class="p">:</span> <span class="nx">pcm</span><span class="p">.</span><span class="nx">byteLength</span> <span class="p">}));</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">pcm</span><span class="p">.</span><span class="nx">buffer</span><span class="p">);</span>
+
+<span class="c1">// Image: one metadata message followed by the encoded file bytes.</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span> <span class="na">type</span><span class="p">:</span> <span class="dl">'</span><span class="s1">image</span><span class="dl">'</span><span class="p">,</span> <span class="na">mime</span><span class="p">:</span> <span class="nx">pngFile</span><span class="p">.</span><span class="nx">type</span><span class="p">,</span>
+  <span class="na">byteLength</span><span class="p">:</span> <span class="nx">pngFile</span><span class="p">.</span><span class="nx">size</span> <span class="p">}));</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="nx">pngFile</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>This example assumes a server that treats the binary message immediately after the metadata as its payload. If multiple uploads or audio streams can interleave, add a type and ID to each message or use separate connections. A browser receiving binary data can set <code class="language-plaintext highlighter-rouge">binaryType = "arraybuffer"</code> to get an ArrayBuffer in its message handler. That setting selects a JavaScript representation for received bytes.</p>
+
+<p>On one connection, a large image queued ahead of a short audio block can delay that block. Limiting image size or sending images separately helps preserve latency for those short messages. <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send">MDN send()</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/binaryType">MDN binaryType</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView/setInt16">MDN setInt16()</a></p>
+
+<h1 id="4-pingpong-and-polling">4. Ping/Pong and Polling</h1>
+
+<h2 id="41-liveness-and-data-subscription">4.1 Liveness and Data Subscription</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mechanism</th>
+      <th>Traffic</th>
+      <th>What it checks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>HTTP polling</td>
+      <td>Repeated <code class="language-plaintext highlighter-rouge">GET /events</code></td>
+      <td>Whether new data exists</td>
+    </tr>
+    <tr>
+      <td>Long polling</td>
+      <td>Hold each HTTP request until data or a timeout, then repeat</td>
+      <td>Whether new data exists</td>
+    </tr>
+    <tr>
+      <td>WebSocket push</td>
+      <td>Server sends events on the open connection</td>
+      <td>New application data</td>
+    </tr>
+    <tr>
+      <td>WebSocket Ping/Pong</td>
+      <td>Control-frame round trip on that connection</td>
+      <td>Whether the peer protocol responds</td>
+    </tr>
+    <tr>
+      <td>Application heartbeat</td>
+      <td>Text <code class="language-plaintext highlighter-rouge">ping</code> and an application reply</td>
+      <td>Whether the application handler responds</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Both can be periodic, but a heartbeat tests liveness while polling asks for new data.</strong> A peer that receives a valid Ping control frame replies with a Pong carrying the same payload. Browser JavaScript does not expose these control frames directly. An application can define a separate message-based probe when it needs to show that state in the UI.</p>
+
+<h2 id="42-closure-and-reconnection">4.2 Closure and Reconnection</h2>
+
+<p>A TCP ACK acknowledges bytes at the peer’s TCP layer. Pong answers at the WebSocket protocol layer. A JSON reply comes from the application handler. Each verifies a different boundary. A browser may report <code class="language-plaintext highlighter-rouge">1006</code> when no Close handshake completes; it is a local reporting value, never sent as a Close code. To reconnect, schedule a backoff after <code class="language-plaintext highlighter-rouge">close</code> and open a new WebSocket. Restoring subscriptions or passing a last event ID belongs to the application.</p>
+
+<p><a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-5.5">RFC 6455 §5.5</a> · <a href="https://websockets.spec.whatwg.org/#ping-and-pong-frames">WHATWG · Ping and Pong</a></p>
+
+<h2 id="43-failure-signals-and-diagnosis">4.3 Failure Signals and Diagnosis</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>What you see</th>
+      <th>Likely boundary</th>
+      <th>What to check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No <code class="language-plaintext highlighter-rouge">101</code> on the HTTP/1.1 route</td>
+      <td>DNS, TCP, TLS, or HTTP upgrade</td>
+      <td>Is there an HTTP response at all? An HTTP status narrows the problem to routing, authorization, or the upgrade. Compare browser Network and proxy access/error logs.</td>
+    </tr>
+    <tr>
+      <td>Close after a repeatable idle interval</td>
+      <td>Proxy or load balancer idle timeout</td>
+      <td>Check the direction measured by the timeout. Nginx’s <code class="language-plaintext highlighter-rouge">proxy_read_timeout</code> counts silence from upstream. A client-only ping with no upstream reply does not reset it.</td>
+    </tr>
+    <tr>
+      <td>No traffic or Close frame after a network switch</td>
+      <td>Half-open or stalled path</td>
+      <td>Put a deadline on the heartbeat. TCP retransmission can take longer to surface the failure than the application can tolerate.</td>
+    </tr>
+    <tr>
+      <td>Pongs arrive, but an operation never completes</td>
+      <td>Application queue, handler, or downstream work</td>
+      <td>Trace the operation ID and time the handler. A protocol Pong only measures the protocol endpoint.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">bufferedAmount</code> keeps growing</td>
+      <td>Outbound producer outruns transport</td>
+      <td>Slow or pause the producer, or drop replaceable updates. This counter reflects outgoing bytes queued by <code class="language-plaintext highlighter-rouge">send()</code>. It tells you nothing about the server’s processing queue.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://nginx.org/en/docs/http/websocket.html">Nginx WebSocket proxying</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount">WebSocket bufferedAmount · MDN</a></p>
+
+<h2 id="44-retry-and-session-recovery">4.4 Retry and Session Recovery</h2>
+
+<p>Keep one active socket and one retry timer. After a retryable close or heartbeat deadline, retry with capped exponential backoff and random jitter, for example a uniform delay between zero and <code class="language-plaintext highlighter-rouge">min(30s, 1s × 2^attempt)</code>. Jitter spreads load when many clients reconnect together. Reset the attempt counter after a healthy connection or successful subscription. A deliberate normal shutdown or terminal authorization rejection requires a different policy, such as stopping or refreshing credentials before trying again.</p>
+
+<p>An open socket confirms the transport is back. To recover application state, reauthenticate where required, resubscribe, and send the last processed event ID. The server can replay retained events or return a fresh snapshot when the requested range has expired. Deduplicate by event ID. If a command was sent just before failure, it may already have been applied even if its response was lost. Make a retryable command idempotent with a request ID and server-side deduplication. <a href="https://www.rfc-editor.org/rfc/rfc6455.html#section-7.2.3">RFC 6455 §7.2.3–7.4</a></p>
+
+<h1 id="5-local-send-and-receive-lab">5. Local Send and Receive Lab</h1>
+
+<h2 id="51-fastapi-echo-server-and-browser">5.1 FastAPI Echo Server and Browser</h2>
+
+<p>Save the server as <code class="language-plaintext highlighter-rouge">server.py</code> and run <code class="language-plaintext highlighter-rouge">uvicorn server:app --host 127.0.0.1 --port 8000</code>. Open <code class="language-plaintext highlighter-rouge">http://127.0.0.1:8000/</code> and run the browser code in DevTools to inspect the two message directions without a proxy.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">fastapi</span> <span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">WebSocket</span><span class="p">,</span> <span class="n">WebSocketDisconnect</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">index</span><span class="p">():</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s">"demo"</span><span class="p">:</span> <span class="s">"Open the browser console"</span><span class="p">}</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">websocket</span><span class="p">(</span><span class="s">"/ws"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">echo</span><span class="p">(</span><span class="n">ws</span><span class="p">:</span> <span class="n">WebSocket</span><span class="p">):</span>
+    <span class="k">await</span> <span class="n">ws</span><span class="p">.</span><span class="n">accept</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">while</span> <span class="bp">True</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ws</span><span class="p">.</span><span class="n">receive_text</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">text</span> <span class="o">==</span> <span class="s">"ping"</span><span class="p">:</span>
+                <span class="k">await</span> <span class="n">ws</span><span class="p">.</span><span class="n">send_json</span><span class="p">({</span><span class="s">"type"</span><span class="p">:</span> <span class="s">"pong"</span><span class="p">})</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">await</span> <span class="n">ws</span><span class="p">.</span><span class="n">send_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">WebSocketDisconnect</span><span class="p">:</span>
+        <span class="k">return</span>
+</code></pre></div></div>
+
+<div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">url</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">URL</span><span class="p">(</span><span class="dl">'</span><span class="s1">/ws</span><span class="dl">'</span><span class="p">,</span> <span class="nx">location</span><span class="p">.</span><span class="nx">href</span><span class="p">);</span>
+<span class="nx">url</span><span class="p">.</span><span class="nx">protocol</span> <span class="o">=</span> <span class="nx">location</span><span class="p">.</span><span class="nx">protocol</span> <span class="o">===</span> <span class="dl">'</span><span class="s1">https:</span><span class="dl">'</span> <span class="p">?</span> <span class="dl">'</span><span class="s1">wss:</span><span class="dl">'</span> <span class="p">:</span> <span class="dl">'</span><span class="s1">ws:</span><span class="dl">'</span><span class="p">;</span>
+<span class="kd">const</span> <span class="nx">socket</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">WebSocket</span><span class="p">(</span><span class="nx">url</span><span class="p">);</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="dl">'</span><span class="s1">open</span><span class="dl">'</span><span class="p">,</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="dl">'</span><span class="s1">Hi</span><span class="dl">'</span><span class="p">);</span>
+  <span class="nx">socket</span><span class="p">.</span><span class="nx">send</span><span class="p">(</span><span class="dl">'</span><span class="s1">ping</span><span class="dl">'</span><span class="p">);</span>
+<span class="p">});</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="dl">'</span><span class="s1">message</span><span class="dl">'</span><span class="p">,</span> <span class="p">({</span> <span class="nx">data</span> <span class="p">})</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">));</span>
+<span class="nx">socket</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="dl">'</span><span class="s1">close</span><span class="dl">'</span><span class="p">,</span> <span class="p">({</span> <span class="nx">code</span><span class="p">,</span> <span class="nx">reason</span> <span class="p">})</span> <span class="o">=&gt;</span> <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">code</span><span class="p">,</span> <span class="nx">reason</span><span class="p">));</span>
+<span class="c1">// After inspecting messages: socket.close(1000);</span>
+</code></pre></div></div>
+
+<p>In the Network tab, check <code class="language-plaintext highlighter-rouge">101</code>, then inspect the <code class="language-plaintext highlighter-rouge">Hi</code> round trip and text <code class="language-plaintext highlighter-rouge">ping</code> → JSON <code class="language-plaintext highlighter-rouge">pong</code> in Messages. Use the lab’s local plaintext connection if you want to inspect HTTP and WebSocket bytes in a packet capture. With TLS enabled, frame bytes are inside encrypted records.</p>
+
+<p>In Wireshark, capture on the loopback interface before starting the browser exchange. Filter with <code class="language-plaintext highlighter-rouge">tcp.port == 8000</code>, select the connection containing <code class="language-plaintext highlighter-rouge">GET /ws</code>, and use <strong>Follow → TCP Stream</strong>, switching to <strong>HEX Dump</strong> for the frame bytes. Inspect individual packets separately for SYN, ACK, sequence numbers, and TCP payload lengths. The stream view reassembles payload bytes using TCP sequence numbers. Your browser’s masking key and payload split will differ from the diagram. <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html">Wireshark · Follow Stream</a></p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>TCP stream boundaries and WebSocket message boundaries differ.</li>
+  <li>HTTP 101 switches the connection to frame exchange.</li>
+  <li>Client masking and TLS serve different roles.</li>
+  <li>Ping/Pong checks a response on an already open connection.</li>
+  <li>Reconnecting and recovering application state require separate logic.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#networking" class="page__taxonomy-item p-category" rel="tag">networking</a><span class="sep">, </span>
+    
+      <a href="/tags/#nginx" class="page__taxonomy-item p-category" rel="tag">nginx</a><span class="sep">, </span>
+    
+      <a href="/tags/#tcp" class="page__taxonomy-item p-category" rel="tag">tcp</a><span class="sep">, </span>
+    
+      <a href="/tags/#websocket" class="page__taxonomy-item p-category" rel="tag">websocket</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#network" class="page__taxonomy-item p-category" rel="tag">network</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T23:40:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/live-translation-retrospective/" rel="permalink">[Project] Live Translation Development Retrospective
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          18 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">When a presenter speaks into the microphone, this service sends Korean and English captions to viewers in the same room.
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

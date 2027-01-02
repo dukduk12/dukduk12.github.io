@@ -1,0 +1,1578 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Frontend] Vue vs React: Components, Reactivity, Rendering Engines, and Production Trade-offs - ChemDev.ai</title>
+<meta name="description" content="A mechanism-first Vue and React comparison using one TypeScript application, from component syntax and state to Vue’s compiler-guided renderer, React Fiber, ...">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Frontend] Vue vs React: Components, Reactivity, Rendering Engines, and Production Trade-offs">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet/">
+<meta property="og:description" content="A mechanism-first Vue and React comparison using one TypeScript application, from component syntax and state to Vue’s compiler-guided renderer, React Fiber, ...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Frontend] Vue vs React: Components, Reactivity, Rendering Engines, and Production Trade-offs">
+    <meta itemprop="description" content="A mechanism-first Vue and React comparison using one TypeScript application, from component syntax and state to Vue’s compiler-guided renderer, React Fiber, testing, SSR, and team-level selection.">
+    <meta itemprop="datePublished" content="2026-09-16T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet/" itemprop="url">[Frontend] Vue vs React: Components, Reactivity, Rendering Engines, and Production Trade-offs
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          20 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/vue-vs-react-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/vue-vs-react-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="frontend" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-the-shortest-useful-map">Part 0. The shortest useful map</a><ul><li><a href="#01-thirty-second-comparison">0.1 Thirty-second comparison</a></li><li><a href="#02-the-common-pipeline">0.2 The common pipeline</a></li></ul></li><li><a href="#part-1-one-book-list-two-component-models">Part 1. One Book list, two component models</a><ul><li><a href="#11-shared-domain-types">1.1 Shared domain types</a></li><li><a href="#12-vue-single-file-component">1.2 Vue Single-File Component</a></li><li><a href="#13-react-function-component">1.3 React function component</a></li><li><a href="#14-syntax-is-policy-not-only-taste">1.4 Syntax is policy, not only taste</a></li></ul></li><li><a href="#part-2-reactivity-subscription-graph-versus-render-snapshot">Part 2. Reactivity: subscription graph versus render snapshot</a><ul><li><a href="#21-vue-tracks-reads-and-triggers-writes">2.1 Vue tracks reads and triggers writes</a></li><li><a href="#22-react-gives-each-render-a-fixed-snapshot">2.2 React gives each render a fixed snapshot</a></li><li><a href="#23-mutation-means-different-things">2.3 Mutation means different things</a></li></ul></li><li><a href="#part-3-inside-vues-update-engine">Part 3. Inside Vue’s update engine</a><ul><li><a href="#31-compile-mount-patch">3.1 Compile, mount, patch</a></li><li><a href="#32-patch-flags-explain-the-compiler-advantage">3.2 Patch flags explain the compiler advantage</a></li><li><a href="#33-the-component-render-is-a-reactive-effect">3.3 The component render is a reactive effect</a></li><li><a href="#34-keyed-children-and-longest-increasing-subsequence">3.4 Keyed children and longest increasing subsequence</a></li></ul></li><li><a href="#part-4-inside-reacts-update-engine">Part 4. Inside React’s update engine</a><ul><li><a href="#41-elements-are-descriptions-fiber-is-working-state">4.1 Elements are descriptions; Fiber is working state</a></li><li><a href="#42-why-render-and-commit-are-separate">4.2 Why render and commit are separate</a></li><li><a href="#43-reconciliation-type-position-and-key">4.3 Reconciliation, type, position, and key</a></li><li><a href="#44-lanes-and-scheduling">4.4 Lanes and scheduling</a></li><li><a href="#45-react-compiler-changes-optimization-not-semantics">4.5 React Compiler changes optimization, not semantics</a></li></ul></li><li><a href="#part-5-engine-comparison-through-one-update">Part 5. Engine comparison through one update</a><ul><li><a href="#51-complexity-is-not-elapsed-time">5.1 Complexity is not elapsed time</a></li></ul></li><li><a href="#part-6-composition-api-and-hooks">Part 6. Composition API and Hooks</a><ul><li><a href="#61-reusable-fetch-logic">6.1 Reusable fetch logic</a></li><li><a href="#62-do-not-use-an-effect-for-derivation">6.2 Do not use an effect for derivation</a></li><li><a href="#63-cleanup-must-tolerate-repetition">6.3 Cleanup must tolerate repetition</a></li></ul></li><li><a href="#part-7-state-ownership-and-server-data">Part 7. State ownership and server data</a><ul><li><a href="#71-classify-state-before-choosing-a-store">7.1 Classify state before choosing a store</a></li><li><a href="#72-pinia-versus-the-react-menu">7.2 Pinia versus the React menu</a></li><li><a href="#73-external-stores-need-consistent-snapshots">7.3 External stores need consistent snapshots</a></li></ul></li><li><a href="#part-8-routing-rendering-and-application-frameworks">Part 8. Routing, rendering, and application frameworks</a><ul><li><a href="#81-router-comparison">8.1 Router comparison</a></li><li><a href="#82-vue-is-not-nuxt-react-is-not-nextjs">8.2 Vue is not Nuxt; React is not Next.js</a></li><li><a href="#83-hydration-requires-deterministic-first-output">8.3 Hydration requires deterministic first output</a></li></ul></li><li><a href="#part-9-typescript-styles-forms-and-accessibility">Part 9. TypeScript, styles, forms, and accessibility</a><ul><li><a href="#91-type-the-boundary-not-every-local-expression">9.1 Type the boundary, not every local expression</a></li><li><a href="#92-styling-does-not-choose-the-framework">9.2 Styling does not choose the framework</a></li><li><a href="#93-forms-remain-html">9.3 Forms remain HTML</a></li></ul></li><li><a href="#part-10-testing-and-debugging">Part 10. Testing and debugging</a><ul><li><a href="#101-test-observable-behavior">10.1 Test observable behavior</a></li><li><a href="#102-the-useful-test-pyramid">10.2 The useful test pyramid</a></li><li><a href="#103-debug-by-phase">10.3 Debug by phase</a></li></ul></li><li><a href="#part-11-performance-without-framework-theater">Part 11. Performance without framework theater</a><ul><li><a href="#111-optimize-the-bottleneck-you-measured">11.1 Optimize the bottleneck you measured</a></li><li><a href="#112-referential-stability-is-not-free">11.2 Referential stability is not free</a></li><li><a href="#113-a-repeatable-benchmark-protocol">11.3 A repeatable benchmark protocol</a></li></ul></li><li><a href="#part-12-ecosystem-and-team-cost">Part 12. Ecosystem and team cost</a><ul><li><a href="#121-what-changes-over-years">12.1 What changes over years</a></li><li><a href="#122-migration-is-a-product-project">12.2 Migration is a product project</a></li></ul></li><li><a href="#part-13-decision-guide-and-production-baseline">Part 13. Decision guide and production baseline</a><ul><li><a href="#131-decision-tree">13.1 Decision tree</a></li><li><a href="#132-production-baseline">13.2 Production baseline</a></li><li><a href="#133-current-version-note">13.3 Current-version note</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Choose the update model your team can explain when the screen is wrong, not the syntax that looks shortest in a demo.”</em></p>
+</blockquote>
+
+<p>Vue and React can build the same interface, but they do not observe state or schedule UI work in the same way. Vue combines a template compiler with runtime dependency tracking. React treats each render as a new description, reconciles it through Fiber, and can schedule work by priority. Those mechanisms explain more production behavior than stars, slogans, or a hello-world benchmark.</p>
+
+<p>This guide compares <strong>React 19.3</strong> and the stable <strong>Vue 3.5 line</strong> as of September 16, 2026. Vue 3.6 prereleases are deliberately outside the baseline. Public APIs are contracts; source-level details are explanatory snapshots and may change in later releases.</p>
+
+<h1 id="part-0-the-shortest-useful-map">Part 0. The shortest useful map</h1>
+
+<h2 id="01-thirty-second-comparison">0.1 Thirty-second comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Vue 3</th>
+      <th>React 19</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Product shape</td>
+      <td>progressive framework with official companion libraries</td>
+      <td>UI library commonly used through a framework or build tool</td>
+    </tr>
+    <tr>
+      <td>Default authoring</td>
+      <td>Single-File Component: template, script, style</td>
+      <td>JavaScript/TypeScript functions returning JSX</td>
+    </tr>
+    <tr>
+      <td>Reactive unit</td>
+      <td>properties read by reactive effects</td>
+      <td>component render and Hook state snapshots</td>
+    </tr>
+    <tr>
+      <td>Optimization</td>
+      <td>compiler emits patch hints; runtime tracks dependencies</td>
+      <td>reconciler compares element trees; Compiler can add memoization</td>
+    </tr>
+    <tr>
+      <td>Shared state</td>
+      <td>provide/inject or Pinia</td>
+      <td>context/reducer or third-party stores</td>
+    </tr>
+    <tr>
+      <td>Official router</td>
+      <td>Vue Router</td>
+      <td>routing is external; React Router is common</td>
+    </tr>
+    <tr>
+      <td>Full-stack path</td>
+      <td>Nuxt</td>
+      <td>Next.js, React Router framework mode, others</td>
+    </tr>
+    <tr>
+      <td>Learning pressure</td>
+      <td>Vue-specific template and reactivity rules</td>
+      <td>JavaScript closures, identity, purity, and Hook rules</td>
+    </tr>
+    <tr>
+      <td>Main failure mode</td>
+      <td>losing or over-triggering reactivity</td>
+      <td>stale closures, accidental identity changes, effect misuse</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>React is a library and Vue calls itself a progressive framework, so this is not a perfectly symmetric brand comparison. It is a practical comparison of two component systems at the layer where teams build browser applications.</p>
+
+<h2 id="02-the-common-pipeline">0.2 The common pipeline</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  E["User event"] --&gt; U["State update"]
+  U --&gt; S{"Update model"}
+  S --&gt;|Vue| D["Trigger subscribed effects"]
+  S --&gt;|React| Q["Queue work on the root"]
+  D --&gt; V["Create/patch VNodes"]
+  Q --&gt; F["Render Fiber work"]
+  V --&gt; C["Commit minimum DOM operations"]
+  F --&gt; C
+  C --&gt; P["Browser style, layout, paint"]
+</code></pre>
+
+<p>Both ultimately update the DOM. The difference is how they decide <strong>which computation must run before that commit</strong>.</p>
+
+<h1 id="part-1-one-book-list-two-component-models">Part 1. One Book list, two component models</h1>
+
+<h2 id="11-shared-domain-types">1.1 Shared domain types</h2>
+
+<p>Use the same model on both sides so framework syntax does not hide data-design differences.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">type</span> <span class="nx">Book</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">id</span><span class="p">:</span> <span class="kr">string</span>
+  <span class="na">title</span><span class="p">:</span> <span class="kr">string</span>
+  <span class="na">read</span><span class="p">:</span> <span class="nx">boolean</span>
+<span class="p">}</span>
+
+<span class="k">export</span> <span class="kd">type</span> <span class="nx">BookDraft</span> <span class="o">=</span> <span class="nb">Pick</span><span class="o">&lt;</span><span class="nx">Book</span><span class="p">,</span> <span class="dl">'</span><span class="s1">title</span><span class="dl">'</span><span class="o">&gt;</span>
+</code></pre></div></div>
+
+<p>Stable IDs matter. Array indexes are not durable identity when rows can move, be inserted, or be removed.</p>
+
+<h2 id="12-vue-single-file-component">1.2 Vue Single-File Component</h2>
+
+<div class="language-vue highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;</span><span class="k">script</span> <span class="na">setup</span> <span class="na">lang=</span><span class="s">"ts"</span><span class="nt">&gt;</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">computed</span><span class="p">,</span> <span class="nx">ref</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+<span class="k">import</span> <span class="nx">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="kd">const</span> <span class="nx">props</span> <span class="o">=</span> <span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span> <span class="na">initialBooks</span><span class="p">:</span> <span class="nx">Book</span><span class="p">[]</span> <span class="p">}</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="kd">const</span> <span class="nx">emit</span> <span class="o">=</span> <span class="nx">defineEmits</span><span class="o">&lt;</span><span class="p">{</span> <span class="na">saved</span><span class="p">:</span> <span class="p">[</span><span class="na">book</span><span class="p">:</span> <span class="nx">Book</span><span class="p">]</span> <span class="p">}</span><span class="o">&gt;</span><span class="p">()</span>
+
+<span class="kd">const</span> <span class="nx">books</span> <span class="o">=</span> <span class="nx">ref</span><span class="p">([...</span><span class="nx">props</span><span class="p">.</span><span class="nx">initialBooks</span><span class="p">])</span>
+<span class="kd">const</span> <span class="nx">title</span> <span class="o">=</span> <span class="nx">ref</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+<span class="kd">const</span> <span class="nx">unreadCount</span> <span class="o">=</span> <span class="nx">computed</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">books</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="o">!</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span><span class="p">).</span><span class="nx">length</span><span class="p">)</span>
+
+<span class="kd">function</span> <span class="nx">addBook</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">clean</span> <span class="o">=</span> <span class="nx">title</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">clean</span><span class="p">)</span> <span class="k">return</span>
+  <span class="kd">const</span> <span class="nx">book</span><span class="p">:</span> <span class="nx">Book</span> <span class="o">=</span> <span class="p">{</span> <span class="na">id</span><span class="p">:</span> <span class="nx">crypto</span><span class="p">.</span><span class="nx">randomUUID</span><span class="p">(),</span> <span class="na">title</span><span class="p">:</span> <span class="nx">clean</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="kc">false</span> <span class="p">}</span>
+  <span class="nx">books</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">book</span><span class="p">)</span>
+  <span class="nx">title</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="dl">''</span>
+  <span class="nx">emit</span><span class="p">(</span><span class="dl">'</span><span class="s1">saved</span><span class="dl">'</span><span class="p">,</span> <span class="nx">book</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="nt">&lt;/</span><span class="k">script</span><span class="nt">&gt;</span>
+
+<span class="nt">&lt;</span><span class="k">template</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;form</span> <span class="err">@</span><span class="na">submit.prevent=</span><span class="s">"addBook"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;label&gt;</span>Title <span class="nt">&lt;input</span> <span class="na">v-model.trim=</span><span class="s">"title"</span> <span class="nt">/&gt;&lt;/label&gt;</span>
+    <span class="nt">&lt;button&gt;</span>Add<span class="nt">&lt;/button&gt;</span>
+  <span class="nt">&lt;/form&gt;</span>
+  <span class="nt">&lt;p&gt;</span> unread<span class="nt">&lt;/p&gt;</span>
+  <span class="nt">&lt;ul&gt;</span>
+    <span class="nt">&lt;li</span> <span class="na">v-for=</span><span class="s">"book in books"</span> <span class="na">:key=</span><span class="s">"book.id"</span><span class="nt">&gt;</span>
+      <span class="nt">&lt;label&gt;</span>
+        <span class="nt">&lt;input</span> <span class="na">v-model=</span><span class="s">"book.read"</span> <span class="na">type=</span><span class="s">"checkbox"</span> <span class="nt">/&gt;</span>
+        
+      <span class="nt">&lt;/label&gt;</span>
+    <span class="nt">&lt;/li&gt;</span>
+  <span class="nt">&lt;/ul&gt;</span>
+<span class="nt">&lt;/</span><span class="k">template</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p>The template is not inert HTML. Vue compiles it into a render function. Directives such as <code class="language-plaintext highlighter-rouge">v-model</code> expand into prop/event behavior appropriate for the element, while <code class="language-plaintext highlighter-rouge">:key</code> supplies identity to the diff.</p>
+
+<h2 id="13-react-function-component">1.3 React function component</h2>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">useMemo</span><span class="p">,</span> <span class="nx">useState</span><span class="p">,</span> <span class="kd">type</span> <span class="nx">FormEvent</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">react</span><span class="dl">'</span>
+<span class="k">import</span> <span class="kd">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="kd">type</span> <span class="nx">Props</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">initialBooks</span><span class="p">:</span> <span class="nx">Book</span><span class="p">[]</span>
+  <span class="nx">onSaved</span><span class="p">(</span><span class="na">book</span><span class="p">:</span> <span class="nx">Book</span><span class="p">):</span> <span class="k">void</span>
+<span class="p">}</span>
+
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">BookList</span><span class="p">({</span> <span class="nx">initialBooks</span><span class="p">,</span> <span class="nx">onSaved</span> <span class="p">}:</span> <span class="nx">Props</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">books</span><span class="p">,</span> <span class="nx">setBooks</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">[...</span><span class="nx">initialBooks</span><span class="p">])</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">title</span><span class="p">,</span> <span class="nx">setTitle</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="nx">unreadCount</span> <span class="o">=</span> <span class="nx">useMemo</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">books</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="o">!</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span><span class="p">).</span><span class="nx">length</span><span class="p">,</span> <span class="p">[</span><span class="nx">books</span><span class="p">])</span>
+
+  <span class="kd">function</span> <span class="nx">addBook</span><span class="p">(</span><span class="nx">event</span><span class="p">:</span> <span class="nx">FormEvent</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">()</span>
+    <span class="kd">const</span> <span class="nx">clean</span> <span class="o">=</span> <span class="nx">title</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span>
+    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">clean</span><span class="p">)</span> <span class="k">return</span>
+    <span class="kd">const</span> <span class="nx">book</span><span class="p">:</span> <span class="nx">Book</span> <span class="o">=</span> <span class="p">{</span> <span class="na">id</span><span class="p">:</span> <span class="nx">crypto</span><span class="p">.</span><span class="nx">randomUUID</span><span class="p">(),</span> <span class="na">title</span><span class="p">:</span> <span class="nx">clean</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="kc">false</span> <span class="p">}</span>
+    <span class="nx">setBooks</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="p">[...</span><span class="nx">current</span><span class="p">,</span> <span class="nx">book</span><span class="p">])</span>
+    <span class="nx">setTitle</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+    <span class="nx">onSaved</span><span class="p">(</span><span class="nx">book</span><span class="p">)</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nx">toggle</span><span class="p">(</span><span class="nx">id</span><span class="p">:</span> <span class="kr">string</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">setBooks</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="nx">current</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span>
+      <span class="nx">book</span><span class="p">.</span><span class="nx">id</span> <span class="o">===</span> <span class="nx">id</span> <span class="p">?</span> <span class="p">{</span> <span class="p">...</span><span class="nx">book</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="o">!</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span> <span class="p">}</span> <span class="p">:</span> <span class="nx">book</span>
+    <span class="p">))</span>
+  <span class="p">}</span>
+
+  <span class="k">return</span> <span class="p">(</span>
+    <span class="p">&lt;&gt;</span>
+      <span class="p">&lt;</span><span class="nt">form</span> <span class="na">onSubmit</span><span class="p">=</span><span class="si">{</span><span class="nx">addBook</span><span class="si">}</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>
+          Title
+          <span class="p">&lt;</span><span class="nt">input</span> <span class="na">value</span><span class="p">=</span><span class="si">{</span><span class="nx">title</span><span class="si">}</span> <span class="na">onChange</span><span class="p">=</span><span class="si">{</span><span class="nx">event</span> <span class="o">=&gt;</span> <span class="nx">setTitle</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)</span><span class="si">}</span> <span class="p">/&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span><span class="p">&gt;</span>Add<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="si">{</span><span class="nx">unreadCount</span><span class="si">}</span> unread<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+        <span class="si">{</span><span class="nx">books</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="p">(</span>
+          <span class="p">&lt;</span><span class="nt">li</span> <span class="na">key</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">input</span> <span class="na">checked</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span><span class="si">}</span> <span class="na">onChange</span><span class="p">=</span><span class="si">{</span><span class="p">()</span> <span class="o">=&gt;</span> <span class="nx">toggle</span><span class="p">(</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="si">}</span> <span class="na">type</span><span class="p">=</span><span class="s">"checkbox"</span> <span class="p">/&gt;</span>
+              <span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">title</span><span class="si">}</span>
+            <span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+          <span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">))</span><span class="si">}</span>
+      <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/&gt;</span>
+  <span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>JSX keeps conditions, maps, and callbacks in JavaScript. A state value is a snapshot for one render, so updates that depend on the previous value use an updater function. React’s <a href="https://react.dev/learn/queueing-a-series-of-state-updates">state queue documentation</a> explains why three <code class="language-plaintext highlighter-rouge">setCount(count + 1)</code> calls do not mean three increments.</p>
+
+<h2 id="14-syntax-is-policy-not-only-taste">1.4 Syntax is policy, not only taste</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concern</th>
+      <th>Vue</th>
+      <th>React</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>text interpolation</td>
+      <td>``</td>
+      <td><code class="language-plaintext highlighter-rouge">{value}</code></td>
+    </tr>
+    <tr>
+      <td>conditional</td>
+      <td><code class="language-plaintext highlighter-rouge">v-if</code> / <code class="language-plaintext highlighter-rouge">v-else</code></td>
+      <td>JavaScript <code class="language-plaintext highlighter-rouge">if</code>, ternary, <code class="language-plaintext highlighter-rouge">&amp;&amp;</code></td>
+    </tr>
+    <tr>
+      <td>list</td>
+      <td><code class="language-plaintext highlighter-rouge">v-for</code></td>
+      <td><code class="language-plaintext highlighter-rouge">array.map()</code></td>
+    </tr>
+    <tr>
+      <td>input</td>
+      <td><code class="language-plaintext highlighter-rouge">v-model</code> convention</td>
+      <td>explicit value and event, or uncontrolled input</td>
+    </tr>
+    <tr>
+      <td>child event</td>
+      <td>declared emit</td>
+      <td>callback prop</td>
+    </tr>
+    <tr>
+      <td>style locality</td>
+      <td>optional SFC scoped styles</td>
+      <td>CSS Modules, CSS-in-JS, utilities, or plain CSS</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Templates give tools a constrained surface for static analysis. JSX makes composition feel like ordinary JavaScript. Neither removes complexity; each places it in a different language boundary.</p>
+
+<h1 id="part-2-reactivity-subscription-graph-versus-render-snapshot">Part 2. Reactivity: subscription graph versus render snapshot</h1>
+
+<h2 id="21-vue-tracks-reads-and-triggers-writes">2.1 Vue tracks reads and triggers writes</h2>
+
+<p>Vue’s conceptual model is a dependency graph:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active reactive effect
+  → reads target.property
+  → track(target, property, effect)
+
+later write to target.property
+  → trigger(target, property)
+  → schedule subscribed effects
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">reactive()</code> uses JavaScript proxies for objects. <code class="language-plaintext highlighter-rouge">ref()</code> exposes a <code class="language-plaintext highlighter-rouge">.value</code> property whose getter and setter can be tracked. A <code class="language-plaintext highlighter-rouge">computed()</code> value is a cached reactive effect that invalidates when its dependencies change. The official <a href="https://vuejs.org/guide/extras/reactivity-in-depth.html">Reactivity in Depth</a> guide shows a simplified <code class="language-plaintext highlighter-rouge">track()</code>/<code class="language-plaintext highlighter-rouge">trigger()</code> implementation.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">computed</span><span class="p">,</span> <span class="nx">reactive</span><span class="p">,</span> <span class="nx">watchEffect</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+
+<span class="kd">const</span> <span class="nx">state</span> <span class="o">=</span> <span class="nx">reactive</span><span class="p">({</span> <span class="na">price</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="na">quantity</span><span class="p">:</span> <span class="mi">2</span> <span class="p">})</span>
+<span class="kd">const</span> <span class="nx">total</span> <span class="o">=</span> <span class="nx">computed</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">state</span><span class="p">.</span><span class="nx">price</span> <span class="o">*</span> <span class="nx">state</span><span class="p">.</span><span class="nx">quantity</span><span class="p">)</span>
+
+<span class="nx">watchEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`total=</span><span class="p">${</span><span class="nx">total</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+<span class="p">})</span>
+
+<span class="nx">state</span><span class="p">.</span><span class="nx">quantity</span> <span class="o">=</span> <span class="mi">3</span> <span class="c1">// invalidates total and schedules the observing effect</span>
+</code></pre></div></div>
+
+<p>The dependency is discovered by <strong>executing</strong> the getter while an effect is active. A branch therefore changes the dependency set:</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">watchEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">state</span><span class="p">.</span><span class="nx">quantity</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="p">?</span> <span class="nx">state</span><span class="p">.</span><span class="nx">price</span> <span class="p">:</span> <span class="dl">'</span><span class="s1">sold out</span><span class="dl">'</span><span class="p">)</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p>When <code class="language-plaintext highlighter-rouge">quantity</code> is zero, that execution does not read <code class="language-plaintext highlighter-rouge">price</code>; later scheduling can differ from the positive branch.</p>
+
+<h2 id="22-react-gives-each-render-a-fixed-snapshot">2.2 React gives each render a fixed snapshot</h2>
+
+<p>React calls the component again to calculate a new tree. Closures created during that call keep the props and state from that render.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">DelayedCounter</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">count</span><span class="p">,</span> <span class="nx">setCount</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+  <span class="k">async</span> <span class="kd">function</span> <span class="nx">incrementLater</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">await</span> <span class="k">new</span> <span class="nb">Promise</span><span class="p">(</span><span class="nx">resolve</span> <span class="o">=&gt;</span> <span class="nx">setTimeout</span><span class="p">(</span><span class="nx">resolve</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+    <span class="nx">setCount</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="nx">current</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="p">}</span>
+
+  <span class="k">return</span> <span class="p">&lt;</span><span class="nt">button</span> <span class="na">onClick</span><span class="p">=</span><span class="si">{</span><span class="nx">incrementLater</span><span class="si">}</span><span class="p">&gt;</span><span class="si">{</span><span class="nx">count</span><span class="si">}</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">current =&gt; current + 1</code> asks React to apply the update to the latest queued value. Using <code class="language-plaintext highlighter-rouge">setCount(count + 1)</code> would intentionally use the snapshot captured by that handler.</p>
+
+<p>React does not subscribe a component to individual object properties read during render. A state update queues work; React renders affected component subtrees unless identity checks, memoization, framework boundaries, or the React Compiler allow reuse.</p>
+
+<h2 id="23-mutation-means-different-things">2.3 Mutation means different things</h2>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Vue: a reactive proxy can observe this property write.</span>
+<span class="nx">book</span><span class="p">.</span><span class="nx">read</span> <span class="o">=</span> <span class="kc">true</span>
+
+<span class="c1">// React: replace state with a new object/array identity.</span>
+<span class="nx">setBook</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="p">({</span> <span class="p">...</span><span class="nx">current</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="kc">true</span> <span class="p">}))</span>
+</code></pre></div></div>
+
+<p>This is not “Vue allows bad mutation and React forbids mutation.” In Vue, mutate the reactive proxy through supported paths. In React, render inputs are snapshots and should be treated as immutable so identity communicates change and old renders remain coherent.</p>
+
+<p>Vue can lose reactivity when code disconnects a primitive from its proxy:</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">state</span> <span class="o">=</span> <span class="nx">reactive</span><span class="p">({</span> <span class="na">count</span><span class="p">:</span> <span class="mi">0</span> <span class="p">})</span>
+<span class="kd">let</span> <span class="p">{</span> <span class="nx">count</span> <span class="p">}</span> <span class="o">=</span> <span class="nx">state</span>
+<span class="nx">count</span> <span class="o">+=</span> <span class="mi">1</span> <span class="c1">// local number; state.count did not change</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">toRefs()</code>, a getter, or keep access through <code class="language-plaintext highlighter-rouge">state.count</code> when the connection must remain reactive.</p>
+
+<h1 id="part-3-inside-vues-update-engine">Part 3. Inside Vue’s update engine</h1>
+
+<h2 id="31-compile-mount-patch">3.1 Compile, mount, patch</h2>
+
+<p>Vue can compile templates ahead of time. The simplified pipeline is:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  T["SFC template"] --&gt; P["Parse to template AST"]
+  P --&gt; X["Transform directives and expressions"]
+  X --&gt; G["Generate render function"]
+  G --&gt; R["Run as reactive effect"]
+  R --&gt; V["VNode tree + compiler hints"]
+  V --&gt; M{"First render?"}
+  M --&gt;|Yes| A["Mount DOM"]
+  M --&gt;|No| D["Patch dynamic nodes"]
+  D --&gt; C["Commit DOM operations"]
+</code></pre>
+
+<p>The full build can compile in the browser, but normal Vite production builds use the SFC compiler ahead of time. This saves runtime compiler work and allows cross-layer optimization.</p>
+
+<h2 id="32-patch-flags-explain-the-compiler-advantage">3.2 Patch flags explain the compiler advantage</h2>
+
+<p>For a template such as:</p>
+
+<div class="language-vue highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"book"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;h2&gt;&lt;/h2&gt;</span>
+  <span class="nt">&lt;p&gt;</span>Always static<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;/div&gt;</span>
+</code></pre></div></div>
+
+<p>the compiler knows the <code class="language-plaintext highlighter-rouge">&lt;p&gt;</code> is static and the <code class="language-plaintext highlighter-rouge">&lt;h2&gt;</code> has dynamic text. Generated calls can carry a patch flag describing that dynamic work. During an update, the renderer does not need to rediscover every fact by comparing arbitrary objects.</p>
+
+<p>Vue’s <a href="https://vuejs.org/guide/extras/rendering-mechanism.html">rendering mechanism guide</a> describes three important optimizations:</p>
+
+<ol>
+  <li><strong>Static hoisting</strong> reuses VNodes or props that cannot change.</li>
+  <li><strong>Patch flags</strong> encode the kind of dynamic update, such as text or selected props.</li>
+  <li><strong>Tree flattening</strong> records dynamic descendants in a block so stable static structure can be skipped.</li>
+</ol>
+
+<p>The current Vue source documents <code class="language-plaintext highlighter-rouge">dynamicChildren</code> and block tracking in <a href="https://github.com/vuejs/core/blob/v3.5.42/packages/runtime-core/src/vnode.ts"><code class="language-plaintext highlighter-rouge">vnode.ts</code></a>. This is an internal implementation, not an API to import.</p>
+
+<h2 id="33-the-component-render-is-a-reactive-effect">3.3 The component render is a reactive effect</h2>
+
+<p>When rendering reads <code class="language-plaintext highlighter-rouge">title.value</code>, the component effect becomes a subscriber. A later write invalidates that effect and queues a component update. Vue batches jobs, so repeated synchronous writes normally produce one component flush rather than an immediate DOM patch per line.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">nextTick</span><span class="p">,</span> <span class="nx">ref</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+
+<span class="kd">const</span> <span class="nx">count</span> <span class="o">=</span> <span class="nx">ref</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="o">++</span>
+<span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="o">++</span>
+<span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="o">++</span>
+<span class="k">await</span> <span class="nx">nextTick</span><span class="p">()</span>
+<span class="c1">// DOM now reflects the batched result.</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">nextTick()</code> waits for Vue’s pending DOM flush. It should not become routine business logic; it is for code that genuinely needs the updated DOM.</p>
+
+<h2 id="34-keyed-children-and-longest-increasing-subsequence">3.4 Keyed children and longest increasing subsequence</h2>
+
+<p>For keyed lists, Vue matches old and new children by key, removes missing nodes, mounts new nodes, and minimizes moves among retained nodes. Its keyed diff uses a longest-increasing-subsequence step to identify nodes already in a usable relative order.</p>
+
+<p>That does not make list updates free. Stable keys preserve component/DOM identity; random keys force replacement, and duplicate keys destroy the identity assumption.</p>
+
+<div class="language-vue highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- Good: stable domain identity --&gt;</span>
+<span class="nt">&lt;BookRow</span> <span class="na">v-for=</span><span class="s">"book in books"</span> <span class="na">:key=</span><span class="s">"book.id"</span> <span class="na">:book=</span><span class="s">"book"</span> <span class="nt">/&gt;</span>
+
+<span class="c">&lt;!-- Bad for reorderable data --&gt;</span>
+<span class="nt">&lt;BookRow</span> <span class="na">v-for=</span><span class="s">"(book, index) in books"</span> <span class="na">:key=</span><span class="s">"index"</span> <span class="na">:book=</span><span class="s">"book"</span> <span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<h1 id="part-4-inside-reacts-update-engine">Part 4. Inside React’s update engine</h1>
+
+<h2 id="41-elements-are-descriptions-fiber-is-working-state">4.1 Elements are descriptions; Fiber is working state</h2>
+
+<p>A JSX expression produces React elements—immutable descriptions of what should appear. Internally, React associates work with Fiber nodes. A Fiber contains links across the component tree and fields used to represent current and work-in-progress state.</p>
+
+<p>The safest public model remains React’s documented three stages:</p>
+
+<ol>
+  <li><strong>Trigger</strong> an update.</li>
+  <li><strong>Render</strong> components to calculate the next UI.</li>
+  <li><strong>Commit</strong> necessary host changes.</li>
+</ol>
+
+<p>The <a href="https://react.dev/learn/render-and-commit">Render and Commit</a> guide is the contract-level explanation. Fiber fields and algorithms are not public API.</p>
+
+<h2 id="42-why-render-and-commit-are-separate">4.2 Why render and commit are separate</h2>
+
+<p>Render must be pure because React may start work, pause it, restart it, or discard it before commit. DOM mutation belongs to commit because users must not see a half-calculated tree.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U["setState / external update"] --&gt; L["Choose pending priority"]
+  L --&gt; B["Begin work on Fiber"]
+  B --&gt; K["Complete work; collect effects"]
+  K --&gt; Y{"Still valid and highest priority?"}
+  Y --&gt;|No| R["Pause, resume, or restart"]
+  R --&gt; L
+  Y --&gt;|Yes| C["Commit mutations"]
+  C --&gt; E["Layout effects, paint, passive effects"]
+</code></pre>
+
+<p>Purity is therefore an engine requirement, not a style preference. Writing to the DOM, starting a request, or mutating shared state during render can leak from work that never commits.</p>
+
+<h2 id="43-reconciliation-type-position-and-key">4.3 Reconciliation, type, position, and key</h2>
+
+<p>React preserves component state when it sees the same component type at the same logical position. A changed type or key can reset that state.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="nx">books</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="p">&lt;</span><span class="nc">BookRow</span> <span class="na">key</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span> <span class="na">book</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="si">}</span> <span class="p">/&gt;)}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">key</code> is consumed by React and is not passed as a normal prop. If the child needs the ID, pass <code class="language-plaintext highlighter-rouge">bookId={book.id}</code> explicitly. Index keys are unsafe when order changes because state can follow the position instead of the domain entity.</p>
+
+<p>React’s common child reconciliation is optimized for typical UI trees. Do not reduce it to the slogan “the virtual DOM compares everything.” Component identity, bailouts, Suspense boundaries, priority, and compiler-generated reuse all shape the actual work.</p>
+
+<h2 id="44-lanes-and-scheduling">4.4 Lanes and scheduling</h2>
+
+<p>The React reconciler represents pending priorities with lane bitmasks in current source. Urgent input and transition work can be labeled differently; the scheduler can select eligible work and React can yield during interruptible rendering.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">[</span><span class="nx">filter</span><span class="p">,</span> <span class="nx">setFilter</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+<span class="kd">const</span> <span class="p">[</span><span class="nx">query</span><span class="p">,</span> <span class="nx">setQuery</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+<span class="kd">const</span> <span class="p">[</span><span class="nx">isPending</span><span class="p">,</span> <span class="nx">startTransition</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useTransition</span><span class="p">()</span>
+
+<span class="kd">function</span> <span class="nx">changeQuery</span><span class="p">(</span><span class="nx">next</span><span class="p">:</span> <span class="kr">string</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nx">setQuery</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span> <span class="c1">// urgent: keep the input responsive</span>
+  <span class="nx">startTransition</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">setFilter</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span> <span class="c1">// non-urgent: expensive result update may be interrupted</span>
+  <span class="p">})</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>This does not create a background thread and does not make expensive JavaScript free. It changes scheduling priority. A long synchronous loop still blocks the browser main thread.</p>
+
+<p>The source-level details live in files such as <a href="https://github.com/facebook/react/blob/v19.3.0/packages/react-reconciler/src/ReactFiberLane.js"><code class="language-plaintext highlighter-rouge">ReactFiberLane.js</code></a> and <a href="https://github.com/facebook/react/blob/v19.3.0/packages/react-reconciler/src/ReactFiberWorkLoop.js"><code class="language-plaintext highlighter-rouge">ReactFiberWorkLoop.js</code></a>. Treat names and fields as unstable.</p>
+
+<h2 id="45-react-compiler-changes-optimization-not-semantics">4.5 React Compiler changes optimization, not semantics</h2>
+
+<p>React Compiler 1.0 can automatically memoize components and values when code follows the Rules of React. It reduces manual <code class="language-plaintext highlighter-rouge">memo</code>, <code class="language-plaintext highlighter-rouge">useMemo</code>, and <code class="language-plaintext highlighter-rouge">useCallback</code> work; it does not turn mutable render logic into correct code or replace the reconciler. The official <a href="https://react.dev/learn/react-compiler/introduction">Compiler introduction</a> describes incremental adoption.</p>
+
+<h1 id="part-5-engine-comparison-through-one-update">Part 5. Engine comparison through one update</h1>
+
+<p>Suppose row 4,000 changes from unread to read.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stage</th>
+      <th>Vue</th>
+      <th>React</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Observe update</td>
+      <td>proxy/ref setter triggers subscribers</td>
+      <td>state setter queues an update</td>
+    </tr>
+    <tr>
+      <td>Select computation</td>
+      <td>dependent component effect is scheduled</td>
+      <td>root/subtree work receives a priority</td>
+    </tr>
+    <tr>
+      <td>Calculate</td>
+      <td>render function runs; compiler hints identify dynamic nodes</td>
+      <td>component functions produce elements; Fiber reconciles children</td>
+    </tr>
+    <tr>
+      <td>Reuse</td>
+      <td>static hoists, patch flags, block tree, component checks</td>
+      <td>type/key identity, bailout/memoization, Compiler cache</td>
+    </tr>
+    <tr>
+      <td>Commit</td>
+      <td>renderer patches necessary DOM</td>
+      <td>commit phase applies host mutations</td>
+    </tr>
+    <tr>
+      <td>After commit</td>
+      <td>post-flush watchers / lifecycle hooks</td>
+      <td>layout effects, paint, passive effects</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Neither table row proves a universal winner. The result depends on component boundaries, data shape, list virtualization, build mode, compiler configuration, browser, and interaction pattern. A 10,000-row screen usually needs windowing or pagination before micro-optimizing reconciliation.</p>
+
+<h2 id="51-complexity-is-not-elapsed-time">5.1 Complexity is not elapsed time</h2>
+
+<p>Even if two algorithms have comparable asymptotic complexity, constants and skipped work differ. Measure:</p>
+
+<ul>
+  <li>interaction latency and long tasks;</li>
+  <li>number and duration of component renders;</li>
+  <li>DOM nodes created, removed, and moved;</li>
+  <li>memory retained after navigation;</li>
+  <li>production bundle parsing and execution;</li>
+  <li>hydration time and mismatches for server output.</li>
+</ul>
+
+<p>Use Vue Devtools or React DevTools Profiler, then confirm with the browser Performance panel. Development builds intentionally add checks and are invalid for final performance conclusions.</p>
+
+<h1 id="part-6-composition-api-and-hooks">Part 6. Composition API and Hooks</h1>
+
+<h2 id="61-reusable-fetch-logic">6.1 Reusable fetch logic</h2>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Vue composable</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">onScopeDispose</span><span class="p">,</span> <span class="nx">ref</span><span class="p">,</span> <span class="nx">watch</span><span class="p">,</span> <span class="kd">type</span> <span class="nx">Ref</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+<span class="k">import</span> <span class="kd">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">useBook</span><span class="p">(</span><span class="nx">id</span><span class="p">:</span> <span class="nx">Ref</span><span class="o">&lt;</span><span class="kr">string</span><span class="o">&gt;</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">book</span> <span class="o">=</span> <span class="nx">ref</span><span class="o">&lt;</span><span class="nx">Book</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="nx">error</span> <span class="o">=</span> <span class="nx">ref</span><span class="o">&lt;</span><span class="nb">Error</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+
+  <span class="nx">watch</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span> <span class="k">async</span> <span class="p">(</span><span class="nx">_</span><span class="p">,</span> <span class="nx">__</span><span class="p">,</span> <span class="nx">onCleanup</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">controller</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">AbortController</span><span class="p">()</span>
+    <span class="nx">onCleanup</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">abort</span><span class="p">())</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">response</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">fetch</span><span class="p">(</span><span class="s2">`/api/books/</span><span class="p">${</span><span class="nx">id</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2">`</span><span class="p">,</span> <span class="p">{</span> <span class="na">signal</span><span class="p">:</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span> <span class="p">})</span>
+      <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="s2">`HTTP </span><span class="p">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+      <span class="nx">book</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">()</span>
+    <span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="nx">cause</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span><span class="p">.</span><span class="nx">aborted</span><span class="p">)</span> <span class="nx">error</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="nx">cause</span> <span class="k">as</span> <span class="nb">Error</span>
+    <span class="p">}</span>
+  <span class="p">},</span> <span class="p">{</span> <span class="na">immediate</span><span class="p">:</span> <span class="kc">true</span> <span class="p">})</span>
+
+  <span class="nx">onScopeDispose</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span> <span class="nx">book</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="kc">null</span> <span class="p">})</span>
+  <span class="k">return</span> <span class="p">{</span> <span class="nx">book</span><span class="p">,</span> <span class="nx">error</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// React custom Hook</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">useEffect</span><span class="p">,</span> <span class="nx">useState</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">react</span><span class="dl">'</span>
+<span class="k">import</span> <span class="kd">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">useBook</span><span class="p">(</span><span class="nx">id</span><span class="p">:</span> <span class="kr">string</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">book</span><span class="p">,</span> <span class="nx">setBook</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="nx">Book</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">error</span><span class="p">,</span> <span class="nx">setError</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="nb">Error</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+
+  <span class="nx">useEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">controller</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">AbortController</span><span class="p">()</span>
+    <span class="nx">fetch</span><span class="p">(</span><span class="s2">`/api/books/</span><span class="p">${</span><span class="nx">id</span><span class="p">}</span><span class="s2">`</span><span class="p">,</span> <span class="p">{</span> <span class="na">signal</span><span class="p">:</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span> <span class="p">})</span>
+      <span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">response</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="s2">`HTTP </span><span class="p">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">()</span> <span class="k">as</span> <span class="nb">Promise</span><span class="o">&lt;</span><span class="nx">Book</span><span class="o">&gt;</span>
+      <span class="p">})</span>
+      <span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">setBook</span><span class="p">)</span>
+      <span class="p">.</span><span class="k">catch</span><span class="p">(</span><span class="nx">cause</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span><span class="p">.</span><span class="nx">aborted</span><span class="p">)</span> <span class="nx">setError</span><span class="p">(</span><span class="nx">cause</span> <span class="k">as</span> <span class="nb">Error</span><span class="p">)</span>
+      <span class="p">})</span>
+    <span class="k">return</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">abort</span><span class="p">()</span>
+  <span class="p">},</span> <span class="p">[</span><span class="nx">id</span><span class="p">])</span>
+
+  <span class="k">return</span> <span class="p">{</span> <span class="nx">book</span><span class="p">,</span> <span class="nx">error</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>These examples teach cleanup, not a production server-state cache. A query library or route loader handles deduplication, retries, stale data, mutation invalidation, SSR, and request races more systematically.</p>
+
+<h2 id="62-do-not-use-an-effect-for-derivation">6.2 Do not use an effect for derivation</h2>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Avoid: a second render and synchronization risk.</span>
+<span class="nx">useEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">setFullName</span><span class="p">(</span><span class="s2">`</span><span class="p">${</span><span class="nx">first</span><span class="p">}</span><span class="s2"> </span><span class="p">${</span><span class="nx">last</span><span class="p">}</span><span class="s2">`</span><span class="p">),</span> <span class="p">[</span><span class="nx">first</span><span class="p">,</span> <span class="nx">last</span><span class="p">])</span>
+
+<span class="c1">// Prefer: derive during render.</span>
+<span class="kd">const</span> <span class="nx">fullName</span> <span class="o">=</span> <span class="s2">`</span><span class="p">${</span><span class="nx">first</span><span class="p">}</span><span class="s2"> </span><span class="p">${</span><span class="nx">last</span><span class="p">}</span><span class="s2">`</span>
+</code></pre></div></div>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Vue equivalent: computed state, not a watcher that copies state.</span>
+<span class="kd">const</span> <span class="nx">fullName</span> <span class="o">=</span> <span class="nx">computed</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="s2">`</span><span class="p">${</span><span class="nx">first</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2"> </span><span class="p">${</span><span class="nx">last</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>React describes Effects as an escape hatch for synchronization with external systems in <a href="https://react.dev/learn/synchronizing-with-effects">Synchronizing with Effects</a>. Vue watchers are also appropriate for side effects, not for every derived value.</p>
+
+<h2 id="63-cleanup-must-tolerate-repetition">6.3 Cleanup must tolerate repetition</h2>
+
+<p>Subscriptions need a symmetric setup/cleanup pair. React Strict Mode deliberately repeats development setup to expose missing cleanup. Vue watchers can rerun whenever tracked inputs change. Write code so <code class="language-plaintext highlighter-rouge">setup → cleanup → setup</code> is safe.</p>
+
+<h1 id="part-7-state-ownership-and-server-data">Part 7. State ownership and server data</h1>
+
+<h2 id="71-classify-state-before-choosing-a-store">7.1 Classify state before choosing a store</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Kind</th>
+      <th>Examples</th>
+      <th>First home</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>local UI</td>
+      <td>open panel, draft input</td>
+      <td>component</td>
+    </tr>
+    <tr>
+      <td>shared client</td>
+      <td>theme, unsaved workflow</td>
+      <td>lifted state, provide/context, store</td>
+    </tr>
+    <tr>
+      <td>URL</td>
+      <td>filters, page, selected tab</td>
+      <td>router/search parameters</td>
+    </tr>
+    <tr>
+      <td>server cache</td>
+      <td>books, loading, freshness</td>
+      <td>route loader or query cache</td>
+    </tr>
+    <tr>
+      <td>form</td>
+      <td>values, touched, validation</td>
+      <td>native/form library/component</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Duplicating URL or server state into a global store creates synchronization problems. Store normalized identifiers and durable client decisions; let server-cache tooling own freshness.</p>
+
+<h2 id="72-pinia-versus-the-react-menu">7.2 Pinia versus the React menu</h2>
+
+<p>Pinia is the official recommended Vue store and follows Vue’s reactive model. React intentionally does not prescribe one global store: context plus reducers may be enough, while Redux Toolkit, Zustand, or other external stores serve different constraints.</p>
+
+<p>Do not compare “Pinia vs Redux” before defining requirements such as time-travel debugging, normalized entities, offline mutations, cross-tab sync, or independent subscriptions.</p>
+
+<h2 id="73-external-stores-need-consistent-snapshots">7.3 External stores need consistent snapshots</h2>
+
+<p>React’s <code class="language-plaintext highlighter-rouge">useSyncExternalStore</code> contract exists so concurrent reads observe a coherent snapshot. Vue stores normally expose refs/reactive values that participate in Vue’s dependency tracking. In either ecosystem, mutate through one documented boundary and test subscription cleanup.</p>
+
+<h1 id="part-8-routing-rendering-and-application-frameworks">Part 8. Routing, rendering, and application frameworks</h1>
+
+<h2 id="81-router-comparison">8.1 Router comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capability</th>
+      <th>Vue Router</th>
+      <th>React Router</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>nested routes</td>
+      <td>yes</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>route params/search</td>
+      <td>yes</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>lazy modules</td>
+      <td>yes</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>navigation interception</td>
+      <td>guards</td>
+      <td>blockers/loaders/actions depend on mode</td>
+    </tr>
+    <tr>
+      <td>data APIs</td>
+      <td>application/Nuxt conventions</td>
+      <td>framework/data mode supplies loaders/actions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Router APIs change faster than component fundamentals. Pin versions and follow the router’s own migration guide rather than copying old snippets.</p>
+
+<h2 id="82-vue-is-not-nuxt-react-is-not-nextjs">8.2 Vue is not Nuxt; React is not Next.js</h2>
+
+<p>Vue and React render components. Nuxt and Next.js add routing, server execution, data loading, bundling conventions, caching, and deployment decisions. A framework comparison must name the layer:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vue core  ↔ React core
+Vue Router ↔ React Router
+Nuxt       ↔ Next.js (similar product layer, different contracts)
+</code></pre></div></div>
+
+<p>The earlier <a href="/frontend/web-rendering-strategies/">web rendering guide</a> explains CSR, SSR, SSG, streaming, and hydration independently of brand.</p>
+
+<h2 id="83-hydration-requires-deterministic-first-output">8.3 Hydration requires deterministic first output</h2>
+
+<p>Server and client must initially agree. Time zones, random values, browser-only APIs, invalid HTML, and request-dependent branches can cause mismatches.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Unsafe during universal first render</span>
+<span class="kd">const</span> <span class="nx">id</span> <span class="o">=</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">random</span><span class="p">()</span>
+<span class="kd">const</span> <span class="nx">width</span> <span class="o">=</span> <span class="nb">window</span><span class="p">.</span><span class="nx">innerWidth</span>
+</code></pre></div></div>
+
+<p>Move browser-only work to a client lifecycle/effect, inject deterministic data, or use framework-specific client boundaries. Hydration recovery is not a substitute for deterministic rendering.</p>
+
+<h1 id="part-9-typescript-styles-forms-and-accessibility">Part 9. TypeScript, styles, forms, and accessibility</h1>
+
+<h2 id="91-type-the-boundary-not-every-local-expression">9.1 Type the boundary, not every local expression</h2>
+
+<p>Vue’s <code class="language-plaintext highlighter-rouge">defineProps</code> and <code class="language-plaintext highlighter-rouge">defineEmits</code> macros and React’s prop types both create useful component contracts. Prefer domain types at API, component, and store boundaries; allow inference inside small functions.</p>
+
+<p>Runtime input still needs runtime validation. TypeScript does not validate JSON received from a server.</p>
+
+<h2 id="92-styling-does-not-choose-the-framework">9.2 Styling does not choose the framework</h2>
+
+<p>Vue SFC scoped CSS rewrites selectors with scope attributes; it is not Shadow DOM. React has no single official component-style mechanism. Both can use plain CSS, CSS Modules, utility classes, design-system components, or CSS-in-JS.</p>
+
+<p>Evaluate critical CSS, server rendering, theme tokens, CSP, runtime cost, and deletion ergonomics—not only authoring syntax.</p>
+
+<h2 id="93-forms-remain-html">9.3 Forms remain HTML</h2>
+
+<p>Use labels, native input types, buttons, and browser validation semantics before adding abstractions.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;label</span> <span class="na">for=</span><span class="s">"email"</span><span class="nt">&gt;</span>Email<span class="nt">&lt;/label&gt;</span>
+<span class="nt">&lt;input</span> <span class="na">id=</span><span class="s">"email"</span> <span class="na">name=</span><span class="s">"email"</span> <span class="na">type=</span><span class="s">"email"</span> <span class="na">autocomplete=</span><span class="s">"email"</span> <span class="na">required</span><span class="nt">&gt;</span>
+<span class="nt">&lt;p</span> <span class="na">id=</span><span class="s">"email-error"</span> <span class="na">role=</span><span class="s">"alert"</span><span class="nt">&gt;&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<p>Vue’s <code class="language-plaintext highlighter-rouge">v-model</code> reduces wiring; React makes controlled wiring explicit and also supports uncontrolled forms. Neither automatically supplies accessible error focus, server validation, idempotent submission, or protection against double submits.</p>
+
+<h1 id="part-10-testing-and-debugging">Part 10. Testing and debugging</h1>
+
+<h2 id="101-test-observable-behavior">10.1 Test observable behavior</h2>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// The shape is intentionally framework-neutral pseudocode for Testing Library.</span>
+<span class="nx">render</span><span class="p">(</span><span class="nx">BookForm</span><span class="p">)</span>
+<span class="k">await</span> <span class="nx">user</span><span class="p">.</span><span class="kd">type</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByLabelText</span><span class="p">(</span><span class="dl">'</span><span class="s1">Title</span><span class="dl">'</span><span class="p">),</span> <span class="dl">'</span><span class="s1">Domain-Driven Design</span><span class="dl">'</span><span class="p">)</span>
+<span class="k">await</span> <span class="nx">user</span><span class="p">.</span><span class="nx">click</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByRole</span><span class="p">(</span><span class="dl">'</span><span class="s1">button</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span> <span class="na">name</span><span class="p">:</span> <span class="dl">'</span><span class="s1">Add</span><span class="dl">'</span> <span class="p">}))</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByText</span><span class="p">(</span><span class="dl">'</span><span class="s1">Domain-Driven Design</span><span class="dl">'</span><span class="p">)).</span><span class="nx">toBeVisible</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Vue Test Utils is useful for Vue-specific mounting; Testing Library emphasizes user-visible behavior in both ecosystems. Vitest can run unit/component tests for either Vite-based stack. Use Playwright or another browser runner for routing, hydration, focus, network, and real layout behavior.</p>
+
+<h2 id="102-the-useful-test-pyramid">10.2 The useful test pyramid</h2>
+
+<ul>
+  <li>pure functions: fast unit tests;</li>
+  <li>component contracts: rendering, events, accessibility;</li>
+  <li>integration: router, store, query cache, error states;</li>
+  <li>E2E: a small set of critical user journeys;</li>
+  <li>production monitoring: errors, Web Vitals, failed requests.</li>
+</ul>
+
+<p>Do not assert private Fiber fields, generated Vue patch flags, or component instance internals. Internal-engine knowledge should improve diagnosis, not couple tests to implementation.</p>
+
+<h2 id="103-debug-by-phase">10.3 Debug by phase</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>First question</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>stale displayed value</td>
+      <td>Was the state source updated, and is the consumer subscribed/rendered?</td>
+    </tr>
+    <tr>
+      <td>wrong row keeps input</td>
+      <td>Are keys stable domain IDs?</td>
+    </tr>
+    <tr>
+      <td>duplicate request</td>
+      <td>Is it event logic, remount/setup repetition, retry, or cache policy?</td>
+    </tr>
+    <tr>
+      <td>flicker after paint</td>
+      <td>Is DOM measurement happening too late?</td>
+    </tr>
+    <tr>
+      <td>hydration warning</td>
+      <td>Did server and client produce the same initial tree?</td>
+    </tr>
+    <tr>
+      <td>slow typing</td>
+      <td>Is urgent input coupled to expensive list work?</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-11-performance-without-framework-theater">Part 11. Performance without framework theater</h1>
+
+<h2 id="111-optimize-the-bottleneck-you-measured">11.1 Optimize the bottleneck you measured</h2>
+
+<p>Both stacks benefit from:</p>
+
+<ol>
+  <li>shipping less JavaScript;</li>
+  <li>splitting routes and heavy widgets;</li>
+  <li>virtualizing very large lists;</li>
+  <li>moving expensive non-UI work off the main thread when appropriate;</li>
+  <li>avoiding request waterfalls;</li>
+  <li>using stable keys and sensible component boundaries;</li>
+  <li>measuring a production build on target devices.</li>
+</ol>
+
+<p>Vue-specific tools include <code class="language-plaintext highlighter-rouge">v-once</code>, <code class="language-plaintext highlighter-rouge">v-memo</code>, shallow reactivity, and computed values. React-specific tools include transitions, deferred values, memoization, and the React Compiler. Each is a response to a measured problem, not default decoration.</p>
+
+<h2 id="112-referential-stability-is-not-free">11.2 Referential stability is not free</h2>
+
+<p>Wrapping every React callback in <code class="language-plaintext highlighter-rouge">useCallback</code> adds dependency maintenance and may not prevent useful work. Making every Vue object deeply reactive adds proxy tracking that may be unnecessary for large immutable payloads. Optimize at boundaries where profiling shows repeat work.</p>
+
+<h2 id="113-a-repeatable-benchmark-protocol">11.3 A repeatable benchmark protocol</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Build production artifacts with locked dependencies.
+2. Serve both implementations under the same cache/network conditions.
+3. Use equivalent data, DOM, features, and error handling.
+4. Warm up, then record many runs—not the best run.
+5. Report device, browser, percentiles, memory, and bundle composition.
+6. Inspect why a result differs before attributing it to the framework.
+</code></pre></div></div>
+
+<p>A benchmark that compares a fully featured router/cache stack against a minimal client component mostly measures scope.</p>
+
+<h1 id="part-12-ecosystem-and-team-cost">Part 12. Ecosystem and team cost</h1>
+
+<h2 id="121-what-changes-over-years">12.1 What changes over years</h2>
+
+<p>The durable cost is not writing the first component. It is upgrading the router and build chain, onboarding developers, diagnosing production behavior, keeping accessibility consistent, and replacing abandoned dependencies.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Team condition</th>
+      <th>Likely advantage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>wants an integrated, guided client stack</td>
+      <td>Vue</td>
+    </tr>
+    <tr>
+      <td>prefers templates and SFC locality</td>
+      <td>Vue</td>
+    </tr>
+    <tr>
+      <td>shares React across web/native or existing products</td>
+      <td>React</td>
+    </tr>
+    <tr>
+      <td>needs the broadest market of React-specific libraries/experience</td>
+      <td>React</td>
+    </tr>
+    <tr>
+      <td>has strong conventions already</td>
+      <td>keep the existing stack unless evidence justifies migration</td>
+    </tr>
+    <tr>
+      <td>relies on a full-stack framework feature</td>
+      <td>evaluate Nuxt/Next/React Router at that layer, not core alone</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="122-migration-is-a-product-project">12.2 Migration is a product project</h2>
+
+<p>Do not rewrite solely for prettier syntax. Inventory routes, accessibility behavior, analytics, tests, server rendering, cache semantics, design-system components, and third-party integrations. Incremental islands or route-by-route migration can reduce risk, but running two runtimes also increases bundle and operational cost.</p>
+
+<h1 id="part-13-decision-guide-and-production-baseline">Part 13. Decision guide and production baseline</h1>
+
+<h2 id="131-decision-tree">13.1 Decision tree</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["New web application"] --&gt; E{"Existing organizational standard?"}
+  E --&gt;|Strong Vue/React platform| K["Prefer the established stack"]
+  E --&gt;|No| N{"Full-stack framework requirement?"}
+  N --&gt;|Yes| F["Prototype the required feature in Nuxt / Next / React Router"]
+  N --&gt;|No| X{"Team prefers constrained templates and official companions?"}
+  X --&gt;|Yes| V["Prototype Vue"]
+  X --&gt;|No| J{"Team is strong in JS composition, React ecosystem, or React Native?"}
+  J --&gt;|Yes| R["Prototype React"]
+  J --&gt;|No| P["Build the same risky vertical slice in both"]
+  V --&gt; M["Measure delivery, accessibility, performance, and maintenance"]
+  R --&gt; M
+  F --&gt; M
+  P --&gt; M
+</code></pre>
+
+<h2 id="132-production-baseline">13.2 Production baseline</h2>
+
+<p>For either choice:</p>
+
+<ul>
+  <li>TypeScript strict mode;</li>
+  <li>ESLint plus framework/compiler-aware rules;</li>
+  <li>formatter and reproducible lockfile;</li>
+  <li>component tests and critical E2E paths;</li>
+  <li>accessible semantic HTML;</li>
+  <li>error boundary/error-handler strategy;</li>
+  <li>route-level code splitting;</li>
+  <li>server-state and retry policy;</li>
+  <li>CSP and dependency update process;</li>
+  <li>browser error, performance, and release monitoring.</li>
+</ul>
+
+<h2 id="133-current-version-note">13.3 Current-version note</h2>
+
+<p>React 19.3 was released on September 9, 2026 according to the official <a href="https://github.com/facebook/react/releases">React releases</a>. The Vue repository reports the stable 3.5 series while 3.6 remains prerelease at this article’s cutoff; consult the official <a href="https://github.com/vuejs/core/releases">Vue core releases</a> before adopting a newer line. Patch versions change without changing this article’s core mental models.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Vue discovers property-level dependencies through reactive execution and combines that graph with compiler-generated patch hints.</li>
+  <li>React calculates UI from render snapshots and reconciles work through Fiber, with scheduling priority separated from the DOM commit.</li>
+  <li>Vue’s block tree and React’s Fiber tree solve different problems; calling both simply “virtual DOM” hides the useful distinction.</li>
+  <li>Derived values belong in <code class="language-plaintext highlighter-rouge">computed</code> or render-time calculation; watchers and Effects should synchronize with work outside that calculation.</li>
+  <li>Stable keys, deterministic hydration, explicit state ownership, and cleanup matter more than surface syntax.</li>
+  <li>Benchmark equivalent production features on target devices; engine architecture alone does not predict application speed.</li>
+  <li>Choose with a risky vertical slice and long-term team constraints, then standardize conventions so either tool remains understandable.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#components" class="page__taxonomy-item p-category" rel="tag">components</a><span class="sep">, </span>
+    
+      <a href="/tags/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a><span class="sep">, </span>
+    
+      <a href="/tags/#javascript" class="page__taxonomy-item p-category" rel="tag">javascript</a><span class="sep">, </span>
+    
+      <a href="/tags/#react" class="page__taxonomy-item p-category" rel="tag">react</a><span class="sep">, </span>
+    
+      <a href="/tags/#spa" class="page__taxonomy-item p-category" rel="tag">spa</a><span class="sep">, </span>
+    
+      <a href="/tags/#state-management" class="page__taxonomy-item p-category" rel="tag">state-management</a><span class="sep">, </span>
+    
+      <a href="/tags/#typescript" class="page__taxonomy-item p-category" rel="tag">typescript</a><span class="sep">, </span>
+    
+      <a href="/tags/#vue" class="page__taxonomy-item p-category" rel="tag">vue</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-16T20:00:00+09:00">September 16, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

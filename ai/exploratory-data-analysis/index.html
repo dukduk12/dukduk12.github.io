@@ -1,0 +1,1280 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Data Understanding] Exploratory Data Analysis: Understanding Data Before Modeling - ChemDev.ai</title>
+<meta name="description" content="A practical, end-to-end EDA workflow for understanding structure, missingness, outliers, distributions, relationships, data quality, hypotheses, limitations,...">
+<link rel="canonical" href="https://dukduk12.github.io/ai/exploratory-data-analysis/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/exploratory-data-analysis/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/exploratory-data-analysis-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Data Understanding] Exploratory Data Analysis: Understanding Data Before Modeling">
+<meta property="og:url" content="https://dukduk12.github.io/ai/exploratory-data-analysis/">
+<meta property="og:description" content="A practical, end-to-end EDA workflow for understanding structure, missingness, outliers, distributions, relationships, data quality, hypotheses, limitations,...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Data Understanding] Exploratory Data Analysis: Understanding Data Before Modeling">
+    <meta itemprop="description" content="A practical, end-to-end EDA workflow for understanding structure, missingness, outliers, distributions, relationships, data quality, hypotheses, limitations, and business value.">
+    <meta itemprop="datePublished" content="2026-08-22T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/exploratory-data-analysis/" itemprop="url">[Data Understanding] Exploratory Data Analysis: Understanding Data Before Modeling
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/exploratory-data-analysis-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/exploratory-data-analysis/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-from-raw-tables-to-defensible-decisions">Part 0. From Raw Tables to Defensible Decisions</a></li><li><a href="#part-1-scope-and-principles-of-eda">Part 1. Scope and Principles of EDA</a><ul><li><a href="#11-questions-eda-must-answer">1.1 Questions EDA must answer</a></li><li><a href="#12-eda-is-related-to-but-not-identical-with-neighboring-work">1.2 EDA is related to, but not identical with, neighboring work</a></li><li><a href="#13-define-the-decision-before-opening-the-notebook">1.3 Define the decision before opening the notebook</a></li></ul></li><li><a href="#part-2-step-1--inspect-the-structure">Part 2. Step 1 — Inspect the Structure</a><ul><li><a href="#structure-checklist">Structure checklist</a></li></ul></li><li><a href="#part-3-step-2--find-and-treat-missing-values-and-outliers">Part 3. Step 2 — Find and Treat Missing Values and Outliers</a><ul><li><a href="#31-missingness-is-a-pattern-not-just-a-percentage">3.1 Missingness is a pattern, not just a percentage</a></li><li><a href="#32-outliers-may-be-errors-or-valuable-cases">3.2 Outliers may be errors or valuable cases</a></li><li><a href="#missingness-and-outlier-checklist">Missingness and outlier checklist</a></li></ul></li><li><a href="#part-4-step-3--review-summary-statistics">Part 4. Step 3 — Review Summary Statistics</a><ul><li><a href="#summary-statistics-checklist">Summary-statistics checklist</a></li></ul></li><li><a href="#part-5-step-4--visualize-the-data">Part 5. Step 4 — Visualize the Data</a><ul><li><a href="#visualization-checklist">Visualization checklist</a></li></ul></li><li><a href="#part-6-step-5--explore-features-and-relationships">Part 6. Step 5 — Explore Features and Relationships</a><ul><li><a href="#feature-exploration-checklist">Feature-exploration checklist</a></li></ul></li><li><a href="#part-7-step-6--review-data-quality">Part 7. Step 6 — Review Data Quality</a><ul><li><a href="#data-quality-checklist">Data-quality checklist</a></li></ul></li><li><a href="#part-8-step-7--form-and-test-hypotheses">Part 8. Step 7 — Form and Test Hypotheses</a><ul><li><a href="#hypothesis-checklist">Hypothesis checklist</a></li></ul></li><li><a href="#part-9-step-8--organize-the-analysis-results">Part 9. Step 8 — Organize the Analysis Results</a><ul><li><a href="#results-checklist">Results checklist</a></li></ul></li><li><a href="#part-10-step-9--identify-limitations">Part 10. Step 9 — Identify Limitations</a><ul><li><a href="#limitations-checklist">Limitations checklist</a></li></ul></li><li><a href="#part-11-step-10--evaluate-business-value">Part 11. Step 10 — Evaluate Business Value</a><ul><li><a href="#business-evaluation-checklist">Business-evaluation checklist</a></li></ul></li><li><a href="#part-12-end-to-end-churn-eda">Part 12. End-to-End Churn EDA</a></li><li><a href="#part-13-when-is-eda-complete">Part 13. When Is EDA Complete?</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Exploratory data analysis is detective work—numerical detective work—or counting detective work—or graphical detective work.” — John Tukey</em></p>
+</blockquote>
+
+<p>Exploratory data analysis (EDA) is the core early-project practice of learning what a dataset actually represents before asking a model to learn from it. It exposes structure, distributions, missingness, anomalies, relationships, and quality risks, then turns those observations into testable questions and defensible business decisions.</p>
+
+<p>EDA is not a hunt for attractive charts or statistically significant results. It is a documented investigation in which every cleaning decision, graph, and test answers a question about whether the data can support the intended decision.</p>
+
+<nav class="series-path" aria-label="Data Understanding series">
+  <div class="series-path__header">
+    <span class="series-path__eyebrow">Related posts · recommended path</span>
+    <strong class="series-path__title">Data Understanding series</strong>
+    <p>Define the language of data, learn analysis and visualization, then integrate the evidence through EDA.</p>
+  </div>
+  <ol class="series-path__steps">
+    <li><a href="/ai/data-types-cheatsheet/"><span class="series-path__number" aria-hidden="true">01</span><span class="series-path__copy"><strong>Data types and definitions</strong><small>Scales and data types</small></span></a></li>
+    <li><a href="/ai/data-analysis-fundamentals/"><span class="series-path__number" aria-hidden="true">02</span><span class="series-path__copy"><strong>Data analysis fundamentals</strong><small>Questions, metrics, inference</small></span></a></li>
+    <li><a href="/ai/data-visualization-guide/"><span class="series-path__number" aria-hidden="true">03</span><span class="series-path__copy"><strong>Data visualization</strong><small>Represent patterns faithfully</small></span></a></li>
+    <li class="is-current" aria-current="step"><a href="/ai/exploratory-data-analysis/"><span class="series-path__number" aria-hidden="true">04</span><span class="series-path__copy"><strong>Exploratory data analysis</strong><small>Evidence to decision · current post</small></span></a></li>
+  </ol>
+</nav>
+
+<h2 id="part-0-from-raw-tables-to-defensible-decisions">Part 0. From Raw Tables to Defensible Decisions</h2>
+
+<p>This guide follows a fictional telecommunications churn dataset. Each row represents one customer at a snapshot date. The business wants to decide which customers should receive a retention offer next month.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Meaning</th>
+      <th>Example risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">customer_id</code></td>
+      <td>customer identifier</td>
+      <td>duplicated customers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">snapshot_date</code></td>
+      <td>observation cutoff</td>
+      <td>future leakage</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tenure_months</code></td>
+      <td>months since activation</td>
+      <td>impossible negative values</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">monthly_charge</code></td>
+      <td>current monthly fee</td>
+      <td>currency/unit inconsistency</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">contract_type</code></td>
+      <td>month-to-month, one-year, two-year</td>
+      <td>inconsistent labels</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">support_calls_90d</code></td>
+      <td>calls before snapshot</td>
+      <td>right-skew and extreme values</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">churn_30d</code></td>
+      <td>cancellation in the next 30 days</td>
+      <td>target imbalance</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The workflow is iterative. A strange distribution may send us back to structural checks; a failed hypothesis may reveal a missing segment; business review may change the unit of analysis.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[Structure] --&gt; B[Missingness and outliers]
+    B --&gt; C[Summary statistics]
+    C --&gt; D[Visualization]
+    D --&gt; E[Feature exploration]
+    E --&gt; F[Data quality]
+    F --&gt; G[Hypotheses and tests]
+    G --&gt; H[Analysis results]
+    H --&gt; I[Limitations]
+    I --&gt; J[Business evaluation]
+    J -. new question .-&gt; A
+</code></pre>
+
+<h2 id="part-1-scope-and-principles-of-eda">Part 1. Scope and Principles of EDA</h2>
+
+<h3 id="11-questions-eda-must-answer">1.1 Questions EDA must answer</h3>
+
+<p>Good EDA makes five things explicit:</p>
+
+<ol>
+  <li><strong>Meaning:</strong> What does one row represent, and how was every value produced?</li>
+  <li><strong>Trust:</strong> Which values are missing, invalid, duplicated, delayed, or biased?</li>
+  <li><strong>Shape:</strong> What are the distributions, rare groups, trends, and anomalies?</li>
+  <li><strong>Relationship:</strong> Which variables move together, and under what conditions?</li>
+  <li><strong>Decision:</strong> What can be concluded, what remains uncertain, and what action is justified?</li>
+</ol>
+
+<h3 id="12-eda-is-related-to-but-not-identical-with-neighboring-work">1.2 EDA is related to, but not identical with, neighboring work</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Activity</th>
+      <th>Primary purpose</th>
+      <th>Typical output</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data validation</td>
+      <td>enforce known contracts</td>
+      <td>pass/fail rules and incidents</td>
+    </tr>
+    <tr>
+      <td>Data preprocessing</td>
+      <td>create analysis-ready inputs</td>
+      <td>cleaned or transformed dataset</td>
+    </tr>
+    <tr>
+      <td>EDA</td>
+      <td>discover structure, evidence, and risks</td>
+      <td>observations, questions, plots, hypotheses</td>
+    </tr>
+    <tr>
+      <td>Confirmatory analysis</td>
+      <td>evaluate pre-specified claims</td>
+      <td>estimates, intervals, tests</td>
+    </tr>
+    <tr>
+      <td>Modeling</td>
+      <td>predict or explain an outcome</td>
+      <td>fitted model and evaluation</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>EDA may suggest transformations and hypotheses, but the exploratory origin of those choices must remain visible. Testing a hypothesis on the same data that generated it can overstate confidence.</p>
+
+<h3 id="13-define-the-decision-before-opening-the-notebook">1.3 Define the decision before opening the notebook</h3>
+
+<p>For churn, our population is active consumer customers at each monthly snapshot. The unit is a customer-snapshot, the target window is the next 30 days, and only information available by the snapshot may be used. This prevents a cancellation reason recorded after churn from becoming a deceptively powerful feature.</p>
+
+<h2 id="part-2-step-1--inspect-the-structure">Part 2. Step 1 — Inspect the Structure</h2>
+
+<p>Begin with schema and semantics, not charts. A table can be syntactically valid yet analytically wrong because its grain is misunderstood.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">"customer_churn.csv"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s">"snapshot_date"</span><span class="p">])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">df</span><span class="p">.</span><span class="n">info</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">head</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">nunique</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="bp">False</span><span class="p">).</span><span class="n">sort_values</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"duplicate ids:"</span><span class="p">,</span> <span class="n">df</span><span class="p">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s">"customer_id"</span><span class="p">,</span> <span class="s">"snapshot_date"</span><span class="p">]).</span><span class="nb">sum</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>If a customer appears once per service rather than once per snapshot, naïvely computing churn rate weights multi-service customers more heavily. Fix the analytical grain before summarizing anything.</p>
+
+<h3 id="structure-checklist">Structure checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Can I explain what one row represents?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is there a primary key or an explicit duplicate rule?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Do I know the meaning, unit, source, and valid domain of every field?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Have numeric codes that are actually categories been identified?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are time range, timezone, and snapshot cutoff known?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are join cardinalities and row-count changes documented?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is every candidate predictor available at prediction time?</li>
+</ul>
+
+<h2 id="part-3-step-2--find-and-treat-missing-values-and-outliers">Part 3. Step 2 — Find and Treat Missing Values and Outliers</h2>
+
+<h3 id="31-missingness-is-a-pattern-not-just-a-percentage">3.1 Missingness is a pattern, not just a percentage</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">missing</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="n">mean</span><span class="p">()</span>
+      <span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="s">"missing_rate"</span><span class="p">)</span>
+      <span class="p">.</span><span class="n">to_frame</span><span class="p">()</span>
+      <span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">missing_count</span><span class="o">=</span><span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="nb">sum</span><span class="p">())</span>
+      <span class="p">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"missing_rate"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">pd</span><span class="p">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"contract_type"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">"monthly_charge"</span><span class="p">].</span><span class="n">isna</span><span class="p">(),</span> <span class="n">normalize</span><span class="o">=</span><span class="s">"index"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>A missing value can mean “not measured,” “not applicable,” “system failure,” or “customer declined.” Those mechanisms support different actions. For example, <code class="language-plaintext highlighter-rouge">support_calls_90d = 0</code> means no calls; a missing value may mean the call system did not link the customer.</p>
+
+<h3 id="32-outliers-may-be-errors-or-valuable-cases">3.2 Outliers may be errors or valuable cases</h3>
+
+<p>Use domain rules first, robust statistical flags second. Negative tenure is impossible. A very high support-call count may be a real customer in crisis and therefore highly relevant.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">invalid</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">query</span><span class="p">(</span><span class="s">"tenure_months &lt; 0 or monthly_charge &lt;= 0"</span><span class="p">)</span>
+
+<span class="n">q1</span><span class="p">,</span> <span class="n">q3</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"support_calls_90d"</span><span class="p">].</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">])</span>
+<span class="n">iqr</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+<span class="n">flag</span> <span class="o">=</span> <span class="o">~</span><span class="n">df</span><span class="p">[</span><span class="s">"support_calls_90d"</span><span class="p">].</span><span class="n">between</span><span class="p">(</span><span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">,</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">flag</span><span class="p">,</span> <span class="s">"support_calls_90d"</span><span class="p">].</span><span class="n">describe</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>Never delete a row merely because it crosses an IQR fence. Investigate provenance, compare with neighboring fields, and report the sensitivity of results to the treatment.</p>
+
+<h3 id="missingness-and-outlier-checklist">Missingness and outlier checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I compute missingness by row, column, group, and time?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is missingness concentrated in a source, segment, or period?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is missingness itself informative?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I test domain constraints and cross-field consistency?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I distinguish data errors from legitimate rare cases?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are deletion, imputation, capping, and transformation justified?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I record row counts and distributions before and after treatment?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are imputation parameters learned from training data only?</li>
+</ul>
+
+<h2 id="part-4-step-3--review-summary-statistics">Part 4. Step 3 — Review Summary Statistics</h2>
+
+<p>Summary statistics compress distributions; they do not replace them. Always compare center, spread, tails, and group composition.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numeric</span> <span class="o">=</span> <span class="p">[</span><span class="s">"tenure_months"</span><span class="p">,</span> <span class="s">"monthly_charge"</span><span class="p">,</span> <span class="s">"support_calls_90d"</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">numeric</span><span class="p">].</span><span class="n">describe</span><span class="p">(</span><span class="n">percentiles</span><span class="o">=</span><span class="p">[.</span><span class="mi">01</span><span class="p">,</span> <span class="p">.</span><span class="mi">05</span><span class="p">,</span> <span class="p">.</span><span class="mi">25</span><span class="p">,</span> <span class="p">.</span><span class="mi">5</span><span class="p">,</span> <span class="p">.</span><span class="mi">75</span><span class="p">,</span> <span class="p">.</span><span class="mi">95</span><span class="p">,</span> <span class="p">.</span><span class="mi">99</span><span class="p">]).</span><span class="n">T</span><span class="p">)</span>
+
+<span class="n">by_churn</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"churn_30d"</span><span class="p">)[</span><span class="n">numeric</span><span class="p">].</span><span class="n">agg</span><span class="p">([</span><span class="s">"count"</span><span class="p">,</span> <span class="s">"mean"</span><span class="p">,</span> <span class="s">"median"</span><span class="p">,</span> <span class="s">"std"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="n">by_churn</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"contract_type"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Suppose churners have a median tenure of 8 months and non-churners 31 months. That is a useful association, but it does not establish that tenure itself prevents churn. Contract type, acquisition cohort, and service maturity may confound the relationship.</p>
+
+<h3 id="summary-statistics-checklist">Summary-statistics checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I compare mean and median?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are minima, maxima, and quantiles plausible?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I inspect standard deviation and IQR?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I report category counts and proportions together?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is the target severely imbalanced?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I compare overall and important subgroup statistics?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are denominators visible whenever rates are reported?</li>
+</ul>
+
+<h2 id="part-5-step-4--visualize-the-data">Part 5. Step 4 — Visualize the Data</h2>
+
+<p>Choose a chart from the analytical question, not from habit.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+<span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"tenure_months"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s">"churn_30d"</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="s">"density"</span><span class="p">,</span>
+             <span class="n">common_norm</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="s">"step"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"churn_30d"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"monthly_charge"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">sns</span><span class="p">.</span><span class="n">pointplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s">"contract_type"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s">"churn_30d"</span><span class="p">,</span> <span class="n">errorbar</span><span class="o">=</span><span class="p">(</span><span class="s">"ci"</span><span class="p">,</span> <span class="mi">95</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>The histogram reveals distribution and overlap, the box plot reveals robust location and outliers, and the point plot compares churn-rate estimates with uncertainty. Counts should accompany rates: a spectacular rate based on seven customers is not stable evidence.</p>
+
+<h3 id="visualization-checklist">Visualization checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does the chart match the question and variable types?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I inspect center, tails, gaps, and anomalies?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are counts and rates clearly distinguished?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are axes, transformations, and exclusions disclosed?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does color remain understandable with color-vision deficiency?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I compare aggregate and subgroup patterns?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does each presentation chart communicate one main conclusion?</li>
+</ul>
+
+<h2 id="part-6-step-5--explore-features-and-relationships">Part 6. Step 5 — Explore Features and Relationships</h2>
+
+<p>Association can be linear, nonlinear, conditional, or an artifact of leakage. Pearson correlation alone cannot describe all four.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">eda</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">tenure_band</span><span class="o">=</span><span class="n">pd</span><span class="p">.</span><span class="n">cut</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"tenure_months"</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">inf</span><span class="p">]),</span>
+    <span class="n">charge_per_service</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s">"monthly_charge"</span><span class="p">]</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s">"service_count"</span><span class="p">].</span><span class="n">clip</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">relationship</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">eda</span><span class="p">.</span><span class="n">groupby</span><span class="p">([</span><span class="s">"tenure_band"</span><span class="p">,</span> <span class="s">"contract_type"</span><span class="p">],</span> <span class="n">observed</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+       <span class="p">.</span><span class="n">agg</span><span class="p">(</span><span class="n">customers</span><span class="o">=</span><span class="p">(</span><span class="s">"customer_id"</span><span class="p">,</span> <span class="s">"size"</span><span class="p">),</span> <span class="n">churn_rate</span><span class="o">=</span><span class="p">(</span><span class="s">"churn_30d"</span><span class="p">,</span> <span class="s">"mean"</span><span class="p">))</span>
+       <span class="p">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">relationship</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>If month-to-month customers churn more, inspect whether that pattern holds within tenure bands. A relationship that reverses after stratification is a warning that aggregate results hide composition effects.</p>
+
+<h3 id="feature-exploration-checklist">Feature-exploration checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I compare each feature with the target using suitable summaries?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I avoid interpreting correlation as causation?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are duplicate, near-duplicate, or proxy variables present?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I inspect nonlinearities and interactions?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Can every engineered feature be explained in domain terms?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is each feature available before the prediction cutoff?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Did I look for label, temporal, and group leakage?</li>
+</ul>
+
+<h2 id="part-7-step-6--review-data-quality">Part 7. Step 6 — Review Data Quality</h2>
+
+<p>Quality is fitness for a particular decision. A dataset can be accurate for billing and still unsuitable for churn analysis if canceled accounts disappear before snapshots are built.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Churn question</th>
+      <th>Example test</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Accuracy</td>
+      <td>Does charge match the billing ledger?</td>
+      <td>reconcile sampled records</td>
+    </tr>
+    <tr>
+      <td>Completeness</td>
+      <td>Are all active customers included?</td>
+      <td>compare source totals</td>
+    </tr>
+    <tr>
+      <td>Consistency</td>
+      <td>Do systems use the same contract codes?</td>
+      <td>cross-source mapping test</td>
+    </tr>
+    <tr>
+      <td>Uniqueness</td>
+      <td>Is each customer-snapshot unique?</td>
+      <td>composite-key assertion</td>
+    </tr>
+    <tr>
+      <td>Timeliness</td>
+      <td>Was data available at the cutoff?</td>
+      <td>event time vs ingestion time</td>
+    </tr>
+    <tr>
+      <td>Validity</td>
+      <td>Are values in allowed domains?</td>
+      <td>schema and business rules</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="data-quality-checklist">Data-quality checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does the sample represent the intended population?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are groups, channels, or periods systematically absent?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are codes, units, identifiers, and timestamps consistent across systems?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is duplicate resolution deterministic and documented?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is source latency compatible with the decision time?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Can source, query, code, and dataset version be reproduced?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are quality failures assigned to owners and thresholds?</li>
+</ul>
+
+<h2 id="part-8-step-7--form-and-test-hypotheses">Part 8. Step 7 — Form and Test Hypotheses</h2>
+
+<p>An exploratory observation becomes a hypothesis only when its comparison, population, outcome, and expected direction are explicit.</p>
+
+<blockquote>
+  <p>Among active consumer customers at the monthly snapshot, is 30-day churn higher for month-to-month contracts than for one- or two-year contracts?</p>
+</blockquote>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">scipy.stats</span> <span class="kn">import</span> <span class="n">chi2_contingency</span>
+
+<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"contract_type"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">"churn_30d"</span><span class="p">])</span>
+<span class="n">chi2</span><span class="p">,</span> <span class="n">p_value</span><span class="p">,</span> <span class="n">dof</span><span class="p">,</span> <span class="n">expected</span> <span class="o">=</span> <span class="n">chi2_contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+
+<span class="n">rates</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"contract_type"</span><span class="p">)[</span><span class="s">"churn_30d"</span><span class="p">].</span><span class="n">agg</span><span class="p">([</span><span class="s">"mean"</span><span class="p">,</span> <span class="s">"count"</span><span class="p">,</span> <span class="s">"sum"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="n">rates</span><span class="p">)</span>
+<span class="k">print</span><span class="p">({</span><span class="s">"chi2"</span><span class="p">:</span> <span class="n">chi2</span><span class="p">,</span> <span class="s">"dof"</span><span class="p">:</span> <span class="n">dof</span><span class="p">,</span> <span class="s">"p_value"</span><span class="p">:</span> <span class="n">p_value</span><span class="p">})</span>
+</code></pre></div></div>
+
+<p>The chi-square test evaluates whether contract type and churn are independent, but it does not measure practical importance or adjust for tenure and acquisition channel. Report absolute rate differences or risk ratios with confidence intervals, then use stratification or a suitable model to examine confounding.</p>
+
+<p>If the hypothesis was invented after seeing these exact data, label it exploratory and confirm it on a later period. Repeatedly searching many segments makes false discoveries likely.</p>
+
+<h3 id="hypothesis-checklist">Hypothesis checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Was the hypothesis specified before or after examining the data?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are population, comparison, outcome, and time window explicit?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does the test fit variable types and assumptions?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are effect size and confidence interval reported with the p-value?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are sample size and statistical power adequate?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Was multiple testing considered?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are statistical significance and business importance separated?</li>
+</ul>
+
+<h2 id="part-9-step-8--organize-the-analysis-results">Part 9. Step 8 — Organize the Analysis Results</h2>
+
+<p>Separate observation, interpretation, and recommendation. This prevents a plausible story from being mistaken for a measured fact.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Churn example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Observation</td>
+      <td>Month-to-month customers had a 12 percentage-point higher churn rate in this sample.</td>
+    </tr>
+    <tr>
+      <td>Interpretation</td>
+      <td>Contract flexibility may mark customers with lower switching costs.</td>
+    </tr>
+    <tr>
+      <td>Limitation</td>
+      <td>Contract choice is entangled with tenure and acquisition channel.</td>
+    </tr>
+    <tr>
+      <td>Recommendation</td>
+      <td>Test targeted onboarding for new month-to-month customers.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="results-checklist">Results checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does every conclusion link to a number, table, or chart?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are observation and interpretation clearly separated?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does the result answer the original business question?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are preprocessing choices and sensitivity checks recorded?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Can another analyst reproduce the result?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is the language understandable to the decision owner?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are evidence strength and priority visible?</li>
+</ul>
+
+<h2 id="part-10-step-9--identify-limitations">Part 10. Step 9 — Identify Limitations</h2>
+
+<p>Observed churn data do not prove what will happen after intervention. Customers choose contracts; they are not randomly assigned. Unmeasured satisfaction, competitor offers, regional outages, and campaign history may drive both contract selection and churn.</p>
+
+<p>Other limitations may include survivorship bias, inaccurate cancellation timestamps, insufficient history for new customers, small segment sizes, and concept drift after a pricing change.</p>
+
+<h3 id="limitations-checklist">Limitations checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Could any wording be misread as a causal claim?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Which important variables are absent or poorly measured?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />What selection, survivorship, or measurement bias is plausible?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Which groups or periods should not receive the conclusion?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Could the pattern change over time?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are small samples and estimate uncertainty visible?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />What additional data or study would reduce uncertainty most?</li>
+</ul>
+
+<h2 id="part-11-step-10--evaluate-business-value">Part 11. Step 10 — Evaluate Business Value</h2>
+
+<p>A statistically reliable difference is not automatically actionable. A retention offer has cost, may subsidize customers who would stay anyway, and can teach customers to threaten cancellation. The decision is therefore not “who is likely to churn?” but “for whom will contacting now create more incremental value than cost?”</p>
+
+<p>For one eligible customer, use a simple value model that renders reliably without text commands:</p>
+
+\[EV = p_r V - C_o - C_c - C_h\]
+
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th>Operational meaning</th>
+      <th>How to estimate it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>$p_r$</td>
+      <td>probability that the contact <strong>prevents</strong> churn</td>
+      <td>incremental lift from a randomized pilot, not the model’s churn probability</td>
+    </tr>
+    <tr>
+      <td>$V$</td>
+      <td>margin preserved over the chosen horizon</td>
+      <td>contribution margin × expected retained months</td>
+    </tr>
+    <tr>
+      <td>$C_o$</td>
+      <td>expected offer cost</td>
+      <td>redemption probability × discount or benefit cost</td>
+    </tr>
+    <tr>
+      <td>$C_c$</td>
+      <td>contact and fulfillment cost</td>
+      <td>channel, agent time, and system cost</td>
+    </tr>
+    <tr>
+      <td>$C_h$</td>
+      <td>expected harm</td>
+      <td>complaint, opt-out, cannibalization, and discount-dependency risk</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Suppose a pilot estimates $p_r=0.08$, twelve-month preserved margin is $V=$240$, and total offer, contact, and expected harm costs are $$12$, $$1$, and $$3$. Then $EV=0.08\times240-12-1-3=$3.20$ per contacted customer. Because the estimate is small and uncertain, the rollout decision should also pass downside and capacity checks—not merely have a positive point estimate.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Gate</th>
+      <th>Decision question</th>
+      <th>Example rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Incrementality</td>
+      <td>Does the treatment outperform no contact?</td>
+      <td>lower confidence bound on retention lift is above 0</td>
+    </tr>
+    <tr>
+      <td>Unit economics</td>
+      <td>Is value positive after all costs?</td>
+      <td>conservative $EV &gt; 0$</td>
+    </tr>
+    <tr>
+      <td>Capacity</td>
+      <td>Can the team serve the selected population?</td>
+      <td>rank by expected incremental value, then cap by weekly capacity</td>
+    </tr>
+    <tr>
+      <td>Guardrails</td>
+      <td>Is value gained without unacceptable harm?</td>
+      <td>complaints and opt-outs remain below agreed limits</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A responsible next step is a randomized pilot among eligible customers, with incremental retention and profit—not raw response rate—as primary outcomes. Predefine eligibility, treatment, holdout, horizon, stopping rule, and guardrails. Report the value distribution and uncertainty by segment; a positive portfolio average can conceal a loss-making subgroup.</p>
+
+<h3 id="business-evaluation-checklist">Business-evaluation checklist</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is the difference large enough to change an action?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are target population, decision owner, and delivery channel explicit?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Does expected benefit exceed implementation and opportunity costs?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />What harm follows from false positives and false negatives?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Are KPI, baseline, decision threshold, and guardrails defined?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Can the recommendation be tested with a randomized or staged rollout?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Is there a monitoring and rollback plan?</li>
+</ul>
+
+<h2 id="part-12-end-to-end-churn-eda">Part 12. End-to-End Churn EDA</h2>
+
+<p>This compact example produces three reviewable artifacts instead of a stream of notebook output: a quality report, a segment evidence table, and an action-candidate table. It deliberately stops short of claiming causality—the expected-value column is a scenario based on pilot inputs, not a promise.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+<span class="kn">from</span> <span class="nn">scipy.stats</span> <span class="kn">import</span> <span class="n">chi2_contingency</span>
+
+<span class="n">KEY</span> <span class="o">=</span> <span class="p">[</span><span class="s">"customer_id"</span><span class="p">,</span> <span class="s">"snapshot_date"</span><span class="p">]</span>
+<span class="n">NUMERIC</span> <span class="o">=</span> <span class="p">[</span><span class="s">"tenure_months"</span><span class="p">,</span> <span class="s">"monthly_charge"</span><span class="p">,</span> <span class="s">"support_calls_90d"</span><span class="p">]</span>
+<span class="n">ALLOWED_CONTRACTS</span> <span class="o">=</span> <span class="p">{</span><span class="s">"month-to-month"</span><span class="p">,</span> <span class="s">"one-year"</span><span class="p">,</span> <span class="s">"two-year"</span><span class="p">}</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">"customer_churn.csv"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s">"snapshot_date"</span><span class="p">])</span>
+
+<span class="k">def</span> <span class="nf">build_quality_report</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="n">checks</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s">"unique_customer_snapshot"</span><span class="p">:</span> <span class="o">~</span><span class="n">data</span><span class="p">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">KEY</span><span class="p">),</span>
+        <span class="s">"valid_target"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s">"churn_30d"</span><span class="p">].</span><span class="n">isin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>
+        <span class="s">"nonnegative_tenure"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s">"tenure_months"</span><span class="p">].</span><span class="n">ge</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s">"positive_charge"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s">"monthly_charge"</span><span class="p">].</span><span class="n">gt</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+        <span class="s">"known_contract"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s">"contract_type"</span><span class="p">].</span><span class="n">isin</span><span class="p">(</span><span class="n">ALLOWED_CONTRACTS</span><span class="p">),</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s">"failed_rows"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">passed</span><span class="p">.</span><span class="n">fillna</span><span class="p">(</span><span class="bp">False</span><span class="p">)).</span><span class="nb">sum</span><span class="p">())</span>
+                        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">passed</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">.</span><span class="n">items</span><span class="p">()},</span>
+        <span class="s">"failure_rate"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">float</span><span class="p">((</span><span class="o">~</span><span class="n">passed</span><span class="p">.</span><span class="n">fillna</span><span class="p">(</span><span class="bp">False</span><span class="p">)).</span><span class="n">mean</span><span class="p">())</span>
+                         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">passed</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">.</span><span class="n">items</span><span class="p">()},</span>
+    <span class="p">}).</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"failure_rate"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">quality</span> <span class="o">=</span> <span class="n">build_quality_report</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">quality</span><span class="p">[</span><span class="s">"failed_rows"</span><span class="p">].</span><span class="nb">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s">"Quality gate failed:</span><span class="se">\n</span><span class="si">{</span><span class="n">quality</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+
+<span class="c1"># Describe magnitude and denominator, not only significance.
+</span><span class="n">segments</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"contract_type"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+      <span class="p">.</span><span class="n">agg</span><span class="p">(</span><span class="n">customers</span><span class="o">=</span><span class="p">(</span><span class="s">"customer_id"</span><span class="p">,</span> <span class="s">"nunique"</span><span class="p">),</span>
+           <span class="n">churners</span><span class="o">=</span><span class="p">(</span><span class="s">"churn_30d"</span><span class="p">,</span> <span class="s">"sum"</span><span class="p">),</span>
+           <span class="n">churn_rate</span><span class="o">=</span><span class="p">(</span><span class="s">"churn_30d"</span><span class="p">,</span> <span class="s">"mean"</span><span class="p">),</span>
+           <span class="n">median_tenure</span><span class="o">=</span><span class="p">(</span><span class="s">"tenure_months"</span><span class="p">,</span> <span class="s">"median"</span><span class="p">),</span>
+           <span class="n">median_charge</span><span class="o">=</span><span class="p">(</span><span class="s">"monthly_charge"</span><span class="p">,</span> <span class="s">"median"</span><span class="p">))</span>
+      <span class="p">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"churn_rate"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">segments</span><span class="p">[</span><span class="s">"risk_delta_vs_total"</span><span class="p">]</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="s">"churn_rate"</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s">"churn_30d"</span><span class="p">].</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="c1"># Association strength complements the chi-square p-value.
+</span><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"contract_type"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s">"churn_30d"</span><span class="p">])</span>
+<span class="n">chi2</span><span class="p">,</span> <span class="n">p_value</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">chi2_contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">table</span><span class="p">.</span><span class="n">to_numpy</span><span class="p">().</span><span class="nb">sum</span><span class="p">()</span>
+<span class="n">cramers_v</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">chi2</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="nb">min</span><span class="p">(</span><span class="n">table</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">table</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+
+<span class="c1"># Scenario inputs must come from a randomized retention pilot.
+</span><span class="n">pilot_lift</span> <span class="o">=</span> <span class="mf">0.08</span>
+<span class="n">preserved_margin</span> <span class="o">=</span> <span class="mf">240.0</span>
+<span class="n">offer_cost</span><span class="p">,</span> <span class="n">contact_cost</span><span class="p">,</span> <span class="n">expected_harm</span> <span class="o">=</span> <span class="mf">12.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span>
+<span class="n">unit_value</span> <span class="o">=</span> <span class="n">pilot_lift</span> <span class="o">*</span> <span class="n">preserved_margin</span> <span class="o">-</span> <span class="n">offer_cost</span> <span class="o">-</span> <span class="n">contact_cost</span> <span class="o">-</span> <span class="n">expected_harm</span>
+
+<span class="n">candidates</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[(</span><span class="n">df</span><span class="p">[</span><span class="s">"contract_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s">"month-to-month"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"churn_30d"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span>
+           <span class="p">[</span><span class="s">"customer_id"</span><span class="p">,</span> <span class="s">"monthly_charge"</span><span class="p">,</span> <span class="s">"support_calls_90d"</span><span class="p">]]</span>
+      <span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">expected_value_if_treated</span><span class="o">=</span><span class="n">unit_value</span><span class="p">)</span>
+      <span class="p">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s">"expected_value_if_treated"</span><span class="p">,</span> <span class="s">"support_calls_90d"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">quality</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">segments</span><span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="k">print</span><span class="p">({</span><span class="s">"chi2_p_value"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">p_value</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s">"cramers_v"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">cramers_v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">candidates</span><span class="p">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Read the artifacts in order: stop if the quality gate fails; inspect whether segment differences are large and stable; then vary pilot lift, margin, and costs to find the break-even boundary. Before deployment, remove the observed outcome churn_30d from scoring-time logic, replace the illustrative eligibility rule with a pre-snapshot model or policy, validate temporal stability, and evaluate the final policy against a holdout group.</p>
+
+<h2 id="part-13-when-is-eda-complete">Part 13. When Is EDA Complete?</h2>
+
+<p>EDA is complete enough for the next stage when the analytical grain and cutoff are stable; important quality failures have owners; transformations are reproducible; key patterns have denominators and uncertainty; leakage risks are controlled; limitations are explicit; and the next decision, experiment, or modeling task is well-defined.</p>
+
+<p>It does not mean every possible chart has been drawn. Completeness is determined by decision risk, not notebook length.</p>
+
+<h3 id="key-takeaways">Key Takeaways</h3>
+
+<ul>
+  <li>EDA connects data meaning, quality, statistical evidence, and business decisions before modeling begins.</li>
+  <li>Establish row grain, keys, units, and time cutoff before computing summaries.</li>
+  <li>Treat missingness and outliers as mechanisms to investigate, not values to erase automatically.</li>
+  <li>Combine statistics with visualization because neither alone exposes every pattern.</li>
+  <li>Separate exploratory findings from confirmatory tests and report effect sizes with uncertainty.</li>
+  <li>Separate observations, interpretations, limitations, and recommendations in the final report.</li>
+  <li>Finish with an executable business test and monitoring plan, not merely a collection of charts.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#customer-churn" class="page__taxonomy-item p-category" rel="tag">customer-churn</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-quality" class="page__taxonomy-item p-category" rel="tag">data-quality</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-understanding" class="page__taxonomy-item p-category" rel="tag">data-understanding</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-visualization" class="page__taxonomy-item p-category" rel="tag">data-visualization</a><span class="sep">, </span>
+    
+      <a href="/tags/#descriptive-statistics" class="page__taxonomy-item p-category" rel="tag">descriptive-statistics</a><span class="sep">, </span>
+    
+      <a href="/tags/#exploratory-data-analysis" class="page__taxonomy-item p-category" rel="tag">exploratory-data-analysis</a><span class="sep">, </span>
+    
+      <a href="/tags/#hypothesis-testing" class="page__taxonomy-item p-category" rel="tag">hypothesis-testing</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-22T20:00:00+09:00">August 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

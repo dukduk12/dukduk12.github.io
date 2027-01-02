@@ -1,0 +1,1059 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Basic] Version Control Systems: From Local Revisions to Distributed Repositories - ChemDev.ai</title>
+<meta name="description" content="Understand why version control exists, how local, centralized, and distributed VCS architectures differ, and why Git became the dominant distributed model.">
+<link rel="canonical" href="https://dukduk12.github.io/git/version-control-systems/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/git/version-control-systems/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/git/version-control-systems-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Basic] Version Control Systems: From Local Revisions to Distributed Repositories">
+<meta property="og:url" content="https://dukduk12.github.io/git/version-control-systems/">
+<meta property="og:description" content="Understand why version control exists, how local, centralized, and distributed VCS architectures differ, and why Git became the dominant distributed model.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Basic] Version Control Systems: From Local Revisions to Distributed Repositories">
+    <meta itemprop="description" content="Understand why version control exists, how local, centralized, and distributed VCS architectures differ, and why Git became the dominant distributed model.">
+    <meta itemprop="datePublished" content="2026-07-09T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/git/version-control-systems/" itemprop="url">[Basic] Version Control Systems: From Local Revisions to Distributed Repositories
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          9 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/git/version-control-systems-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/git/version-control-systems/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="git" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-1-what-is-a-version-control-system">Part 1. What Is a Version Control System?</a><ul><li><a href="#why-use-version-control">Why use version control?</a></li><li><a href="#snapshot-diff-revision-and-commit">Snapshot, diff, revision, and commit</a></li><li><a href="#vcs-is-not-the-same-as-backup-or-cloud-sync">VCS is not the same as backup or cloud sync</a></li></ul></li><li><a href="#part-2-integrity-and-change-tracking">Part 2. Integrity and Change Tracking</a><ul><li><a href="#checksums-identify-content">Checksums identify content</a></li><li><a href="#a-commit-connects-state-and-context">A commit connects state and context</a></li></ul></li><li><a href="#part-3-major-version-control-tools">Part 3. Major Version Control Tools</a><ul><li><a href="#cvs">CVS</a></li><li><a href="#subversion">Subversion</a></li><li><a href="#git">Git</a></li><li><a href="#mercurial">Mercurial</a></li><li><a href="#comparison">Comparison</a></li></ul></li><li><a href="#part-4-three-vcs-architectures">Part 4. Three VCS Architectures</a><ul><li><a href="#41-local-version-control-system">4.1 Local Version Control System</a></li><li><a href="#42-centralized-version-control-system">4.2 Centralized Version Control System</a></li><li><a href="#43-distributed-version-control-system">4.3 Distributed Version Control System</a></li><li><a href="#44-architecture-comparison">4.4 Architecture comparison</a></li></ul></li><li><a href="#part-5-what-changes-in-practice">Part 5. What Changes in Practice?</a><ul><li><a href="#checkout-and-clone-are-different-ideas">Checkout and clone are different ideas</a></li><li><a href="#what-happens-when-the-server-is-down">What happens when the server is down?</a></li><li><a href="#is-every-clone-a-complete-backup">Is every clone a complete backup?</a></li><li><a href="#one-project-can-have-multiple-remotes">One project can have multiple remotes</a></li></ul></li><li><a href="#part-6-why-git-became-so-widely-used">Part 6. Why Git Became So Widely Used</a><ul><li><a href="#git-and-github-are-not-the-same-thing">Git and GitHub are not the same thing</a></li></ul></li><li><a href="#part-7-from-vcs-concepts-to-git-practice">Part 7. From VCS Concepts to Git Practice</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Version control turns a changing collection of files into a history we can inspect, share, and recover.”</em></p>
+</blockquote>
+
+<p>Copying a folder to <code class="language-plaintext highlighter-rouge">project-final-v2-really-final</code> creates another copy, but not a reliable history. It does not explain which files changed, why they changed, who changed them, or how two people’s work should be combined.</p>
+
+<p>A Version Control System (VCS) adds a structured history to files. The architecture used to store that history—local, centralized, or distributed—determines how people recover work, collaborate, and continue when a server is unavailable.</p>
+
+<h1 id="part-1-what-is-a-version-control-system">Part 1. What Is a Version Control System?</h1>
+
+<p>The official <a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control.html">Pro Git introduction</a> defines version control as a system that records changes to files over time so that a specific version can be recalled later. Source code is the best-known use, but text, configuration, documentation, data schemas, and many other computer files can be versioned.</p>
+
+<h2 id="why-use-version-control">Why use version control?</h2>
+
+<p>A VCS lets a team:</p>
+
+<ul>
+  <li>restore one file or the entire project to an earlier state;</li>
+  <li>compare changes across time;</li>
+  <li>identify who changed a line and when;</li>
+  <li>connect a change to an issue, review, or release;</li>
+  <li>isolate parallel work and integrate it deliberately;</li>
+  <li>recover from many accidental edits or deletions;</li>
+  <li>automate tests and deployment from a known revision.</li>
+</ul>
+
+<p>These capabilities depend on recorded versions. An unsaved working-tree change is not recoverable merely because the folder is inside a repository.</p>
+
+<h2 id="snapshot-diff-revision-and-commit">Snapshot, diff, revision, and commit</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Snapshot</td>
+      <td>The recorded state of a set of files at a point in history</td>
+    </tr>
+    <tr>
+      <td>Diff</td>
+      <td>A representation of changes between two states</td>
+    </tr>
+    <tr>
+      <td>Revision</td>
+      <td>An identifiable historical state; terminology varies by VCS</td>
+    </tr>
+    <tr>
+      <td>Commit</td>
+      <td>A recorded change or snapshot with metadata and parent history</td>
+    </tr>
+    <tr>
+      <td>Repository</td>
+      <td>The versioned data and metadata needed to navigate history</td>
+    </tr>
+    <tr>
+      <td>Working copy/tree</td>
+      <td>The files currently checked out for editing</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Git conceptually records snapshots, while some older systems are often explained as chains of file deltas. Implementations may compress and delta-encode data internally, so the user-facing model and physical storage strategy should not be confused.</p>
+
+<h2 id="vcs-is-not-the-same-as-backup-or-cloud-sync">VCS is not the same as backup or cloud sync</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capability</th>
+      <th style="text-align: right">Folder backup</th>
+      <th style="text-align: right">Cloud sync</th>
+      <th style="text-align: right">VCS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Restore older content</td>
+      <td style="text-align: right">Sometimes</td>
+      <td style="text-align: right">Sometimes</td>
+      <td style="text-align: right">Yes, for recorded versions</td>
+    </tr>
+    <tr>
+      <td>Explain line-level changes</td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">Usually no</td>
+      <td style="text-align: right">Yes</td>
+    </tr>
+    <tr>
+      <td>Attribute changes</td>
+      <td style="text-align: right">Limited</td>
+      <td style="text-align: right">Limited</td>
+      <td style="text-align: right">Commit author and history</td>
+    </tr>
+    <tr>
+      <td>Merge parallel work</td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">Conflict copies at best</td>
+      <td style="text-align: right">Designed for integration</td>
+    </tr>
+    <tr>
+      <td>Represent branches and releases</td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>VCS and backup complement each other. A repository can be corrupted, deleted, misconfigured, or lose untracked files. Keep independent backups for disaster recovery.</p>
+
+<h1 id="part-2-integrity-and-change-tracking">Part 2. Integrity and Change Tracking</h1>
+
+<h2 id="checksums-identify-content">Checksums identify content</h2>
+
+<p>Many VCS implementations use checksums to detect or identify stored content. Git goes further and acts as a content-addressable store: content produces an object identifier used to retrieve it. The <a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects.html">Git objects documentation</a> explains how blobs, trees, and commits are stored in the object database.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    F["File content"] --&gt; B["blob object"]
+    B --&gt; T["tree object&lt;br/&gt;names and directory structure"]
+    T --&gt; C["commit object&lt;br/&gt;tree, parent, author, message"]
+    C --&gt; N["branch or tag reference"]
+</code></pre>
+
+<p>A content identifier helps detect accidental corruption because changed bytes produce a different identifier. That does not automatically provide authorization, trustworthy identity, malware prevention, or an off-site backup. Signed commits and tags, protected branches, access controls, and backups solve different problems.</p>
+
+<h2 id="a-commit-connects-state-and-context">A commit connects state and context</h2>
+
+<p>A useful commit records more than modified bytes. It connects a project state to its parent history and adds authorship, time, and an explanation. That connection supports commands such as history traversal, blame, bisect, revert, and merge.</p>
+
+<p>The history can answer “which recorded change introduced this behavior?” It cannot prove that the commit message is honest, that the author tested correctly, or that an account was not compromised.</p>
+
+<h1 id="part-3-major-version-control-tools">Part 3. Major Version Control Tools</h1>
+
+<h2 id="cvs">CVS</h2>
+
+<p>CVS grew out of earlier revision-control practice and made concurrent work on a central repository practical. Its historical importance is substantial, but atomic multi-file commits, renames, and modern merge workflows are weaker than in later systems. New projects rarely choose it.</p>
+
+<h2 id="subversion">Subversion</h2>
+
+<p>Apache Subversion was created as a centralized successor to CVS. It offers one authoritative repository, globally ordered revisions, directory versioning, and conventional branch and tag layouts. The <a href="https://subversion.apache.org/">Apache Subversion project</a> describes it as an open-source centralized version control system designed for reliability and a simple model.</p>
+
+<p>Subversion remains relevant where central control, path-based authorization, very large working sets, or established enterprise tooling matters.</p>
+
+<h2 id="git">Git</h2>
+
+<p>Git is a distributed VCS. A normal clone contains project history and supports local commits, branches, comparisons, and many recovery operations without contacting GitHub or another server. Branches are lightweight references to commits, making parallel work a normal part of the model.</p>
+
+<p>Git separates version control from hosting. Git works locally; GitHub, GitLab, and Bitbucket add repository hosting, identity, review, issue tracking, automation, and governance.</p>
+
+<h2 id="mercurial">Mercurial</h2>
+
+<p>Mercurial is also a distributed VCS. It provides local history and full repository clones with an interface that emphasizes consistent commands and extensibility. It remains a valid system even though Git has a larger public hosting and integration ecosystem.</p>
+
+<h2 id="comparison">Comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Architecture</th>
+      <th>Historical strength</th>
+      <th>Consider today when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CVS</td>
+      <td>Centralized</td>
+      <td>Early multi-user source control</td>
+      <td>Maintaining an existing legacy repository</td>
+    </tr>
+    <tr>
+      <td>Subversion</td>
+      <td>Centralized</td>
+      <td>Central administration and global revisions</td>
+      <td>Central policy and mature SVN infrastructure matter</td>
+    </tr>
+    <tr>
+      <td>Git</td>
+      <td>Distributed</td>
+      <td>Branching, offline work, broad ecosystem</td>
+      <td>Most new software and documentation projects</td>
+    </tr>
+    <tr>
+      <td>Mercurial</td>
+      <td>Distributed</td>
+      <td>Consistent interface and extensibility</td>
+      <td>Existing Mercurial workflows or tooling fit the team</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Operating-system performance claims age quickly and depend on repository shape, filesystem, antivirus, network, and workload. Choose from workflow and operational evidence rather than a blanket “tool X is faster on OS Y” rule.</p>
+
+<h1 id="part-4-three-vcs-architectures">Part 4. Three VCS Architectures</h1>
+
+<h2 id="41-local-version-control-system">4.1 Local Version Control System</h2>
+
+<p>A local VCS stores revision history on one computer. RCS is a classic example: it reconstructs file versions from revision data kept on local disk.</p>
+
+<p><img src="/assets/images/version-control-systems/local-vcs.png" alt="Local VCS architecture with one developer computer containing both a working folder and a local sequence of historical revisions" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p><em>A Local VCS keeps the working copy and revision database on the same machine. There is no built-in cross-machine collaboration point.</em></p>
+
+<pre><code class="language-mermaid">flowchart TB
+    U["One user"] --&gt; W["Working files"]
+    W --&gt; L[("Local revision database")]
+    L --&gt; W
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strength</th>
+      <th>Limitation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Better than manually copying folders</td>
+      <td>History has one physical home unless separately backed up</td>
+    </tr>
+    <tr>
+      <td>Fast local recording and restoration</td>
+      <td>Collaboration is not built into the architecture</td>
+    </tr>
+    <tr>
+      <td>Simple mental model</td>
+      <td>Disk loss can remove both work and history</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="42-centralized-version-control-system">4.2 Centralized Version Control System</h2>
+
+<p>A Centralized VCS (CVCS) places authoritative version history on one central server. Clients check out working copies and send changes back to that server. CVS, Subversion, and Perforce are well-known examples.</p>
+
+<p><img src="/assets/images/version-control-systems/centralized-vcs.png" alt="Centralized VCS architecture with three client working copies connected to one authoritative server containing the complete revision history" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p><em>A CVCS gives administrators one authoritative repository, but the central service becomes an availability and recovery dependency.</em></p>
+
+<pre><code class="language-mermaid">flowchart TB
+    S[("Central repository&lt;br/&gt;authoritative history")]
+    A["Client A&lt;br/&gt;working copy"] &lt;--&gt; S
+    B["Client B&lt;br/&gt;working copy"] &lt;--&gt; S
+    C["Client C&lt;br/&gt;working copy"] &lt;--&gt; S
+</code></pre>
+
+<p>Centralization makes access control, audit, and global revision numbering straightforward. Everyone integrates through the same place. The tradeoff is dependency on that place: if the service is unavailable, clients may edit existing files but cannot perform normal shared operations, and often cannot create local versioned commits.</p>
+
+<p>The server is a single logical coordination point, not necessarily one unprotected physical machine. Replication, failover, and backups can reduce the operational risk.</p>
+
+<h2 id="43-distributed-version-control-system">4.3 Distributed Version Control System</h2>
+
+<p>A Distributed VCS (DVCS) gives each normal clone its own repository history, not merely the latest working files. Git, Mercurial, Fossil, Bazaar, and Darcs follow distributed models.</p>
+
+<p><img src="/assets/images/version-control-systems/distributed-vcs.png" alt="Distributed VCS architecture with three developer computers, each containing a working copy and complete repository history, synchronized with peers and a shared remote" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p><em>In a DVCS, each developer repository can create commits and inspect history offline. A shared remote coordinates collaboration but is not the only repository.</em></p>
+
+<pre><code class="language-mermaid">flowchart TB
+    R[("Shared remote&lt;br/&gt;collaboration endpoint")]
+    A[("Developer A&lt;br/&gt;working tree + history")] &lt;--&gt; R
+    B[("Developer B&lt;br/&gt;working tree + history")] &lt;--&gt; R
+    C[("Developer C&lt;br/&gt;working tree + history")] &lt;--&gt; R
+    A &lt;-.-&gt; B
+</code></pre>
+
+<p>Local commits, branches, logs, and diffs continue without the network. Teams can use one central-looking remote, a fork-and-pull-request model, multiple remotes, or hierarchical maintainers. The <a href="https://git-scm.com/book/en/v2/ch00/wfdiag_c">Pro Git distributed-workflow chapter</a> describes this flexibility.</p>
+
+<h2 id="44-architecture-comparison">4.4 Architecture comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Local VCS</th>
+      <th>Centralized VCS</th>
+      <th>Distributed VCS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Full history location</td>
+      <td>One local machine</td>
+      <td>Central server</td>
+      <td>Every normal clone plus remotes</td>
+    </tr>
+    <tr>
+      <td>Local versioned commit</td>
+      <td>Yes</td>
+      <td>Usually server-dependent</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Offline history inspection</td>
+      <td>Yes</td>
+      <td>Limited by client/tool</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Built-in collaboration</td>
+      <td>Weak</td>
+      <td>Central server</td>
+      <td>Remotes and repository exchange</td>
+    </tr>
+    <tr>
+      <td>Main failure risk</td>
+      <td>Loss of local history</td>
+      <td>Central service or database</td>
+      <td>Loss of every relevant clone/backup</td>
+    </tr>
+    <tr>
+      <td>Administration</td>
+      <td>Per machine</td>
+      <td>Centralized</td>
+      <td>Hosting policy plus distributed copies</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-5-what-changes-in-practice">Part 5. What Changes in Practice?</h1>
+
+<h2 id="checkout-and-clone-are-different-ideas">Checkout and clone are different ideas</h2>
+
+<p>In a classic CVCS workflow, checkout primarily creates a working copy tied to the central history. A Git clone creates a working tree and a local repository containing reachable history and references. The <a href="https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository">Git repository guide</a> emphasizes that cloning produces a repository ready for local work.</p>
+
+<h2 id="what-happens-when-the-server-is-down">What happens when the server is down?</h2>
+
+<p>With a CVCS, the team loses its central integration and usually its ability to record normal repository revisions. With a DVCS, developers can continue committing, branching, comparing, and inspecting local history. They cannot exchange new work through the unavailable remote until connectivity returns.</p>
+
+<h2 id="is-every-clone-a-complete-backup">Is every clone a complete backup?</h2>
+
+<p>“Every clone is a backup” is a useful introduction, but it needs boundaries. A normal full clone can restore reachable Git objects and references that were fetched. It may not contain:</p>
+
+<ul>
+  <li>untracked or ignored files;</li>
+  <li>uncommitted working-tree changes;</li>
+  <li>objects excluded by shallow, partial, or filtered cloning;</li>
+  <li>Git LFS objects that were never downloaded;</li>
+  <li>deleted server-side branches not present in local references;</li>
+  <li>GitHub Issues, pull requests, permissions, secrets, Actions settings, or release metadata.</li>
+</ul>
+
+<p>Treat clones as redundancy for repository data, not as a complete disaster-recovery plan for the hosting platform.</p>
+
+<h2 id="one-project-can-have-multiple-remotes">One project can have multiple remotes</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    L[("Local repository")]
+    L &lt;--&gt; O["origin&lt;br/&gt;your fork or team remote"]
+    L &lt;--&gt; U["upstream&lt;br/&gt;source project"]
+    L &lt;--&gt; B["backup&lt;br/&gt;secondary host"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">origin</code> is only a conventional remote name, not a privileged Git concept. A repository can fetch from one remote and push to another, enabling fork workflows, mirrors, migrations, and layered maintainership.</p>
+
+<h1 id="part-6-why-git-became-so-widely-used">Part 6. Why Git Became So Widely Used</h1>
+
+<p>Git combines several properties that reinforce one another:</p>
+
+<ul>
+  <li>full local history and fast offline operations;</li>
+  <li>inexpensive branches and flexible merging;</li>
+  <li>strong content-based object identity;</li>
+  <li>workflows ranging from one developer to large maintainer hierarchies;</li>
+  <li>broad editor, CI/CD, hosting, and review integration;</li>
+  <li>adoption by major open-source and commercial projects.</li>
+</ul>
+
+<p>Popularity is not proof that Git is simplest for every organization. A centralized system can remain appropriate when the organization needs central locking, narrow checkouts, path-level administration, or must preserve a mature existing workflow.</p>
+
+<h2 id="git-and-github-are-not-the-same-thing">Git and GitHub are not the same thing</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Git</th>
+      <th>GitHub</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Distributed version control software</td>
+      <td>Hosted collaboration platform</td>
+    </tr>
+    <tr>
+      <td>Runs locally without an account</td>
+      <td>Requires a hosted service account for hosted features</td>
+    </tr>
+    <tr>
+      <td>Creates commits, branches, tags, merges</td>
+      <td>Adds pull requests, issues, Actions, permissions, Releases</td>
+    </tr>
+    <tr>
+      <td>Can use any suitable remote server</td>
+      <td>Hosts Git repositories and related metadata</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A remote Git repository is often bare—repository data without a checked-out working tree—because its purpose is exchange rather than editing. The <a href="https://git-scm.com/book/en/v2/Git-on-the-Server-The-Protocols">Git server-protocol documentation</a> explains this collaboration role.</p>
+
+<h1 id="part-7-from-vcs-concepts-to-git-practice">Part 7. From VCS Concepts to Git Practice</h1>
+
+<p>This article answers where version history lives and how architectures differ. The next article, <a href="/git/git/">Git: From Local History to Team Branching Strategies</a>, turns that model into commands and team policy:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>working tree → staging area → local repository → remote synchronization
+</code></pre></div></div>
+
+<p>It covers <code class="language-plaintext highlighter-rouge">add</code>, <code class="language-plaintext highlighter-rouge">commit</code>, <code class="language-plaintext highlighter-rouge">fetch</code>, <code class="language-plaintext highlighter-rouge">pull</code>, and <code class="language-plaintext highlighter-rouge">push</code>; branch naming; <code class="language-plaintext highlighter-rouge">develop</code>, <code class="language-plaintext highlighter-rouge">release</code>, and <code class="language-plaintext highlighter-rouge">hotfix</code> workflows on GitHub; atomic commits; and the choice between merge and rebase.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>A VCS records file changes so earlier states can be inspected, compared, attributed, and restored.</li>
+  <li>Backup, cloud synchronization, and version control solve overlapping but different problems.</li>
+  <li>Local VCS keeps history on one machine; CVCS places authoritative history on a central service; DVCS gives normal clones local repository history.</li>
+  <li>Centralization simplifies control but creates a central availability dependency; distribution enables offline commits and flexible collaboration.</li>
+  <li>A DVCS clone protects fetched repository objects, not untracked work or all GitHub metadata.</li>
+  <li>Git is the VCS; GitHub is one platform for hosting Git repositories and coordinating people around them.</li>
+  <li>Understanding the architecture makes Git’s staging area, local commits, remotes, branches, and pull requests much easier to reason about.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#dvcs" class="page__taxonomy-item p-category" rel="tag">dvcs</a><span class="sep">, </span>
+    
+      <a href="/tags/#git" class="page__taxonomy-item p-category" rel="tag">git</a><span class="sep">, </span>
+    
+      <a href="/tags/#mercurial" class="page__taxonomy-item p-category" rel="tag">mercurial</a><span class="sep">, </span>
+    
+      <a href="/tags/#subversion" class="page__taxonomy-item p-category" rel="tag">subversion</a><span class="sep">, </span>
+    
+      <a href="/tags/#vcs" class="page__taxonomy-item p-category" rel="tag">vcs</a><span class="sep">, </span>
+    
+      <a href="/tags/#version-control" class="page__taxonomy-item p-category" rel="tag">version-control</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#git" class="page__taxonomy-item p-category" rel="tag">git</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-09T20:00:00+09:00">July 9, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

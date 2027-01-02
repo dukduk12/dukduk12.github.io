@@ -1,0 +1,1041 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[기초] 버전 관리 시스템: 로컬 revision에서 분산 저장소까지 - ChemDev.ai</title>
+<meta name="description" content="버전 관리가 필요한 이유와 Local VCS, CVCS, DVCS의 구조적 차이, 그리고 Git이 널리 사용되는 이유를 살펴봅니다.">
+<link rel="canonical" href="https://dukduk12.github.io/git/version-control-systems-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/git/version-control-systems/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/git/version-control-systems-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[기초] 버전 관리 시스템: 로컬 revision에서 분산 저장소까지">
+<meta property="og:url" content="https://dukduk12.github.io/git/version-control-systems-ko/">
+<meta property="og:description" content="버전 관리가 필요한 이유와 Local VCS, CVCS, DVCS의 구조적 차이, 그리고 Git이 널리 사용되는 이유를 살펴봅니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[기초] 버전 관리 시스템: 로컬 revision에서 분산 저장소까지">
+    <meta itemprop="description" content="버전 관리가 필요한 이유와 Local VCS, CVCS, DVCS의 구조적 차이, 그리고 Git이 널리 사용되는 이유를 살펴봅니다.">
+    <meta itemprop="datePublished" content="2026-07-09T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/git/version-control-systems-ko/" itemprop="url">[기초] 버전 관리 시스템: 로컬 revision에서 분산 저장소까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/git/version-control-systems-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/git/version-control-systems/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="git" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-1-버전-관리-시스템이란-무엇인가">Part 1. 버전 관리 시스템이란 무엇인가</a><ul><li><a href="#버전-관리-시스템을-사용하는-이유">버전 관리 시스템을 사용하는 이유</a></li><li><a href="#snapshot-diff-revision-commit">Snapshot, diff, revision, commit</a></li><li><a href="#vcs는-백업이나-클라우드-동기화와-다르다">VCS는 백업이나 클라우드 동기화와 다르다</a></li></ul></li><li><a href="#part-2-데이터-무결성과-변경-추적">Part 2. 데이터 무결성과 변경 추적</a><ul><li><a href="#checksum으로-내용을-식별하기">Checksum으로 내용을 식별하기</a></li><li><a href="#commit은-상태와-맥락을-연결한다">Commit은 상태와 맥락을 연결한다</a></li></ul></li><li><a href="#part-3-주요-버전-관리-도구">Part 3. 주요 버전 관리 도구</a><ul><li><a href="#cvs">CVS</a></li><li><a href="#subversion">Subversion</a></li><li><a href="#git">Git</a></li><li><a href="#mercurial">Mercurial</a></li><li><a href="#도구-비교">도구 비교</a></li></ul></li><li><a href="#part-4-vcs의-세-가지-구조">Part 4. VCS의 세 가지 구조</a><ul><li><a href="#41-로컬-버전-관리-시스템">4.1 로컬 버전 관리 시스템</a></li><li><a href="#42-중앙집중식-버전-관리-시스템">4.2 중앙집중식 버전 관리 시스템</a></li><li><a href="#43-분산-버전-관리-시스템">4.3 분산 버전 관리 시스템</a></li><li><a href="#44-세-구조-비교">4.4 세 구조 비교</a></li></ul></li><li><a href="#part-5-실제-작업에서는-무엇이-달라지는가">Part 5. 실제 작업에서는 무엇이 달라지는가</a><ul><li><a href="#checkout과-clone의-차이">Checkout과 clone의 차이</a></li><li><a href="#중앙-서버가-중단되면-어떻게-되는가">중앙 서버가 중단되면 어떻게 되는가</a></li><li><a href="#모든-clone은-완전한-backup인가">모든 clone은 완전한 backup인가</a></li><li><a href="#한-프로젝트에-여러-remote-사용하기">한 프로젝트에 여러 remote 사용하기</a></li></ul></li><li><a href="#part-6-git이-널리-사용되는-이유">Part 6. Git이 널리 사용되는 이유</a><ul><li><a href="#git과-github는-같은-것이-아니다">Git과 GitHub는 같은 것이 아니다</a></li></ul></li><li><a href="#part-7-vcs-개념에서-git-실전으로">Part 7. VCS 개념에서 Git 실전으로</a><ul><li><a href="#핵심-정리">핵심 정리</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“버전 관리는 계속 변하는 파일 모음을 검사하고 공유하고 복구할 수 있는 이력으로 바꿉니다.”</em></p>
+</blockquote>
+
+<p>폴더를 <code class="language-plaintext highlighter-rouge">project-final-v2-really-final</code>이라는 이름으로 복사하면 사본은 하나 더 생깁니다. 그러나 어떤 파일이 왜 바뀌었는지, 누가 수정했는지, 두 사람의 작업을 어떻게 합칠지 설명하는 신뢰할 수 있는 이력은 생기지 않습니다.</p>
+
+<p>버전 관리 시스템(VCS; Version Control System)은 파일에 구조화된 변경 이력을 부여합니다. 그 이력을 로컬, 중앙 서버, 분산 저장소 중 어디에 저장하는지에 따라 복구와 협업 방식, 서버 장애 시 할 수 있는 일이 달라집니다.</p>
+
+<h1 id="part-1-버전-관리-시스템이란-무엇인가">Part 1. 버전 관리 시스템이란 무엇인가</h1>
+
+<p><a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control.html">Pro Git 공식 문서</a>는 버전 관리를 파일의 변화를 시간에 따라 기록하여 나중에 특정 버전을 다시 불러올 수 있게 하는 시스템으로 설명합니다. 소스 코드가 대표적인 대상이지만 텍스트, 설정, 문서, 데이터 스키마 등 거의 모든 컴퓨터 파일에 적용할 수 있습니다.</p>
+
+<h2 id="버전-관리-시스템을-사용하는-이유">버전 관리 시스템을 사용하는 이유</h2>
+
+<p>VCS를 사용하면 다음 작업을 수행할 수 있습니다.</p>
+
+<ul>
+  <li>파일 하나 또는 프로젝트 전체를 이전 상태로 복구합니다.</li>
+  <li>시간에 따른 변경 내용을 비교합니다.</li>
+  <li>누가 어느 줄을 언제 변경했는지 추적합니다.</li>
+  <li>변경을 issue, review, release와 연결합니다.</li>
+  <li>여러 작업을 분리한 뒤 의도적으로 통합합니다.</li>
+  <li>실수로 수정하거나 삭제한 기록된 파일을 복구합니다.</li>
+  <li>알려진 revision을 기준으로 test와 배포를 자동화합니다.</li>
+</ul>
+
+<p>이 기능은 기록된 버전에 적용됩니다. 저장하거나 commit하지 않은 working tree의 변경은 폴더가 저장소 안에 있다는 이유만으로 복구되지 않습니다.</p>
+
+<h2 id="snapshot-diff-revision-commit">Snapshot, diff, revision, commit</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Snapshot</td>
+      <td>특정 시점에 기록된 파일 집합의 상태</td>
+    </tr>
+    <tr>
+      <td>Diff</td>
+      <td>두 상태 사이의 변경 내용을 표현한 것</td>
+    </tr>
+    <tr>
+      <td>Revision</td>
+      <td>식별할 수 있는 과거 상태로, VCS마다 용어와 단위가 다름</td>
+    </tr>
+    <tr>
+      <td>Commit</td>
+      <td>metadata와 parent history를 포함한 기록된 변경 또는 snapshot</td>
+    </tr>
+    <tr>
+      <td>Repository</td>
+      <td>이력을 탐색하는 데 필요한 버전 데이터와 metadata</td>
+    </tr>
+    <tr>
+      <td>Working copy/tree</td>
+      <td>현재 checkout하여 편집하는 파일</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Git의 사용자 모델은 snapshot을 기록하는 방식입니다. 일부 전통적인 시스템은 파일 delta의 연속으로 설명됩니다. 실제 구현은 압축과 delta encoding을 사용할 수 있으므로 사용자가 보는 모델과 물리적인 저장 방식을 혼동하지 않아야 합니다.</p>
+
+<h2 id="vcs는-백업이나-클라우드-동기화와-다르다">VCS는 백업이나 클라우드 동기화와 다르다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기능</th>
+      <th style="text-align: right">폴더 백업</th>
+      <th style="text-align: right">클라우드 동기화</th>
+      <th style="text-align: right">VCS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>과거 내용 복원</td>
+      <td style="text-align: right">경우에 따라 가능</td>
+      <td style="text-align: right">경우에 따라 가능</td>
+      <td style="text-align: right">기록한 버전은 가능</td>
+    </tr>
+    <tr>
+      <td>줄 단위 변경 설명</td>
+      <td style="text-align: right">불가능</td>
+      <td style="text-align: right">일반적으로 불가능</td>
+      <td style="text-align: right">가능</td>
+    </tr>
+    <tr>
+      <td>변경 작성자 추적</td>
+      <td style="text-align: right">제한적</td>
+      <td style="text-align: right">제한적</td>
+      <td style="text-align: right">commit author와 history</td>
+    </tr>
+    <tr>
+      <td>병렬 작업 통합</td>
+      <td style="text-align: right">불가능</td>
+      <td style="text-align: right">충돌 사본 정도</td>
+      <td style="text-align: right">통합을 전제로 설계</td>
+    </tr>
+    <tr>
+      <td>branch와 release 표현</td>
+      <td style="text-align: right">불가능</td>
+      <td style="text-align: right">불가능</td>
+      <td style="text-align: right">가능</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>VCS와 백업은 서로 대체하지 않고 보완합니다. 저장소도 손상되거나 삭제될 수 있고, 잘못 설정될 수 있으며, 추적하지 않은 파일을 잃을 수 있습니다. 재해 복구를 위해서는 독립적인 백업이 필요합니다.</p>
+
+<h1 id="part-2-데이터-무결성과-변경-추적">Part 2. 데이터 무결성과 변경 추적</h1>
+
+<h2 id="checksum으로-내용을-식별하기">Checksum으로 내용을 식별하기</h2>
+
+<p>여러 VCS는 checksum을 사용하여 저장된 내용의 변화를 감지하거나 식별합니다. Git은 더 나아가 content-addressable store로 동작합니다. 내용으로부터 object ID를 만들고 이 ID로 object를 찾습니다. <a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects">Git object 공식 문서</a>는 blob, tree, commit이 object database에 저장되는 방식을 설명합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    F["파일 내용"] --&gt; B["blob object"]
+    B --&gt; T["tree object&lt;br/&gt;이름과 directory 구조"]
+    T --&gt; C["commit object&lt;br/&gt;tree, parent, author, message"]
+    C --&gt; N["branch 또는 tag reference"]
+</code></pre>
+
+<p>내용이 달라지면 식별자도 달라지므로 우발적인 손상을 탐지하는 데 도움이 됩니다. 하지만 checksum만으로 권한 관리, 신뢰할 수 있는 신원, malware 방지, 외부 백업이 자동으로 제공되지는 않습니다. Signed commit과 tag, 보호 브랜치, 접근 통제, 백업은 서로 다른 문제를 해결합니다.</p>
+
+<h2 id="commit은-상태와-맥락을-연결한다">Commit은 상태와 맥락을 연결한다</h2>
+
+<p>좋은 commit은 바뀐 byte만 저장하지 않습니다. 프로젝트 상태를 parent history에 연결하고 작성자, 시간, 변경 이유를 덧붙입니다. 이 연결 덕분에 history 탐색, blame, bisect, revert, merge가 가능합니다.</p>
+
+<p>이력은 “어떤 기록된 변경이 이 동작을 만들었는가?”에는 답할 수 있습니다. 하지만 commit message가 정직한지, 작성자가 올바르게 test했는지, 계정이 탈취되지 않았는지까지 증명하지는 않습니다.</p>
+
+<h1 id="part-3-주요-버전-관리-도구">Part 3. 주요 버전 관리 도구</h1>
+
+<h2 id="cvs">CVS</h2>
+
+<p>CVS는 초기 revision control의 흐름을 이어받아 중앙 저장소를 통한 동시 작업을 실용적으로 만들었습니다. 역사적 의미는 크지만 여러 파일을 하나로 묶는 atomic commit, rename, 현대적인 merge workflow는 후대 시스템보다 약합니다. 새로운 프로젝트에서 선택하는 경우는 드뭅니다.</p>
+
+<h2 id="subversion">Subversion</h2>
+
+<p>Apache Subversion은 CVS를 대체하기 위한 중앙집중식 시스템으로 개발되었습니다. 하나의 authoritative repository, 전역 revision 번호, directory versioning, 전통적인 branch와 tag layout을 제공합니다. <a href="https://subversion.apache.org/">Apache Subversion 공식 사이트</a>는 Subversion을 신뢰성과 단순한 모델을 지향하는 open-source 중앙집중식 버전 관리 시스템으로 설명합니다.</p>
+
+<p>중앙 통제, path 기반 권한, 매우 큰 working set, 기존 기업 인프라가 중요하다면 여전히 적합할 수 있습니다.</p>
+
+<h2 id="git">Git</h2>
+
+<p>Git은 분산 버전 관리 시스템입니다. 일반적인 clone은 프로젝트 이력을 포함하므로 GitHub 같은 서버에 접속하지 않아도 local commit, branch, 비교, 여러 복구 작업을 수행할 수 있습니다. Branch는 commit을 가리키는 가벼운 reference이므로 병렬 작업이 기본 모델에 포함됩니다.</p>
+
+<p>Git과 hosting은 분리됩니다. Git은 로컬에서도 작동하는 VCS이고, GitHub·GitLab·Bitbucket은 저장소 hosting, identity, review, issue tracking, 자동화, governance를 추가합니다.</p>
+
+<h2 id="mercurial">Mercurial</h2>
+
+<p>Mercurial도 분산 버전 관리 시스템입니다. 로컬 이력과 전체 repository clone을 제공하며 일관된 command interface와 확장성에 중점을 둡니다. Git의 public hosting과 integration 생태계가 더 크지만 Mercurial 자체도 유효한 시스템입니다.</p>
+
+<h2 id="도구-비교">도구 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>구조</th>
+      <th>역사적 강점</th>
+      <th>현재 고려할 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CVS</td>
+      <td>중앙집중식</td>
+      <td>초기 다중 사용자 source control</td>
+      <td>기존 legacy repository 유지</td>
+    </tr>
+    <tr>
+      <td>Subversion</td>
+      <td>중앙집중식</td>
+      <td>중앙 관리와 전역 revision</td>
+      <td>중앙 정책과 성숙한 SVN 인프라가 중요할 때</td>
+    </tr>
+    <tr>
+      <td>Git</td>
+      <td>분산형</td>
+      <td>Branching, offline 작업, 광범위한 생태계</td>
+      <td>대부분의 신규 software·문서 프로젝트</td>
+    </tr>
+    <tr>
+      <td>Mercurial</td>
+      <td>분산형</td>
+      <td>일관된 interface와 확장성</td>
+      <td>기존 Mercurial workflow와 도구가 팀에 맞을 때</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>운영체제별 성능 평가는 repository의 형태, filesystem, antivirus, network, workload에 따라 달라지고 빠르게 낡습니다. “도구 X는 OS Y에서 항상 빠르다”는 주장보다 실제 workflow와 운영 증거를 기준으로 선택해야 합니다.</p>
+
+<h1 id="part-4-vcs의-세-가지-구조">Part 4. VCS의 세 가지 구조</h1>
+
+<h2 id="41-로컬-버전-관리-시스템">4.1 로컬 버전 관리 시스템</h2>
+
+<p>Local VCS는 revision history를 한 컴퓨터에 저장합니다. RCS가 고전적인 예이며, local disk에 저장된 revision data를 이용해 파일의 과거 버전을 재구성합니다.</p>
+
+<p><img src="/assets/images/version-control-systems/local-vcs.png" alt="한 개발자 컴퓨터 안에 작업 폴더와 시간순 revision history가 함께 저장된 Local VCS 구조" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p><em>Local VCS에서는 working copy와 revision database가 같은 컴퓨터 안에 있습니다. 다른 컴퓨터와 협업하는 지점은 구조에 포함되지 않습니다.</em></p>
+
+<pre><code class="language-mermaid">flowchart TB
+    U["사용자 한 명"] --&gt; W["Working files"]
+    W --&gt; L[("Local revision database")]
+    L --&gt; W
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>장점</th>
+      <th>한계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>폴더를 수동 복사하는 것보다 안전함</td>
+      <td>별도 백업이 없다면 이력의 물리적 위치가 하나뿐임</td>
+    </tr>
+    <tr>
+      <td>로컬 기록과 복원이 빠름</td>
+      <td>협업이 구조에 내장되어 있지 않음</td>
+    </tr>
+    <tr>
+      <td>이해하기 쉬운 모델</td>
+      <td>Disk 손실로 작업과 이력을 함께 잃을 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="42-중앙집중식-버전-관리-시스템">4.2 중앙집중식 버전 관리 시스템</h2>
+
+<p>Centralized VCS(CVCS)는 authoritative version history를 하나의 중앙 서버에 둡니다. Client는 중앙 위치에서 working copy를 checkout하고 변경을 서버로 보냅니다. CVS, Subversion, Perforce가 대표적인 예입니다.</p>
+
+<p><img src="/assets/images/version-control-systems/centralized-vcs.png" alt="세 client working copy가 전체 revision history를 가진 하나의 authoritative server에 연결된 중앙집중식 VCS 구조" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p><em>CVCS는 관리자가 하나의 authoritative repository를 통제하게 해 주지만 중앙 서비스가 가용성과 복구의 의존점이 됩니다.</em></p>
+
+<pre><code class="language-mermaid">flowchart TB
+    S[("Central repository&lt;br/&gt;authoritative history")]
+    A["Client A&lt;br/&gt;working copy"] &lt;--&gt; S
+    B["Client B&lt;br/&gt;working copy"] &lt;--&gt; S
+    C["Client C&lt;br/&gt;working copy"] &lt;--&gt; S
+</code></pre>
+
+<p>중앙화는 접근 통제, audit, 전역 revision 번호를 단순하게 만듭니다. 모두가 같은 위치를 통해 통합합니다. 대신 중앙 서비스에 의존합니다. 서버를 사용할 수 없으면 기존 파일은 편집할 수 있어도 정상적인 공유 작업을 수행할 수 없으며, 일반적으로 local versioned commit도 만들 수 없습니다.</p>
+
+<p>여기서 중앙 서버는 하나의 보호되지 않은 물리 장비를 의미하지는 않습니다. 논리적인 단일 조정 지점이며 replication, failover, backup으로 운영 위험을 줄일 수 있습니다.</p>
+
+<h2 id="43-분산-버전-관리-시스템">4.3 분산 버전 관리 시스템</h2>
+
+<p>Distributed VCS(DVCS)는 일반적인 각 clone에 최신 working file만이 아니라 자체 repository history를 제공합니다. Git, Mercurial, Fossil, Bazaar, Darcs 등이 분산형 모델을 사용합니다.</p>
+
+<p><img src="/assets/images/version-control-systems/distributed-vcs.png" alt="세 개발자 컴퓨터가 각각 working copy와 전체 repository history를 보유하고 shared remote 및 peer와 동기화하는 분산 VCS 구조" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p><em>DVCS에서는 각 개발자 repository가 offline에서도 commit하고 history를 검사할 수 있습니다. Shared remote는 협업의 중심일 수 있지만 유일한 repository는 아닙니다.</em></p>
+
+<pre><code class="language-mermaid">flowchart TB
+    R[("Shared remote&lt;br/&gt;협업 endpoint")]
+    A[("개발자 A&lt;br/&gt;working tree + history")] &lt;--&gt; R
+    B[("개발자 B&lt;br/&gt;working tree + history")] &lt;--&gt; R
+    C[("개발자 C&lt;br/&gt;working tree + history")] &lt;--&gt; R
+    A &lt;-.-&gt; B
+</code></pre>
+
+<p>Network가 없어도 local commit, branch, log, diff를 사용할 수 있습니다. 팀은 중앙 서버처럼 보이는 remote 하나, fork와 Pull Request, 여러 remote, 계층형 maintainer model을 선택할 수 있습니다. <a href="https://git-scm.com/book/en/v2/ch00/wfdiag_c">Pro Git 분산 workflow 문서</a>는 이런 유연성을 설명합니다.</p>
+
+<h2 id="44-세-구조-비교">4.4 세 구조 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기준</th>
+      <th>Local VCS</th>
+      <th>Centralized VCS</th>
+      <th>Distributed VCS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>전체 이력 위치</td>
+      <td>Local computer 한 대</td>
+      <td>중앙 서버</td>
+      <td>각 일반 clone과 remote</td>
+    </tr>
+    <tr>
+      <td>Local versioned commit</td>
+      <td>가능</td>
+      <td>일반적으로 서버 의존</td>
+      <td>가능</td>
+    </tr>
+    <tr>
+      <td>Offline history 확인</td>
+      <td>가능</td>
+      <td>Client와 도구에 따라 제한</td>
+      <td>가능</td>
+    </tr>
+    <tr>
+      <td>내장 협업 방식</td>
+      <td>약함</td>
+      <td>중앙 서버</td>
+      <td>Remote와 repository 교환</td>
+    </tr>
+    <tr>
+      <td>주요 손실 위험</td>
+      <td>Local history 손실</td>
+      <td>중앙 서비스 또는 database 손실</td>
+      <td>관련 clone과 backup 전체 손실</td>
+    </tr>
+    <tr>
+      <td>관리 방식</td>
+      <td>장치별</td>
+      <td>중앙 통제</td>
+      <td>Hosting 정책과 분산 복제본</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-5-실제-작업에서는-무엇이-달라지는가">Part 5. 실제 작업에서는 무엇이 달라지는가</h1>
+
+<h2 id="checkout과-clone의-차이">Checkout과 clone의 차이</h2>
+
+<p>전통적인 CVCS workflow에서 checkout은 주로 중앙 이력에 연결된 working copy를 만듭니다. Git clone은 working tree뿐 아니라 reachable history와 reference를 가진 local repository를 만듭니다. <a href="https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository">Git repository 공식 문서</a>는 clone 이후 local machine에 작업 가능한 repository가 생긴다는 점을 설명합니다.</p>
+
+<h2 id="중앙-서버가-중단되면-어떻게-되는가">중앙 서버가 중단되면 어떻게 되는가</h2>
+
+<p>CVCS에서는 중앙 통합 지점을 사용할 수 없고 일반적으로 repository revision을 기록할 수도 없습니다. DVCS에서는 개발자가 계속 local commit, branch, 비교, history 조회를 할 수 있습니다. 다만 remote가 복구될 때까지 그 remote를 통한 새 작업 교환은 불가능합니다.</p>
+
+<h2 id="모든-clone은-완전한-backup인가">모든 clone은 완전한 backup인가</h2>
+
+<p>“모든 clone은 backup이다”라는 설명은 입문용으로 유용하지만 범위를 정해야 합니다. 일반적인 full clone은 fetch한 reachable Git object와 reference를 복원하는 데 도움이 됩니다. 그러나 다음 항목까지 포함한다고 보장할 수는 없습니다.</p>
+
+<ul>
+  <li>Untracked 또는 ignored file</li>
+  <li>Commit하지 않은 working-tree 변경</li>
+  <li>Shallow·partial·filtered clone에서 제외된 object</li>
+  <li>내려받지 않은 Git LFS object</li>
+  <li>Local reference에 없는 삭제된 server-side branch</li>
+  <li>GitHub Issues, Pull Request, 권한, secret, Actions 설정, release metadata</li>
+</ul>
+
+<p>Clone은 repository data의 중복본으로 이해해야 하며 hosting platform 전체의 재해 복구 계획으로 간주하면 안 됩니다.</p>
+
+<h2 id="한-프로젝트에-여러-remote-사용하기">한 프로젝트에 여러 remote 사용하기</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    L[("Local repository")]
+    L &lt;--&gt; O["origin&lt;br/&gt;내 fork 또는 팀 remote"]
+    L &lt;--&gt; U["upstream&lt;br/&gt;원본 project"]
+    L &lt;--&gt; B["backup&lt;br/&gt;보조 host"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">origin</code>은 관례적인 remote 이름일 뿐 특별한 권한을 가진 Git 개념이 아닙니다. 한 repository가 한 remote에서 fetch하고 다른 remote로 push할 수 있으므로 fork workflow, mirror, migration, 계층형 유지보수가 가능합니다.</p>
+
+<h1 id="part-6-git이-널리-사용되는-이유">Part 6. Git이 널리 사용되는 이유</h1>
+
+<p>Git은 서로 강화하는 여러 특성을 결합합니다.</p>
+
+<ul>
+  <li>전체 local history와 빠른 offline operation</li>
+  <li>비용이 작은 branch와 유연한 merge</li>
+  <li>내용 기반 object identity</li>
+  <li>개인부터 대규모 maintainer 계층까지 지원하는 workflow</li>
+  <li>Editor, CI/CD, hosting, review 도구와의 폭넓은 integration</li>
+  <li>대형 open-source 및 상용 프로젝트의 채택</li>
+</ul>
+
+<p>인기가 모든 조직에서 가장 단순하다는 뜻은 아닙니다. 중앙 lock, 제한된 checkout, path 단위 관리가 필요하거나 기존 workflow를 유지해야 한다면 중앙집중식 시스템이 적합할 수 있습니다.</p>
+
+<h2 id="git과-github는-같은-것이-아니다">Git과 GitHub는 같은 것이 아니다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Git</th>
+      <th>GitHub</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>분산 버전 관리 software</td>
+      <td>Hosting 기반 협업 platform</td>
+    </tr>
+    <tr>
+      <td>계정 없이 local에서 사용 가능</td>
+      <td>Hosted 기능에는 service account 필요</td>
+    </tr>
+    <tr>
+      <td>Commit, branch, tag, merge 생성</td>
+      <td>Pull Request, Issue, Actions, 권한, Release 추가</td>
+    </tr>
+    <tr>
+      <td>적절한 어떤 remote server와도 사용 가능</td>
+      <td>Git repository와 관련 metadata를 hosting</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>원격 Git repository는 편집보다 교환이 목적이므로 working tree가 없는 bare repository인 경우가 많습니다. <a href="https://git-scm.com/book/en/v2/Git-on-the-Server-The-Protocols">Git server protocol 공식 문서</a>는 remote의 이런 협업 역할을 설명합니다.</p>
+
+<h1 id="part-7-vcs-개념에서-git-실전으로">Part 7. VCS 개념에서 Git 실전으로</h1>
+
+<p>이 글은 version history가 어디에 저장되고 구조에 따라 무엇이 달라지는지 설명했습니다. 다음 글인 <a href="/git/git-ko/">Git: 로컬 이력부터 팀 브랜치 전략까지</a>에서는 이 모델을 실제 명령어와 팀 정책으로 연결합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>working tree → staging area → local repository → remote synchronization
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">add</code>, <code class="language-plaintext highlighter-rouge">commit</code>, <code class="language-plaintext highlighter-rouge">fetch</code>, <code class="language-plaintext highlighter-rouge">pull</code>, <code class="language-plaintext highlighter-rouge">push</code>, 브랜치 접두사, GitHub의 <code class="language-plaintext highlighter-rouge">develop</code>·<code class="language-plaintext highlighter-rouge">release</code>·<code class="language-plaintext highlighter-rouge">hotfix</code> 운영, atomic commit, merge와 rebase 선택 기준을 다룹니다.</p>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>VCS는 파일의 변화를 기록하여 과거 상태를 검사·비교·추적·복원할 수 있게 합니다.</li>
+  <li>Backup, cloud synchronization, version control은 겹치는 부분이 있지만 서로 다른 문제를 해결합니다.</li>
+  <li>Local VCS는 한 장치에 이력을 두고, CVCS는 중앙 서비스에 authoritative history를 두며, DVCS는 일반적인 각 clone에 local repository history를 제공합니다.</li>
+  <li>중앙화는 통제를 단순하게 하지만 중앙 가용성에 의존하고, 분산형은 offline commit과 유연한 협업을 가능하게 합니다.</li>
+  <li>DVCS clone은 fetch한 repository object를 보호하지만 untracked work나 GitHub metadata 전체를 보장하지는 않습니다.</li>
+  <li>Git은 VCS이고 GitHub는 Git repository를 hosting하며 협업을 조정하는 여러 platform 중 하나입니다.</li>
+  <li>VCS 구조를 이해하면 Git의 staging area, local commit, remote, branch, Pull Request가 훨씬 자연스럽게 연결됩니다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#dvcs" class="page__taxonomy-item p-category" rel="tag">dvcs</a><span class="sep">, </span>
+    
+      <a href="/tags/#git" class="page__taxonomy-item p-category" rel="tag">git</a><span class="sep">, </span>
+    
+      <a href="/tags/#mercurial" class="page__taxonomy-item p-category" rel="tag">mercurial</a><span class="sep">, </span>
+    
+      <a href="/tags/#subversion" class="page__taxonomy-item p-category" rel="tag">subversion</a><span class="sep">, </span>
+    
+      <a href="/tags/#vcs" class="page__taxonomy-item p-category" rel="tag">vcs</a><span class="sep">, </span>
+    
+      <a href="/tags/#version-control" class="page__taxonomy-item p-category" rel="tag">version-control</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#git" class="page__taxonomy-item p-category" rel="tag">git</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-09T20:00:00+09:00">July 9, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

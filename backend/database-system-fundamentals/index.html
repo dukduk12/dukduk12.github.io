@@ -1,0 +1,1703 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Backend Basic] Database Systems: Transactions, Indexes, Distribution, and NoSQL - ChemDev.ai</title>
+<meta name="description" content="“A database is a machine for preserving facts under concurrency, failure, and change.”">
+<link rel="canonical" href="https://dukduk12.github.io/backend/database-system-fundamentals/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/database-system-fundamentals/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/database-system-fundamentals-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Backend Basic] Database Systems: Transactions, Indexes, Distribution, and NoSQL">
+<meta property="og:url" content="https://dukduk12.github.io/backend/database-system-fundamentals/">
+<meta property="og:description" content="“A database is a machine for preserving facts under concurrency, failure, and change.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Backend Basic] Database Systems: Transactions, Indexes, Distribution, and NoSQL">
+    <meta itemprop="description" content="  “A database is a machine for preserving facts under concurrency, failure, and change.”">
+    <meta itemprop="datePublished" content="2026-08-24T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/database-system-fundamentals/" itemprop="url">[Backend Basic] Database Systems: Transactions, Indexes, Distribution, and NoSQL
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          27 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/database-system-fundamentals-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/database-system-fundamentals/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="backend" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#database-systems">Database Systems</a></li><li><a href="#part-0-from-request-to-durable-data">Part 0. From Request to Durable Data</a></li><li><a href="#part-1-the-relational-model-and-sql">Part 1. The Relational Model and SQL</a><ul><li><a href="#11-tables-rows-columns-and-schemas">1.1 Tables, rows, columns, and schemas</a></li><li><a href="#12-identity-and-references">1.2 Identity and references</a></li><li><a href="#13-sql-families-and-crud">1.3 SQL families and CRUD</a></li><li><a href="#14-declarative-queries">1.4 Declarative queries</a></li></ul></li><li><a href="#part-2-transactions-and-acid">Part 2. Transactions and ACID</a><ul><li><a href="#21-a-transaction-boundary">2.1 A transaction boundary</a></li><li><a href="#22-acid">2.2 ACID</a></li><li><a href="#23-two-meanings-of-consistency">2.3 Two meanings of consistency</a></li><li><a href="#24-wal-and-crash-recovery">2.4 WAL and crash recovery</a></li><li><a href="#25-transaction-costs">2.5 Transaction costs</a></li></ul></li><li><a href="#part-3-concurrency-and-isolation">Part 3. Concurrency and Isolation</a><ul><li><a href="#31-observable-anomalies">3.1 Observable anomalies</a></li><li><a href="#32-isolation-levels">3.2 Isolation levels</a></li><li><a href="#33-locks-and-deadlocks">3.3 Locks and deadlocks</a></li><li><a href="#34-mvcc">3.4 MVCC</a></li><li><a href="#35-optimistic-and-pessimistic-control">3.5 Optimistic and pessimistic control</a></li></ul></li><li><a href="#part-4-storage-and-indexes">Part 4. Storage and Indexes</a><ul><li><a href="#41-pages-and-the-buffer-pool">4.1 Pages and the buffer pool</a></li><li><a href="#42-heap-and-clustered-storage">4.2 Heap and clustered storage</a></li><li><a href="#43-b-tree-indexes">4.3 B-tree indexes</a></li><li><a href="#44-other-access-methods">4.4 Other access methods</a></li><li><a href="#45-composite-covering-partial-and-unique-indexes">4.5 Composite, covering, partial, and unique indexes</a></li><li><a href="#46-when-an-index-loses">4.6 When an index loses</a></li><li><a href="#47-reading-a-plan">4.7 Reading a plan</a></li></ul></li><li><a href="#part-5-beyond-one-database-node">Part 5. Beyond One Database Node</a><ul><li><a href="#51-scale-up-and-scale-out">5.1 Scale up and scale out</a></li><li><a href="#52-replication">5.2 Replication</a></li><li><a href="#53-partitioning-and-sharding">5.3 Partitioning and sharding</a></li><li><a href="#54-cross-node-transactions">5.4 Cross-node transactions</a></li><li><a href="#55-consistency-vocabulary">5.5 Consistency vocabulary</a></li></ul></li><li><a href="#part-6-cap-and-pacelc">Part 6. CAP and PACELC</a><ul><li><a href="#61-the-cap-condition">6.1 The CAP condition</a></li><li><a href="#62-why-pick-two-misleads">6.2 Why “pick two” misleads</a></li><li><a href="#63-behavior-during-a-partition">6.3 Behavior during a partition</a></li><li><a href="#64-pacelc">6.4 PACELC</a></li><li><a href="#65-consistency-models">6.5 Consistency models</a></li></ul></li><li><a href="#part-7-nosql-families">Part 7. NoSQL Families</a></li><li><a href="#part-8-choosing-storage">Part 8. Choosing Storage</a><ul><li><a href="#81-begin-with-access-patterns">8.1 Begin with access patterns</a></li><li><a href="#82-when-relational-is-the-default">8.2 When relational is the default</a></li><li><a href="#83-when-another-model-earns-its-place">8.3 When another model earns its place</a></li><li><a href="#84-polyglot-persistence-and-ownership">8.4 Polyglot persistence and ownership</a></li><li><a href="#85-a-compact-decision-path">8.5 A compact decision path</a></li></ul></li><li><a href="#part-9-safe-application-boundaries">Part 9. Safe Application Boundaries</a><ul><li><a href="#91-connections-and-pools">9.1 Connections and pools</a></li><li><a href="#92-n1-queries">9.2 N+1 queries</a></li><li><a href="#93-parameters-not-string-assembly">9.3 Parameters, not string assembly</a></li><li><a href="#94-timeouts-retries-and-idempotency">9.4 Timeouts, retries, and idempotency</a></li><li><a href="#95-expand-and-contract">9.5 Expand and contract</a></li><li><a href="#96-backup-and-recovery">9.6 Backup and recovery</a></li><li><a href="#97-observability">9.7 Observability</a></li></ul></li><li><a href="#part-10-order-storage-example">Part 10. Order Storage Example</a></li><li><a href="#part-11-misconceptions-and-review">Part 11. Misconceptions and Review</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li><li><a href="#references">References</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A database is a machine for preserving facts under concurrency, failure, and change.”</em></p>
+</blockquote>
+
+<h1 id="database-systems">Database Systems</h1>
+
+<p>A database is more than a place where an API puts JSON. It decides which states may coexist, what concurrent requests can observe, and what survives a crash. This article develops that runtime model: transactions, storage, indexes, replication, CAP, NoSQL, and recovery.</p>
+
+<p>The companion <a href="/database/database-design/">Database Design Cheat Sheet</a> asks how to model entities, relationships, and constraints. Here the question is different: <strong>how does a database execute, coordinate, distribute, and recover those models?</strong> Examples use PostgreSQL 18 unless noted.</p>
+
+<h1 id="part-0-from-request-to-durable-data">Part 0. From Request to Durable Data</h1>
+
+<p>A <strong>database</strong> is an organized body of data. A <strong>DBMS</strong> is the software that parses queries, controls concurrent access, writes pages and logs, and recovers after failure. <strong>SQL</strong> is a language used to declare operations; it is not the storage engine itself.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    C[Client] --&gt; A[API handler]
+    A --&gt; P[Connection pool]
+    P --&gt; Q[Parser and planner]
+    Q --&gt; E[Executor]
+    E &lt;--&gt; B[Buffer pool]
+    B &lt;--&gt; F[(Data and index pages)]
+    E --&gt; W[(Write-ahead log)]
+    W --&gt; R[Replica / archive]
+</code></pre>
+
+<p>An acknowledgement such as <code class="language-plaintext highlighter-rouge">COMMIT</code> is meaningful only because the DBMS has coordinated volatile memory, durable log records, data pages, locks or versions, and possibly replicas. Each layer has a different failure boundary.</p>
+
+<h1 id="part-1-the-relational-model-and-sql">Part 1. The Relational Model and SQL</h1>
+
+<h2 id="11-tables-rows-columns-and-schemas">1.1 Tables, rows, columns, and schemas</h2>
+
+<p>A relation has named attributes and tuples. An SQL table is its operational approximation: columns have types, rows hold values, and constraints exclude invalid states. A schema is both a namespace and, more broadly, the declared shape and rules of the data.</p>
+
+<p><code class="language-plaintext highlighter-rouge">NULL</code> means “no known value,” not zero or an empty string. Because comparisons with unknown values use three-valued logic, <code class="language-plaintext highlighter-rouge">column = NULL</code> is not the right test; use <code class="language-plaintext highlighter-rouge">IS NULL</code>.</p>
+
+<h2 id="12-identity-and-references">1.2 Identity and references</h2>
+
+<p>A primary key identifies a row. A foreign key requires a referenced value to exist, subject to its update and delete actions. These are concurrency-safe database invariants; an application-side “check then insert” alone has a race window.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Create customers whose email address is unique.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">customer</span> <span class="p">(</span>
+    <span class="n">customer_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">email</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">UNIQUE</span>
+<span class="p">);</span>
+
+<span class="c1">-- Create orders and let the database enforce the customer reference.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">customer_order</span> <span class="p">(</span>
+    <span class="n">order_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">customer_id</span> <span class="nb">bigint</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> <span class="n">customer</span><span class="p">(</span><span class="n">customer_id</span><span class="p">),</span>
+    <span class="n">status</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">status</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">'pending'</span><span class="p">,</span> <span class="s1">'paid'</span><span class="p">,</span> <span class="s1">'cancelled'</span><span class="p">)),</span>
+    <span class="n">created_at</span> <span class="n">timestamptz</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="n">now</span><span class="p">()</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="13-sql-families-and-crud">1.3 SQL families and CRUD</h2>
+
+<p>DDL defines objects (<code class="language-plaintext highlighter-rouge">CREATE</code>, <code class="language-plaintext highlighter-rouge">ALTER</code>, <code class="language-plaintext highlighter-rouge">DROP</code>); DML changes rows (<code class="language-plaintext highlighter-rouge">INSERT</code>, <code class="language-plaintext highlighter-rouge">UPDATE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code>, <code class="language-plaintext highlighter-rouge">MERGE</code>); queries read them (<code class="language-plaintext highlighter-rouge">SELECT</code>); transaction control sets boundaries (<code class="language-plaintext highlighter-rouge">BEGIN</code>, <code class="language-plaintext highlighter-rouge">COMMIT</code>, <code class="language-plaintext highlighter-rouge">ROLLBACK</code>). DCL such as <code class="language-plaintext highlighter-rouge">GRANT</code> controls privileges.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Insert one customer and return the generated identifier.</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">customer</span> <span class="p">(</span><span class="n">email</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="s1">'ada@example.com'</span><span class="p">)</span>
+<span class="n">RETURNING</span> <span class="n">customer_id</span><span class="p">;</span>
+
+<span class="c1">-- Read only the columns the caller needs.</span>
+<span class="k">SELECT</span> <span class="n">customer_id</span><span class="p">,</span> <span class="n">email</span>
+<span class="k">FROM</span> <span class="n">customer</span>
+<span class="k">WHERE</span> <span class="n">email</span> <span class="o">=</span> <span class="s1">'ada@example.com'</span><span class="p">;</span>
+
+<span class="c1">-- Change rows only when the expected current state matches.</span>
+<span class="k">UPDATE</span> <span class="n">customer_order</span>
+<span class="k">SET</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'paid'</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="mi">42</span>
+  <span class="k">AND</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'pending'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="14-declarative-queries">1.4 Declarative queries</h2>
+
+<p>SQL states the required result, not a loop over files. PostgreSQL parses and rewrites the statement, generates candidate plans from statistics and cost settings, chooses a plan, then executes its nodes. Equivalent SQL can therefore produce different plans as data distribution changes.</p>
+
+<h1 id="part-2-transactions-and-acid">Part 2. Transactions and ACID</h1>
+
+<h2 id="21-a-transaction-boundary">2.1 A transaction boundary</h2>
+
+<p>A transaction groups statements into one unit. The boundary should cover one invariant, not an entire HTTP conversation.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Start one atomic transfer.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+
+<span class="c1">-- Debit only when sufficient funds exist.</span>
+<span class="k">UPDATE</span> <span class="n">account</span>
+<span class="k">SET</span> <span class="n">balance</span> <span class="o">=</span> <span class="n">balance</span> <span class="o">-</span> <span class="mi">100</span>
+<span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">1</span>
+  <span class="k">AND</span> <span class="n">balance</span> <span class="o">&gt;=</span> <span class="mi">100</span><span class="p">;</span>
+
+<span class="c1">-- The application must verify that the previous statement changed one row.</span>
+<span class="c1">-- Credit the destination only after that check succeeds.</span>
+<span class="k">UPDATE</span> <span class="n">account</span>
+<span class="k">SET</span> <span class="n">balance</span> <span class="o">=</span> <span class="n">balance</span> <span class="o">+</span> <span class="mi">100</span>
+<span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+
+<span class="c1">-- Make both changes visible together.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+<span class="c1">-- Use ROLLBACK instead if either condition failed.</span>
+</code></pre></div></div>
+
+<p>Do not call a slow external API while holding this transaction open. Locks, old row versions, and a pooled connection remain occupied while the process waits.</p>
+
+<h2 id="22-acid">2.2 ACID</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Guarantee</th>
+      <th>Failure it addresses</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Atomicity</td>
+      <td>All effects commit or none do</td>
+      <td>partial update</td>
+    </tr>
+    <tr>
+      <td>Consistency</td>
+      <td>A committed transaction preserves declared invariants</td>
+      <td>invalid database state</td>
+    </tr>
+    <tr>
+      <td>Isolation</td>
+      <td>Concurrent histories obey the selected visibility rules</td>
+      <td>interference</td>
+    </tr>
+    <tr>
+      <td>Durability</td>
+      <td>A reported commit survives the promised failures</td>
+      <td>acknowledged data loss</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>ACID is not a speed setting. Each property depends on mechanisms and configuration: constraints and application logic, concurrency control, write-ahead logging, storage guarantees, and sometimes synchronous replication.</p>
+
+<h2 id="23-two-meanings-of-consistency">2.3 Two meanings of consistency</h2>
+
+<p>ACID consistency means that a transaction moves the database between valid states. Distributed consistency describes what values different clients or replicas can observe. CAP’s consistency is closer to single-copy, linearizable behavior. The terms share a word, not a definition.</p>
+
+<h2 id="24-wal-and-crash-recovery">2.4 WAL and crash recovery</h2>
+
+<p>PostgreSQL records a change in the write-ahead log (WAL) before the corresponding data page must reach durable storage. After a crash, WAL replay brings pages back to a consistent state. A checkpoint limits how far recovery normally has to scan. WAL is also the stream used for physical replication and point-in-time recovery.</p>
+
+<h2 id="25-transaction-costs">2.5 Transaction costs</h2>
+
+<p>Long transactions retain snapshots, delay vacuum cleanup, enlarge conflict windows, and consume connections. Keep the boundary short, update resources in a stable order, and make retries safe. A timeout does not prove that a transaction rolled back: the client may lose the response after the server committed.</p>
+
+<h1 id="part-3-concurrency-and-isolation">Part 3. Concurrency and Isolation</h1>
+
+<h2 id="31-observable-anomalies">3.1 Observable anomalies</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Anomaly</th>
+      <th>What happens</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dirty read</td>
+      <td>A transaction observes another transaction’s uncommitted write</td>
+    </tr>
+    <tr>
+      <td>Non-repeatable read</td>
+      <td>Re-reading one row yields a newer committed version</td>
+    </tr>
+    <tr>
+      <td>Phantom read</td>
+      <td>Re-running a predicate returns a different row set</td>
+    </tr>
+    <tr>
+      <td>Lost update</td>
+      <td>One write silently replaces another decision</td>
+    </tr>
+    <tr>
+      <td>Write skew</td>
+      <td>Transactions update different rows after relying on a shared predicate</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Anomaly</th>
+      <th>Session A</th>
+      <th>Session B</th>
+      <th>Resulting failure</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dirty read</td>
+      <td>writes balance <code class="language-plaintext highlighter-rouge">50</code> without committing</td>
+      <td>reads <code class="language-plaintext highlighter-rouge">50</code> and makes a withdrawal decision</td>
+      <td>A rolls back, so B used a value that never existed</td>
+    </tr>
+    <tr>
+      <td>Non-repeatable read</td>
+      <td>reads an order as <code class="language-plaintext highlighter-rouge">pending</code></td>
+      <td>commits <code class="language-plaintext highlighter-rouge">paid</code> on the same row</td>
+      <td>A’s second read returns <code class="language-plaintext highlighter-rouge">paid</code></td>
+    </tr>
+    <tr>
+      <td>Phantom read</td>
+      <td>counts 10 rows where <code class="language-plaintext highlighter-rouge">status='ready'</code></td>
+      <td>inserts and commits one matching row</td>
+      <td>A repeats the range query and gets 11</td>
+    </tr>
+    <tr>
+      <td>Lost update</td>
+      <td>reads stock <code class="language-plaintext highlighter-rouge">10</code> and prepares to write <code class="language-plaintext highlighter-rouge">9</code></td>
+      <td>also reads <code class="language-plaintext highlighter-rouge">10</code> and commits <code class="language-plaintext highlighter-rouge">9</code></td>
+      <td>A writes <code class="language-plaintext highlighter-rouge">9</code>; one of two orders disappears</td>
+    </tr>
+    <tr>
+      <td>Write skew</td>
+      <td>sees two on-call doctors and disables doctor 1</td>
+      <td>disables doctor 2 from the same condition</td>
+      <td>different rows changed, but zero doctors remain</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The first three concern <strong>what a transaction observes</strong>; the last two concern <strong>what it writes after making a decision</strong>. Lost update and write skew explain why “dirty reads are impossible” is not enough. Choose conditional updates, row locks, constraints, or true serializable execution around the invariant being protected.</p>
+
+<h2 id="32-isolation-levels">3.2 Isolation levels</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>DBMS / level</th>
+      <th>Read Uncommitted</th>
+      <th>Read Committed</th>
+      <th>Repeatable Read</th>
+      <th>Serializable</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PostgreSQL 18</td>
+      <td>accepted but behaves as RC</td>
+      <td>new snapshot per statement</td>
+      <td>transaction snapshot; prevents phantoms but permits write skew</td>
+      <td>SSI rejects dangerous executions with <code class="language-plaintext highlighter-rouge">40001</code></td>
+      <td>Read Committed</td>
+    </tr>
+    <tr>
+      <td>Oracle Database</td>
+      <td>not exposed</td>
+      <td>statement-start consistent snapshot</td>
+      <td>not exposed as a separate level</td>
+      <td>transaction-start snapshot; may fail with <code class="language-plaintext highlighter-rouge">ORA-08177</code></td>
+      <td>Read Committed</td>
+    </tr>
+    <tr>
+      <td>MySQL 8.4 InnoDB</td>
+      <td>dirty reads possible</td>
+      <td>fresh snapshot per consistent read; fewer gap locks</td>
+      <td>first consistent read creates the snapshot; locking ranges use next-key/gap locks</td>
+      <td>plain <code class="language-plaintext highlighter-rouge">SELECT</code> can become a shared locking read</td>
+      <td>Repeatable Read</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The standard names do not imply identical mechanics. PostgreSQL Repeatable Read exceeds the standard minimum by preventing phantom reads but still permits serialization anomalies. Oracle Serializable is snapshot-based and can reject a conflicting writer with <code class="language-plaintext highlighter-rouge">ORA-08177</code>. InnoDB Repeatable Read can expose different views when a transaction mixes snapshot-based plain <code class="language-plaintext highlighter-rouge">SELECT</code> with current-state locking reads such as <code class="language-plaintext highlighter-rouge">SELECT ... FOR UPDATE</code>.</p>
+
+<p>See <a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL Transaction Isolation</a>, <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html">Oracle Data Concurrency and Consistency</a>, and <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">MySQL InnoDB Transaction Isolation Levels</a> for version-specific behavior.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Begin a transaction with the strongest PostgreSQL isolation level.</span>
+<span class="k">BEGIN</span> <span class="n">TRANSACTION</span> <span class="k">ISOLATION</span> <span class="k">LEVEL</span> <span class="k">SERIALIZABLE</span><span class="p">;</span>
+
+<span class="c1">-- Read and write the invariant inside the same transaction.</span>
+<span class="k">SELECT</span> <span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="n">doctor_on_call</span>
+<span class="k">WHERE</span> <span class="n">shift_date</span> <span class="o">=</span> <span class="k">CURRENT_DATE</span>
+  <span class="k">AND</span> <span class="n">active</span><span class="p">;</span>
+
+<span class="c1">-- A concurrent conflicting history may cause COMMIT to fail with SQLSTATE 40001.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Serializable does not mean “no concurrency.” PostgreSQL uses Serializable Snapshot Isolation and rejects histories that cannot safely be serialized. The whole transaction—not just the last statement—must be retried.</p>
+
+<h2 id="33-locks-and-deadlocks">3.3 Locks and deadlocks</h2>
+
+<p>Shared and exclusive locks coordinate incompatible operations. PostgreSQL also provides row locks such as <code class="language-plaintext highlighter-rouge">FOR UPDATE</code>. A deadlock is a cycle: transaction A waits for B while B waits for A. The DBMS aborts a participant; consistent resource ordering reduces the probability but does not remove the need for retry handling.</p>
+
+<p>Run the following in two consoles, in the indicated order:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Session A locks id=1 first.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="c1">-- Session B locks id=2 first.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="c1">-- Session A now waits for B's id=2.</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+
+<span class="c1">-- Session B requests A's id=1 and completes the cycle.</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">account</span> <span class="k">WHERE</span> <span class="n">account_id</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+<span class="c1">-- PostgreSQL: deadlock detected (SQLSTATE 40P01); one transaction is aborted.</span>
+</code></pre></div></div>
+
+<p>Make every path lock resources in one order, such as ascending <code class="language-plaintext highlighter-rouge">account_id</code>. <code class="language-plaintext highlighter-rouge">lock_timeout</code> bounds waiting, <code class="language-plaintext highlighter-rouge">NOWAIT</code> fails immediately, and <code class="language-plaintext highlighter-rouge">SKIP LOCKED</code> helps queue workers skip claimed jobs. It is not a general-purpose consistent view. After a deadlock or timeout, inspect transaction state and normally roll back and retry the entire transaction.</p>
+
+<h2 id="34-mvcc">3.4 MVCC</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant R as Reader snapshot
+    participant T as Table versions
+    participant W as Writer
+    R-&gt;&gt;T: read visible version v1
+    W-&gt;&gt;T: create version v2
+    W-&gt;&gt;T: commit v2
+    R-&gt;&gt;T: continue under snapshot rules
+</code></pre>
+
+<p>Multi-Version Concurrency Control lets readers inspect a suitable row version instead of blocking every writer. Old versions still need cleanup; in PostgreSQL, vacuum and transaction age are therefore operational concerns.</p>
+
+<h2 id="35-optimistic-and-pessimistic-control">3.5 Optimistic and pessimistic control</h2>
+
+<p>Pessimistic control locks before the decision. Optimistic control attempts a conditional write and detects a conflict.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Exact sequence</th>
+      <th>Good fit</th>
+      <th>Required handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pessimistic</td>
+      <td><code class="language-plaintext highlighter-rouge">BEGIN</code> → <code class="language-plaintext highlighter-rouge">SELECT ... FOR UPDATE</code> → validate → <code class="language-plaintext highlighter-rouge">UPDATE</code> → <code class="language-plaintext highlighter-rouge">COMMIT</code></td>
+      <td>frequent contention where brief waiting is cheaper</td>
+      <td>lock order, timeout, deadlock retry</td>
+    </tr>
+    <tr>
+      <td>Optimistic</td>
+      <td>read version → conditional <code class="language-plaintext highlighter-rouge">UPDATE ... WHERE version=?</code> → check affected rows</td>
+      <td>rare contention or long user edits</td>
+      <td>reload/merge or HTTP 409 on zero rows</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Pessimistic stock decrement.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+<span class="k">SELECT</span> <span class="n">quantity</span> <span class="k">FROM</span> <span class="n">inventory</span> <span class="k">WHERE</span> <span class="n">sku</span> <span class="o">=</span> <span class="s1">'A-42'</span> <span class="k">FOR</span> <span class="k">UPDATE</span><span class="p">;</span>
+<span class="k">UPDATE</span> <span class="n">inventory</span>
+<span class="k">SET</span> <span class="n">quantity</span> <span class="o">=</span> <span class="n">quantity</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">sku</span> <span class="o">=</span> <span class="s1">'A-42'</span> <span class="k">AND</span> <span class="n">quantity</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">;</span>
+<span class="c1">-- Verify that exactly one row changed.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Update only the version previously read by the caller.</span>
+<span class="k">UPDATE</span> <span class="n">document</span>
+<span class="k">SET</span> <span class="n">body</span> <span class="o">=</span> <span class="s1">'new text'</span><span class="p">,</span>
+    <span class="k">version</span> <span class="o">=</span> <span class="k">version</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">document_id</span> <span class="o">=</span> <span class="mi">7</span>
+  <span class="k">AND</span> <span class="k">version</span> <span class="o">=</span> <span class="mi">12</span><span class="p">;</span>
+
+<span class="c1">-- Zero affected rows means the caller must reload or resolve a conflict.</span>
+</code></pre></div></div>
+
+<p>For optimistic control, <code class="language-plaintext highlighter-rouge">affected_rows == 1</code> means success. Zero means reload, merge, or return <code class="language-plaintext highlighter-rouge">409 Conflict</code>. Reading first and updating without the version predicate permits a lost update. For a simple counter, prefer one atomic statement such as <code class="language-plaintext highlighter-rouge">SET value = value + 1</code> and remove the read-modify-write window entirely.</p>
+
+<h1 id="part-4-storage-and-indexes">Part 4. Storage and Indexes</h1>
+
+<h2 id="41-pages-and-the-buffer-pool">4.1 Pages and the buffer pool</h2>
+
+<p>DBMSs transfer fixed-size pages between storage and memory. PostgreSQL’s shared buffers cache database pages, while the operating system may cache the same files too. A logical row access can therefore be a memory hit, a storage read, or several reads through an index.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Q[INSERT / UPDATE] --&gt; L[Write WAL / redo first]
+    Q --&gt; B[Dirty page in memory]
+    L --&gt; D1[(Durable log file)]
+    B --&gt;|checkpoint / background writer| D2[(Table · index data file)]
+    D2 --&gt;|page read| B
+    D1 --&gt;|crash recovery replay| D2
+</code></pre>
+
+<p>A row is not saved as an SQL string in one file. Column values and record headers occupy a page; indexes keep keys plus a locator or the row itself in separate page structures. WAL/redo is generally made durable before dirty data pages are flushed. A commit can therefore survive even when the newest row image is not yet in the data file: recovery replays the log.</p>
+
+<h2 id="42-heap-and-clustered-storage">4.2 Heap and clustered storage</h2>
+
+<p>PostgreSQL normally stores table rows in a heap; an index points to tuple locations. <code class="language-plaintext highlighter-rouge">CLUSTER</code> can rewrite a table in one index order, but PostgreSQL does not preserve that order after later writes. Other engines use a clustered primary index, so physical behavior must not be inferred from SQL syntax alone.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>DBMS / engine</th>
+      <th>Row storage</th>
+      <th>What indexes point to</th>
+      <th>Update and recovery mechanism</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PostgreSQL</td>
+      <td>tuples in heap pages; table and index are separate relations</td>
+      <td>B-tree leaf stores a heap TID (block, offset)</td>
+      <td>creates tuple versions and WAL; vacuum removes obsolete versions</td>
+    </tr>
+    <tr>
+      <td>Oracle Database</td>
+      <td>heap-organized data blocks by default; optional Index-Organized Table</td>
+      <td>conventional index stores key plus ROWID; an IOT stores rows in primary-key leaves</td>
+      <td>modifies cached blocks, uses redo for replay and undo for consistent past images</td>
+    </tr>
+    <tr>
+      <td>MySQL InnoDB</td>
+      <td>complete row in clustered primary-key B+tree leaves</td>
+      <td>secondary leaf stores the primary-key value, not a physical row address</td>
+      <td>changes buffer-pool pages; redo provides durability and undo supports MVCC/rollback</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Consequently, a long InnoDB primary key is repeated in every secondary index. PostgreSQL secondary indexes may revisit the heap through a TID, while an Oracle heap index uses a ROWID. Oracle’s hierarchy is <code class="language-plaintext highlighter-rouge">tablespace → segment → extent → data block</code>. See <a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/logical-storage-structures.html">Oracle Logical Storage Structures</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html">MySQL InnoDB Physical Structure</a>, and <a href="https://www.postgresql.org/docs/18/storage-file-layout.html">PostgreSQL Database File Layout</a>.</p>
+
+<h2 id="43-b-tree-indexes">4.3 B-tree indexes</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+    R[Root: separator keys] --&gt; I1[Internal page]
+    R --&gt; I2[Internal page]
+    I1 --&gt; L1[Leaf: key → tuple]
+    I1 --&gt; L2[Leaf: key → tuple]
+    I2 --&gt; L3[Leaf: key → tuple]
+    L1 --- L2
+    L2 --- L3
+</code></pre>
+
+<p>PostgreSQL’s default B-tree supports equality, ordered ranges, and ordered retrieval. Its shallow, balanced path makes lookup cost grow slowly with table size.</p>
+
+<h2 id="44-other-access-methods">4.4 Other access methods</h2>
+
+<p>Hash indexes target equality. GiST and SP-GiST support extensible search structures; GIN is useful for multi-valued items such as arrays and text-search lexemes; BRIN summarizes ranges of physically correlated pages. A search engine’s inverted index adds ranking and analysis features, but that does not automatically make it the system of record.</p>
+
+<h2 id="45-composite-covering-partial-and-unique-indexes">4.5 Composite, covering, partial, and unique indexes</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Support equality by customer followed by a recent-first range scan.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_customer_created</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">customer_id</span><span class="p">,</span> <span class="n">created_at</span> <span class="k">DESC</span><span class="p">);</span>
+
+<span class="c1">-- Keep status in the index payload for eligible index-only scans.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_customer_cover</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">customer_id</span><span class="p">)</span>
+<span class="n">INCLUDE</span> <span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="n">created_at</span><span class="p">);</span>
+
+<span class="c1">-- Index only rows queried by the pending-order worker.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_pending</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">created_at</span><span class="p">)</span>
+<span class="k">WHERE</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'pending'</span><span class="p">;</span>
+
+<span class="c1">-- Enforce uniqueness as well as accelerate lookup.</span>
+<span class="k">CREATE</span> <span class="k">UNIQUE</span> <span class="k">INDEX</span> <span class="n">uq_customer_lower_email</span>
+<span class="k">ON</span> <span class="n">customer</span> <span class="p">(</span><span class="k">lower</span><span class="p">(</span><span class="n">email</span><span class="p">));</span>
+</code></pre></div></div>
+
+<p>For <code class="language-plaintext highlighter-rouge">(customer_id, created_at)</code>, a condition on <code class="language-plaintext highlighter-rouge">customer_id</code> can narrow the leading range efficiently. A condition only on <code class="language-plaintext highlighter-rouge">created_at</code> may not. PostgreSQL can sometimes use skip scan or a bitmap plan, but column order should follow observed predicates and ordering—not a slogan about “most selective first.”</p>
+
+<p>An <code class="language-plaintext highlighter-rouge">INCLUDE</code> column is not part of the search key. Index-only scans also depend on page visibility, so “covering” does not guarantee zero heap reads. Partial indexes work only when the planner can prove that the query predicate implies the index predicate.</p>
+
+<h2 id="46-when-an-index-loses">4.6 When an index loses</h2>
+
+<p>An index adds storage, WAL, cache pressure, and maintenance to every relevant write. A sequential scan can be cheaper when a query reads much of a small or poorly selective table. Expressions and casts can also prevent a predicate from matching the indexed expression.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- This expression index matches queries using the same lower(email) expression.</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_customer_lower_email</span>
+<span class="k">ON</span> <span class="n">customer</span> <span class="p">(</span><span class="k">lower</span><span class="p">(</span><span class="n">email</span><span class="p">));</span>
+
+<span class="c1">-- The predicate can now use the expression index.</span>
+<span class="k">SELECT</span> <span class="n">customer_id</span>
+<span class="k">FROM</span> <span class="n">customer</span>
+<span class="k">WHERE</span> <span class="k">lower</span><span class="p">(</span><span class="n">email</span><span class="p">)</span> <span class="o">=</span> <span class="k">lower</span><span class="p">(</span><span class="s1">'Ada@example.com'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="47-reading-a-plan">4.7 Reading a plan</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- EXPLAIN shows the estimated plan and does not run the SELECT.</span>
+<span class="k">EXPLAIN</span>
+<span class="k">SELECT</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">status</span>
+<span class="k">FROM</span> <span class="n">customer_order</span>
+<span class="k">WHERE</span> <span class="n">customer_id</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">created_at</span> <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="mi">20</span><span class="p">;</span>
+
+<span class="c1">-- ANALYZE executes the SELECT and reports actual timing and row counts.</span>
+<span class="k">EXPLAIN</span> <span class="p">(</span><span class="k">ANALYZE</span><span class="p">,</span> <span class="n">BUFFERS</span><span class="p">)</span>
+<span class="k">SELECT</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">status</span>
+<span class="k">FROM</span> <span class="n">customer_order</span>
+<span class="k">WHERE</span> <span class="n">customer_id</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">created_at</span> <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="mi">20</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Compare estimated and actual rows before reacting to the node name. Large differences can indicate stale statistics or correlated columns. <code class="language-plaintext highlighter-rouge">EXPLAIN ANALYZE</code> actually executes writes too; inspect an <code class="language-plaintext highlighter-rouge">UPDATE</code> safely by wrapping it in <code class="language-plaintext highlighter-rouge">BEGIN</code> and <code class="language-plaintext highlighter-rouge">ROLLBACK</code>.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Start a disposable transaction because the analyzed UPDATE will execute.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+
+<span class="c1">-- Measure the write and buffer work.</span>
+<span class="k">EXPLAIN</span> <span class="p">(</span><span class="k">ANALYZE</span><span class="p">,</span> <span class="n">BUFFERS</span><span class="p">)</span>
+<span class="k">UPDATE</span> <span class="n">customer_order</span>
+<span class="k">SET</span> <span class="n">status</span> <span class="o">=</span> <span class="s1">'cancelled'</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+
+<span class="c1">-- Undo the measured write.</span>
+<span class="k">ROLLBACK</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">pg_stat_user_indexes</code> to find candidates for review, but do not delete an index from one low <code class="language-plaintext highlighter-rouge">idx_scan</code> counter. Consider statistics resets, rare reporting jobs, replicas, constraint support, and an entire workload cycle.</p>
+
+<h1 id="part-5-beyond-one-database-node">Part 5. Beyond One Database Node</h1>
+
+<pre><code class="language-mermaid">flowchart LR
+    C[Client] --&gt; R[Router / proxy]
+    R --&gt; P[(Primary&lt;br/&gt;write owner)]
+    P --&gt;|WAL / redo stream| A[(Sync replica)]
+    P -.-&gt;|async stream| B[(Read replica)]
+    R --&gt;|stale read allowed| B
+    R --&gt;|read-your-writes| P
+    P --&gt; O[Outbox]
+    O --&gt; E[Event relay]
+    E --&gt; S1[(Shard 1)]
+    E --&gt; S2[(Shard 2)]
+</code></pre>
+
+<p>The diagram contains three separate axes. <strong>Replication</strong> creates copies of the same data, <strong>partitioning/sharding</strong> divides different data, and <strong>routing</strong> sends a request to its owner. Calling all three “scale-out” hides who may accept writes and which copy is current during failure.</p>
+
+<h2 id="51-scale-up-and-scale-out">5.1 Scale up and scale out</h2>
+
+<p>Scaling up gives one node more CPU, memory, and storage. Scaling out distributes work, but introduces coordination, partial failure, and data-placement decisions. The second is not a free upgrade from the first.</p>
+
+<h2 id="52-replication">5.2 Replication</h2>
+
+<p>Primary–replica replication sends committed changes from a writer to copies. Asynchronous replication can return before replicas apply a change, producing replication lag and stale reads. Synchronous acknowledgement narrows the loss window but adds latency and may reduce availability when acknowledgers are unreachable.</p>
+
+<h2 id="53-partitioning-and-sharding">5.3 Partitioning and sharding</h2>
+
+<p>Partitioning divides one logical table inside a database. Sharding assigns data to independently operated database nodes. A shard key should distribute load while keeping important operations local. Time-only or tenant-only keys can create hotspots; changing the key later requires data movement.</p>
+
+<h2 id="54-cross-node-transactions">5.4 Cross-node transactions</h2>
+
+<p>Two-phase commit asks participants to prepare, then commit, providing atomic coordination at the cost of blocking and operational state. A saga commits local transactions and issues compensating actions after failure. Compensation is a domain action, not a magical rollback of the outside world.</p>
+
+<h2 id="55-consistency-vocabulary">5.5 Consistency vocabulary</h2>
+
+<p>Transaction isolation, replica freshness, linearizability, and eventual convergence answer different questions. State the required observation: “a user must read their own write,” “inventory must never be oversold,” or “search may lag by 30 seconds.” Those sentences are design inputs; “strong consistency” alone is not.</p>
+
+<h1 id="part-6-cap-and-pacelc">Part 6. CAP and PACELC</h1>
+
+<pre><code class="language-mermaid">flowchart TB
+    C((C&lt;br/&gt;Consistency))
+    A((A&lt;br/&gt;Availability))
+    P((P&lt;br/&gt;Partition))
+    C --- CA[Healthy network:&lt;br/&gt;C and A may coexist]
+    A --- CA
+    C --- CP[During P, choose C:&lt;br/&gt;reject or delay some requests]
+    P --- CP
+    A --- AP[During P, choose A:&lt;br/&gt;respond, then reconcile divergence]
+    P --- AP
+</code></pre>
+
+<p>Do not read the three circles as product feature scores. <code class="language-plaintext highlighter-rouge">C</code> is the paper’s atomic/linearizable consistency, not merely “all replicas eventually hold equal bytes.” <code class="language-plaintext highlighter-rouge">A</code> means every request received by a non-failing node completes in finite time. <code class="language-plaintext highlighter-rouge">P</code> is the event in which messages are lost or delayed across node groups. The practical choice is therefore made during P, for a particular operation: preserve C or preserve A.</p>
+
+<h2 id="61-the-cap-condition">6.1 The CAP condition</h2>
+
+<p>In the Gilbert–Lynch model, when communication is partitioned, a replicated service cannot guarantee both atomic consistency and a response from every non-failing request. Partition tolerance is the environment being considered, not a database toggle.</p>
+
+<h2 id="62-why-pick-two-misleads">6.2 Why “pick two” misleads</h2>
+
+<p>Without a partition, replicas may provide both consistent and available service. During a partition, a particular operation or subsystem may reject requests to preserve consistency, or answer without full coordination and risk divergence. Real systems make finer-grained choices than one permanent CP/AP badge.</p>
+
+<h2 id="63-behavior-during-a-partition">6.3 Behavior during a partition</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+    X[Network partition] --&gt; C{Require one-copy result?}
+    C --&gt;|Yes| CP[Reject or delay requests lacking quorum]
+    C --&gt;|No| AP[Accept locally and reconcile later]
+    CP --&gt; R1[Reduced availability]
+    AP --&gt; R2[Temporary divergence]
+</code></pre>
+
+<h2 id="64-pacelc">6.4 PACELC</h2>
+
+<p>PACELC extends the question: <strong>if Partitioned, choose Availability or Consistency; Else, choose Latency or Consistency</strong>. Even on a healthy network, waiting for remote coordination generally improves consistency at a latency cost.</p>
+
+<h2 id="65-consistency-models">6.5 Consistency models</h2>
+
+<p>Linearizable operations appear to occur once between invocation and response. Eventual consistency promises convergence after writes stop, but says little about intermediate reads. Causal consistency preserves cause-before-effect relationships. Session guarantees such as read-your-writes and monotonic reads can give a user a coherent experience without making every operation linearizable.</p>
+
+<h1 id="part-7-nosql-families">Part 7. NoSQL Families</h1>
+
+<p>NoSQL is a loose family label, often expanded as “Not Only SQL.” It does not mean no schema, no transactions, or automatic scale. Every stored record still has an expected shape, and every system has limits on atomicity and queries.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Representative databases</th>
+      <th>Natural access pattern</th>
+      <th>Typical use</th>
+      <th>Main modeling pressure</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Relational</td>
+      <td>PostgreSQL, Oracle Database, MySQL, SQL Server</td>
+      <td>predicates, joins, transactions</td>
+      <td>orders, finance, records</td>
+      <td>relations and constraints</td>
+    </tr>
+    <tr>
+      <td>Key–value</td>
+      <td>Redis, Amazon DynamoDB, Aerospike</td>
+      <td>exact key lookup</td>
+      <td>cache, session, counters</td>
+      <td>key design and expiry</td>
+    </tr>
+    <tr>
+      <td>Document</td>
+      <td>MongoDB, Couchbase, CouchDB</td>
+      <td>fetch/update an aggregate</td>
+      <td>catalogs, content</td>
+      <td>document boundaries and duplication</td>
+    </tr>
+    <tr>
+      <td>Wide-column</td>
+      <td>Apache Cassandra, ScyllaDB, HBase</td>
+      <td>partition-key queries at scale</td>
+      <td>event/time-series workloads</td>
+      <td>query-first partition layout</td>
+    </tr>
+    <tr>
+      <td>Graph</td>
+      <td>Neo4j, Amazon Neptune, JanusGraph</td>
+      <td>variable-depth traversal</td>
+      <td>identity, fraud, knowledge graphs</td>
+      <td>node/edge semantics</td>
+    </tr>
+    <tr>
+      <td>Search</td>
+      <td>Elasticsearch, OpenSearch, Apache Solr</td>
+      <td>tokens, filters, and ranking</td>
+      <td>full-text search, logs</td>
+      <td>analyzers, mappings, reindexing</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Redis is commonly used as a key–value and data-structure server. MongoDB stores BSON documents and supports transactions with defined scope and cost. Cassandra-style stores organize data around partition keys and expected queries. Neo4j-style property graphs make paths first-class. Product capabilities evolve, so choose from required guarantees and measured behavior rather than the family name.</p>
+
+<p>A search engine maintains analyzed, inverted indexes for retrieval and ranking. It is usually a derived read model; treating it as the only authoritative copy requires a deliberate durability, concurrency, and recovery analysis.</p>
+
+<h1 id="part-8-choosing-storage">Part 8. Choosing Storage</h1>
+
+<h2 id="81-begin-with-access-patterns">8.1 Begin with access patterns</h2>
+
+<p>Record expected predicates, ordering, update rate, object size, transaction scope, acceptable staleness, growth, retention, and recovery objectives. “The data is JSON” is not enough to choose a document database; PostgreSQL can store JSON too.</p>
+
+<h2 id="82-when-relational-is-the-default">8.2 When relational is the default</h2>
+
+<p>A relational database is a strong default when relationships, constraints, multi-row transactions, joins, and changing questions matter. Its mature operational tooling is part of the product, not an afterthought.</p>
+
+<h2 id="83-when-another-model-earns-its-place">8.3 When another model earns its place</h2>
+
+<p>Use a key–value system for bounded key access and expiration, a document store when aggregates are normally read and changed together, a wide-column store for known high-volume partition queries, or a graph database when multi-hop traversal is central. Validate the failure behavior as carefully as the happy-path latency.</p>
+
+<h2 id="84-polyglot-persistence-and-ownership">8.4 Polyglot persistence and ownership</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    API[Order API] --&gt; PG[(PostgreSQL&lt;br/&gt;source of truth)]
+    PG --&gt; O[Transactional outbox]
+    O --&gt; W[Event worker]
+    W --&gt; RD[(Redis&lt;br/&gt;derived cache)]
+    W --&gt; ES[(Search index&lt;br/&gt;derived view)]
+</code></pre>
+
+<p>More stores create more synchronization and recovery work. Name one authoritative source for each fact. A cache miss should be recoverable from that source, and a search index should be rebuildable.</p>
+
+<h2 id="85-a-compact-decision-path">8.5 A compact decision path</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    A[Define queries and guarantees] --&gt; B{Cross-record constraints or joins?}
+    B --&gt;|Yes| R[Start with a relational DB]
+    B --&gt;|No| C{Dominant specialized access?}
+    C --&gt;|Exact key / expiry| K[Evaluate key–value]
+    C --&gt;|Aggregate document| D[Evaluate document]
+    C --&gt;|Huge partitioned writes| W[Evaluate wide-column]
+    C --&gt;|Deep paths| G[Evaluate graph]
+    R --&gt; M[Measure and add derived stores only when justified]
+    K --&gt; M
+    D --&gt; M
+    W --&gt; M
+    G --&gt; M
+</code></pre>
+
+<h1 id="part-9-safe-application-boundaries">Part 9. Safe Application Boundaries</h1>
+
+<h2 id="91-connections-and-pools">9.1 Connections and pools</h2>
+
+<p>A pool reuses expensive connections; it does not create database capacity. Bound pool size across all application instances, set acquisition and statement timeouts, and monitor wait time. Hundreds of idle or contending sessions can make a database slower.</p>
+
+<p>If the database can safely serve 120 application connections and six web instances exist, do not assign 20 blindly to each. Reserve 20 for migrations, administrators, and workers: the web budget is 100, or about <code class="language-plaintext highlighter-rouge">floor(100 / 6) = 16</code> per instance. Rising pool wait with low database CPU suggests leaks or long transactions; pool wait rising with saturated CPU/I/O points first to queries and capacity.</p>
+
+<h2 id="92-n1-queries">9.2 N+1 queries</h2>
+
+<p>An ORM can fetch one parent list and then issue one child query per row. Inspect generated SQL and use a join, prefetch, or bounded batch when appropriate. One enormous join is not automatically better; compare result duplication, memory, and latency.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- N+1: after loading 100 orders, execute this 100 times.</span>
+<span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">order_item</span> <span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="err">$</span><span class="mi">1</span><span class="p">;</span>
+
+<span class="c1">-- Bounded batch: fetch the children for one page of parents at once.</span>
+<span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">order_item</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="k">ANY</span><span class="p">(</span><span class="err">$</span><span class="mi">1</span><span class="p">::</span><span class="nb">bigint</span><span class="p">[])</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">item_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Measure both SQL count per request and returned rows. A join fetch saves round trips but repeats parent columns per item; with pagination and large collections, two bounded queries can be better.</p>
+
+<h2 id="93-parameters-not-string-assembly">9.3 Parameters, not string assembly</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Application code should bind $1 as data, never concatenate it into SQL text.</span>
+<span class="k">SELECT</span> <span class="n">customer_id</span><span class="p">,</span> <span class="n">email</span>
+<span class="k">FROM</span> <span class="n">customer</span>
+<span class="k">WHERE</span> <span class="n">email</span> <span class="o">=</span> <span class="err">$</span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Parameters separate code from values and block SQL injection through that value position. They do not make a dynamically concatenated table name or <code class="language-plaintext highlighter-rouge">ORDER BY</code> fragment safe; allow-list structural choices.</p>
+
+<h2 id="94-timeouts-retries-and-idempotency">9.4 Timeouts, retries, and idempotency</h2>
+
+<p>Retry transient deadlocks, serialization failures, and selected connection errors with a bound and jitter. Do not blindly retry non-idempotent work. Persist an idempotency key with the result under a unique constraint when duplicate requests must converge.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>attempt 1 → 40P01/40001 → roll back the whole transaction
+          → 25–75 ms jitter → attempt 2
+          → commit result with idempotency_key
+client timeout → retry with same key → return the stored result
+</code></pre></div></div>
+
+<p>Connection, pool-acquisition, statement, and whole-transaction timeouts bound different phases. A client timeout does not prove server rollback, so payment and order requests need a client-generated idempotency key. Retry classified errors such as PostgreSQL <code class="language-plaintext highlighter-rouge">40P01</code> and <code class="language-plaintext highlighter-rouge">40001</code>; return validation and constraint failures without retrying.</p>
+
+<h2 id="95-expand-and-contract">9.5 Expand and contract</h2>
+
+<p>For a zero-downtime schema change, first add a backward-compatible shape, then deploy code that can use it, backfill in bounded batches, switch reads, and only later remove the old shape. Avoid holding a large table rewrite or blocking lock in an untested migration window.</p>
+
+<p>To split <code class="language-plaintext highlighter-rouge">full_name</code> into <code class="language-plaintext highlighter-rouge">given_name</code> and <code class="language-plaintext highlighter-rouge">family_name</code>: (1) add nullable columns, (2) deploy dual writes, (3) backfill bounded primary-key ranges with progress checkpoints, (4) switch reads while measuring mismatches, (5) validate constraints, and (6) remove <code class="language-plaintext highlighter-rouge">full_name</code> only after old code is gone. During a rolling deployment, every coexisting version must tolerate the intermediate schema.</p>
+
+<h2 id="96-backup-and-recovery">9.6 Backup and recovery</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mechanism</th>
+      <th>Captures</th>
+      <th>Best fit</th>
+      <th>Limitation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pg_dump</code></td>
+      <td>logical objects and rows</td>
+      <td>selective restore, migration</td>
+      <td>no WAL replay/PITR by itself</td>
+    </tr>
+    <tr>
+      <td>Base backup</td>
+      <td>physical cluster files</td>
+      <td>full-cluster recovery</td>
+      <td>version/platform constraints</td>
+    </tr>
+    <tr>
+      <td>WAL archive</td>
+      <td>change stream after a base backup</td>
+      <td>PITR, continuous archive</td>
+      <td>retention and restore complexity</td>
+    </tr>
+    <tr>
+      <td>Storage snapshot</td>
+      <td>block-volume state</td>
+      <td>fast image capture</td>
+      <td>must be database-consistent and tested</td>
+    </tr>
+    <tr>
+      <td>Replica</td>
+      <td>live copy</td>
+      <td>read scale, failover</td>
+      <td>deletion or corruption can replicate</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A full backup copies the chosen complete scope. An incremental backup retains changes since a prior backup; a differential backup retains changes since the last full backup. Tool meanings vary, so document the exact dependency chain.</p>
+
+<p>For PostgreSQL, <code class="language-plaintext highlighter-rouge">pg_dump</code> is logical and portable across more version changes. <code class="language-plaintext highlighter-rouge">pg_basebackup</code> copies a running cluster. A base backup plus an uninterrupted WAL archive enables <strong>Point-in-Time Recovery (PITR)</strong> to a chosen time after the backup. PostgreSQL 17 also introduced incremental <code class="language-plaintext highlighter-rouge">pg_basebackup</code>, based on WAL summaries; confirm compatibility before designing around it.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Create a compressed logical archive for one database.</span><span class="w">
+</span><span class="n">pg_dump</span><span class="w"> </span><span class="nt">--format</span><span class="o">=</span><span class="n">custom</span><span class="w"> </span><span class="nt">--file</span><span class="o">=</span><span class="n">orders.dump</span><span class="w"> </span><span class="nx">orders</span><span class="w">
+
+</span><span class="c"># List the archive before trusting a selective restore procedure.</span><span class="w">
+</span><span class="n">pg_restore</span><span class="w"> </span><span class="nt">--list</span><span class="w"> </span><span class="nx">orders.dump</span><span class="w">
+
+</span><span class="c"># Restore into a separate verification database; do not test over production.</span><span class="w">
+</span><span class="n">createdb</span><span class="w"> </span><span class="nx">orders_restore_check</span><span class="w">
+</span><span class="n">pg_restore</span><span class="w"> </span><span class="nt">--dbname</span><span class="o">=</span><span class="n">orders_restore_check</span><span class="w"> </span><span class="nt">--clean</span><span class="w"> </span><span class="nt">--if-exists</span><span class="w"> </span><span class="nx">orders.dump</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">RPO</code> is the acceptable data-loss window; <code class="language-plaintext highlighter-rouge">RTO</code> is the acceptable time to restore service. Translate them into backup frequency, WAL retention, off-site copies, staff access, and a timed restore run. Encrypt backups, restrict credentials, keep immutable or isolated copies against ransomware, record checksums, and test restoration regularly. A successful backup job proves that bytes were written; only a restore drill shows that the recovery chain, keys, permissions, and procedure work.</p>
+
+<p>Back up configuration and external dependencies too. PostgreSQL WAL does not restore manual edits to <code class="language-plaintext highlighter-rouge">postgresql.conf</code>, <code class="language-plaintext highlighter-rouge">pg_hba.conf</code>, or <code class="language-plaintext highlighter-rouge">pg_ident.conf</code>. A regional plan must also cover DNS, secrets, object storage, queues, and the application artifact.</p>
+
+<h2 id="97-observability">9.7 Observability</h2>
+
+<p>Track query latency percentiles, error codes, lock waits, deadlocks, active and waiting connections, buffer behavior, temporary files, table/index growth, vacuum age, replication lag, backup age, and restore-test results. Use slow-query logs and <code class="language-plaintext highlighter-rouge">pg_stat_statements</code> with suitable privacy and sampling controls.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Signal</th>
+      <th>First question</th>
+      <th>Common next check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>p95/p99 query latency</td>
+      <td>all queries or one fingerprint?</td>
+      <td>plan change, statistics, I/O, result size</td>
+    </tr>
+    <tr>
+      <td>pool wait</td>
+      <td>database saturation or unreleased connections?</td>
+      <td>active/idle-in-transaction, total pools</td>
+    </tr>
+    <tr>
+      <td>lock waits/deadlocks</td>
+      <td>who blocks whom; is lock order stable?</td>
+      <td>transaction age, blocking SQL, retry rate</td>
+    </tr>
+    <tr>
+      <td>replication lag</td>
+      <td>transport lag or apply lag?</td>
+      <td>network, replica I/O/CPU, long reads</td>
+    </tr>
+    <tr>
+      <td>table/index growth</td>
+      <td>expected intake or dead tuples/bloat?</td>
+      <td>vacuum, retention, duplicate indexes</td>
+    </tr>
+    <tr>
+      <td>backup age healthy but restore fails</td>
+      <td>bytes present but chain broken?</td>
+      <td>WAL retention, keys, permissions, actual RPO/RTO</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Averages hide tail latency and occasional lock storms. Tie alerts to a user symptom—for example, “order transaction p99 above 800 ms and pool wait above 100 ms for ten minutes.” Correlate request IDs with query fingerprints and transaction IDs, but avoid logging bind values or personal data indiscriminately.</p>
+
+<h1 id="part-10-order-storage-example">Part 10. Order Storage Example</h1>
+
+<p>Suppose an order must be recorded once, inventory must not become negative, and search may lag by 30 seconds. PostgreSQL owns orders and stock; Redis may cache derived reads; a search index is rebuildable.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Make retries converge on one order per client-generated request key.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">purchase_order</span> <span class="p">(</span>
+    <span class="n">order_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">idempotency_key</span> <span class="n">uuid</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">UNIQUE</span><span class="p">,</span>
+    <span class="n">customer_id</span> <span class="nb">bigint</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> <span class="n">customer</span><span class="p">(</span><span class="n">customer_id</span><span class="p">),</span>
+    <span class="n">status</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">status</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">'accepted'</span><span class="p">,</span> <span class="s1">'cancelled'</span><span class="p">)),</span>
+    <span class="n">created_at</span> <span class="n">timestamptz</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="n">now</span><span class="p">()</span>
+<span class="p">);</span>
+
+<span class="c1">-- Store events in the same database transaction as the order.</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">outbox_event</span> <span class="p">(</span>
+    <span class="n">event_id</span> <span class="nb">bigint</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">aggregate_type</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">aggregate_id</span> <span class="nb">bigint</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">event_type</span> <span class="nb">text</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">payload</span> <span class="n">jsonb</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">published_at</span> <span class="n">timestamptz</span>
+<span class="p">);</span>
+
+<span class="c1">-- Start the one-order transaction.</span>
+<span class="k">BEGIN</span><span class="p">;</span>
+
+<span class="c1">-- Decrement only when stock remains non-negative.</span>
+<span class="k">UPDATE</span> <span class="n">inventory</span>
+<span class="k">SET</span> <span class="n">quantity</span> <span class="o">=</span> <span class="n">quantity</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">sku</span> <span class="o">=</span> <span class="s1">'SKU-42'</span>
+  <span class="k">AND</span> <span class="n">quantity</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">;</span>
+
+<span class="c1">-- The application must stop and ROLLBACK if zero rows changed.</span>
+<span class="c1">-- Insert the order; a duplicate key reveals a retried request.</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">purchase_order</span> <span class="p">(</span><span class="n">idempotency_key</span><span class="p">,</span> <span class="n">customer_id</span><span class="p">,</span> <span class="n">status</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="s1">'018f6b95-3d34-7d91-a25a-1c4e8ce43210'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s1">'accepted'</span><span class="p">)</span>
+<span class="n">RETURNING</span> <span class="n">order_id</span><span class="p">;</span>
+
+<span class="c1">-- Insert an event using the returned order_id in application-bound parameters.</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">outbox_event</span>
+    <span class="p">(</span><span class="n">aggregate_type</span><span class="p">,</span> <span class="n">aggregate_id</span><span class="p">,</span> <span class="n">event_type</span><span class="p">,</span> <span class="n">payload</span><span class="p">)</span>
+<span class="k">VALUES</span>
+    <span class="p">(</span><span class="s1">'order'</span><span class="p">,</span> <span class="err">$</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'order.accepted'</span><span class="p">,</span> <span class="n">jsonb_build_object</span><span class="p">(</span><span class="s1">'order_id'</span><span class="p">,</span> <span class="err">$</span><span class="mi">1</span><span class="p">));</span>
+
+<span class="c1">-- Publish neither cache nor message until this commit succeeds.</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>A worker publishes unsent outbox rows and marks them after an acknowledged send. Delivery can still be repeated, so consumers deduplicate by event ID. Replica lag means a read-after-write route may need the primary or a session guarantee. A cache miss falls back to PostgreSQL; a lost search index is rebuilt from authoritative rows and events.</p>
+
+<h1 id="part-11-misconceptions-and-review">Part 11. Misconceptions and Review</h1>
+
+<ul>
+  <li><strong>“NoSQL has no schema.”</strong> The schema moves into validators, readers, indexes, and migration code.</li>
+  <li><strong>“CAP always means choosing two of three.”</strong> The forced C/A trade-off concerns operation during a partition.</li>
+  <li><strong>“Redis is fast, so it should replace the primary database.”</strong> Latency alone does not specify durability, queries, or recovery.</li>
+  <li><strong>“More indexes make reads faster.”</strong> Every index has workload-specific benefit and write cost.</li>
+  <li><strong>“Repeatable Read removes every race.”</strong> Write skew and DBMS-specific behavior still matter.</li>
+  <li><strong>“An ORM removes the need to know SQL.”</strong> It generates SQL whose plans, locks, and round trips remain observable.</li>
+  <li><strong>“A replica is a backup.”</strong> It can faithfully copy accidental deletion or corruption.</li>
+</ul>
+
+<p>Before choosing or changing storage, answer:</p>
+
+<ol>
+  <li>Which facts and constraints does this store own?</li>
+  <li>What are the exact read and write patterns?</li>
+  <li>Which operations must be atomic, and at what isolation?</li>
+  <li>How stale may each read be?</li>
+  <li>How will overload, timeout, retry, and duplicate delivery behave?</li>
+  <li>Which indexes are justified by measured plans?</li>
+  <li>What are the RPO and RTO, and when was restore last tested?</li>
+</ol>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>A DBMS coordinates queries, concurrency, durability, and recovery; it is not merely persistent memory.</li>
+  <li>ACID transaction consistency and distributed read consistency are different concepts.</li>
+  <li>Isolation is a contract with anomalies and retry behavior, not a universal “safe” switch.</li>
+  <li>Indexes exchange write, space, and cache cost for particular access paths; verify them with plans and workload evidence.</li>
+  <li>CAP describes a partition-time impossibility, while PACELC also exposes the normal latency–consistency trade-off.</li>
+  <li>SQL and NoSQL families are storage models with different access patterns, not a maturity ranking.</li>
+  <li>A backup policy is complete only when it meets stated RPO/RTO through a tested restore.</li>
+</ul>
+
+<p>The next article in this backend sequence will separate authentication—establishing identity—from authorization—deciding what that identity may do.</p>
+
+<h1 id="references">References</h1>
+
+<ul>
+  <li><a href="https://www.postgresql.org/docs/18/mvcc.html">PostgreSQL 18: Concurrency Control</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/transaction-iso.html">PostgreSQL 18: Transaction Isolation</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/indexes.html">PostgreSQL 18: Indexes</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/sql-explain.html">PostgreSQL 18: EXPLAIN</a></li>
+  <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html">Oracle AI Database 26: Data Concurrency and Consistency</a></li>
+  <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/logical-storage-structures.html">Oracle AI Database 26: Logical Storage Structures</a></li>
+  <li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html">MySQL 8.4: InnoDB Transaction Isolation Levels</a></li>
+  <li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-physical-structure.html">MySQL 8.4: InnoDB Physical Structure</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/backup.html">PostgreSQL 18: Backup and Restore</a></li>
+  <li><a href="https://www.postgresql.org/docs/18/continuous-archiving.html">PostgreSQL 18: Continuous Archiving and PITR</a></li>
+  <li>Seth Gilbert and Nancy Lynch, <a href="https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf">Brewer’s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services</a></li>
+  <li>Daniel Abadi, <a href="https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf">Consistency Tradeoffs in Modern Distributed Database System Design</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a><span class="sep">, </span>
+    
+      <a href="/tags/#database" class="page__taxonomy-item p-category" rel="tag">database</a><span class="sep">, </span>
+    
+      <a href="/tags/#dbms" class="page__taxonomy-item p-category" rel="tag">dbms</a><span class="sep">, </span>
+    
+      <a href="/tags/#distributed-systems" class="page__taxonomy-item p-category" rel="tag">distributed-systems</a><span class="sep">, </span>
+    
+      <a href="/tags/#indexing" class="page__taxonomy-item p-category" rel="tag">indexing</a><span class="sep">, </span>
+    
+      <a href="/tags/#nosql" class="page__taxonomy-item p-category" rel="tag">nosql</a><span class="sep">, </span>
+    
+      <a href="/tags/#transaction" class="page__taxonomy-item p-category" rel="tag">transaction</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-24T20:00:00+09:00">August 24, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1287 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[기초] Vim 치트 시트 - ChemDev.ai</title>
+<meta name="description" content="Vim의 편집 모드, 이동, 삭제, 복사, 검색과 치환을 자주 쓰는 명령과 예제로 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/vim/vim-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/vim/vim/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/vim/vim-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[기초] Vim 치트 시트">
+<meta property="og:url" content="https://dukduk12.github.io/vim/vim-ko/">
+<meta property="og:description" content="Vim의 편집 모드, 이동, 삭제, 복사, 검색과 치환을 자주 쓰는 명령과 예제로 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[기초] Vim 치트 시트">
+    
+    <meta itemprop="datePublished" content="2026-07-06T20:33:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/vim/vim-ko/" itemprop="url">[기초] Vim 치트 시트
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/vim/vim-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/vim/vim/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="vim" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#-가장-유용한-명령어-20개">🚀 가장 유용한 명령어 20개</a></li><li><a href="#-파일-열기와-종료">📂 파일 열기와 종료</a></li><li><a href="#️-모드">✏️ 모드</a></li><li><a href="#-이동">🧭 이동</a><ul><li><a href="#문자-단위">문자 단위</a></li><li><a href="#단어-단위">단어 단위</a></li><li><a href="#줄-단위">줄 단위</a></li><li><a href="#화면-단위">화면 단위</a></li><li><a href="#파일-단위">파일 단위</a></li><li><a href="#문단-단위">문단 단위</a></li></ul></li><li><a href="#️-편집">✂️ 편집</a></li><li><a href="#-검색과-찾기">🔍 검색과 찾기</a></li><li><a href="#-비주얼-모드">📌 비주얼 모드</a></li><li><a href="#-vim-공식">⭐ Vim 공식</a></li><li><a href="#-자주-사용하는-연산자">🧩 자주 사용하는 연산자</a></li><li><a href="#-자주-사용하는-텍스트-객체">📦 자주 사용하는 텍스트 객체</a></li><li><a href="#-클립보드">📋 클립보드</a></li><li><a href="#-더-알아보기">📚 더 알아보기</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Vim의 진정한 힘은 간단한 명령을 조합해 빠르고 반복 가능한 동작을 만드는 데서 나옵니다.”</em></p>
+</blockquote>
+
+<hr />
+
+<h1 id="-가장-유용한-명령어-20개">🚀 가장 유용한 명령어 20개</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">i</code></span></td>
+      <td>입력 모드</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">Esc</code></span></td>
+      <td>일반 모드로 돌아가기</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">:wq</code></span></td>
+      <td>저장 후 종료</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">:q!</code></span></td>
+      <td>저장하지 않고 종료</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">dd</code></span></td>
+      <td>현재 줄 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">yy</code></span></td>
+      <td>현재 줄 복사</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">p</code></span></td>
+      <td>붙여넣기</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">x</code></span></td>
+      <td>문자 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">cw</code></span></td>
+      <td>단어 변경</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">u</code></span></td>
+      <td>실행 취소</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">Ctrl + r</code></span></td>
+      <td>다시 실행</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">.</code></span></td>
+      <td>이전 명령 반복</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">/</code></span></td>
+      <td>검색</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">gg</code></span></td>
+      <td>파일 맨 위로 이동</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">G</code></span></td>
+      <td>파일 맨 아래로 이동</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">w</code></span></td>
+      <td>다음 단어로 이동</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">b</code></span></td>
+      <td>이전 단어로 이동</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">0</code></span></td>
+      <td>줄의 시작으로 이동</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">$</code></span></td>
+      <td>줄의 끝으로 이동</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">v</code></span></td>
+      <td>비주얼 모드</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-파일-열기와-종료">📂 파일 열기와 종료</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vim file.txt</code></td>
+      <td>파일 열기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">:w</code></td>
+      <td>저장</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">:q</code></td>
+      <td>종료</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">:wq</code></td>
+      <td>저장 후 종료</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ZZ</code></td>
+      <td>저장 후 종료</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">:q!</code></td>
+      <td>저장하지 않고 종료</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="️-모드">✏️ 모드</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Esc</code></td>
+      <td>일반 모드</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i</code></td>
+      <td>커서 앞에서 입력 시작</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a</code></td>
+      <td>커서 뒤에서 입력 시작</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">I</code></td>
+      <td>줄의 시작에서 입력 시작</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">A</code></td>
+      <td>줄의 끝에서 입력 시작</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">o</code></td>
+      <td>아래에 새 줄 만들기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">O</code></td>
+      <td>위에 새 줄 만들기</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-이동">🧭 이동</h1>
+
+<h2 id="문자-단위">문자 단위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">h</code></td>
+      <td>왼쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">j</code></td>
+      <td>아래</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">k</code></td>
+      <td>위</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">l</code></td>
+      <td>오른쪽</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="단어-단위">단어 단위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">w</code></td>
+      <td>다음 단어</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">b</code></td>
+      <td>이전 단어</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e</code></td>
+      <td>현재 단어의 끝</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="줄-단위">줄 단위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>줄의 시작</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">^</code></td>
+      <td>첫 번째 공백이 아닌 문자</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>줄의 끝</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="화면-단위">화면 단위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">H</code></td>
+      <td>화면 맨 위</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">M</code></td>
+      <td>화면 가운데</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">L</code></td>
+      <td>화면 맨 아래</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl + u</code></td>
+      <td>반 페이지 위로</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl + d</code></td>
+      <td>반 페이지 아래로</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="파일-단위">파일 단위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">gg</code></td>
+      <td>파일 맨 위</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">G</code></td>
+      <td>파일 맨 아래</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="문단-단위">문단 단위</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">{</code></td>
+      <td>이전 문단</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">}</code></td>
+      <td>다음 문단</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="️-편집">✂️ 편집</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">x</code></td>
+      <td>문자 삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dd</code></td>
+      <td>현재 줄 삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">yy</code></td>
+      <td>현재 줄 복사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">p</code></td>
+      <td>커서 뒤에 붙여넣기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">P</code></td>
+      <td>커서 앞에 붙여넣기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">u</code></td>
+      <td>실행 취소</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl + r</code></td>
+      <td>다시 실행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>마지막 명령 반복</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-검색과-찾기">🔍 검색과 찾기</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/text</code></td>
+      <td>앞으로 검색</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">?text</code></td>
+      <td>뒤로 검색</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">n</code></td>
+      <td>다음 일치 항목</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">N</code></td>
+      <td>이전 일치 항목</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f&lt;char&gt;</code></td>
+      <td>해당 문자로 이동</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">t&lt;char&gt;</code></td>
+      <td>해당 문자 바로 앞으로 이동</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-비주얼-모드">📌 비주얼 모드</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">v</code></td>
+      <td>문자 단위 선택</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">V</code></td>
+      <td>줄 단위 선택</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl + v</code></td>
+      <td>블록 단위 선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-vim-공식">⭐ Vim 공식</h1>
+
+<p>Vim의 가장 큰 장점은 <strong>연산자와 이동 명령 또는 텍스트 객체를 조합</strong>하는 것입니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>연산자 + 이동 명령/텍스트 객체
+</code></pre></div></div>
+
+<p>예시</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">dw</code></span></td>
+      <td>단어 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">d3w</code></span></td>
+      <td>단어 3개 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">cw</code></span></td>
+      <td>단어 변경</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">yw</code></span></td>
+      <td>단어 복사</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">di"</code></span></td>
+      <td>따옴표 안쪽 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">ci"</code></span></td>
+      <td>따옴표 안쪽 변경</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">di(</code></span></td>
+      <td>괄호 안쪽 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">ci(</code></span></td>
+      <td>괄호 안쪽 변경</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">dit</code></span></td>
+      <td>HTML/XML 태그 안쪽 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">cit</code></span></td>
+      <td>HTML/XML 태그 안쪽 변경</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">dap</code></span></td>
+      <td>문단 하나 삭제</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">yap</code></span></td>
+      <td>문단 하나 복사</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-자주-사용하는-연산자">🧩 자주 사용하는 연산자</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>연산자</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d</code></td>
+      <td>삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">y</code></td>
+      <td>Yank(복사)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">c</code></td>
+      <td>변경</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&gt;</code></td>
+      <td>들여쓰기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;</code></td>
+      <td>내어쓰기</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-자주-사용하는-텍스트-객체">📦 자주 사용하는 텍스트 객체</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>객체</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">iw</code></td>
+      <td>단어 안쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">aw</code></td>
+      <td>단어 전체</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i"</code></td>
+      <td>따옴표 안쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a"</code></td>
+      <td>따옴표를 포함한 전체</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">i(</code></td>
+      <td>괄호 안쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a(</code></td>
+      <td>괄호를 포함한 전체</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">it</code></td>
+      <td>HTML/XML 태그 안쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">at</code></td>
+      <td>HTML/XML 태그를 포함한 전체</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ip</code></td>
+      <td>문단 안쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ap</code></td>
+      <td>문단 전체</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>기억하기:</strong> <code class="language-plaintext highlighter-rouge">i</code>는 <strong>inside(안쪽)</strong>, <code class="language-plaintext highlighter-rouge">a</code>는 주변 문자를 포함한 <strong>around(전체)</strong>를 뜻합니다.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="-클립보드">📋 클립보드</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">"+y</code></td>
+      <td>시스템 클립보드로 복사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">"+p</code></td>
+      <td>시스템 클립보드에서 붙여넣기</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>클립보드 명령은 Vim이 클립보드 지원 옵션과 함께 컴파일되어 있어야 사용할 수 있습니다.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="-더-알아보기">📚 더 알아보기</h1>
+
+<p>Vim을 더 깊이 배우고 싶다면 다음 자료를 추천합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>자료</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>🖥️ <code class="language-plaintext highlighter-rouge">vimtutor</code></td>
+      <td>가장 좋은 시작점입니다. Vim에 포함된 대화형 튜토리얼로, 터미널에서 <code class="language-plaintext highlighter-rouge">vimtutor</code>를 실행하면 됩니다.</td>
+    </tr>
+    <tr>
+      <td>📖 <a href="https://www.vim.org/docs.php">Vim 공식 문서</a></td>
+      <td>Vim 프로젝트에서 관리하는 공식 문서와 사용자 매뉴얼입니다.</td>
+    </tr>
+    <tr>
+      <td>📚 <a href="https://vimhelp.org/">Vim Help Online</a></td>
+      <td>링크와 검색 기능을 제공하는 온라인 <code class="language-plaintext highlighter-rouge">:help</code> 문서입니다.</td>
+    </tr>
+    <tr>
+      <td>💻 <a href="https://github.com/vim/vim">공식 GitHub 저장소</a></td>
+      <td>Vim 소스 코드, 릴리스 노트, 이슈 트래커를 볼 수 있습니다.</td>
+    </tr>
+    <tr>
+      <td>📝 나의 고급 Vim 노트</td>
+      <td>실전 작업 흐름, 텍스트 객체, 매크로, 레지스터 등을 정리한 노트입니다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>팁:</strong> <code class="language-plaintext highlighter-rouge">vimtutor</code>로 시작한 다음 실제 파일을 매일 편집해 보세요. 명령어를 외우기만 하는 것보다 훨씬 빠르게 익힐 수 있습니다.</p>
+</blockquote>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#vim" class="page__taxonomy-item p-category" rel="tag">vim</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-06T20:33:00+09:00">July 6, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

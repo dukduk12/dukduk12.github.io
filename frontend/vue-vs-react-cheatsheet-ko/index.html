@@ -1,0 +1,1560 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[프론트엔드] Vue vs React: 컴포넌트, 반응성, 렌더링 엔진과 운영 선택 기준 - ChemDev.ai</title>
+<meta name="description" content="하나의 TypeScript 앱으로 Vue와 React의 문법, 상태 관리, Vue compiler 기반 renderer, React Fiber, testing, SSR과 팀 선택 기준을 내부 동작부터 비교한다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[프론트엔드] Vue vs React: 컴포넌트, 반응성, 렌더링 엔진과 운영 선택 기준">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet-ko/">
+<meta property="og:description" content="하나의 TypeScript 앱으로 Vue와 React의 문법, 상태 관리, Vue compiler 기반 renderer, React Fiber, testing, SSR과 팀 선택 기준을 내부 동작부터 비교한다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[프론트엔드] Vue vs React: 컴포넌트, 반응성, 렌더링 엔진과 운영 선택 기준">
+    <meta itemprop="description" content="하나의 TypeScript 앱으로 Vue와 React의 문법, 상태 관리, Vue compiler 기반 renderer, React Fiber, testing, SSR과 팀 선택 기준을 내부 동작부터 비교한다.">
+    <meta itemprop="datePublished" content="2026-09-16T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/vue-vs-react-cheatsheet-ko/" itemprop="url">[프론트엔드] Vue vs React: 컴포넌트, 반응성, 렌더링 엔진과 운영 선택 기준
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/vue-vs-react-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/vue-vs-react-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="frontend" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-가장-짧고-유용한-지도">Part 0. 가장 짧고 유용한 지도</a><ul><li><a href="#01-30초-비교">0.1 30초 비교</a></li><li><a href="#02-공통-pipeline">0.2 공통 pipeline</a></li></ul></li><li><a href="#part-1-하나의-book-list-두-component-model">Part 1. 하나의 Book list, 두 component model</a><ul><li><a href="#11-공통-domain-type">1.1 공통 domain type</a></li><li><a href="#12-vue-single-file-component">1.2 Vue Single-File Component</a></li><li><a href="#13-react-function-component">1.3 React function component</a></li><li><a href="#14-문법은-취향을-넘어-정책이다">1.4 문법은 취향을 넘어 정책이다</a></li></ul></li><li><a href="#part-2-반응성-subscription-graph와-render-snapshot">Part 2. 반응성: subscription graph와 render snapshot</a><ul><li><a href="#21-vue는-read를-추적하고-write에서-trigger한다">2.1 Vue는 read를 추적하고 write에서 trigger한다</a></li><li><a href="#22-react에서-render마다-snapshot이-고정된다">2.2 React에서 render마다 snapshot이 고정된다</a></li><li><a href="#23-mutation의-의미가-다르다">2.3 Mutation의 의미가 다르다</a></li></ul></li><li><a href="#part-3-vue-update-engine-내부">Part 3. Vue update engine 내부</a><ul><li><a href="#31-compile-mount-patch">3.1 Compile, mount, patch</a></li><li><a href="#32-patch-flag가-compiler의-이점을-설명한다">3.2 Patch flag가 compiler의 이점을 설명한다</a></li><li><a href="#33-component-render는-reactive-effect다">3.3 Component render는 reactive effect다</a></li><li><a href="#34-keyed-children과-longest-increasing-subsequence">3.4 Keyed children과 longest increasing subsequence</a></li></ul></li><li><a href="#part-4-react-update-engine-내부">Part 4. React update engine 내부</a><ul><li><a href="#41-element는-설명이고-fiber는-작업-상태다">4.1 Element는 설명이고 Fiber는 작업 상태다</a></li><li><a href="#42-render와-commit을-분리하는-이유">4.2 Render와 commit을 분리하는 이유</a></li><li><a href="#43-reconciliation-type-position-key">4.3 Reconciliation: type, position, key</a></li><li><a href="#44-lane과-scheduling">4.4 Lane과 scheduling</a></li><li><a href="#45-react-compiler는-최적화를-바꾸지만-semantics를-바꾸지-않는다">4.5 React Compiler는 최적화를 바꾸지만 semantics를 바꾸지 않는다</a></li></ul></li><li><a href="#part-5-하나의-update로-비교하는-engine">Part 5. 하나의 update로 비교하는 engine</a><ul><li><a href="#51-complexity는-elapsed-time이-아니다">5.1 Complexity는 elapsed time이 아니다</a></li></ul></li><li><a href="#part-6-composition-api와-hooks">Part 6. Composition API와 Hooks</a><ul><li><a href="#61-재사용-가능한-fetch-logic">6.1 재사용 가능한 fetch logic</a></li><li><a href="#62-derivation에-effect를-쓰지-않는다">6.2 Derivation에 effect를 쓰지 않는다</a></li><li><a href="#63-cleanup은-반복에-안전해야-한다">6.3 Cleanup은 반복에 안전해야 한다</a></li></ul></li><li><a href="#part-7-state-ownership과-server-data">Part 7. State ownership과 server data</a><ul><li><a href="#71-store를-고르기-전에-state를-분류한다">7.1 Store를 고르기 전에 state를 분류한다</a></li><li><a href="#72-pinia와-react의-선택-목록">7.2 Pinia와 React의 선택 목록</a></li><li><a href="#73-external-store에는-일관된-snapshot이-필요하다">7.3 External store에는 일관된 snapshot이 필요하다</a></li></ul></li><li><a href="#part-8-routing-rendering과-application-framework">Part 8. Routing, rendering과 application framework</a><ul><li><a href="#81-router-비교">8.1 Router 비교</a></li><li><a href="#82-vue는-nuxt가-아니고-react는-nextjs가-아니다">8.2 Vue는 Nuxt가 아니고 React는 Next.js가 아니다</a></li><li><a href="#83-hydration에는-결정적인-첫-output이-필요하다">8.3 Hydration에는 결정적인 첫 output이 필요하다</a></li></ul></li><li><a href="#part-9-typescript-style-form과-접근성">Part 9. TypeScript, style, form과 접근성</a><ul><li><a href="#91-모든-local-expression보다-boundary를-type한다">9.1 모든 local expression보다 boundary를 type한다</a></li><li><a href="#92-styling이-framework를-선택하지-않는다">9.2 Styling이 framework를 선택하지 않는다</a></li><li><a href="#93-form은-여전히-html이다">9.3 Form은 여전히 HTML이다</a></li></ul></li><li><a href="#part-10-testing과-debugging">Part 10. Testing과 debugging</a><ul><li><a href="#101-관찰-가능한-동작을-test한다">10.1 관찰 가능한 동작을 test한다</a></li><li><a href="#102-유용한-test-pyramid">10.2 유용한 test pyramid</a></li><li><a href="#103-phase에-따라-debug한다">10.3 Phase에 따라 debug한다</a></li></ul></li><li><a href="#part-11-framework-경주-없는-성능-최적화">Part 11. Framework 경주 없는 성능 최적화</a><ul><li><a href="#111-측정한-병목을-최적화한다">11.1 측정한 병목을 최적화한다</a></li><li><a href="#112-referential-stability도-공짜가-아니다">11.2 Referential stability도 공짜가 아니다</a></li><li><a href="#113-재현-가능한-benchmark-절차">11.3 재현 가능한 benchmark 절차</a></li></ul></li><li><a href="#part-12-ecosystem과-팀-비용">Part 12. Ecosystem과 팀 비용</a><ul><li><a href="#121-수년에-걸쳐-드는-비용">12.1 수년에 걸쳐 드는 비용</a></li><li><a href="#122-migration은-product-project다">12.2 Migration은 product project다</a></li></ul></li><li><a href="#part-13-선택-guide와-production-baseline">Part 13. 선택 guide와 production baseline</a><ul><li><a href="#131-decision-tree">13.1 Decision tree</a></li><li><a href="#132-production-baseline">13.2 Production baseline</a></li><li><a href="#133-현재-version-note">13.3 현재 version note</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“짧은 demo에서 문법이 예쁜 도구보다 화면이 잘못됐을 때 update 과정을 설명할 수 있는 도구를 선택하라.”</em></p>
+</blockquote>
+
+<p>Vue와 React는 같은 화면을 만들 수 있지만 상태를 관찰하고 UI 작업을 scheduling하는 방식은 다르다. Vue는 template compiler와 runtime dependency tracking을 결합한다. React는 각 render에서 새로운 UI 설명을 만들고 Fiber를 통해 reconcile하며 작업 우선순위를 조절할 수 있다. 이 차이가 별점, slogan, hello-world benchmark보다 실제 production 동작을 더 잘 설명한다.</p>
+
+<p>이 글은 2026년 9월 16일 기준 <strong>React 19.3</strong>과 안정판 <strong>Vue 3.5 계열</strong>을 비교한다. 아직 prerelease인 Vue 3.6은 기준에서 제외한다. Public API는 contract지만 source 수준의 내부 구현은 현재 시점의 설명 자료이며 이후 release에서 달라질 수 있다.</p>
+
+<h1 id="part-0-가장-짧고-유용한-지도">Part 0. 가장 짧고 유용한 지도</h1>
+
+<h2 id="01-30초-비교">0.1 30초 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>Vue 3</th>
+      <th>React 19</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>제품 성격</td>
+      <td>공식 companion library를 갖춘 progressive framework</td>
+      <td>framework나 build tool과 함께 쓰는 UI library</td>
+    </tr>
+    <tr>
+      <td>기본 작성 방식</td>
+      <td>template, script, style을 묶은 Single-File Component</td>
+      <td>JSX를 반환하는 JavaScript/TypeScript 함수</td>
+    </tr>
+    <tr>
+      <td>반응 단위</td>
+      <td>reactive effect가 읽은 property</td>
+      <td>component render와 Hook state snapshot</td>
+    </tr>
+    <tr>
+      <td>최적화</td>
+      <td>compiler가 patch hint 생성, runtime이 dependency 추적</td>
+      <td>reconciler가 element tree 비교, Compiler가 memoization 추가 가능</td>
+    </tr>
+    <tr>
+      <td>공유 상태</td>
+      <td>provide/inject 또는 Pinia</td>
+      <td>context/reducer 또는 third-party store</td>
+    </tr>
+    <tr>
+      <td>공식 router</td>
+      <td>Vue Router</td>
+      <td>core 외부 선택이며 React Router가 널리 쓰임</td>
+    </tr>
+    <tr>
+      <td>full-stack 경로</td>
+      <td>Nuxt</td>
+      <td>Next.js, React Router framework mode 등</td>
+    </tr>
+    <tr>
+      <td>학습 부담</td>
+      <td>Vue template과 reactivity 규칙</td>
+      <td>JavaScript closure, identity, purity와 Hook 규칙</td>
+    </tr>
+    <tr>
+      <td>대표 실패</td>
+      <td>reactivity 연결을 잃거나 너무 넓게 trigger</td>
+      <td>stale closure, 불필요한 identity 변경, effect 오용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>React는 library이고 Vue는 스스로 progressive framework라고 부른다. 따라서 브랜드 차원의 완벽한 대칭 비교는 아니다. 이 글은 browser application을 만드는 component system 계층에서의 실용적인 비교다.</p>
+
+<h2 id="02-공통-pipeline">0.2 공통 pipeline</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  E["User event"] --&gt; U["State update"]
+  U --&gt; S{"Update model"}
+  S --&gt;|Vue| D["Trigger subscribed effects"]
+  S --&gt;|React| Q["Queue work on the root"]
+  D --&gt; V["Create/patch VNodes"]
+  Q --&gt; F["Render Fiber work"]
+  V --&gt; C["Commit minimum DOM operations"]
+  F --&gt; C
+  C --&gt; P["Browser style, layout, paint"]
+</code></pre>
+
+<p>둘 다 마지막에는 DOM을 갱신한다. 차이는 commit 전에 <strong>어떤 계산을 다시 실행해야 하는지 결정하는 방식</strong>에 있다.</p>
+
+<h1 id="part-1-하나의-book-list-두-component-model">Part 1. 하나의 Book list, 두 component model</h1>
+
+<h2 id="11-공통-domain-type">1.1 공통 domain type</h2>
+
+<p>양쪽에서 같은 model을 사용해야 framework 문법이 data design 차이를 가리지 않는다.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">export</span> <span class="kd">type</span> <span class="nx">Book</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">id</span><span class="p">:</span> <span class="kr">string</span>
+  <span class="na">title</span><span class="p">:</span> <span class="kr">string</span>
+  <span class="na">read</span><span class="p">:</span> <span class="nx">boolean</span>
+<span class="p">}</span>
+
+<span class="k">export</span> <span class="kd">type</span> <span class="nx">BookDraft</span> <span class="o">=</span> <span class="nb">Pick</span><span class="o">&lt;</span><span class="nx">Book</span><span class="p">,</span> <span class="dl">'</span><span class="s1">title</span><span class="dl">'</span><span class="o">&gt;</span>
+</code></pre></div></div>
+
+<p>안정적인 ID가 중요하다. 행을 이동·삽입·삭제할 수 있다면 array index는 지속 가능한 identity가 아니다.</p>
+
+<h2 id="12-vue-single-file-component">1.2 Vue Single-File Component</h2>
+
+<div class="language-vue highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;</span><span class="k">script</span> <span class="na">setup</span> <span class="na">lang=</span><span class="s">"ts"</span><span class="nt">&gt;</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">computed</span><span class="p">,</span> <span class="nx">ref</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+<span class="k">import</span> <span class="nx">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="kd">const</span> <span class="nx">props</span> <span class="o">=</span> <span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span> <span class="na">initialBooks</span><span class="p">:</span> <span class="nx">Book</span><span class="p">[]</span> <span class="p">}</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="kd">const</span> <span class="nx">emit</span> <span class="o">=</span> <span class="nx">defineEmits</span><span class="o">&lt;</span><span class="p">{</span> <span class="na">saved</span><span class="p">:</span> <span class="p">[</span><span class="na">book</span><span class="p">:</span> <span class="nx">Book</span><span class="p">]</span> <span class="p">}</span><span class="o">&gt;</span><span class="p">()</span>
+
+<span class="kd">const</span> <span class="nx">books</span> <span class="o">=</span> <span class="nx">ref</span><span class="p">([...</span><span class="nx">props</span><span class="p">.</span><span class="nx">initialBooks</span><span class="p">])</span>
+<span class="kd">const</span> <span class="nx">title</span> <span class="o">=</span> <span class="nx">ref</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+<span class="kd">const</span> <span class="nx">unreadCount</span> <span class="o">=</span> <span class="nx">computed</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">books</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="o">!</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span><span class="p">).</span><span class="nx">length</span><span class="p">)</span>
+
+<span class="kd">function</span> <span class="nx">addBook</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">clean</span> <span class="o">=</span> <span class="nx">title</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">clean</span><span class="p">)</span> <span class="k">return</span>
+  <span class="kd">const</span> <span class="nx">book</span><span class="p">:</span> <span class="nx">Book</span> <span class="o">=</span> <span class="p">{</span> <span class="na">id</span><span class="p">:</span> <span class="nx">crypto</span><span class="p">.</span><span class="nx">randomUUID</span><span class="p">(),</span> <span class="na">title</span><span class="p">:</span> <span class="nx">clean</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="kc">false</span> <span class="p">}</span>
+  <span class="nx">books</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">book</span><span class="p">)</span>
+  <span class="nx">title</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="dl">''</span>
+  <span class="nx">emit</span><span class="p">(</span><span class="dl">'</span><span class="s1">saved</span><span class="dl">'</span><span class="p">,</span> <span class="nx">book</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="nt">&lt;/</span><span class="k">script</span><span class="nt">&gt;</span>
+
+<span class="nt">&lt;</span><span class="k">template</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;form</span> <span class="err">@</span><span class="na">submit.prevent=</span><span class="s">"addBook"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;label&gt;</span>Title <span class="nt">&lt;input</span> <span class="na">v-model.trim=</span><span class="s">"title"</span> <span class="nt">/&gt;&lt;/label&gt;</span>
+    <span class="nt">&lt;button&gt;</span>Add<span class="nt">&lt;/button&gt;</span>
+  <span class="nt">&lt;/form&gt;</span>
+  <span class="nt">&lt;p&gt;</span> unread<span class="nt">&lt;/p&gt;</span>
+  <span class="nt">&lt;ul&gt;</span>
+    <span class="nt">&lt;li</span> <span class="na">v-for=</span><span class="s">"book in books"</span> <span class="na">:key=</span><span class="s">"book.id"</span><span class="nt">&gt;</span>
+      <span class="nt">&lt;label&gt;</span>
+        <span class="nt">&lt;input</span> <span class="na">v-model=</span><span class="s">"book.read"</span> <span class="na">type=</span><span class="s">"checkbox"</span> <span class="nt">/&gt;</span>
+        
+      <span class="nt">&lt;/label&gt;</span>
+    <span class="nt">&lt;/li&gt;</span>
+  <span class="nt">&lt;/ul&gt;</span>
+<span class="nt">&lt;/</span><span class="k">template</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p>Template은 수동적인 HTML이 아니다. Vue는 이를 render function으로 compile한다. <code class="language-plaintext highlighter-rouge">v-model</code> 같은 directive는 element에 맞는 prop/event 동작으로 확장되고 <code class="language-plaintext highlighter-rouge">:key</code>는 diff가 사용할 identity를 제공한다.</p>
+
+<h2 id="13-react-function-component">1.3 React function component</h2>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">useMemo</span><span class="p">,</span> <span class="nx">useState</span><span class="p">,</span> <span class="kd">type</span> <span class="nx">FormEvent</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">react</span><span class="dl">'</span>
+<span class="k">import</span> <span class="kd">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="kd">type</span> <span class="nx">Props</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">initialBooks</span><span class="p">:</span> <span class="nx">Book</span><span class="p">[]</span>
+  <span class="nx">onSaved</span><span class="p">(</span><span class="na">book</span><span class="p">:</span> <span class="nx">Book</span><span class="p">):</span> <span class="k">void</span>
+<span class="p">}</span>
+
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">BookList</span><span class="p">({</span> <span class="nx">initialBooks</span><span class="p">,</span> <span class="nx">onSaved</span> <span class="p">}:</span> <span class="nx">Props</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">books</span><span class="p">,</span> <span class="nx">setBooks</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">[...</span><span class="nx">initialBooks</span><span class="p">])</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">title</span><span class="p">,</span> <span class="nx">setTitle</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="nx">unreadCount</span> <span class="o">=</span> <span class="nx">useMemo</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">books</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="o">!</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span><span class="p">).</span><span class="nx">length</span><span class="p">,</span> <span class="p">[</span><span class="nx">books</span><span class="p">])</span>
+
+  <span class="kd">function</span> <span class="nx">addBook</span><span class="p">(</span><span class="nx">event</span><span class="p">:</span> <span class="nx">FormEvent</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">event</span><span class="p">.</span><span class="nx">preventDefault</span><span class="p">()</span>
+    <span class="kd">const</span> <span class="nx">clean</span> <span class="o">=</span> <span class="nx">title</span><span class="p">.</span><span class="nx">trim</span><span class="p">()</span>
+    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">clean</span><span class="p">)</span> <span class="k">return</span>
+    <span class="kd">const</span> <span class="nx">book</span><span class="p">:</span> <span class="nx">Book</span> <span class="o">=</span> <span class="p">{</span> <span class="na">id</span><span class="p">:</span> <span class="nx">crypto</span><span class="p">.</span><span class="nx">randomUUID</span><span class="p">(),</span> <span class="na">title</span><span class="p">:</span> <span class="nx">clean</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="kc">false</span> <span class="p">}</span>
+    <span class="nx">setBooks</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="p">[...</span><span class="nx">current</span><span class="p">,</span> <span class="nx">book</span><span class="p">])</span>
+    <span class="nx">setTitle</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+    <span class="nx">onSaved</span><span class="p">(</span><span class="nx">book</span><span class="p">)</span>
+  <span class="p">}</span>
+
+  <span class="kd">function</span> <span class="nx">toggle</span><span class="p">(</span><span class="nx">id</span><span class="p">:</span> <span class="kr">string</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nx">setBooks</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="nx">current</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span>
+      <span class="nx">book</span><span class="p">.</span><span class="nx">id</span> <span class="o">===</span> <span class="nx">id</span> <span class="p">?</span> <span class="p">{</span> <span class="p">...</span><span class="nx">book</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="o">!</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span> <span class="p">}</span> <span class="p">:</span> <span class="nx">book</span>
+    <span class="p">))</span>
+  <span class="p">}</span>
+
+  <span class="k">return</span> <span class="p">(</span>
+    <span class="p">&lt;&gt;</span>
+      <span class="p">&lt;</span><span class="nt">form</span> <span class="na">onSubmit</span><span class="p">=</span><span class="si">{</span><span class="nx">addBook</span><span class="si">}</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>
+          Title
+          <span class="p">&lt;</span><span class="nt">input</span> <span class="na">value</span><span class="p">=</span><span class="si">{</span><span class="nx">title</span><span class="si">}</span> <span class="na">onChange</span><span class="p">=</span><span class="si">{</span><span class="nx">event</span> <span class="o">=&gt;</span> <span class="nx">setTitle</span><span class="p">(</span><span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">)</span><span class="si">}</span> <span class="p">/&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">button</span><span class="p">&gt;</span>Add<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="si">{</span><span class="nx">unreadCount</span><span class="si">}</span> unread<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span><span class="p">&gt;</span>
+        <span class="si">{</span><span class="nx">books</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="p">(</span>
+          <span class="p">&lt;</span><span class="nt">li</span> <span class="na">key</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">label</span><span class="p">&gt;</span>
+              <span class="p">&lt;</span><span class="nt">input</span> <span class="na">checked</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">read</span><span class="si">}</span> <span class="na">onChange</span><span class="p">=</span><span class="si">{</span><span class="p">()</span> <span class="o">=&gt;</span> <span class="nx">toggle</span><span class="p">(</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="si">}</span> <span class="na">type</span><span class="p">=</span><span class="s">"checkbox"</span> <span class="p">/&gt;</span>
+              <span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">title</span><span class="si">}</span>
+            <span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+          <span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">))</span><span class="si">}</span>
+      <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/&gt;</span>
+  <span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>JSX에서는 조건, map, callback을 JavaScript로 작성한다. State 값은 한 render의 snapshot이므로 이전 값에 의존하는 update에는 updater function을 쓴다. React의 <a href="https://react.dev/learn/queueing-a-series-of-state-updates">state queue 문서</a>는 <code class="language-plaintext highlighter-rouge">setCount(count + 1)</code>을 세 번 호출해도 세 번 증가하지 않는 이유를 설명한다.</p>
+
+<h2 id="14-문법은-취향을-넘어-정책이다">1.4 문법은 취향을 넘어 정책이다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>관심사</th>
+      <th>Vue</th>
+      <th>React</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>text interpolation</td>
+      <td>``</td>
+      <td><code class="language-plaintext highlighter-rouge">{value}</code></td>
+    </tr>
+    <tr>
+      <td>conditional</td>
+      <td><code class="language-plaintext highlighter-rouge">v-if</code> / <code class="language-plaintext highlighter-rouge">v-else</code></td>
+      <td>JavaScript <code class="language-plaintext highlighter-rouge">if</code>, ternary, <code class="language-plaintext highlighter-rouge">&amp;&amp;</code></td>
+    </tr>
+    <tr>
+      <td>list</td>
+      <td><code class="language-plaintext highlighter-rouge">v-for</code></td>
+      <td><code class="language-plaintext highlighter-rouge">array.map()</code></td>
+    </tr>
+    <tr>
+      <td>input</td>
+      <td><code class="language-plaintext highlighter-rouge">v-model</code> convention</td>
+      <td>value와 event를 명시하거나 uncontrolled input</td>
+    </tr>
+    <tr>
+      <td>child event</td>
+      <td>선언된 emit</td>
+      <td>callback prop</td>
+    </tr>
+    <tr>
+      <td>style 범위</td>
+      <td>선택 가능한 SFC scoped style</td>
+      <td>CSS Modules, CSS-in-JS, utility 또는 일반 CSS</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Template은 정적 분석 도구에 제한된 표면을 제공한다. JSX의 composition은 일반 JavaScript처럼 느껴진다. 어느 쪽도 복잡성을 없애지 않으며 서로 다른 언어 경계에 배치한다.</p>
+
+<h1 id="part-2-반응성-subscription-graph와-render-snapshot">Part 2. 반응성: subscription graph와 render snapshot</h1>
+
+<h2 id="21-vue는-read를-추적하고-write에서-trigger한다">2.1 Vue는 read를 추적하고 write에서 trigger한다</h2>
+
+<p>Vue의 개념 model은 dependency graph다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>active reactive effect
+  → reads target.property
+  → track(target, property, effect)
+
+later write to target.property
+  → trigger(target, property)
+  → schedule subscribed effects
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">reactive()</code>는 object에 JavaScript Proxy를 사용한다. <code class="language-plaintext highlighter-rouge">ref()</code>는 getter/setter를 추적할 수 있는 <code class="language-plaintext highlighter-rouge">.value</code> property를 노출한다. <code class="language-plaintext highlighter-rouge">computed()</code>는 dependency가 바뀔 때 invalidate되는 cached reactive effect다. 공식 <a href="https://vuejs.org/guide/extras/reactivity-in-depth.html">Reactivity in Depth</a> 문서에는 단순화한 <code class="language-plaintext highlighter-rouge">track()</code>/<code class="language-plaintext highlighter-rouge">trigger()</code> 구현이 있다.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">computed</span><span class="p">,</span> <span class="nx">reactive</span><span class="p">,</span> <span class="nx">watchEffect</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+
+<span class="kd">const</span> <span class="nx">state</span> <span class="o">=</span> <span class="nx">reactive</span><span class="p">({</span> <span class="na">price</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="na">quantity</span><span class="p">:</span> <span class="mi">2</span> <span class="p">})</span>
+<span class="kd">const</span> <span class="nx">total</span> <span class="o">=</span> <span class="nx">computed</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">state</span><span class="p">.</span><span class="nx">price</span> <span class="o">*</span> <span class="nx">state</span><span class="p">.</span><span class="nx">quantity</span><span class="p">)</span>
+
+<span class="nx">watchEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">`total=</span><span class="p">${</span><span class="nx">total</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+<span class="p">})</span>
+
+<span class="nx">state</span><span class="p">.</span><span class="nx">quantity</span> <span class="o">=</span> <span class="mi">3</span> <span class="c1">// invalidates total and schedules the observing effect</span>
+</code></pre></div></div>
+
+<p>Dependency는 effect가 활성화된 동안 getter를 <strong>실행하면서</strong> 발견된다. 따라서 branch가 dependency set을 바꾼다.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">watchEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">state</span><span class="p">.</span><span class="nx">quantity</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="p">?</span> <span class="nx">state</span><span class="p">.</span><span class="nx">price</span> <span class="p">:</span> <span class="dl">'</span><span class="s1">sold out</span><span class="dl">'</span><span class="p">)</span>
+<span class="p">})</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">quantity</code>가 0인 실행에서는 <code class="language-plaintext highlighter-rouge">price</code>를 읽지 않는다. 이후 scheduling도 양수인 branch와 달라질 수 있다.</p>
+
+<h2 id="22-react에서-render마다-snapshot이-고정된다">2.2 React에서 render마다 snapshot이 고정된다</h2>
+
+<p>React는 component를 다시 호출해 다음 tree를 계산한다. 그 호출에서 만든 closure는 해당 render의 props와 state를 보존한다.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">DelayedCounter</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">count</span><span class="p">,</span> <span class="nx">setCount</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+  <span class="k">async</span> <span class="kd">function</span> <span class="nx">incrementLater</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">await</span> <span class="k">new</span> <span class="nb">Promise</span><span class="p">(</span><span class="nx">resolve</span> <span class="o">=&gt;</span> <span class="nx">setTimeout</span><span class="p">(</span><span class="nx">resolve</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+    <span class="nx">setCount</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="nx">current</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="p">}</span>
+
+  <span class="k">return</span> <span class="p">&lt;</span><span class="nt">button</span> <span class="na">onClick</span><span class="p">=</span><span class="si">{</span><span class="nx">incrementLater</span><span class="si">}</span><span class="p">&gt;</span><span class="si">{</span><span class="nx">count</span><span class="si">}</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">current =&gt; current + 1</code>은 React에게 최신 queued value에 update를 적용하라고 요청한다. <code class="language-plaintext highlighter-rouge">setCount(count + 1)</code>을 쓰면 handler가 capture한 snapshot을 의도적으로 사용한다.</p>
+
+<p>React는 render 중에 읽은 object property 각각에 component를 subscribe하지 않는다. State update가 작업을 queue하고, identity check, memoization, framework boundary 또는 React Compiler가 reuse를 허용하지 않는 한 React가 관련 component subtree를 render한다.</p>
+
+<h2 id="23-mutation의-의미가-다르다">2.3 Mutation의 의미가 다르다</h2>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Vue: a reactive proxy can observe this property write.</span>
+<span class="nx">book</span><span class="p">.</span><span class="nx">read</span> <span class="o">=</span> <span class="kc">true</span>
+
+<span class="c1">// React: replace state with a new object/array identity.</span>
+<span class="nx">setBook</span><span class="p">(</span><span class="nx">current</span> <span class="o">=&gt;</span> <span class="p">({</span> <span class="p">...</span><span class="nx">current</span><span class="p">,</span> <span class="na">read</span><span class="p">:</span> <span class="kc">true</span> <span class="p">}))</span>
+</code></pre></div></div>
+
+<p>이를 “Vue는 나쁜 mutation을 허용하고 React는 금지한다”로 이해하면 안 된다. Vue에서는 지원되는 경로를 통해 reactive proxy를 변경한다. React에서는 render input이 snapshot이므로 immutable하게 다뤄야 identity가 변화를 전달하고 과거 render도 일관성을 유지한다.</p>
+
+<p>Vue에서도 primitive를 Proxy와 분리하면 reactivity를 잃을 수 있다.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">state</span> <span class="o">=</span> <span class="nx">reactive</span><span class="p">({</span> <span class="na">count</span><span class="p">:</span> <span class="mi">0</span> <span class="p">})</span>
+<span class="kd">let</span> <span class="p">{</span> <span class="nx">count</span> <span class="p">}</span> <span class="o">=</span> <span class="nx">state</span>
+<span class="nx">count</span> <span class="o">+=</span> <span class="mi">1</span> <span class="c1">// local number; state.count did not change</span>
+</code></pre></div></div>
+
+<p>연결이 계속 필요하다면 <code class="language-plaintext highlighter-rouge">toRefs()</code>, getter 또는 <code class="language-plaintext highlighter-rouge">state.count</code>를 통한 접근을 유지한다.</p>
+
+<h1 id="part-3-vue-update-engine-내부">Part 3. Vue update engine 내부</h1>
+
+<h2 id="31-compile-mount-patch">3.1 Compile, mount, patch</h2>
+
+<p>Vue는 template을 ahead of time으로 compile할 수 있다. 단순화한 pipeline은 다음과 같다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  T["SFC template"] --&gt; P["Parse to template AST"]
+  P --&gt; X["Transform directives and expressions"]
+  X --&gt; G["Generate render function"]
+  G --&gt; R["Run as reactive effect"]
+  R --&gt; V["VNode tree + compiler hints"]
+  V --&gt; M{"First render?"}
+  M --&gt;|Yes| A["Mount DOM"]
+  M --&gt;|No| D["Patch dynamic nodes"]
+  D --&gt; C["Commit DOM operations"]
+</code></pre>
+
+<p>Full build는 browser에서 compile할 수 있지만 일반적인 Vite production build는 SFC compiler를 미리 실행한다. Runtime compiler 작업을 줄이고 compiler와 runtime을 가로지르는 최적화를 가능하게 한다.</p>
+
+<h2 id="32-patch-flag가-compiler의-이점을-설명한다">3.2 Patch flag가 compiler의 이점을 설명한다</h2>
+
+<p>다음 template을 보자.</p>
+
+<div class="language-vue highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">class=</span><span class="s">"book"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;h2&gt;&lt;/h2&gt;</span>
+  <span class="nt">&lt;p&gt;</span>Always static<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;/div&gt;</span>
+</code></pre></div></div>
+
+<p>Compiler는 <code class="language-plaintext highlighter-rouge">&lt;p&gt;</code>가 static이고 <code class="language-plaintext highlighter-rouge">&lt;h2&gt;</code>의 text가 dynamic임을 안다. 생성된 호출에는 dynamic 작업의 종류를 나타내는 patch flag가 포함될 수 있다. Update 때 renderer가 임의의 object를 전부 비교해 이 사실을 다시 찾아낼 필요가 없다.</p>
+
+<p>Vue의 <a href="https://vuejs.org/guide/extras/rendering-mechanism.html">rendering mechanism 문서</a>는 세 가지 중요한 최적화를 설명한다.</p>
+
+<ol>
+  <li><strong>Static hoisting</strong>은 바뀌지 않는 VNode나 props를 재사용한다.</li>
+  <li><strong>Patch flag</strong>는 text나 일부 prop처럼 dynamic update의 종류를 encode한다.</li>
+  <li><strong>Tree flattening</strong>은 block의 dynamic descendant를 기록해 안정적인 static structure를 건너뛴다.</li>
+</ol>
+
+<p>현재 Vue source의 <a href="https://github.com/vuejs/core/blob/v3.5.42/packages/runtime-core/src/vnode.ts"><code class="language-plaintext highlighter-rouge">vnode.ts</code></a>는 <code class="language-plaintext highlighter-rouge">dynamicChildren</code>과 block tracking을 설명한다. 이는 import할 API가 아니라 내부 구현이다.</p>
+
+<h2 id="33-component-render는-reactive-effect다">3.3 Component render는 reactive effect다</h2>
+
+<p>Render가 <code class="language-plaintext highlighter-rouge">title.value</code>를 읽으면 component effect가 subscriber가 된다. 이후 write가 effect를 invalidate하고 component update를 queue한다. Vue는 job을 batch하므로 동기 write를 반복해도 일반적으로 각 줄마다 DOM patch하지 않고 한 번의 component flush로 처리한다.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">nextTick</span><span class="p">,</span> <span class="nx">ref</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+
+<span class="kd">const</span> <span class="nx">count</span> <span class="o">=</span> <span class="nx">ref</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="o">++</span>
+<span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="o">++</span>
+<span class="nx">count</span><span class="p">.</span><span class="nx">value</span><span class="o">++</span>
+<span class="k">await</span> <span class="nx">nextTick</span><span class="p">()</span>
+<span class="c1">// DOM now reflects the batched result.</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">nextTick()</code>은 Vue의 pending DOM flush를 기다린다. 일반 business logic에 습관적으로 넣지 말고 갱신된 DOM이 실제로 필요한 코드에만 쓴다.</p>
+
+<h2 id="34-keyed-children과-longest-increasing-subsequence">3.4 Keyed children과 longest increasing subsequence</h2>
+
+<p>Keyed list에서 Vue는 old/new child를 key로 대응시키고, 사라진 node를 제거하며, 새 node를 mount하고, 유지되는 node의 move를 최소화한다. Keyed diff에는 이미 유용한 상대 순서에 있는 node를 찾는 longest-increasing-subsequence 단계가 사용된다.</p>
+
+<p>그렇다고 list update가 공짜는 아니다. Stable key는 component/DOM identity를 보존한다. Random key는 매번 교체를 일으키고 duplicate key는 identity 가정을 깨뜨린다.</p>
+
+<div class="language-vue highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">&lt;!-- Good: stable domain identity --&gt;</span>
+<span class="nt">&lt;BookRow</span> <span class="na">v-for=</span><span class="s">"book in books"</span> <span class="na">:key=</span><span class="s">"book.id"</span> <span class="na">:book=</span><span class="s">"book"</span> <span class="nt">/&gt;</span>
+
+<span class="c">&lt;!-- Bad for reorderable data --&gt;</span>
+<span class="nt">&lt;BookRow</span> <span class="na">v-for=</span><span class="s">"(book, index) in books"</span> <span class="na">:key=</span><span class="s">"index"</span> <span class="na">:book=</span><span class="s">"book"</span> <span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<h1 id="part-4-react-update-engine-내부">Part 4. React update engine 내부</h1>
+
+<h2 id="41-element는-설명이고-fiber는-작업-상태다">4.1 Element는 설명이고 Fiber는 작업 상태다</h2>
+
+<p>JSX expression은 화면에 무엇이 있어야 하는지 나타내는 immutable React element를 만든다. 내부적으로 React는 Fiber node에 작업을 연결한다. Fiber에는 component tree를 잇는 link와 current/work-in-progress 상태를 표현하는 field가 있다.</p>
+
+<p>가장 안전한 public model은 공식 문서의 세 단계다.</p>
+
+<ol>
+  <li>Update를 <strong>trigger</strong>한다.</li>
+  <li>Component를 <strong>render</strong>해 다음 UI를 계산한다.</li>
+  <li>필요한 host 변경을 <strong>commit</strong>한다.</li>
+</ol>
+
+<p><a href="https://react.dev/learn/render-and-commit">Render and Commit</a>은 contract 수준의 설명이다. Fiber field와 algorithm은 public API가 아니다.</p>
+
+<h2 id="42-render와-commit을-분리하는-이유">4.2 Render와 commit을 분리하는 이유</h2>
+
+<p>React는 작업을 시작했다가 멈추고, 다시 시작하거나, commit 전에 버릴 수 있으므로 render는 pure해야 한다. 사용자가 반쯤 계산된 tree를 보면 안 되기 때문에 DOM mutation은 commit에 속한다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U["setState / external update"] --&gt; L["Choose pending priority"]
+  L --&gt; B["Begin work on Fiber"]
+  B --&gt; K["Complete work; collect effects"]
+  K --&gt; Y{"Still valid and highest priority?"}
+  Y --&gt;|No| R["Pause, resume, or restart"]
+  R --&gt; L
+  Y --&gt;|Yes| C["Commit mutations"]
+  C --&gt; E["Layout effects, paint, passive effects"]
+</code></pre>
+
+<p>따라서 purity는 style 취향이 아니라 engine 요구사항이다. Render 중 DOM을 쓰거나 request를 시작하고 공유 상태를 변경하면 commit되지 않은 작업에서 side effect가 새어 나올 수 있다.</p>
+
+<h2 id="43-reconciliation-type-position-key">4.3 Reconciliation: type, position, key</h2>
+
+<p>React는 같은 logical position에서 같은 component type을 만나면 component state를 보존한다. Type이나 key가 바뀌면 state가 reset될 수 있다.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="nx">books</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">book</span> <span class="o">=&gt;</span> <span class="p">&lt;</span><span class="nc">BookRow</span> <span class="na">key</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="si">}</span> <span class="na">book</span><span class="p">=</span><span class="si">{</span><span class="nx">book</span><span class="si">}</span> <span class="p">/&gt;)}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">key</code>는 React가 소비하며 일반 prop으로 전달되지 않는다. Child가 ID를 필요로 하면 <code class="language-plaintext highlighter-rouge">bookId={book.id}</code>를 별도로 넘긴다. 순서가 바뀌는 목록에서 index key를 쓰면 state가 domain entity가 아니라 position을 따라갈 수 있다.</p>
+
+<p>React의 일반적인 child reconciliation은 흔한 UI tree에 최적화되어 있다. 이를 “virtual DOM이 모든 것을 비교한다”는 slogan으로 축약하면 안 된다. Component identity, bailout, Suspense boundary, priority와 compiler-generated reuse가 실제 작업량을 함께 결정한다.</p>
+
+<h2 id="44-lane과-scheduling">4.4 Lane과 scheduling</h2>
+
+<p>현재 React reconciler source는 lane bitmask로 pending priority를 표현한다. Urgent input과 transition 작업에는 서로 다른 표식을 붙일 수 있다. Scheduler가 실행 가능한 작업을 고르고 interruptible render 도중 React가 yield할 수 있다.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="p">[</span><span class="nx">filter</span><span class="p">,</span> <span class="nx">setFilter</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+<span class="kd">const</span> <span class="p">[</span><span class="nx">query</span><span class="p">,</span> <span class="nx">setQuery</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="p">(</span><span class="dl">''</span><span class="p">)</span>
+<span class="kd">const</span> <span class="p">[</span><span class="nx">isPending</span><span class="p">,</span> <span class="nx">startTransition</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useTransition</span><span class="p">()</span>
+
+<span class="kd">function</span> <span class="nx">changeQuery</span><span class="p">(</span><span class="nx">next</span><span class="p">:</span> <span class="kr">string</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nx">setQuery</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span> <span class="c1">// urgent: keep the input responsive</span>
+  <span class="nx">startTransition</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">setFilter</span><span class="p">(</span><span class="nx">next</span><span class="p">)</span> <span class="c1">// non-urgent: expensive result update may be interrupted</span>
+  <span class="p">})</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>이 기능이 background thread를 만들거나 비싼 JavaScript를 공짜로 만들지는 않는다. Scheduling priority를 바꿀 뿐이다. 긴 synchronous loop는 여전히 browser main thread를 막는다.</p>
+
+<p>Source 수준의 세부사항은 <a href="https://github.com/facebook/react/blob/v19.3.0/packages/react-reconciler/src/ReactFiberLane.js"><code class="language-plaintext highlighter-rouge">ReactFiberLane.js</code></a>와 <a href="https://github.com/facebook/react/blob/v19.3.0/packages/react-reconciler/src/ReactFiberWorkLoop.js"><code class="language-plaintext highlighter-rouge">ReactFiberWorkLoop.js</code></a> 같은 파일에 있다. 이름과 field는 불안정한 것으로 취급해야 한다.</p>
+
+<h2 id="45-react-compiler는-최적화를-바꾸지만-semantics를-바꾸지-않는다">4.5 React Compiler는 최적화를 바꾸지만 semantics를 바꾸지 않는다</h2>
+
+<p>React Compiler 1.0은 코드가 Rules of React를 따르면 component와 value를 자동 memoize할 수 있다. 수동 <code class="language-plaintext highlighter-rouge">memo</code>, <code class="language-plaintext highlighter-rouge">useMemo</code>, <code class="language-plaintext highlighter-rouge">useCallback</code> 작업을 줄이지만 mutable render logic을 올바른 코드로 바꾸거나 reconciler를 대체하지 않는다. 공식 <a href="https://react.dev/learn/react-compiler/introduction">Compiler introduction</a>은 점진적 도입법을 설명한다.</p>
+
+<h1 id="part-5-하나의-update로-비교하는-engine">Part 5. 하나의 update로 비교하는 engine</h1>
+
+<p>4,000번째 행이 unread에서 read로 바뀐다고 하자.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>Vue</th>
+      <th>React</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Update 관찰</td>
+      <td>proxy/ref setter가 subscriber trigger</td>
+      <td>state setter가 update queue</td>
+    </tr>
+    <tr>
+      <td>계산 선택</td>
+      <td>의존하는 component effect schedule</td>
+      <td>root/subtree 작업에 priority 부여</td>
+    </tr>
+    <tr>
+      <td>계산</td>
+      <td>render function 실행, compiler hint로 dynamic node 식별</td>
+      <td>component function이 element 생성, Fiber가 child reconcile</td>
+    </tr>
+    <tr>
+      <td>재사용</td>
+      <td>static hoist, patch flag, block tree, component check</td>
+      <td>type/key identity, bailout/memoization, Compiler cache</td>
+    </tr>
+    <tr>
+      <td>Commit</td>
+      <td>renderer가 필요한 DOM patch</td>
+      <td>commit phase가 host mutation 적용</td>
+    </tr>
+    <tr>
+      <td>Commit 이후</td>
+      <td>post-flush watcher / lifecycle hook</td>
+      <td>layout effect, paint, passive effect</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 표만으로 보편적인 승자를 정할 수 없다. Component boundary, data shape, list virtualization, build mode, compiler configuration, browser와 interaction pattern에 따라 결과가 달라진다. 10,000행 화면은 reconciliation을 미세 조정하기 전에 windowing이나 pagination부터 검토해야 한다.</p>
+
+<h2 id="51-complexity는-elapsed-time이-아니다">5.1 Complexity는 elapsed time이 아니다</h2>
+
+<p>두 algorithm의 asymptotic complexity가 비슷해도 constant와 건너뛴 작업량은 다르다. 다음을 측정한다.</p>
+
+<ul>
+  <li>interaction latency와 long task;</li>
+  <li>component render 횟수와 시간;</li>
+  <li>생성·제거·이동한 DOM node 수;</li>
+  <li>navigation 후 남은 memory;</li>
+  <li>production bundle parsing과 execution;</li>
+  <li>server output의 hydration 시간과 mismatch.</li>
+</ul>
+
+<p>Vue Devtools나 React DevTools Profiler로 범위를 찾고 browser Performance panel로 확인한다. Development build에는 의도적인 check가 추가되므로 최종 성능 결론에 쓰면 안 된다.</p>
+
+<h1 id="part-6-composition-api와-hooks">Part 6. Composition API와 Hooks</h1>
+
+<h2 id="61-재사용-가능한-fetch-logic">6.1 재사용 가능한 fetch logic</h2>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Vue composable</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">onScopeDispose</span><span class="p">,</span> <span class="nx">ref</span><span class="p">,</span> <span class="nx">watch</span><span class="p">,</span> <span class="kd">type</span> <span class="nx">Ref</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">vue</span><span class="dl">'</span>
+<span class="k">import</span> <span class="kd">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">useBook</span><span class="p">(</span><span class="nx">id</span><span class="p">:</span> <span class="nx">Ref</span><span class="o">&lt;</span><span class="kr">string</span><span class="o">&gt;</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">book</span> <span class="o">=</span> <span class="nx">ref</span><span class="o">&lt;</span><span class="nx">Book</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="nx">error</span> <span class="o">=</span> <span class="nx">ref</span><span class="o">&lt;</span><span class="nb">Error</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+
+  <span class="nx">watch</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span> <span class="k">async</span> <span class="p">(</span><span class="nx">_</span><span class="p">,</span> <span class="nx">__</span><span class="p">,</span> <span class="nx">onCleanup</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">controller</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">AbortController</span><span class="p">()</span>
+    <span class="nx">onCleanup</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">abort</span><span class="p">())</span>
+    <span class="k">try</span> <span class="p">{</span>
+      <span class="kd">const</span> <span class="nx">response</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">fetch</span><span class="p">(</span><span class="s2">`/api/books/</span><span class="p">${</span><span class="nx">id</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2">`</span><span class="p">,</span> <span class="p">{</span> <span class="na">signal</span><span class="p">:</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span> <span class="p">})</span>
+      <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="s2">`HTTP </span><span class="p">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+      <span class="nx">book</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">()</span>
+    <span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="nx">cause</span><span class="p">)</span> <span class="p">{</span>
+      <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span><span class="p">.</span><span class="nx">aborted</span><span class="p">)</span> <span class="nx">error</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="nx">cause</span> <span class="k">as</span> <span class="nb">Error</span>
+    <span class="p">}</span>
+  <span class="p">},</span> <span class="p">{</span> <span class="na">immediate</span><span class="p">:</span> <span class="kc">true</span> <span class="p">})</span>
+
+  <span class="nx">onScopeDispose</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span> <span class="nx">book</span><span class="p">.</span><span class="nx">value</span> <span class="o">=</span> <span class="kc">null</span> <span class="p">})</span>
+  <span class="k">return</span> <span class="p">{</span> <span class="nx">book</span><span class="p">,</span> <span class="nx">error</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// React custom Hook</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">useEffect</span><span class="p">,</span> <span class="nx">useState</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">react</span><span class="dl">'</span>
+<span class="k">import</span> <span class="kd">type</span> <span class="p">{</span> <span class="nx">Book</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">./book</span><span class="dl">'</span>
+
+<span class="k">export</span> <span class="kd">function</span> <span class="nx">useBook</span><span class="p">(</span><span class="nx">id</span><span class="p">:</span> <span class="kr">string</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">book</span><span class="p">,</span> <span class="nx">setBook</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="nx">Book</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">error</span><span class="p">,</span> <span class="nx">setError</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="nb">Error</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+
+  <span class="nx">useEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="kd">const</span> <span class="nx">controller</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">AbortController</span><span class="p">()</span>
+    <span class="nx">fetch</span><span class="p">(</span><span class="s2">`/api/books/</span><span class="p">${</span><span class="nx">id</span><span class="p">}</span><span class="s2">`</span><span class="p">,</span> <span class="p">{</span> <span class="na">signal</span><span class="p">:</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span> <span class="p">})</span>
+      <span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">response</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">response</span><span class="p">.</span><span class="nx">ok</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="s2">`HTTP </span><span class="p">${</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nx">response</span><span class="p">.</span><span class="nx">json</span><span class="p">()</span> <span class="k">as</span> <span class="nb">Promise</span><span class="o">&lt;</span><span class="nx">Book</span><span class="o">&gt;</span>
+      <span class="p">})</span>
+      <span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">setBook</span><span class="p">)</span>
+      <span class="p">.</span><span class="k">catch</span><span class="p">(</span><span class="nx">cause</span> <span class="o">=&gt;</span> <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">controller</span><span class="p">.</span><span class="nx">signal</span><span class="p">.</span><span class="nx">aborted</span><span class="p">)</span> <span class="nx">setError</span><span class="p">(</span><span class="nx">cause</span> <span class="k">as</span> <span class="nb">Error</span><span class="p">)</span>
+      <span class="p">})</span>
+    <span class="k">return</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="nx">controller</span><span class="p">.</span><span class="nx">abort</span><span class="p">()</span>
+  <span class="p">},</span> <span class="p">[</span><span class="nx">id</span><span class="p">])</span>
+
+  <span class="k">return</span> <span class="p">{</span> <span class="nx">book</span><span class="p">,</span> <span class="nx">error</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>이 예시는 cleanup을 가르치기 위한 것이지 production server-state cache는 아니다. Query library나 route loader는 deduplication, retry, stale data, mutation invalidation, SSR과 request race를 더 체계적으로 처리한다.</p>
+
+<h2 id="62-derivation에-effect를-쓰지-않는다">6.2 Derivation에 effect를 쓰지 않는다</h2>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Avoid: a second render and synchronization risk.</span>
+<span class="nx">useEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="nx">setFullName</span><span class="p">(</span><span class="s2">`</span><span class="p">${</span><span class="nx">first</span><span class="p">}</span><span class="s2"> </span><span class="p">${</span><span class="nx">last</span><span class="p">}</span><span class="s2">`</span><span class="p">),</span> <span class="p">[</span><span class="nx">first</span><span class="p">,</span> <span class="nx">last</span><span class="p">])</span>
+
+<span class="c1">// Prefer: derive during render.</span>
+<span class="kd">const</span> <span class="nx">fullName</span> <span class="o">=</span> <span class="s2">`</span><span class="p">${</span><span class="nx">first</span><span class="p">}</span><span class="s2"> </span><span class="p">${</span><span class="nx">last</span><span class="p">}</span><span class="s2">`</span>
+</code></pre></div></div>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Vue equivalent: computed state, not a watcher that copies state.</span>
+<span class="kd">const</span> <span class="nx">fullName</span> <span class="o">=</span> <span class="nx">computed</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="s2">`</span><span class="p">${</span><span class="nx">first</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2"> </span><span class="p">${</span><span class="nx">last</span><span class="p">.</span><span class="nx">value</span><span class="p">}</span><span class="s2">`</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>React는 <a href="https://react.dev/learn/synchronizing-with-effects">Synchronizing with Effects</a>에서 Effect를 외부 system과 동기화하기 위한 escape hatch로 설명한다. Vue watcher도 모든 derived value를 복사하기 위한 수단이 아니라 side effect에 적합하다.</p>
+
+<h2 id="63-cleanup은-반복에-안전해야-한다">6.3 Cleanup은 반복에 안전해야 한다</h2>
+
+<p>Subscription에는 대칭적인 setup/cleanup pair가 필요하다. React Strict Mode는 빠진 cleanup을 찾기 위해 development에서 setup을 의도적으로 반복한다. Vue watcher는 tracked input이 바뀔 때마다 다시 실행될 수 있다. <code class="language-plaintext highlighter-rouge">setup → cleanup → setup</code>이 안전하도록 작성한다.</p>
+
+<h1 id="part-7-state-ownership과-server-data">Part 7. State ownership과 server data</h1>
+
+<h2 id="71-store를-고르기-전에-state를-분류한다">7.1 Store를 고르기 전에 state를 분류한다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>종류</th>
+      <th>예</th>
+      <th>첫 저장 위치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>local UI</td>
+      <td>열린 panel, draft input</td>
+      <td>component</td>
+    </tr>
+    <tr>
+      <td>shared client</td>
+      <td>theme, 저장 전 workflow</td>
+      <td>lifted state, provide/context, store</td>
+    </tr>
+    <tr>
+      <td>URL</td>
+      <td>filter, page, 선택한 tab</td>
+      <td>router/search parameter</td>
+    </tr>
+    <tr>
+      <td>server cache</td>
+      <td>book, loading, freshness</td>
+      <td>route loader 또는 query cache</td>
+    </tr>
+    <tr>
+      <td>form</td>
+      <td>value, touched, validation</td>
+      <td>native/form library/component</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>URL이나 server state를 global store에 복제하면 동기화 문제가 생긴다. Store에는 normalized ID와 지속되는 client 결정을 두고 freshness는 server-cache 도구가 소유하게 한다.</p>
+
+<h2 id="72-pinia와-react의-선택-목록">7.2 Pinia와 React의 선택 목록</h2>
+
+<p>Pinia는 Vue가 공식 권장하는 store이며 Vue reactive model을 따른다. React는 하나의 global store를 의도적으로 지정하지 않는다. Context와 reducer로 충분할 수도 있고 Redux Toolkit, Zustand 등 external store가 서로 다른 제약을 해결한다.</p>
+
+<p>Time-travel debugging, normalized entity, offline mutation, cross-tab sync, 독립 subscription 같은 요구를 정의하기 전에 “Pinia vs Redux”부터 비교하지 않는다.</p>
+
+<h2 id="73-external-store에는-일관된-snapshot이-필요하다">7.3 External store에는 일관된 snapshot이 필요하다</h2>
+
+<p>React의 <code class="language-plaintext highlighter-rouge">useSyncExternalStore</code> contract는 concurrent read가 일관된 snapshot을 보게 한다. Vue store는 보통 Vue dependency tracking에 참여하는 ref/reactive value를 노출한다. 어느 생태계든 하나의 문서화된 boundary를 통해 mutate하고 subscription cleanup을 test한다.</p>
+
+<h1 id="part-8-routing-rendering과-application-framework">Part 8. Routing, rendering과 application framework</h1>
+
+<h2 id="81-router-비교">8.1 Router 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기능</th>
+      <th>Vue Router</th>
+      <th>React Router</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>nested route</td>
+      <td>지원</td>
+      <td>지원</td>
+    </tr>
+    <tr>
+      <td>route params/search</td>
+      <td>지원</td>
+      <td>지원</td>
+    </tr>
+    <tr>
+      <td>lazy module</td>
+      <td>지원</td>
+      <td>지원</td>
+    </tr>
+    <tr>
+      <td>navigation interception</td>
+      <td>guard</td>
+      <td>mode에 따라 blocker/loader/action</td>
+    </tr>
+    <tr>
+      <td>data API</td>
+      <td>application/Nuxt convention</td>
+      <td>framework/data mode의 loader/action</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Router API는 component 기본 원리보다 빠르게 변한다. 오래된 snippet을 복사하기보다 version을 고정하고 router 자체 migration guide를 따른다.</p>
+
+<h2 id="82-vue는-nuxt가-아니고-react는-nextjs가-아니다">8.2 Vue는 Nuxt가 아니고 React는 Next.js가 아니다</h2>
+
+<p>Vue와 React는 component를 render한다. Nuxt와 Next.js는 routing, server execution, data loading, bundling convention, caching, deployment 결정을 추가한다. Framework 비교에서는 계층을 명시해야 한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Vue core  ↔ React core
+Vue Router ↔ React Router
+Nuxt       ↔ Next.js (similar product layer, different contracts)
+</code></pre></div></div>
+
+<p>기존 <a href="/frontend/web-rendering-strategies-ko/">웹 렌더링 글</a>은 브랜드와 독립적으로 CSR, SSR, SSG, streaming과 hydration을 설명한다.</p>
+
+<h2 id="83-hydration에는-결정적인-첫-output이-필요하다">8.3 Hydration에는 결정적인 첫 output이 필요하다</h2>
+
+<p>Server와 client의 첫 결과가 일치해야 한다. Time zone, random value, browser-only API, invalid HTML과 request-dependent branch가 mismatch를 만들 수 있다.</p>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Unsafe during universal first render</span>
+<span class="kd">const</span> <span class="nx">id</span> <span class="o">=</span> <span class="nb">Math</span><span class="p">.</span><span class="nx">random</span><span class="p">()</span>
+<span class="kd">const</span> <span class="nx">width</span> <span class="o">=</span> <span class="nb">window</span><span class="p">.</span><span class="nx">innerWidth</span>
+</code></pre></div></div>
+
+<p>Browser-only 작업을 client lifecycle/effect로 옮기고, deterministic data를 주입하거나, framework별 client boundary를 쓴다. Hydration recovery는 deterministic rendering의 대체물이 아니다.</p>
+
+<h1 id="part-9-typescript-style-form과-접근성">Part 9. TypeScript, style, form과 접근성</h1>
+
+<h2 id="91-모든-local-expression보다-boundary를-type한다">9.1 모든 local expression보다 boundary를 type한다</h2>
+
+<p>Vue의 <code class="language-plaintext highlighter-rouge">defineProps</code>·<code class="language-plaintext highlighter-rouge">defineEmits</code> macro와 React의 prop type은 모두 유용한 component contract를 만든다. API, component, store boundary에는 domain type을 두고 작은 함수 내부에서는 inference를 활용한다.</p>
+
+<p>Runtime input에는 여전히 runtime validation이 필요하다. TypeScript가 server에서 받은 JSON을 검증하지는 않는다.</p>
+
+<h2 id="92-styling이-framework를-선택하지-않는다">9.2 Styling이 framework를 선택하지 않는다</h2>
+
+<p>Vue SFC scoped CSS는 selector를 scope attribute로 rewrite하며 Shadow DOM은 아니다. React에는 하나의 공식 component-style 방식이 없다. 양쪽 모두 plain CSS, CSS Modules, utility class, design-system component, CSS-in-JS를 쓸 수 있다.</p>
+
+<p>작성 문법만 보지 말고 critical CSS, server rendering, theme token, CSP, runtime cost와 삭제 편의성을 평가한다.</p>
+
+<h2 id="93-form은-여전히-html이다">9.3 Form은 여전히 HTML이다</h2>
+
+<p>추상화를 추가하기 전에 label, native input type, button과 browser validation semantics를 사용한다.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;label</span> <span class="na">for=</span><span class="s">"email"</span><span class="nt">&gt;</span>Email<span class="nt">&lt;/label&gt;</span>
+<span class="nt">&lt;input</span> <span class="na">id=</span><span class="s">"email"</span> <span class="na">name=</span><span class="s">"email"</span> <span class="na">type=</span><span class="s">"email"</span> <span class="na">autocomplete=</span><span class="s">"email"</span> <span class="na">required</span><span class="nt">&gt;</span>
+<span class="nt">&lt;p</span> <span class="na">id=</span><span class="s">"email-error"</span> <span class="na">role=</span><span class="s">"alert"</span><span class="nt">&gt;&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<p>Vue의 <code class="language-plaintext highlighter-rouge">v-model</code>은 wiring을 줄인다. React는 controlled wiring을 명시하며 uncontrolled form도 지원한다. 어느 쪽도 접근 가능한 error focus, server validation, idempotent submission이나 double submit 방지를 자동 제공하지 않는다.</p>
+
+<h1 id="part-10-testing과-debugging">Part 10. Testing과 debugging</h1>
+
+<h2 id="101-관찰-가능한-동작을-test한다">10.1 관찰 가능한 동작을 test한다</h2>
+
+<div class="language-ts highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// The shape is intentionally framework-neutral pseudocode for Testing Library.</span>
+<span class="nx">render</span><span class="p">(</span><span class="nx">BookForm</span><span class="p">)</span>
+<span class="k">await</span> <span class="nx">user</span><span class="p">.</span><span class="kd">type</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByLabelText</span><span class="p">(</span><span class="dl">'</span><span class="s1">Title</span><span class="dl">'</span><span class="p">),</span> <span class="dl">'</span><span class="s1">Domain-Driven Design</span><span class="dl">'</span><span class="p">)</span>
+<span class="k">await</span> <span class="nx">user</span><span class="p">.</span><span class="nx">click</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByRole</span><span class="p">(</span><span class="dl">'</span><span class="s1">button</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span> <span class="na">name</span><span class="p">:</span> <span class="dl">'</span><span class="s1">Add</span><span class="dl">'</span> <span class="p">}))</span>
+<span class="nx">expect</span><span class="p">(</span><span class="nx">screen</span><span class="p">.</span><span class="nx">getByText</span><span class="p">(</span><span class="dl">'</span><span class="s1">Domain-Driven Design</span><span class="dl">'</span><span class="p">)).</span><span class="nx">toBeVisible</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Vue Test Utils는 Vue-specific mounting에 유용하고 Testing Library는 두 생태계에서 사용자에게 보이는 동작을 강조한다. Vitest는 Vite 기반 양쪽 stack의 unit/component test를 실행할 수 있다. Routing, hydration, focus, network와 실제 layout은 Playwright 같은 browser runner로 검증한다.</p>
+
+<h2 id="102-유용한-test-pyramid">10.2 유용한 test pyramid</h2>
+
+<ul>
+  <li>pure function: 빠른 unit test;</li>
+  <li>component contract: rendering, event, accessibility;</li>
+  <li>integration: router, store, query cache, error state;</li>
+  <li>E2E: 소수의 핵심 user journey;</li>
+  <li>production monitoring: error, Web Vitals, 실패한 request.</li>
+</ul>
+
+<p>Private Fiber field, 생성된 Vue patch flag, component instance 내부를 assert하지 않는다. Internal engine 지식은 진단을 개선해야지 test를 구현에 결합해서는 안 된다.</p>
+
+<h2 id="103-phase에-따라-debug한다">10.3 Phase에 따라 debug한다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>첫 질문</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>표시 값이 오래됨</td>
+      <td>state source가 갱신됐고 consumer가 subscribe/render됐는가?</td>
+    </tr>
+    <tr>
+      <td>다른 행이 input을 유지</td>
+      <td>key가 안정적인 domain ID인가?</td>
+    </tr>
+    <tr>
+      <td>request 중복</td>
+      <td>event logic, remount/setup 반복, retry, cache policy 중 무엇인가?</td>
+    </tr>
+    <tr>
+      <td>paint 뒤 flicker</td>
+      <td>DOM 측정이 너무 늦게 실행되는가?</td>
+    </tr>
+    <tr>
+      <td>hydration warning</td>
+      <td>server와 client의 initial tree가 같은가?</td>
+    </tr>
+    <tr>
+      <td>typing이 느림</td>
+      <td>urgent input과 비싼 list 작업이 결합됐는가?</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-11-framework-경주-없는-성능-최적화">Part 11. Framework 경주 없는 성능 최적화</h1>
+
+<h2 id="111-측정한-병목을-최적화한다">11.1 측정한 병목을 최적화한다</h2>
+
+<p>두 stack 모두 다음에서 이득을 얻는다.</p>
+
+<ol>
+  <li>JavaScript를 적게 전송한다.</li>
+  <li>Route와 무거운 widget을 split한다.</li>
+  <li>매우 큰 list를 virtualize한다.</li>
+  <li>적합한 경우 비싼 비-UI 작업을 main thread 밖으로 옮긴다.</li>
+  <li>Request waterfall을 피한다.</li>
+  <li>Stable key와 합리적인 component boundary를 사용한다.</li>
+  <li>Target device에서 production build를 측정한다.</li>
+</ol>
+
+<p>Vue-specific 도구에는 <code class="language-plaintext highlighter-rouge">v-once</code>, <code class="language-plaintext highlighter-rouge">v-memo</code>, shallow reactivity, computed value가 있다. React-specific 도구에는 transition, deferred value, memoization, React Compiler가 있다. 모두 측정된 문제에 대한 대응이지 기본 장식이 아니다.</p>
+
+<h2 id="112-referential-stability도-공짜가-아니다">11.2 Referential stability도 공짜가 아니다</h2>
+
+<p>모든 React callback을 <code class="language-plaintext highlighter-rouge">useCallback</code>으로 감싸면 dependency 관리가 늘고 유용한 작업을 막지 못할 수도 있다. 모든 Vue object를 deep reactive로 만들면 큰 immutable payload에서 불필요한 proxy tracking이 생길 수 있다. Profiling이 반복 작업을 보여주는 boundary에서 최적화한다.</p>
+
+<h2 id="113-재현-가능한-benchmark-절차">11.3 재현 가능한 benchmark 절차</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>1. Build production artifacts with locked dependencies.
+2. Serve both implementations under the same cache/network conditions.
+3. Use equivalent data, DOM, features, and error handling.
+4. Warm up, then record many runs—not the best run.
+5. Report device, browser, percentiles, memory, and bundle composition.
+6. Inspect why a result differs before attributing it to the framework.
+</code></pre></div></div>
+
+<p>기능이 완성된 router/cache stack과 최소 client component를 비교하는 benchmark는 대부분 framework가 아니라 scope를 측정한다.</p>
+
+<h1 id="part-12-ecosystem과-팀-비용">Part 12. Ecosystem과 팀 비용</h1>
+
+<h2 id="121-수년에-걸쳐-드는-비용">12.1 수년에 걸쳐 드는 비용</h2>
+
+<p>지속되는 비용은 첫 component를 작성하는 일이 아니다. Router와 build chain을 upgrade하고, 개발자를 onboarding하며, production 동작을 진단하고, 접근성을 일관되게 유지하며, 중단된 dependency를 교체하는 일이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>팀 조건</th>
+      <th>유리할 가능성이 있는 선택</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>통합되고 안내가 분명한 client stack 선호</td>
+      <td>Vue</td>
+    </tr>
+    <tr>
+      <td>template과 SFC locality 선호</td>
+      <td>Vue</td>
+    </tr>
+    <tr>
+      <td>web/native 또는 기존 제품에서 React 공유</td>
+      <td>React</td>
+    </tr>
+    <tr>
+      <td>React-specific library와 경험의 넓은 시장 필요</td>
+      <td>React</td>
+    </tr>
+    <tr>
+      <td>이미 강한 convention 보유</td>
+      <td>migration 근거가 없다면 기존 stack 유지</td>
+    </tr>
+    <tr>
+      <td>full-stack framework 기능에 의존</td>
+      <td>core가 아니라 Nuxt/Next/React Router 계층에서 평가</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="122-migration은-product-project다">12.2 Migration은 product project다</h2>
+
+<p>문법이 더 예쁘다는 이유만으로 rewrite하지 않는다. Route, 접근성 동작, analytics, test, server rendering, cache semantics, design-system component와 third-party integration을 inventory한다. Island나 route 단위의 점진적 migration은 위험을 줄일 수 있지만 runtime 두 개를 운영하면 bundle과 운영 비용도 증가한다.</p>
+
+<h1 id="part-13-선택-guide와-production-baseline">Part 13. 선택 guide와 production baseline</h1>
+
+<h2 id="131-decision-tree">13.1 Decision tree</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["New web application"] --&gt; E{"Existing organizational standard?"}
+  E --&gt;|Strong Vue/React platform| K["Prefer the established stack"]
+  E --&gt;|No| N{"Full-stack framework requirement?"}
+  N --&gt;|Yes| F["Prototype the required feature in Nuxt / Next / React Router"]
+  N --&gt;|No| X{"Team prefers constrained templates and official companions?"}
+  X --&gt;|Yes| V["Prototype Vue"]
+  X --&gt;|No| J{"Team is strong in JS composition, React ecosystem, or React Native?"}
+  J --&gt;|Yes| R["Prototype React"]
+  J --&gt;|No| P["Build the same risky vertical slice in both"]
+  V --&gt; M["Measure delivery, accessibility, performance, and maintenance"]
+  R --&gt; M
+  F --&gt; M
+  P --&gt; M
+</code></pre>
+
+<h2 id="132-production-baseline">13.2 Production baseline</h2>
+
+<p>어느 쪽을 선택하든 다음을 갖춘다.</p>
+
+<ul>
+  <li>TypeScript strict mode;</li>
+  <li>ESLint와 framework/compiler-aware rule;</li>
+  <li>formatter와 재현 가능한 lockfile;</li>
+  <li>component test와 핵심 E2E path;</li>
+  <li>접근 가능한 semantic HTML;</li>
+  <li>error boundary/error-handler 전략;</li>
+  <li>route-level code splitting;</li>
+  <li>server-state와 retry policy;</li>
+  <li>CSP와 dependency update process;</li>
+  <li>browser error, performance, release monitoring.</li>
+</ul>
+
+<h2 id="133-현재-version-note">13.3 현재 version note</h2>
+
+<p>공식 <a href="https://github.com/facebook/react/releases">React release</a>에 따르면 React 19.3은 2026년 9월 9일 공개됐다. 이 글의 기준 시점에 Vue repository는 안정판 3.5 계열을 제공하고 3.6은 prerelease다. 더 새 계열을 도입하기 전 공식 <a href="https://github.com/vuejs/core/releases">Vue core release</a>를 확인한다. Patch version이 바뀌어도 이 글의 핵심 mental model은 달라지지 않는다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Vue는 reactive execution으로 property 수준 dependency를 발견하고 compiler가 생성한 patch hint와 결합한다.</li>
+  <li>React는 render snapshot에서 UI를 계산하고 Fiber로 작업을 reconcile하며 scheduling priority와 DOM commit을 분리한다.</li>
+  <li>Vue의 block tree와 React의 Fiber tree는 서로 다른 문제를 푼다. 둘을 단순히 “virtual DOM”이라고 부르면 중요한 차이가 사라진다.</li>
+  <li>Derived value는 <code class="language-plaintext highlighter-rouge">computed</code>나 render-time 계산에 두고 watcher와 Effect는 그 계산 바깥의 system 동기화에 사용한다.</li>
+  <li>Stable key, deterministic hydration, 명시적인 state ownership과 cleanup이 표면 문법보다 중요하다.</li>
+  <li>같은 production 기능을 target device에서 benchmark해야 한다. Engine 구조만으로 application 속도를 예측할 수 없다.</li>
+  <li>위험한 vertical slice와 장기적인 팀 제약으로 선택한 뒤 convention을 표준화하면 어느 도구든 이해 가능한 상태로 유지할 수 있다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#components" class="page__taxonomy-item p-category" rel="tag">components</a><span class="sep">, </span>
+    
+      <a href="/tags/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a><span class="sep">, </span>
+    
+      <a href="/tags/#javascript" class="page__taxonomy-item p-category" rel="tag">javascript</a><span class="sep">, </span>
+    
+      <a href="/tags/#react" class="page__taxonomy-item p-category" rel="tag">react</a><span class="sep">, </span>
+    
+      <a href="/tags/#spa" class="page__taxonomy-item p-category" rel="tag">spa</a><span class="sep">, </span>
+    
+      <a href="/tags/#state-management" class="page__taxonomy-item p-category" rel="tag">state-management</a><span class="sep">, </span>
+    
+      <a href="/tags/#typescript" class="page__taxonomy-item p-category" rel="tag">typescript</a><span class="sep">, </span>
+    
+      <a href="/tags/#vue" class="page__taxonomy-item p-category" rel="tag">vue</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-16T20:00:00+09:00">September 16, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

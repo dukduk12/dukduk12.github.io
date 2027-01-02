@@ -1,0 +1,913 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] FigJam 실습: 흩어진 아이디어를 실행 가능한 워크숍 보드로 만들기 - ChemDev.ai</title>
+<meta name="description" content="Sticky, Section, Connector, 타이머, 투표를 사용해 의견 수집부터 결정과 디자인 인계까지 진행하는 FigJam 실습 가이드입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figjam-workshop-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figjam-workshop-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figjam-workshop-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] FigJam 실습: 흩어진 아이디어를 실행 가능한 워크숍 보드로 만들기">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figjam-workshop-guide-ko/">
+<meta property="og:description" content="Sticky, Section, Connector, 타이머, 투표를 사용해 의견 수집부터 결정과 디자인 인계까지 진행하는 FigJam 실습 가이드입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[UI/UX] FigJam 실습: 흩어진 아이디어를 실행 가능한 워크숍 보드로 만들기">
+    <meta itemprop="description" content="Sticky, Section, Connector, 타이머, 투표를 사용해 의견 수집부터 결정과 디자인 인계까지 진행하는 FigJam 실습 가이드입니다.">
+    <meta itemprop="datePublished" content="2026-12-22T13:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figjam-workshop-guide-ko/" itemprop="url">[UI/UX] FigJam 실습: 흩어진 아이디어를 실행 가능한 워크숍 보드로 만들기
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figjam-workshop-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figjam-workshop-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-figjam은-무엇에-쓰는가">1. FigJam은 무엇에 쓰는가</a></li><li><a href="#2-회의-전에-보드-준비하기">2. 회의 전에 보드 준비하기</a></li><li><a href="#3-sticky로-아이디어-수집하기">3. Sticky로 아이디어 수집하기</a></li><li><a href="#4-sticky를-흐름도로-바꾸기">4. Sticky를 흐름도로 바꾸기</a></li><li><a href="#5-30분-회의-진행하기">5. 30분 회의 진행하기</a></li><li><a href="#6-결정을-기록하고-design에-인계하기">6. 결정을 기록하고 Design에 인계하기</a></li><li><a href="#7-점검표와-흔한-실패">7. 점검표와 흔한 실패</a></li><li><a href="#참고-자료">참고 자료</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“보드는 아이디어에서 끝나지 않고 결정, 담당자, 다음 행동으로 이어질 때 쓸모가 있다.”</em></p>
+</blockquote>
+
+<p>FigJam은 Figma의 협업 화이트보드다. 화면을 정교하게 그리기 전에 관찰을 모으고, 흐름을 그리며, 대안을 비교하고, 결정을 남기는 데 쓴다. 이 글은 <strong>회원가입 이탈을 개선하는 30분 워크숍 보드</strong>를 처음부터 만든다. UI로 옮기는 과정은 <a href="/frontend/figma-ui-ux-structured-design-guide-ko/">Figma 디자인 가이드</a>와 <a href="/frontend/figma-prototyping-guide-ko/">Prototype 실습</a>에 이어진다. 조작 경로는 <a href="https://help.figma.com/hc/en-us/articles/1500004362321-Guide-to-FigJam">Figma의 FigJam 공식 안내</a>를 기준으로 했다.</p>
+
+<h1 id="1-figjam은-무엇에-쓰는가">1. FigJam은 무엇에 쓰는가</h1>
+
+<p>FigJam과 Figma Design은 같은 작업의 다른 단계에 쓰인다. Sticky와 흐름도만으로 UI 명세가 완성되지는 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>질문</th>
+      <th>FigJam</th>
+      <th>Figma Design</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>무엇을 알아내나?</td>
+      <td>질문, 근거, 상충하는 아이디어</td>
+      <td>배치, 컴포넌트 상태, 시각적 우선순위</td>
+    </tr>
+    <tr>
+      <td>주로 다루는 것은?</td>
+      <td>Sticky, Shape, Connector, Section</td>
+      <td>Frame, Component, Variant, Variable</td>
+    </tr>
+    <tr>
+      <td>결과물은?</td>
+      <td>공동 결정과 다음 행동</td>
+      <td>검사 가능한 화면과 상호작용</td>
+    </tr>
+    <tr>
+      <td>주의할 점은?</td>
+      <td>투표 결과를 사용자 조사로 간주하지 않기</td>
+      <td>완성도 높은 한 화면을 검증된 흐름으로 간주하지 않기</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[사용자 관찰] --&gt; B[FigJam: 수집과 분류]
+  B --&gt; C[결정과 담당자 지정]
+  C --&gt; D[Figma Design: 화면과 컴포넌트]
+  D --&gt; E[Prototype: 흐름 검증]
+  E --&gt;|새 근거| B
+</code></pre>
+
+<p><strong>실습 문제:</strong> 신규 사용자가 프로필 입력 단계에서 이탈한다. 워크숍 목표는 먼저 조사할 마찰을 정하는 것이다. 이탈 원인을 증명했다고 선언하는 것이 아니다.</p>
+
+<h1 id="2-회의-전에-보드-준비하기">2. 회의 전에 보드 준비하기</h1>
+
+<p>Figma 작업 공간에서 새 FigJam 파일을 만들고 <code class="language-plaintext highlighter-rouge">회원가입 이탈 / 워크숍 / 2026-12-22</code>로 이름을 붙인다. 맨 위에 <strong>목표, 참석자, 시간, 근거 링크</strong>를 짧게 적는다. 템플릿을 쓴다면 사용하지 않을 영역은 지워 보드를 찾기 쉽게 한다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figjam-interface.png" alt="파일 메뉴, 협업 도구, 하단 도구 모음이 보이는 실제 FigJam 보드 화면" /></p>
+
+<p><em>실제 FigJam UI 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/15300412458647-Explore-FigJam-files">Figma Learn: Explore FigJam files</a>. 위쪽에서 공유와 진행 도구를, 아래쪽에서 보드 객체를 찾을 수 있다. 이 글의 회원가입 예제 보드는 아니다.</em></p>
+
+<p>아래 네 Section을 읽는 순서대로 배치한다. 이미 놓은 객체들을 선택한 뒤 마우스 오른쪽 버튼에서 <strong>Create section</strong>을 선택할 수 있다. <a href="https://help.figma.com/hc/en-us/articles/1500004362321-Guide-to-FigJam">공식 안내</a>에는 보드에서 Section을 직접 만드는 방법도 나온다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>보드에 적을 질문</th>
+      <th>남길 결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. 근거</td>
+      <td>실제로 무엇을 관찰했나?</td>
+      <td>출처가 연결된 관찰</td>
+    </tr>
+    <tr>
+      <td>2. 마찰</td>
+      <td>사용자는 어디에서 막히나?</td>
+      <td>묶인 문제 진술</td>
+    </tr>
+    <tr>
+      <td>3. 대안</td>
+      <td>무엇을 바꾸거나 시험할까?</td>
+      <td>차이가 분명한 대안</td>
+    </tr>
+    <tr>
+      <td>4. 결정</td>
+      <td>누가 언제 무엇을 할까?</td>
+      <td>담당자, 행동, 성공 신호</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>관찰</strong>과 <strong>해석</strong>을 섞지 않는다. <code class="language-plaintext highlighter-rouge">프로필 단계 이탈률 42%(분석 자료, 날짜)</code>는 관찰이고 <code class="language-plaintext highlighter-rouge">사용자가 긴 양식을 싫어한다</code>는 가설이다. 각각 표시한다.</p>
+
+<h1 id="3-sticky로-아이디어-수집하기">3. Sticky로 아이디어 수집하기</h1>
+
+<p><strong>S</strong>를 누르거나 Sticky 도구를 선택하고, 보드를 클릭해 글을 쓴다. Sticky 하나에는 생각 하나만 담는다. <code class="language-plaintext highlighter-rouge">UX가 나쁨</code>보다 <code class="language-plaintext highlighter-rouge">전화번호 입력란에 요구 이유가 없다</code>가 옮기고 토론하기 쉽다. 단축키와 배치는 <a href="https://help.figma.com/hc/en-us/articles/1500004362321-Guide-to-FigJam">FigJam 안내</a>를 따른다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figjam-sticky.png" alt="Sticky와 서식 도구, 하단 Sticky 생성 도구가 보이는 실제 FigJam 화면" /></p>
+
+<p><em>실제 Sticky 편집 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/1500004362321-Guide-to-FigJam">Figma Learn: Guide to FigJam</a>. 떠 있는 도구 모음은 선택한 Sticky를 편집하고 아래 도구 모음은 새 Sticky를 만든다.</em></p>
+
+<p>실습용 Sticky 여섯 개를 만들어 보자.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>문장</th>
+      <th>배치할 곳</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">프로필 단계에서 이탈률 상승(분석 자료)</code></td>
+      <td>근거</td>
+      <td>측정한 관찰</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">테스트 참여자 3명이 전화번호 이유를 질문</code></td>
+      <td>근거</td>
+      <td>정성 관찰</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">전화번호가 필수로 보이는 듯함</code></td>
+      <td>마찰</td>
+      <td>아직 확정하지 않은 가설</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">전화번호 요청 이유 설명</code></td>
+      <td>대안</td>
+      <td>문구 변경안</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">전화번호 건너뛰기 허용</code></td>
+      <td>대안</td>
+      <td>흐름 변경안</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">새 참여자 5명에게 두 안 시험</code></td>
+      <td>대안</td>
+      <td>검증 제안</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>색은 <strong>노랑 = 근거, 분홍 = 가설, 파랑 = 대안</strong>처럼 적게 쓰고 범례를 글로 남긴다. 색만으로 의미를 전달하면 모호하고 접근성도 떨어진다. 근거 Sticky에는 출처 링크를 붙인다. 첫 발언이 모두의 생각을 고정하지 않도록 처음 몇 분은 조용히 각자 작성한다.</p>
+
+<h1 id="4-sticky를-흐름도로-바꾸기">4. Sticky를 흐름도로 바꾸기</h1>
+
+<p><strong>Shape</strong>는 상태와 결정을, <strong>Connector</strong>는 이동 방향을 나타낸다. <code class="language-plaintext highlighter-rouge">시작 → 계정 → 프로필 → 완료</code>를 만들고 프로필에서 <code class="language-plaintext highlighter-rouge">전화번호 입력</code>과 <code class="language-plaintext highlighter-rouge">나중에 입력</code>으로 갈라 보자. 조건이 헷갈릴 때는 Connector에 <code class="language-plaintext highlighter-rouge">선택 입력일 경우</code> 같은 라벨을 붙인다. <a href="https://help.figma.com/hc/en-us/articles/1500004362321-Guide-to-FigJam">공식 보드 안내</a>는 직선과 꺾인 Connector를 설명한다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[계정] --&gt; B[프로필]
+  B --&gt;|전화번호 입력| C[완료]
+  B --&gt;|나중에 입력| C
+  B -.-&gt;|미확인: 필수 수집 규정?| D[요건 확인]
+</code></pre>
+
+<p>다이어그램을 완성해 보이려고 모르는 것을 지우지 않는다. 점선은 아직 확인할 요건이고 옆에 담당자를 적는다. 합의한 경로는 나중에 Design Frame과 Prototype의 근거가 된다.</p>
+
+<h1 id="5-30분-회의-진행하기">5. 30분 회의 진행하기</h1>
+
+<p>시작 전에 보드의 편집·보기 권한을 맞춰 공유한다. <a href="https://help.figma.com/hc/en-us/articles/8538436879767-Run-meetings-in-FigJam">FigJam 회의 도구 안내</a>에 따르면 상단 <strong>Timer, voting, and music</strong>에서 타이머를 연다. 모두 같은 영역을 봐야 할 때는 아바타의 멀티플레이어 메뉴에서 <strong>Spotlight me</strong>를 사용한다. 참가자의 따라가기 동작은 <a href="https://help.figma.com/hc/en-us/articles/5025214483351-Facilitate-meetings-with-spotlight">Spotlight 안내</a>에 설명돼 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>시간</th>
+      <th>활동</th>
+      <th>진행자가 확인할 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0–3분</td>
+      <td>질문과 근거 범위 공유</td>
+      <td>이미 아는 사실이 분명한가?</td>
+    </tr>
+    <tr>
+      <td>3–8분</td>
+      <td>각자 Sticky 작성</td>
+      <td>한 장에 생각 하나, 근거에 출처</td>
+    </tr>
+    <tr>
+      <td>8–15분</td>
+      <td>비슷한 의견 묶고 이름 붙이기</td>
+      <td>소수 의견이 사라지지 않았나?</td>
+    </tr>
+    <tr>
+      <td>15–22분</td>
+      <td>대안과 의존성 비교</td>
+      <td>구현 제약과 미확인 사항을 적었나?</td>
+    </tr>
+    <tr>
+      <td>22–27분</td>
+      <td>투표 또는 명시적 선택</td>
+      <td>결정 규칙이 분명한가?</td>
+    </tr>
+    <tr>
+      <td>27–30분</td>
+      <td>담당자와 다음 행동 기록</td>
+      <td>날짜와 성공 신호가 있나?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>투표는 <strong>우선순위를 정하는 도구</strong>이지 대안이 효과적이라는 증거가 아니다. 지원되는 유료 팀이라면 <strong>Timer, voting, and music</strong>을 열고 질문과 1인당 표 수를 정해 시작한다. 참여자는 Stamp로 표를 주고, 세션을 끝내면 결과가 드러난다. <a href="https://help.figma.com/hc/en-us/articles/9359912208663-Run-voting-sessions-in-FigJam">공식 투표 안내</a>는 세션 시작에 요금제 조건이 있으며 편집 권한이 있는 사람이 참여할 수 있다고 설명한다. 투표 기능이 없다면 표에 각자의 선택을 적고 결정 기준을 명시하면 된다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figjam-voting.png" alt="선택지에 찍힌 Stamp와 표 수가 보이는 실제 FigJam 투표 화면" /></p>
+
+<p><em>실제 투표 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/15300412458647-Explore-FigJam-files">Figma Learn: Explore FigJam files</a>. 그림의 선택지와 표 수는 Figma 예시이며 이 글의 워크숍 결과가 아니다.</em></p>
+
+<h1 id="6-결정을-기록하고-design에-인계하기">6. 결정을 기록하고 Design에 인계하기</h1>
+
+<p>Decision Section에 작은 표나 텍스트 블록을 넣는다. 그래야 워크숍이 보기 좋은 Sticky 모음으로 끝나지 않는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>작성 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>결정</td>
+      <td>전화번호 건너뛰기와 이유 설명을 Prototype으로 제작</td>
+    </tr>
+    <tr>
+      <td>근거</td>
+      <td>이탈 분석과 인터뷰 메모 3건, 각각 링크</td>
+    </tr>
+    <tr>
+      <td>미확인</td>
+      <td>전화번호 수집이 필수 요건인지 확인</td>
+    </tr>
+    <tr>
+      <td>담당</td>
+      <td>디자이너는 Prototype, PM은 요건 확인</td>
+    </tr>
+    <tr>
+      <td>기한</td>
+      <td>다음 검토 회의</td>
+    </tr>
+    <tr>
+      <td>성공 신호</td>
+      <td>사용성 테스트에서 선택을 이해하고 완료까지 도달</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>디자인 작업 항목에 <strong>Decision Section 링크</strong>와 원본 FigJam 링크를 붙인다. Figma Design에서는 두 분기를 화면으로 만들고 상태를 이름 붙인다. <a href="/frontend/figma-prototyping-guide-ko/">Prototype 실습</a>으로 실제 클릭 경로를 시험한다. 보드 링크는 결정의 이유를, 디자인 파일은 인터페이스 명세를 전달한다.</p>
+
+<h1 id="7-점검표와-흔한-실패">7. 점검표와 흔한 실패</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>원인</th>
+      <th>수정</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>보드가 너무 커 길을 잃음</td>
+      <td>Section과 읽는 순서가 없음</td>
+      <td>네 Section과 시작점을 표시</td>
+    </tr>
+    <tr>
+      <td>모든 Sticky가 같은 색</td>
+      <td>근거와 추측이 섞임</td>
+      <td>글자 라벨과 간단한 범례 추가</td>
+    </tr>
+    <tr>
+      <td>투표 1위를 사용자 진실로 여김</td>
+      <td>선호와 검증을 혼동</td>
+      <td>다음 테스트와 성공 신호 기록</td>
+    </tr>
+    <tr>
+      <td>흐름도의 분기 뜻이 모호함</td>
+      <td>조건 라벨 없음</td>
+      <td>Connector와 미확인 질문에 라벨 추가</td>
+    </tr>
+    <tr>
+      <td>회의 후 아무 일도 일어나지 않음</td>
+      <td>결정 기록 없음</td>
+      <td>담당자, 기한, 근거 링크 추가</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>핵심은 <strong>관찰에서 결정까지의 경로를 보존하는 것</strong>이다. FigJam은 그 경로를 보이게 하지만 사용자 조사나 구현 제약, 검증된 UI를 대신하지는 못한다.</p>
+
+<h1 id="참고-자료">참고 자료</h1>
+
+<ul>
+  <li><a href="https://help.figma.com/hc/en-us/articles/1500004362321-Guide-to-FigJam">Figma Learn: FigJam 안내</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/8538436879767-Run-meetings-in-FigJam">Figma Learn: FigJam 회의 진행</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/9359912208663-Run-voting-sessions-in-FigJam">Figma Learn: 투표 세션</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/5025214483351-Facilitate-meetings-with-spotlight">Figma Learn: Spotlight</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#figjam" class="page__taxonomy-item p-category" rel="tag">figjam</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a><span class="sep">, </span>
+    
+      <a href="/tags/#workshop" class="page__taxonomy-item p-category" rel="tag">workshop</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-22T13:00:00+09:00">December 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

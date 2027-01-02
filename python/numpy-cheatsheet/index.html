@@ -1,0 +1,1524 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Python] NumPy Cheat Sheet: Arrays, Axes, Dtypes, Broadcasting, and Matrices - ChemDev.ai</title>
+<meta name="description" content="“In NumPy, the shape is not decoration: it is the contract that gives every number an address and every operation a direction.”">
+<link rel="canonical" href="https://dukduk12.github.io/python/numpy-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/python/numpy-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/python/numpy-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Python] NumPy Cheat Sheet: Arrays, Axes, Dtypes, Broadcasting, and Matrices">
+<meta property="og:url" content="https://dukduk12.github.io/python/numpy-cheatsheet/">
+<meta property="og:description" content="“In NumPy, the shape is not decoration: it is the contract that gives every number an address and every operation a direction.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Python] NumPy Cheat Sheet: Arrays, Axes, Dtypes, Broadcasting, and Matrices">
+    <meta itemprop="description" content="  “In NumPy, the shape is not decoration: it is the contract that gives every number an address and every operation a direction.”">
+    <meta itemprop="datePublished" content="2026-09-17T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/python/numpy-cheatsheet/" itemprop="url">[Python] NumPy Cheat Sheet: Arrays, Axes, Dtypes, Broadcasting, and Matrices
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/python/numpy-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/python/numpy-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="python" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#numpy-cheat-sheet">NumPy Cheat Sheet</a></li><li><a href="#part-0-numpy-at-a-glance">Part 0. NumPy at a Glance</a></li><li><a href="#part-1-the-ndarray-mental-model">Part 1. The ndarray Mental Model</a></li><li><a href="#part-2-dimensions-rows-columns-and-axes">Part 2. Dimensions, Rows, Columns, and Axes</a><ul><li><a href="#21-from-0d-to-6d-and-beyond">2.1 From 0D to 6D and beyond</a></li><li><a href="#22-a-vector-is-not-automatically-a-row-or-column">2.2 A vector is not automatically a row or column</a></li><li><a href="#23-what-axis-means">2.3 What axis means</a></li></ul></li><li><a href="#part-3-creating-arrays">Part 3. Creating Arrays</a></li><li><a href="#part-4-dtypes-you-must-understand">Part 4. Dtypes You Must Understand</a><ul><li><a href="#41-casting-promotion-and-overflow">4.1 Casting, promotion, and overflow</a></li><li><a href="#42-missing-values-and-special-floats">4.2 Missing values and special floats</a></li><li><a href="#43-time-and-structured-dtypes">4.3 Time and structured dtypes</a></li></ul></li><li><a href="#part-5-indexing-and-slicing">Part 5. Indexing and Slicing</a></li><li><a href="#part-6-reshaping-and-moving-axes">Part 6. Reshaping and Moving Axes</a></li><li><a href="#part-7-joining-and-splitting">Part 7. Joining and Splitting</a></li><li><a href="#part-8-broadcasting">Part 8. Broadcasting</a></li><li><a href="#part-9-ufuncs-and-vectorized-operations">Part 9. Ufuncs and Vectorized Operations</a></li><li><a href="#part-10-aggregation-and-statistics">Part 10. Aggregation and Statistics</a></li><li><a href="#part-11-matrices-and-linear-algebra">Part 11. Matrices and Linear Algebra</a></li><li><a href="#part-12-sorting-searching-and-sets">Part 12. Sorting, Searching, and Sets</a></li><li><a href="#part-13-views-copies-and-memory">Part 13. Views, Copies, and Memory</a></li><li><a href="#part-14-random-numbers-and-reproducibility">Part 14. Random Numbers and Reproducibility</a></li><li><a href="#part-15-saving-and-interoperability">Part 15. Saving and Interoperability</a></li><li><a href="#part-16-common-errors-and-performance-traps">Part 16. Common Errors and Performance Traps</a><ul><li><a href="#161-exact-versus-tolerant-comparison">16.1 Exact versus tolerant comparison</a></li><li><a href="#162-estimate-memory-before-materializing">16.2 Estimate memory before materializing</a></li></ul></li><li><a href="#part-17-memorize-this">Part 17. Memorize This</a></li><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#official-references">Official References</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“In NumPy, the shape is not decoration: it is the contract that gives every number an address and every operation a direction.”</em></p>
+</blockquote>
+
+<h1 id="numpy-cheat-sheet">NumPy Cheat Sheet</h1>
+
+<p>NumPy is the foundation of numerical Python. Its central object, <code class="language-plaintext highlighter-rouge">ndarray</code>, stores homogeneous data behind an N-dimensional indexing interface. The hard part is rarely remembering <code class="language-plaintext highlighter-rouge">np.mean</code>; it is knowing <strong>which axis disappears, which shape is produced, which dtype performs the calculation, and whether a result shares memory</strong>.</p>
+
+<p>Examples target the current NumPy 2.x API. The <a href="https://numpy.org/doc/stable/user/absolute_beginners">official beginner guide</a> defines <code class="language-plaintext highlighter-rouge">ndim</code>, <code class="language-plaintext highlighter-rouge">shape</code>, <code class="language-plaintext highlighter-rouge">size</code>, and <code class="language-plaintext highlighter-rouge">dtype</code>, while the <a href="https://numpy.org/doc/stable/user/quickstart.html">quickstart</a> develops N-dimensional axis operations.</p>
+
+<h1 id="part-0-numpy-at-a-glance">Part 0. NumPy at a Glance</h1>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> pip <span class="nb">install </span>numpy
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">__version__</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">a</span><span class="p">.</span><span class="n">ndim</span><span class="p">,</span> <span class="n">a</span><span class="p">.</span><span class="n">size</span><span class="p">,</span> <span class="n">a</span><span class="p">.</span><span class="n">dtype</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Attribute or operation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>How many axes?</td>
+      <td><code class="language-plaintext highlighter-rouge">a.ndim</code></td>
+    </tr>
+    <tr>
+      <td>How long is each axis?</td>
+      <td><code class="language-plaintext highlighter-rouge">a.shape</code></td>
+    </tr>
+    <tr>
+      <td>How many elements?</td>
+      <td><code class="language-plaintext highlighter-rouge">a.size == np.prod(a.shape)</code></td>
+    </tr>
+    <tr>
+      <td>What type is each element?</td>
+      <td><code class="language-plaintext highlighter-rouge">a.dtype</code></td>
+    </tr>
+    <tr>
+      <td>How many bytes per element?</td>
+      <td><code class="language-plaintext highlighter-rouge">a.itemsize</code></td>
+    </tr>
+    <tr>
+      <td>How many payload bytes?</td>
+      <td><code class="language-plaintext highlighter-rouge">a.nbytes</code></td>
+    </tr>
+    <tr>
+      <td>Aggregate along an axis</td>
+      <td><code class="language-plaintext highlighter-rouge">a.sum(axis=...)</code></td>
+    </tr>
+    <tr>
+      <td>Change the shape</td>
+      <td><code class="language-plaintext highlighter-rouge">a.reshape(...)</code></td>
+    </tr>
+    <tr>
+      <td>Elementwise multiplication</td>
+      <td><code class="language-plaintext highlighter-rouge">a * b</code></td>
+    </tr>
+    <tr>
+      <td>Matrix multiplication</td>
+      <td><code class="language-plaintext highlighter-rouge">a @ b</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A Python list can hold unrelated objects and grow dynamically. An <code class="language-plaintext highlighter-rouge">ndarray</code> is rectangular, has one dtype, and interprets a data buffer using shape and strides. Those restrictions enable compact storage and native inner loops.</p>
+
+<p>Use this five-question check whenever an expression is unclear:</p>
+
+<ol>
+  <li>What is the shape of every input?</li>
+  <li>Which axes do the dimensions represent?</li>
+  <li>Which axis is selected, moved, or reduced?</li>
+  <li>What dtype will perform the operation?</li>
+  <li>Is the output a view, a copy, or a newly allocated result?</li>
+</ol>
+
+<p>The rest of the guide repeatedly applies this checklist.</p>
+
+<h1 id="part-1-the-ndarray-mental-model">Part 1. The <code class="language-plaintext highlighter-rouge">ndarray</code> Mental Model</h1>
+
+<p>An array has two coupled parts:</p>
+
+<ol>
+  <li>a data buffer containing values; and</li>
+  <li>metadata such as <code class="language-plaintext highlighter-rouge">dtype</code>, <code class="language-plaintext highlighter-rouge">shape</code>, and <code class="language-plaintext highlighter-rouge">strides</code> that explains the buffer.</li>
+</ol>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int32</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"shape:"</span><span class="p">,</span> <span class="n">x</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"strides:"</span><span class="p">,</span> <span class="n">x</span><span class="p">.</span><span class="n">strides</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"bytes:"</span><span class="p">,</span> <span class="n">x</span><span class="p">.</span><span class="n">nbytes</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">shape=(3, 4)</code> says there are three positions on axis 0 and four on axis 1. <code class="language-plaintext highlighter-rouge">x[2, 1]</code> supplies one index for each axis. Do not confuse an array’s number of axes with the dimensionality of the real-world points stored in it: a <code class="language-plaintext highlighter-rouge">(100, 3)</code> table has two array axes even if it represents 100 points in 3D space.</p>
+
+<h1 id="part-2-dimensions-rows-columns-and-axes">Part 2. Dimensions, Rows, Columns, and Axes</h1>
+
+<p><img src="/assets/images/numpy-cheatsheet/numpy-dimensions-axes.svg" alt="NumPy dimensions and named axes from 0D through 6D" /></p>
+
+<h2 id="21-from-0d-to-6d-and-beyond">2.1 From 0D to 6D and beyond</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right"><code class="language-plaintext highlighter-rouge">ndim</code></th>
+      <th>Example shape</th>
+      <th>Useful reading</th>
+      <th>Example index</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">0D</td>
+      <td><code class="language-plaintext highlighter-rouge">()</code></td>
+      <td>one scalar array</td>
+      <td><code class="language-plaintext highlighter-rouge">a[()]</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: right">1D</td>
+      <td><code class="language-plaintext highlighter-rouge">(4,)</code></td>
+      <td>four values</td>
+      <td><code class="language-plaintext highlighter-rouge">a[i]</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: right">2D</td>
+      <td><code class="language-plaintext highlighter-rouge">(2, 3)</code></td>
+      <td>row × column</td>
+      <td><code class="language-plaintext highlighter-rouge">a[row, col]</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: right">3D</td>
+      <td><code class="language-plaintext highlighter-rouge">(5, 2, 3)</code></td>
+      <td>layer × row × column</td>
+      <td><code class="language-plaintext highlighter-rouge">a[layer, row, col]</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: right">4D</td>
+      <td><code class="language-plaintext highlighter-rouge">(32, 3, 224, 224)</code></td>
+      <td>batch × channel × row × column</td>
+      <td><code class="language-plaintext highlighter-rouge">a[n, c, h, w]</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: right">5D</td>
+      <td><code class="language-plaintext highlighter-rouge">(10, 32, 3, 224, 224)</code></td>
+      <td>time × batch × channel × row × column</td>
+      <td><code class="language-plaintext highlighter-rouge">a[t, n, c, h, w]</code></td>
+    </tr>
+    <tr>
+      <td style="text-align: right">6D</td>
+      <td><code class="language-plaintext highlighter-rouge">(4, 10, 32, 3, 224, 224)</code></td>
+      <td>experiment × time × batch × channel × row × column</td>
+      <td><code class="language-plaintext highlighter-rouge">a[e, t, n, c, h, w]</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Humans can sketch 1D, 2D, and 3D. For 4D and above, stop trying to draw extra physical directions. Name every axis and read the shape tuple from left to right. A 6D element still has a simple address:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span>
+<span class="n">signals</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">pixel</span> <span class="o">=</span> <span class="n">signals</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">80</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">signals</span><span class="p">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">6</span>
+<span class="k">assert</span> <span class="n">signals</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="n">np</span><span class="p">.</span><span class="n">prod</span><span class="p">(</span><span class="n">signals</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The last two axes are often row and column for image-like data, but NumPy does not know their meaning. <code class="language-plaintext highlighter-rouge">(batch, height, width, channel)</code> is also common. Document the convention at every API boundary.</p>
+
+<h2 id="22-a-vector-is-not-automatically-a-row-or-column">2.2 A vector is not automatically a row or column</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="n">row</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="n">np</span><span class="p">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:]</span>   <span class="c1"># (1, 3)
+</span><span class="n">col</span> <span class="o">=</span> <span class="n">v</span><span class="p">[:,</span> <span class="n">np</span><span class="p">.</span><span class="n">newaxis</span><span class="p">]</span>   <span class="c1"># (3, 1)
+</span>
+<span class="k">print</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">row</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">col</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">(3,)</code>, <code class="language-plaintext highlighter-rouge">(1, 3)</code>, and <code class="language-plaintext highlighter-rouge">(3, 1)</code> are different shapes. A 1D NumPy array has one axis; it is not intrinsically a row vector or a column vector.</p>
+
+<h2 id="23-what-axis-means">2.3 What <code class="language-plaintext highlighter-rouge">axis</code> means</h2>
+
+<p>An aggregation with <code class="language-plaintext highlighter-rouge">axis=k</code> <strong>reduces axis <code class="language-plaintext highlighter-rouge">k</code></strong>. The other axes remain.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">m</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span>
+              <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]])</span>       <span class="c1"># shape (2, 3)
+</span>
+<span class="k">print</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>             <span class="c1"># [5 7 9], shape (3,): reduce rows
+</span><span class="k">print</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>             <span class="c1"># [ 6 15], shape (2,): reduce columns
+</span><span class="k">print</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (1, 3)
+</span></code></pre></div></div>
+
+<p>Memorize the general rule, not “axis 0 means columns”: remove the named axis from the shape. For <code class="language-plaintext highlighter-rouge">(2, 3, 4)</code>, reducing <code class="language-plaintext highlighter-rouge">axis=1</code> produces <code class="language-plaintext highlighter-rouge">(2, 4)</code>. Reducing <code class="language-plaintext highlighter-rouge">(0, 2)</code> produces <code class="language-plaintext highlighter-rouge">(3,)</code>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">x</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">x</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,)</span>
+<span class="k">assert</span> <span class="n">x</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="part-3-creating-arrays">Part 3. Creating Arrays</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">np</span><span class="p">.</span><span class="n">asarray</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int64</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">full</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">7</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">num</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">diag</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">arange</code> when the step matters and <code class="language-plaintext highlighter-rouge">linspace</code> when the number of evenly spaced samples matters. Avoid floating-point <code class="language-plaintext highlighter-rouge">arange</code> when exact endpoints matter. <code class="language-plaintext highlighter-rouge">empty</code> allocates without initializing values; write every element before reading it.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">base</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">same_shape</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">)</span>
+
+<span class="n">y</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">indexing</span><span class="o">=</span><span class="s">"ij"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">y</span><span class="p">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">x</span><span class="p">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="part-4-dtypes-you-must-understand">Part 4. Dtypes You Must Understand</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Common dtypes</th>
+      <th>Main caution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Boolean</td>
+      <td><code class="language-plaintext highlighter-rouge">bool_</code></td>
+      <td>logical values, commonly one byte</td>
+    </tr>
+    <tr>
+      <td>Signed integer</td>
+      <td><code class="language-plaintext highlighter-rouge">int8</code>…<code class="language-plaintext highlighter-rouge">int64</code></td>
+      <td>overflow wraps according to fixed width</td>
+    </tr>
+    <tr>
+      <td>Unsigned integer</td>
+      <td><code class="language-plaintext highlighter-rouge">uint8</code>…<code class="language-plaintext highlighter-rouge">uint64</code></td>
+      <td>subtraction can surprise</td>
+    </tr>
+    <tr>
+      <td>Floating point</td>
+      <td><code class="language-plaintext highlighter-rouge">float16</code>, <code class="language-plaintext highlighter-rouge">float32</code>, <code class="language-plaintext highlighter-rouge">float64</code></td>
+      <td>rounding, NaN, infinity</td>
+    </tr>
+    <tr>
+      <td>Complex</td>
+      <td><code class="language-plaintext highlighter-rouge">complex64</code>, <code class="language-plaintext highlighter-rouge">complex128</code></td>
+      <td>real and imaginary precision share the width</td>
+    </tr>
+    <tr>
+      <td>Text</td>
+      <td><code class="language-plaintext highlighter-rouge">str_</code>, <code class="language-plaintext highlighter-rouge">bytes_</code></td>
+      <td>fixed-width array dtype may pad or truncate</td>
+    </tr>
+    <tr>
+      <td>Time</td>
+      <td><code class="language-plaintext highlighter-rouge">datetime64</code>, <code class="language-plaintext highlighter-rouge">timedelta64</code></td>
+      <td>unit is part of the dtype</td>
+    </tr>
+    <tr>
+      <td>Python objects</td>
+      <td><code class="language-plaintext highlighter-rouge">object_</code></td>
+      <td>loses most typed-buffer advantages</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <a href="https://numpy.org/doc/stable/user/basics.types.html">NumPy data-types guide</a> documents fixed-width numerical types. Platform-dependent <code class="language-plaintext highlighter-rouge">int</code> should not replace an explicit width in a persisted binary format or network contract.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">))</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">y</span><span class="p">.</span><span class="n">dtype</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="41-casting-promotion-and-overflow">4.1 Casting, promotion, and overflow</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">250</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">uint8</span><span class="p">))</span>  <span class="c1"># fixed-width overflow
+</span>
+<span class="n">safe</span> <span class="o">=</span> <span class="n">a</span><span class="p">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">)</span> <span class="o">+</span> <span class="mi">10</span>
+<span class="k">assert</span> <span class="n">safe</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">260</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">result_type</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">int16</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">can_cast</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">int32</span><span class="p">,</span> <span class="n">casting</span><span class="o">=</span><span class="s">"safe"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Casting to a narrower integer or lower-precision float can lose information. Check <code class="language-plaintext highlighter-rouge">result_type</code>, <code class="language-plaintext highlighter-rouge">can_cast</code>, and domain bounds instead of guessing.</p>
+
+<h2 id="42-missing-values-and-special-floats">4.2 Missing values and special floats</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="p">.</span><span class="n">inf</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">x</span><span class="p">[:</span><span class="mi">2</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">NaN</code> is a floating-point value, not a universal missing marker. A plain integer array cannot store it. Also, <code class="language-plaintext highlighter-rouge">np.nan == np.nan</code> is false; use <code class="language-plaintext highlighter-rouge">np.isnan</code>.</p>
+
+<h2 id="43-time-and-structured-dtypes">4.3 Time and structured dtypes</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">days</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="s">"2026-09-17"</span><span class="p">,</span> <span class="s">"2026-09-20"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="s">"datetime64[D]"</span><span class="p">)</span>
+<span class="n">delta</span> <span class="o">=</span> <span class="n">days</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">days</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">delta</span> <span class="o">==</span> <span class="n">np</span><span class="p">.</span><span class="n">timedelta64</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s">"D"</span><span class="p">)</span>
+
+<span class="n">records</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">(</span>
+    <span class="p">[(</span><span class="mi">101</span><span class="p">,</span> <span class="mf">72.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">102</span><span class="p">,</span> <span class="mf">81.0</span><span class="p">)],</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="p">[(</span><span class="s">"sample_id"</span><span class="p">,</span> <span class="s">"i4"</span><span class="p">),</span> <span class="p">(</span><span class="s">"score"</span><span class="p">,</span> <span class="s">"f4"</span><span class="p">)],</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">records</span><span class="p">[</span><span class="s">"sample_id"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p>A structured array stores fixed fields in one record dtype. It is useful for binary layouts and low-level interchange, but pandas is generally more convenient for heterogeneous analytical tables. <code class="language-plaintext highlighter-rouge">datetime64</code> stores a unit in the dtype; converting between units can change precision.</p>
+
+<h1 id="part-5-indexing-and-slicing">Part 5. Indexing and Slicing</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">20</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>       <span class="c1"># one element
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="p">:])</span>       <span class="c1"># row 1
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">])</span>       <span class="c1"># column 3, shape (4,)
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">:</span><span class="mi">4</span><span class="p">])</span>     <span class="c1"># column 3 preserved as 2D, shape (4, 1)
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">[::</span><span class="mi">2</span><span class="p">,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># stepped rows, reversed columns
+</span></code></pre></div></div>
+
+<p>Basic slicing generally returns a view. Advanced integer or Boolean indexing generally returns a copy.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">view</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">copy</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="n">a</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="n">evens</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="n">cols</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">cartesian</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">np</span><span class="p">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)]</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">...</code> when middle axes should remain untouched:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">video</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">10</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">))</span>
+<span class="n">red</span> <span class="o">=</span> <span class="n">video</span><span class="p">[...,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span>  <span class="c1"># verify this against the documented axis convention
+</span></code></pre></div></div>
+
+<h1 id="part-6-reshaping-and-moving-axes">Part 6. Reshaping and Moving Axes</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">24</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">x</span><span class="p">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span><span class="p">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="n">a</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="n">b</span><span class="p">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">24</span>
+<span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">).</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (4, 2, 3)
+</span><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">moveaxis</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">).</span><span class="n">shape</span><span class="p">)</span> <span class="c1"># (3, 4, 2)
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>Purpose</th>
+      <th>Copy guarantee</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">reshape</code></td>
+      <td>reinterpret compatible shape</td>
+      <td>view when possible</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ravel</code></td>
+      <td>flatten</td>
+      <td>view when possible</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">flatten</code></td>
+      <td>flatten</td>
+      <td>always copy</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">squeeze</code></td>
+      <td>remove length-1 axes</td>
+      <td>normally view</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expand_dims</code></td>
+      <td>insert a length-1 axis</td>
+      <td>normally view</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">transpose</code></td>
+      <td>reorder axes</td>
+      <td>normally view</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">squeeze</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">))).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,)</span>
+</code></pre></div></div>
+
+<h1 id="part-7-joining-and-splitting">Part 7. Joining and Splitting</h1>
+
+<p><code class="language-plaintext highlighter-rouge">concatenate</code> joins along an existing axis; <code class="language-plaintext highlighter-rouge">stack</code> creates a new axis.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">stack</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">stack</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">split</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array_split</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Convenience functions are concise, but inspect their axis behavior rather than guessing from their names:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">]])</span>
+
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">hstack</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">dstack</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]),</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])]).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="n">top</span><span class="p">,</span> <span class="n">bottom</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">vsplit</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">16</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">hsplit</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">16</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="part-8-broadcasting">Part 8. Broadcasting</h1>
+
+<p>Broadcasting compares shapes from the right. Two dimensions are compatible when they are equal or one is <code class="language-plaintext highlighter-rouge">1</code>; a missing leading dimension behaves like <code class="language-plaintext highlighter-rouge">1</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Left</th>
+      <th>Right</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(3, 4)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(4,)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(3, 4)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(3, 1)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(1, 4)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(3, 4)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(8, 1, 6, 1)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(7, 1, 5)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(8, 7, 6, 5)</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(4, 3)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(4,)</code></td>
+      <td>incompatible</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">column_offsets</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
+<span class="n">row_offsets</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">])[:,</span> <span class="bp">None</span><span class="p">]</span>
+
+<span class="k">assert</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">column_offsets</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">row_offsets</span><span class="p">).</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The <a href="https://numpy.org/doc/stable/user/basics.broadcasting">official broadcasting guide</a> emphasizes that broadcasting is conceptual and usually avoids copying the smaller operand. The result or an intermediate can still be huge.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="n">diff</span> <span class="o">=</span> <span class="n">points</span><span class="p">[:,</span> <span class="bp">None</span><span class="p">,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">points</span><span class="p">[</span><span class="bp">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">diff</span> <span class="o">*</span> <span class="n">diff</span><span class="p">).</span><span class="nb">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h1 id="part-9-ufuncs-and-vectorized-operations">Part 9. Ufuncs and Vectorized Operations</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">clip</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">clip</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="bp">None</span><span class="p">))</span>
+
+<span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">out</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Universal functions apply typed native loops elementwise. Vectorization removes explicit Python iteration, but it does not prove that an operation uses BLAS, multiple threads, or zero temporary memory.</p>
+
+<p><code class="language-plaintext highlighter-rouge">np.maximum(a, b)</code> compares two arrays element by element and retains their broadcast shape. <code class="language-plaintext highlighter-rouge">np.max(a, axis=...)</code> is a reduction and normally removes an axis.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>  <span class="c1"># shape (2, 2)
+</span><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">max</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="c1"># shape (2,)
+</span>
+<span class="n">positive</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">positive</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">a</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="part-10-aggregation-and-statistics">Part 10. Aggregation and Statistics</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="n">np</span><span class="p">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">]])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nanmedian</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nanquantile</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">]))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nanstd</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">nan</span><span class="o">=-</span><span class="n">np</span><span class="p">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>Question</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sum</code>, <code class="language-plaintext highlighter-rouge">prod</code></td>
+      <td>total or product</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">min</code>, <code class="language-plaintext highlighter-rouge">max</code></td>
+      <td>extreme value</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">argmin</code>, <code class="language-plaintext highlighter-rouge">argmax</code></td>
+      <td>index of an extreme</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mean</code>, <code class="language-plaintext highlighter-rouge">median</code></td>
+      <td>center</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">var</code>, <code class="language-plaintext highlighter-rouge">std</code></td>
+      <td>spread</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">percentile</code>, <code class="language-plaintext highlighter-rouge">quantile</code></td>
+      <td>ranked cutoff</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">any</code>, <code class="language-plaintext highlighter-rouge">all</code></td>
+      <td>Boolean reduction</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cumsum</code>, <code class="language-plaintext highlighter-rouge">cumprod</code></td>
+      <td>cumulative result without reducing the axis</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">ddof=0</code> computes the population-style divisor $N$; <code class="language-plaintext highlighter-rouge">ddof=1</code> uses $N-1$, commonly used for a sample standard deviation.</p>
+
+<h1 id="part-11-matrices-and-linear-algebra">Part 11. Matrices and Linear Algebra</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">]])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">]])</span>
+
+<span class="n">elementwise</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
+<span class="n">matrix_product</span> <span class="o">=</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span>
+<span class="k">assert</span> <span class="n">elementwise</span><span class="p">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">matrix_product</span><span class="p">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>For <code class="language-plaintext highlighter-rouge">(..., m, k) @ (..., k, n)</code>, NumPy broadcasts the leading dimensions and produces <code class="language-plaintext highlighter-rouge">(..., m, n)</code>. The inner dimensions must agree.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">])</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">np</span><span class="p">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">x</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">matrix_rank</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+<span class="n">eigenvalues</span><span class="p">,</span> <span class="n">eigenvectors</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">eig</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+<span class="n">u</span><span class="p">,</span> <span class="n">singular_values</span><span class="p">,</span> <span class="n">vh</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">svd</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Solve <code class="language-plaintext highlighter-rouge">A @ x = b</code> with <code class="language-plaintext highlighter-rouge">solve</code>; do not form <code class="language-plaintext highlighter-rouge">inv(A) @ b</code> without a separate need for the inverse. Numerical linear algebra should use tolerances such as <code class="language-plaintext highlighter-rouge">allclose</code>, not exact float equality.</p>
+
+<h1 id="part-12-sorting-searching-and-sets">Part 12. Sorting, Searching, and Sets</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">40</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">sort</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">partition</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">unique</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">where</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;=</span> <span class="mi">30</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">x</span> <span class="o">%</span> <span class="mi">20</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">isin</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">partition</code> is useful when only the smallest or largest $k$ values matter; it does not fully sort both partitions.</p>
+
+<p>One-dimensional set operations sort and deduplicate their results:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">intersect1d</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">union1d</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">setdiff1d</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">setxor1d</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+
+<span class="n">sorted_values</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">80</span><span class="p">])</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">sorted_values</span><span class="p">,</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">100</span><span class="p">])</span>
+</code></pre></div></div>
+
+<h1 id="part-13-views-copies-and-memory">Part 13. Views, Copies, and Memory</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>  <span class="c1"># True
+</span><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>  <span class="c1"># False
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">flags</span><span class="p">.</span><span class="n">c_contiguous</span><span class="p">,</span> <span class="n">a</span><span class="p">.</span><span class="n">T</span><span class="p">.</span><span class="n">flags</span><span class="p">.</span><span class="n">c_contiguous</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">strides</span><span class="p">,</span> <span class="n">a</span><span class="p">.</span><span class="n">T</span><span class="p">.</span><span class="n">strides</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>A transpose can be cheap because it changes shape and strides rather than rearranging values. Some consumers require contiguous memory:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">contiguous</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">T</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">contiguous</span><span class="p">.</span><span class="n">flags</span><span class="p">.</span><span class="n">c_contiguous</span>
+</code></pre></div></div>
+
+<p>Make an explicit <code class="language-plaintext highlighter-rouge">copy()</code> when the result must own independent data. See the official <a href="https://numpy.org/doc/stable/user/basics.copies.html">copies and views guide</a>.</p>
+
+<h1 id="part-14-random-numbers-and-reproducibility">Part 14. Random Numbers and Reproducibility</h1>
+
+<p>Use a local <code class="language-plaintext highlighter-rouge">Generator</code>, created with the recommended <a href="https://numpy.org/doc/stable/reference/random/generator.html"><code class="language-plaintext highlighter-rouge">default_rng</code></a>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">20260917</span><span class="p">)</span>
+
+<span class="n">uniform</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">random</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">integers</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">normal</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">choice</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">permuted</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>A seed makes a specified setup reproducible; it does not promise that every future NumPy version will emit an identical stream for every API and generator combination. Record NumPy and algorithm versions for strict reproducibility.</p>
+
+<h1 id="part-15-saving-and-interoperability">Part 15. Saving and Interoperability</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"array.npy"</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="s">"array.npy"</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+
+<span class="n">np</span><span class="p">.</span><span class="n">savez_compressed</span><span class="p">(</span><span class="s">"arrays.npz"</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">a</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+<span class="k">with</span> <span class="n">np</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="s">"arrays.npz"</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">bundle</span><span class="p">:</span>
+    <span class="n">features</span> <span class="o">=</span> <span class="n">bundle</span><span class="p">[</span><span class="s">"features"</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">.npy</code> preserves NumPy shape and dtype. Text CSV is interoperable but needs a separate schema for reliable dtype and missing-value recovery. Avoid loading untrusted object arrays with pickle enabled.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">python_list</span> <span class="o">=</span> <span class="n">a</span><span class="p">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="c1"># pandas: frame.to_numpy() / pd.DataFrame(a)
+# PyTorch CPU: torch.from_numpy(a) may share writable memory
+</span></code></pre></div></div>
+
+<h1 id="part-16-common-errors-and-performance-traps">Part 16. Common Errors and Performance Traps</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Likely cause</th>
+      <th>First check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>broadcast <code class="language-plaintext highlighter-rouge">ValueError</code></td>
+      <td>incompatible trailing axes</td>
+      <td>print both <code class="language-plaintext highlighter-rouge">.shape</code> values</td>
+    </tr>
+    <tr>
+      <td>unexpected 1D result</td>
+      <td>integer indexing removed an axis</td>
+      <td>use a slice such as <code class="language-plaintext highlighter-rouge">3:4</code></td>
+    </tr>
+    <tr>
+      <td>source changed</td>
+      <td>a view shared memory</td>
+      <td><code class="language-plaintext highlighter-rouge">np.shares_memory</code></td>
+    </tr>
+    <tr>
+      <td>values wrapped</td>
+      <td>fixed-width integer overflow</td>
+      <td><code class="language-plaintext highlighter-rouge">dtype</code>, <code class="language-plaintext highlighter-rouge">iinfo</code>, cast wider</td>
+    </tr>
+    <tr>
+      <td>memory spike</td>
+      <td>large temporary or broadcast result</td>
+      <td>estimate result <code class="language-plaintext highlighter-rouge">size * itemsize</code></td>
+    </tr>
+    <tr>
+      <td>slow numeric loop</td>
+      <td>Python iteration or <code class="language-plaintext highlighter-rouge">object</code> dtype</td>
+      <td>inspect <code class="language-plaintext highlighter-rouge">dtype</code>, vectorize measured hotspot</td>
+    </tr>
+    <tr>
+      <td>float comparison fails</td>
+      <td>rounding error</td>
+      <td><code class="language-plaintext highlighter-rouge">np.isclose</code> or <code class="language-plaintext highlighter-rouge">np.allclose</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not repeatedly <code class="language-plaintext highlighter-rouge">np.append</code> in a loop; it allocates a new array. Accumulate chunks in a list and concatenate once, or allocate the final shape in advance.</p>
+
+<h2 id="161-exact-versus-tolerant-comparison">16.1 Exact versus tolerant comparison</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.1</span> <span class="o">+</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>   <span class="c1"># exact shape and value comparison
+</span><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>      <span class="c1"># relative and absolute tolerances
+</span><span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>       <span class="c1"># elementwise tolerance result
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">array_equal</code> is appropriate for exact integers, labels, and shapes. <code class="language-plaintext highlighter-rouge">allclose</code> is appropriate when floating-point roundoff is expected, but its tolerances are part of the test specification and should not be enlarged merely to make a test pass.</p>
+
+<h2 id="162-estimate-memory-before-materializing">16.2 Estimate memory before materializing</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">bytes_required</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">prod</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">).</span><span class="n">itemsize</span>
+<span class="k">print</span><span class="p">(</span><span class="n">bytes_required</span> <span class="o">/</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="s">"MiB"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>For a result shape, multiply every axis length by <code class="language-plaintext highlighter-rouge">itemsize</code>. Include inputs and temporaries when estimating peak memory. A short broadcasting expression can materialize a result much larger than either input.</p>
+
+<h1 id="part-17-memorize-this">Part 17. Memorize This</h1>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">ndim == len(shape)</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">size == np.prod(shape)</code>.</li>
+  <li>Each index consumes one axis; each integer index usually removes that axis.</li>
+  <li><code class="language-plaintext highlighter-rouge">axis=k</code> reduction removes axis <code class="language-plaintext highlighter-rouge">k</code> unless <code class="language-plaintext highlighter-rouge">keepdims=True</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">(n,)</code>, <code class="language-plaintext highlighter-rouge">(1, n)</code>, and <code class="language-plaintext highlighter-rouge">(n, 1)</code> are different.</li>
+  <li>High dimensions are named axes, not extra drawable directions.</li>
+  <li>Broadcasting compares shapes from the right; dimensions must match or be <code class="language-plaintext highlighter-rouge">1</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">*</code> is elementwise multiplication; <code class="language-plaintext highlighter-rouge">@</code> is matrix multiplication.</li>
+  <li><code class="language-plaintext highlighter-rouge">reshape</code> preserves element count; <code class="language-plaintext highlighter-rouge">-1</code> infers one dimension.</li>
+  <li><code class="language-plaintext highlighter-rouge">arange</code> chooses a step; <code class="language-plaintext highlighter-rouge">linspace</code> chooses a sample count.</li>
+  <li>Basic slicing usually gives a view; advanced indexing usually gives a copy.</li>
+  <li><code class="language-plaintext highlighter-rouge">ravel</code> copies only when needed; <code class="language-plaintext highlighter-rouge">flatten</code> always copies.</li>
+  <li><code class="language-plaintext highlighter-rouge">NaN</code> is a floating-point value; test it with <code class="language-plaintext highlighter-rouge">isnan</code>.</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">allclose</code> for tolerant numerical comparison.</li>
+  <li>Before debugging values, print <code class="language-plaintext highlighter-rouge">shape</code>, <code class="language-plaintext highlighter-rouge">ndim</code>, <code class="language-plaintext highlighter-rouge">dtype</code>, and memory-sharing assumptions.</li>
+</ol>
+
+<h1 id="key-takeaways">Key Takeaways</h1>
+
+<ul>
+  <li>An <code class="language-plaintext highlighter-rouge">ndarray</code> is a typed buffer interpreted through shape and strides.</li>
+  <li>Read 4D, 5D, and 6D arrays by naming axes and treating the shape as an indexing contract.</li>
+  <li>An axis argument identifies the dimension being reduced or transformed, not a universal row/column direction.</li>
+  <li>Dtype controls range, precision, memory, casting, and often performance.</li>
+  <li>Broadcasting is right-aligned shape matching and can create large results even when operands are small.</li>
+  <li>Distinguish elementwise operations, matrix operations, views, and copies before optimizing code.</li>
+  <li>The fastest debugging checklist is <code class="language-plaintext highlighter-rouge">shape → ndim → dtype → axis → shared memory</code>.</li>
+</ul>
+
+<h1 id="official-references">Official References</h1>
+
+<ul>
+  <li><a href="https://numpy.org/doc/stable/user/absolute_beginners">NumPy absolute basics</a></li>
+  <li><a href="https://numpy.org/doc/stable/user/quickstart.html">NumPy quickstart</a></li>
+  <li><a href="https://numpy.org/doc/stable/user/basics.creation.html">Array creation</a></li>
+  <li><a href="https://numpy.org/doc/stable/user/basics.types.html">Data types</a></li>
+  <li><a href="https://numpy.org/doc/stable/user/basics.broadcasting">Broadcasting</a></li>
+  <li><a href="https://numpy.org/doc/stable/user/basics.copies.html">Copies and views</a></li>
+  <li><a href="https://numpy.org/doc/stable/reference/random/generator.html">Random Generator</a></li>
+</ul>
+
+<p>Continue with the <a href="/python/python-cheatsheet/">Python syntax cheat sheet</a> for language fundamentals and <a href="/python/python-performance-core/">Python Performance from the Core</a> for buffers, native loops, BLAS, and worker/thread interactions.</p>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#broadcasting" class="page__taxonomy-item p-category" rel="tag">broadcasting</a><span class="sep">, </span>
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#dtype" class="page__taxonomy-item p-category" rel="tag">dtype</a><span class="sep">, </span>
+    
+      <a href="/tags/#matrix" class="page__taxonomy-item p-category" rel="tag">matrix</a><span class="sep">, </span>
+    
+      <a href="/tags/#ndarray" class="page__taxonomy-item p-category" rel="tag">ndarray</a><span class="sep">, </span>
+    
+      <a href="/tags/#numpy" class="page__taxonomy-item p-category" rel="tag">numpy</a><span class="sep">, </span>
+    
+      <a href="/tags/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-17T20:00:00+09:00">September 17, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1870 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[화학 정보학] 분자 데이터를 이해하는 입문 지도 - ChemDev.ai</title>
+<meta name="description" content="분자 구조를 표현하고 표준화한 뒤 부분 구조, 유사도, 물성을 비교하는 화학정보학 입문 지도입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/cheminformatics/cheminformatics-vs-bioinformatics-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cheminformatics/cheminformatics-vs-bioinformatics/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cheminformatics/cheminformatics-vs-bioinformatics-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[화학 정보학] 분자 데이터를 이해하는 입문 지도">
+<meta property="og:url" content="https://dukduk12.github.io/cheminformatics/cheminformatics-vs-bioinformatics-ko/">
+<meta property="og:description" content="분자 구조를 표현하고 표준화한 뒤 부분 구조, 유사도, 물성을 비교하는 화학정보학 입문 지도입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[화학 정보학] 분자 데이터를 이해하는 입문 지도">
+    
+    <meta itemprop="datePublished" content="2026-07-18T16:30:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cheminformatics/cheminformatics-vs-bioinformatics-ko/" itemprop="url">[화학 정보학] 분자 데이터를 이해하는 입문 지도
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cheminformatics/cheminformatics-vs-bioinformatics-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cheminformatics/cheminformatics-vs-bioinformatics/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="cheminformatics" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#화학-정보학-분자-데이터를-이해하는-입문-지도">화학 정보학: 분자 데이터를 이해하는 입문 지도</a></li><li><a href="#1-화학-정보학과-생물-정보학-도구는-비슷하지만-출발점은-다르다">1. 화학 정보학과 생물 정보학: 도구는 비슷하지만 출발점은 다르다</a></li><li><a href="#2-화학-정보학에서는-무엇을-공부할까">2. 화학 정보학에서는 무엇을 공부할까?</a><ul><li><a href="#화학-정보학을-위한-최소-화학-구조-기초">화학 정보학을 위한 최소 화학 구조 기초</a></li></ul></li><li><a href="#3-분자를-표현하는-여러-언어">3. 분자를 표현하는 여러 언어</a><ul><li><a href="#하나의-분자를-여러-방식으로-표현하기">하나의 분자를 여러 방식으로 표현하기</a></li><li><a href="#iupac-이름-사람이-읽는-언어">IUPAC 이름: 사람이 읽는 언어</a><ul><li><a href="#iupac-이름을-만드는-기본-순서">IUPAC 이름을 만드는 기본 순서</a></li><li><a href="#propan-2-ol-이름-만들기">propan-2-ol 이름 만들기</a></li><li><a href="#자주-만나는-functional-group작용기">자주 만나는 functional group(작용기)</a></li></ul></li><li><a href="#smiles-분자-그래프를-한-줄로-압축하기">SMILES: 분자 그래프를 한 줄로 압축하기</a></li><li><a href="#inchi와-inchikey-화학적-식별-정보-연결하기">InChI와 InChIKey: 화학적 식별 정보 연결하기</a></li><li><a href="#selfies-분자-생성에-유리한-견고한-언어">SELFIES: 분자 생성에 유리한 견고한 언어</a></li><li><a href="#smarts-분자가-아니라-검색-조건">SMARTS: 분자가 아니라 검색 조건</a></li></ul></li><li><a href="#4-구조-파일과-화학-데이터-표">4. 구조 파일과 화학 데이터 표</a></li><li><a href="#5-구조-표준화-같은-분자는-결정해야-하는-문제">5. 구조 표준화: ‘같은 분자’는 결정해야 하는 문제</a></li><li><a href="#6-구조를-숫자로-바꾸기">6. 구조를 숫자로 바꾸기</a><ul><li><a href="#descriptor분자-기술자-분자의-측정표">Descriptor(분자 기술자): 분자의 측정표</a><ul><li><a href="#lipinski의-rule-of-five">Lipinski의 Rule of Five</a></li></ul></li><li><a href="#fingerprint분자-지문-구조적-특징의-바코드">Fingerprint(분자 지문): 구조적 특징의 바코드</a></li><li><a href="#유사도-검색과-부분-구조-검색은-다른-질문이다">유사도 검색과 부분 구조 검색은 다른 질문이다</a></li></ul></li><li><a href="#7-유용한-화학-정보학-라이브러리-지도">7. 유용한 화학 정보학 라이브러리 지도</a><ul><li><a href="#핵심-화학-도구">핵심 화학 도구</a></li><li><a href="#rdkit으로-구조를-읽고-그림으로-확인하기">RDKit으로 구조를 읽고 그림으로 확인하기</a></li><li><a href="#표현과-데이터-처리를-돕는-도구">표현과 데이터 처리를 돕는 도구</a></li><li><a href="#분자-학습을-위한-라이브러리">분자 학습을 위한 라이브러리</a></li></ul></li><li><a href="#8-공개-분자-데이터-소스">8. 공개 분자 데이터 소스</a></li><li><a href="#9-지문에서-학습된-분자-표현으로">9. 지문에서 학습된 분자 표현으로</a></li><li><a href="#10-대학-교육과정을-참고한-학습-순서">10. 대학 교육과정을 참고한 학습 순서</a></li><li><a href="#마무리">마무리</a></li><li><a href="#참고-논문">참고 논문</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“화학 구조를 저장하고, 검색하고, 비교하고, 학습할 수 있는 데이터로 번역하는 순간 화학 정보학이 시작됩니다.”</em></p>
+</blockquote>
+
+<h1 id="화학-정보학-분자-데이터를-이해하는-입문-지도">화학 정보학: 분자 데이터를 이해하는 입문 지도</h1>
+
+<p>컴퓨터는 두 분자가 비슷한지 어떻게 판단할까요? 수백만 개의 분자 중 벤젠 고리를 가진 구조를 어떻게 찾고, 분자 물성을 계산하며, 구조와 활성 사이의 관계를 어떻게 학습할까요?</p>
+
+<p>이러한 질문을 다루는 분야가 <strong>화학 정보학(Cheminformatics)</strong>입니다. 화학 구조를 컴퓨터가 처리할 수 있게 표현하고, 정리하고, 검색하고, 분석하는 방법을 연구합니다. 이 글은 먼저 생물 정보학과의 차이를 짧게 짚은 뒤, 작은 분자를 다루는 표현법, 수치값, 라이브러리, 데이터베이스와 학습 방법을 중심으로 설명합니다.</p>
+
+<h1 id="1-화학-정보학과-생물-정보학-도구는-비슷하지만-출발점은-다르다">1. 화학 정보학과 생물 정보학: 도구는 비슷하지만 출발점은 다르다</h1>
+
+<p>두 분야는 모두 분자 과학을 데이터로 바꾸지만 주로 다루는 대상과 질문이 다릅니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>화학 정보학</th>
+      <th>생물 정보학</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>주요 대상</td>
+      <td>작은 분자, 화학 반응, 소재</td>
+      <td>DNA, RNA, 단백질, 생물학적 시스템</td>
+    </tr>
+    <tr>
+      <td>자연스러운 표현</td>
+      <td>분자 그래프와 3차원 좌표</td>
+      <td>서열, 정렬, 구조, 발현 행렬</td>
+    </tr>
+    <tr>
+      <td>대표 질문</td>
+      <td>원하는 물성이나 부분 구조를 가진 분자는 무엇인가?</td>
+      <td>비슷한 기능이나 진화적 기원을 가진 서열은 무엇인가?</td>
+    </tr>
+    <tr>
+      <td>주요 비교</td>
+      <td>분자 유사도와 부분 구조 검색</td>
+      <td>서열 정렬과 상동성</td>
+    </tr>
+    <tr>
+      <td>대표 도구</td>
+      <td>RDKit, Open Babel, CDK, DeepChem</td>
+      <td>Biopython, BLAST, samtools, Bioconductor</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>작은 분자는 자연스럽게 <strong>그래프</strong>로 표현됩니다. 원자가 노드이고 결합이 엣지입니다. DNA와 단백질은 먼저 염기나 아미노산이 순서대로 놓인 <strong>서열</strong>로 보는 경우가 많습니다. 그래서 화학 정보학은 구조 중심, 생물 정보학은 서열과 계통 중심에서 출발하는 경향이 있습니다.</p>
+
+<pre><code class="language-mermaid">%%{init: {"flowchart": {"useMaxWidth": false, "nodeSpacing": 36, "rankSpacing": 42}}}%%
+flowchart LR
+  subgraph C["화학 정보학 · 구조 중심"]
+    direction TB
+    C1["작은 분자 / 반응"] --&gt; C2["구조 읽기"]
+    C2 --&gt; C3["염·전하·토토머 표준화"]
+    C3 --&gt; C4["그래프 / SMILES / 3D"]
+    C4 --&gt; C5["기술자·지문·임베딩"]
+    C5 --&gt; C6["유사도·부분 구조·물성 예측"]
+  end
+
+  subgraph B["생물 정보학 · 서열/계통 중심"]
+    direction TB
+    B1["DNA / RNA / 단백질"] --&gt; B2["서열 읽기"]
+    B2 --&gt; B3["품질 확인"]
+    B3 --&gt; B4["정렬 / 조립"]
+    B4 --&gt; B5["주석·발현·구조"]
+    B5 --&gt; B6["기능·경로·계통 분석"]
+  end
+</code></pre>
+
+<p>두 분야의 경계가 막혀 있는 것은 아닙니다. 약물 분자가 단백질과 결합하는 현상은 화학 구조와 생물학적 기능을 연결합니다. 단백질–리간드 모델링, 화학생물학, 약물유전체학, 시스템 약리학은 두 분야의 생각을 함께 사용합니다.</p>
+
+<p>이제부터는 <strong>화학 정보학</strong>에 초점을 맞춥니다.</p>
+
+<h1 id="2-화학-정보학에서는-무엇을-공부할까">2. 화학 정보학에서는 무엇을 공부할까?</h1>
+
+<p>화학 정보학은 하나의 알고리즘이 아니라 서로 이어진 여러 질문의 모음입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>영역</th>
+      <th>핵심 질문</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>구조 표현</td>
+      <td>분자를 컴퓨터에 어떻게 기록할까?</td>
+      <td>SDF 구조를 SMILES로 변환</td>
+    </tr>
+    <tr>
+      <td>구조 표준화</td>
+      <td>어떤 기록들을 같은 화학 물질로 볼까?</td>
+      <td>염을 분리하고 전하를 정규화</td>
+    </tr>
+    <tr>
+      <td>검색</td>
+      <td>특정 패턴이 있는가? 어떤 분자가 비슷한가?</td>
+      <td>아마이드 검색, Tanimoto 유사도 비교</td>
+    </tr>
+    <tr>
+      <td>물성 계산</td>
+      <td>구조에서 어떤 수치 특징을 계산할 수 있는가?</td>
+      <td>분자량, LogP, TPSA</td>
+    </tr>
+    <tr>
+      <td>구조–물성/활성 학습</td>
+      <td>어떤 구조 특징이 측정값과 관련되는가?</td>
+      <td>분자 특징과 용해도의 관계 분석</td>
+    </tr>
+    <tr>
+      <td>반응 정보학</td>
+      <td>반응물이 생성물로 어떻게 바뀌는가?</td>
+      <td>반응 검색과 역합성 학습</td>
+    </tr>
+    <tr>
+      <td>분자 설계</td>
+      <td>여러 목표를 만족할 수 있는 새 구조는 무엇인가?</td>
+      <td>물성 조건을 둔 후보 생성</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>공통적인 흐름은 다음과 같습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>가공되지 않은 화학 기록
+→ 해석된 분자 그래프
+→ 표준화된 구조
+→ 수치 표현
+→ 검색·시각화·통계·학습
+→ 과학적 해석
+</code></pre></div></div>
+
+<p>처음 세 단계를 과소평가하기 쉽습니다. 아무리 복잡한 모델도 구조를 잘못 읽었거나 서로 다른 규칙으로 표준화한 문제를 해결해 주지는 못합니다.</p>
+
+<h2 id="화학-정보학을-위한-최소-화학-구조-기초">화학 정보학을 위한 최소 화학 구조 기초</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>개념</th>
+      <th>의미</th>
+      <th>데이터에서 중요한 이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>원자와 원소</td>
+      <td>탄소·질소·산소처럼 원자 종류가 다름</td>
+      <td>원자 번호, 질량, 전기음성도와 허용 원자가가 달라짐</td>
+    </tr>
+    <tr>
+      <td>결합 차수</td>
+      <td>단일·이중·삼중·방향족 결합</td>
+      <td>연결이 같아도 결합 차수가 다르면 전자 구조와 물성이 달라짐</td>
+    </tr>
+    <tr>
+      <td>원자가와 형식 전하</td>
+      <td>원자가 만드는 결합 수와 표기상 전하</td>
+      <td><code class="language-plaintext highlighter-rouge">N</code>, <code class="language-plaintext highlighter-rouge">[NH4+]</code>, <code class="language-plaintext highlighter-rouge">[O-]</code>를 다르게 해석해야 함</td>
+    </tr>
+    <tr>
+      <td>방향족성</td>
+      <td>고리 전자가 비편재화된 상태를 나타내는 모델</td>
+      <td>검색·지문과 <code class="language-plaintext highlighter-rouge">c1ccccc1</code> 같은 표현에 영향을 줌</td>
+    </tr>
+    <tr>
+      <td>입체화학</td>
+      <td>같은 연결에서도 원자의 3차원 배치가 다름</td>
+      <td>거울상 이성질체가 단백질과 다르게 결합할 수 있음</td>
+    </tr>
+    <tr>
+      <td>토토머</td>
+      <td>수소 위치와 이중 결합이 이동한 상호 변환 형태</td>
+      <td>같은 화합물로 묶을지 별개 구조로 셀지 정해야 함</td>
+    </tr>
+    <tr>
+      <td>콘포머</td>
+      <td>결합 회전으로 생기는 여러 3차원 자세</td>
+      <td>2D 연결이 같아도 자세와 계산 물성이 달라질 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>분자 그래프는 <code class="language-plaintext highlighter-rouge">G = (V, E)</code>로 쓸 수 있습니다. <code class="language-plaintext highlighter-rouge">V</code>는 원자 집합, <code class="language-plaintext highlighter-rouge">E</code>는 결합 집합입니다. 그러나 단순한 연결만으로는 부족합니다. 실제 원자와 결합에는 원소, 전하, 방향족성, 결합 차수, 입체 정보 같은 <strong>속성</strong>이 붙습니다.</p>
+
+<p>2D 구조는 주로 원자의 연결을 명확히 보여 주지만, 3D 콘포머는 하나의 가능한 공간 자세를 나타냅니다. 한 분자는 여러 콘포머를 가질 수 있으므로 SMILES에서 생성한 3D 좌표를 실험으로 확정된 유일한 모양으로 해석하면 안 됩니다.</p>
+
+<h1 id="3-분자를-표현하는-여러-언어">3. 분자를 표현하는 여러 언어</h1>
+
+<p>모든 목적에 가장 좋은 하나의 표기법은 없습니다. 이름은 사람의 소통을 돕고, 분자식은 원자 수를 알려 주며, SMILES는 그래프를 짧게 기록하고, InChI는 자료를 연결하고, SELFIES는 안정적인 문자열 생성을 돕고, SMARTS는 찾고 싶은 구조 패턴을 표현합니다.</p>
+
+<h2 id="하나의-분자를-여러-방식으로-표현하기">하나의 분자를 여러 방식으로 표현하기</h2>
+
+<p>간단한 에탄올을 예로 들어 봅시다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>표현</th>
+      <th>예시</th>
+      <th>주요 목적</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>IUPAC 이름</td>
+      <td><code class="language-plaintext highlighter-rouge">ethanol</code>, 에탄올</td>
+      <td>체계적인 사람 간 소통</td>
+    </tr>
+    <tr>
+      <td>분자식</td>
+      <td><code class="language-plaintext highlighter-rouge">C2H6O</code> 또는 <code class="language-plaintext highlighter-rouge">C2H5OH</code></td>
+      <td>원소 조성</td>
+    </tr>
+    <tr>
+      <td>SMILES</td>
+      <td><code class="language-plaintext highlighter-rouge">CCO</code></td>
+      <td>압축된 분자 그래프</td>
+    </tr>
+    <tr>
+      <td>InChI</td>
+      <td><code class="language-plaintext highlighter-rouge">InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3</code></td>
+      <td>표준화된 층별 식별자</td>
+    </tr>
+    <tr>
+      <td>InChIKey</td>
+      <td><code class="language-plaintext highlighter-rouge">LFQSCWFLJHTTHZ-UHFFFAOYSA-N</code></td>
+      <td>색인과 웹 검색을 위한 짧은 키</td>
+    </tr>
+    <tr>
+      <td>SELFIES</td>
+      <td><code class="language-plaintext highlighter-rouge">[C][C][O]</code></td>
+      <td>견고한 분자 문자열 표현</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">C2H6O</code>만으로는 에탄올을 식별할 수 없습니다. 다이메틸 에터도 분자식이 같지만 원자의 연결 방식은 다릅니다. 화학 정보학에서는 <strong>어떤 원자가 어떻게 연결되었는가</strong>가 핵심입니다.</p>
+
+<h2 id="iupac-이름-사람이-읽는-언어">IUPAC 이름: 사람이 읽는 언어</h2>
+
+<p>IUPAC은 화학 이름이 구조를 더 일관되고 모호하지 않게 전달하도록 국제 명명법을 개발합니다. IUPAC Color Books는 명명법, 용어와 기호에 관한 권위 있는 자료입니다(<a href="https://iupac.org/what-we-do/books/color-books/">IUPAC Color Books</a>).</p>
+
+<p>유기화합물 이름은 보통 다음 조각을 조립해 만듭니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(입체 표시자) + 치환기 접두사 + 부모 골격 + 불포화 결합 + 주작용기 접미사
+</code></pre></div></div>
+
+<h3 id="iupac-이름을-만드는-기본-순서">IUPAC 이름을 만드는 기본 순서</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>확인할 규칙</th>
+      <th>간단한 예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. 주작용기 선택</td>
+      <td>가장 우선순위가 높은 작용기가 접미사를 결정</td>
+      <td>알코올 <code class="language-plaintext highlighter-rouge">-ol</code>, 알데하이드 <code class="language-plaintext highlighter-rouge">-al</code>, 카복실산 <code class="language-plaintext highlighter-rouge">-oic acid</code></td>
+    </tr>
+    <tr>
+      <td>2. 부모 골격 선택</td>
+      <td>주작용기와 가능한 많은 다중 결합을 포함하는 적절한 가장 긴 사슬·고리 선택</td>
+      <td>탄소 3개 사슬 → <code class="language-plaintext highlighter-rouge">prop-</code></td>
+    </tr>
+    <tr>
+      <td>3. 번호 매기기</td>
+      <td>주작용기, 다중 결합, 치환기에 규칙상 낮은 위치 번호 부여</td>
+      <td>OH가 가운데 → <code class="language-plaintext highlighter-rouge">propan-2-ol</code></td>
+    </tr>
+    <tr>
+      <td>4. 불포화 결합 표시</td>
+      <td>이중 결합은 <code class="language-plaintext highlighter-rouge">-ene</code>, 삼중 결합은 <code class="language-plaintext highlighter-rouge">-yne</code></td>
+      <td><code class="language-plaintext highlighter-rouge">but-2-ene</code>, <code class="language-plaintext highlighter-rouge">but-1-yne</code></td>
+    </tr>
+    <tr>
+      <td>5. 치환기 찾기</td>
+      <td>부모 밖의 알킬기·할로젠 등을 접두사로 기록</td>
+      <td><code class="language-plaintext highlighter-rouge">methyl-</code>, <code class="language-plaintext highlighter-rouge">ethyl-</code>, <code class="language-plaintext highlighter-rouge">chloro-</code></td>
+    </tr>
+    <tr>
+      <td>6. 반복 수 표시</td>
+      <td>같은 치환기에 <code class="language-plaintext highlighter-rouge">di-</code>, <code class="language-plaintext highlighter-rouge">tri-</code>, <code class="language-plaintext highlighter-rouge">tetra-</code> 사용</td>
+      <td><code class="language-plaintext highlighter-rouge">2,2-dimethylpropane</code></td>
+    </tr>
+    <tr>
+      <td>7. 접두사 배열</td>
+      <td>서로 다른 치환기는 보통 알파벳순으로 배열</td>
+      <td><code class="language-plaintext highlighter-rouge">3-ethyl-2-methylhexane</code></td>
+    </tr>
+    <tr>
+      <td>8. 입체화학 표시</td>
+      <td>필요한 경우 맨 앞에 <code class="language-plaintext highlighter-rouge">(R)/(S)</code>, <code class="language-plaintext highlighter-rouge">(E)/(Z)</code> 표시</td>
+      <td><code class="language-plaintext highlighter-rouge">(R)-butan-2-ol</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>입문 단계에서 참고할 수 있는 단순화된 작용기 우선순위는 다음과 같습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>높은 우선순위 → 낮은 우선순위</th>
+      <th>접미사 예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>카복실산</td>
+      <td><code class="language-plaintext highlighter-rouge">-oic acid</code></td>
+    </tr>
+    <tr>
+      <td>에스터</td>
+      <td><code class="language-plaintext highlighter-rouge">-oate</code></td>
+    </tr>
+    <tr>
+      <td>아마이드</td>
+      <td><code class="language-plaintext highlighter-rouge">-amide</code></td>
+    </tr>
+    <tr>
+      <td>알데하이드</td>
+      <td><code class="language-plaintext highlighter-rouge">-al</code></td>
+    </tr>
+    <tr>
+      <td>케톤</td>
+      <td><code class="language-plaintext highlighter-rouge">-one</code></td>
+    </tr>
+    <tr>
+      <td>알코올</td>
+      <td><code class="language-plaintext highlighter-rouge">-ol</code></td>
+    </tr>
+    <tr>
+      <td>아민</td>
+      <td><code class="language-plaintext highlighter-rouge">-amine</code></td>
+    </tr>
+    <tr>
+      <td>알켄·알카인</td>
+      <td><code class="language-plaintext highlighter-rouge">-ene</code>, <code class="language-plaintext highlighter-rouge">-yne</code></td>
+    </tr>
+    <tr>
+      <td>알케인</td>
+      <td><code class="language-plaintext highlighter-rouge">-ane</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="propan-2-ol-이름-만들기"><code class="language-plaintext highlighter-rouge">propan-2-ol</code> 이름 만들기</h3>
+
+<p><code class="language-plaintext highlighter-rouge">CH3–CH(OH)–CH3</code>에서 가장 중요한 작용기는 OH이므로 접미사는 <code class="language-plaintext highlighter-rouge">-ol</code>입니다. OH를 포함하는 가장 긴 사슬은 탄소 3개이므로 부모는 <code class="language-plaintext highlighter-rouge">propane</code>이고, OH는 2번 탄소에 있습니다. 이를 결합하면 <strong><code class="language-plaintext highlighter-rouge">propan-2-ol</code></strong>입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구조</th>
+      <th>이름</th>
+      <th>이름을 분해하면</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CH3CH2OH</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ethanol</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ethan-</code>(탄소 2개) + <code class="language-plaintext highlighter-rouge">-ol</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CH3CH(OH)CH3</code></td>
+      <td><code class="language-plaintext highlighter-rouge">propan-2-ol</code></td>
+      <td><code class="language-plaintext highlighter-rouge">propan-</code> + 2번 위치 + <code class="language-plaintext highlighter-rouge">-ol</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CH3CH(CH3)CH2CH3</code></td>
+      <td><code class="language-plaintext highlighter-rouge">2-methylbutane</code></td>
+      <td>4탄소 부모 + 2번 methyl</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CH3COOH</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ethanoic acid</code></td>
+      <td>2탄소 부모 + 카복실산</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CH3COCH3</code></td>
+      <td><code class="language-plaintext highlighter-rouge">propan-2-one</code></td>
+      <td>3탄소 부모 + 2번 케톤</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이는 이름을 읽는 출발점이며 IUPAC Blue Book 전체 규칙을 대신하지 않습니다. 복잡한 고리, 다기능 화합물과 융합 고리에는 추가 규칙이 필요합니다.</p>
+
+<h3 id="자주-만나는-functional-group작용기">자주 만나는 functional group(작용기)</h3>
+
+<p>functional group은 분자에서 비슷한 반응성과 물성을 만드는 원자 묶음입니다. 아래 SMARTS는 학습용 대표 패턴이며, 전하·방향족성·공명과 주변 환경까지 모두 포괄하는 완전한 정의는 아닙니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Functional group</th>
+      <th>일반형</th>
+      <th>예시/대표 SMARTS</th>
+      <th>이름에서 보이는 형태</th>
+      <th>기본 특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Alkene(알켄)</td>
+      <td><code class="language-plaintext highlighter-rouge">C=C</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C=C</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-ene</code></td>
+      <td>π 결합을 가져 첨가 반응 가능</td>
+    </tr>
+    <tr>
+      <td>Alkyne(알카인)</td>
+      <td><code class="language-plaintext highlighter-rouge">C≡C</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C#C</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-yne</code></td>
+      <td>선형에 가까운 삼중 결합</td>
+    </tr>
+    <tr>
+      <td>Arene(방향족 고리)</td>
+      <td>aromatic ring</td>
+      <td><code class="language-plaintext highlighter-rouge">c1ccccc1</code></td>
+      <td><code class="language-plaintext highlighter-rouge">benzene</code>, <code class="language-plaintext highlighter-rouge">phenyl-</code></td>
+      <td>비편재화된 π 전자</td>
+    </tr>
+    <tr>
+      <td>Halo group(할로젠기)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–X</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[#6][F,Cl,Br,I]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">fluoro-</code>, <code class="language-plaintext highlighter-rouge">chloro-</code></td>
+      <td>결합 극성과 이탈기 성질</td>
+    </tr>
+    <tr>
+      <td>Hydroxyl/alcohol(하이드록실/알코올)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–OH</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[CX4][OX2H]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-ol</code>, <code class="language-plaintext highlighter-rouge">hydroxy-</code></td>
+      <td>수소 결합 donor/acceptor</td>
+    </tr>
+    <tr>
+      <td>Ether(에터)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–O–R′</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[#6][OD2][#6]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">alkoxy-</code></td>
+      <td>산소가 두 탄소를 연결</td>
+    </tr>
+    <tr>
+      <td>Amine(아민)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–NH2/R2NH/R3N</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[NX3;!$(NC=O)]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-amine</code>, <code class="language-plaintext highlighter-rouge">amino-</code></td>
+      <td>대체로 염기성, protonation 가능</td>
+    </tr>
+    <tr>
+      <td>Aldehyde(알데하이드)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–CHO</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[CX3H1](=O)[#6]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-al</code></td>
+      <td>사슬 끝의 carbonyl</td>
+    </tr>
+    <tr>
+      <td>Ketone(케톤)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–CO–R′</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[#6][CX3](=O)[#6]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-one</code></td>
+      <td>두 탄소 사이의 carbonyl</td>
+    </tr>
+    <tr>
+      <td>Carboxylic acid(카복실산)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–COOH</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C(=O)[OH]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-oic acid</code></td>
+      <td>산성 proton, carboxylate 형성</td>
+    </tr>
+    <tr>
+      <td>Ester(에스터)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–COOR′</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C(=O)O[#6]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-oate</code></td>
+      <td>산과 알코올에서 유도</td>
+    </tr>
+    <tr>
+      <td>Amide(아마이드)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–CONR2</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C(=O)N</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-amide</code></td>
+      <td>공명 때문에 amine보다 염기성이 약함</td>
+    </tr>
+    <tr>
+      <td>Nitrile(나이트릴)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–C≡N</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C#N</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-nitrile</code>, <code class="language-plaintext highlighter-rouge">cyano-</code></td>
+      <td>작고 강한 극성을 가진 작용기</td>
+    </tr>
+    <tr>
+      <td>Thiol(싸이올)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–SH</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[SX2H]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-thiol</code></td>
+      <td>산화되어 disulfide 형성 가능</td>
+    </tr>
+    <tr>
+      <td>Nitro group(나이트로기)</td>
+      <td><code class="language-plaintext highlighter-rouge">R–NO2</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[$([N+](=O)[O-])]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">nitro-</code></td>
+      <td>강한 electron-withdrawing group</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이름은 중요하지만 데이터베이스의 유일한 키로 쓰기에는 부족합니다. 관용명, 철자 차이, 염, 입체이성질체와 언어 차이 때문에 이름만 비교하면 오류가 생깁니다. 화학적 동일성이 중요하다면 이름과 함께 구조 기반 식별자를 보관해야 합니다.</p>
+
+<h2 id="smiles-분자-그래프를-한-줄로-압축하기">SMILES: 분자 그래프를 한 줄로 압축하기</h2>
+
+<p>SMILES는 분자 그래프를 따라가는 경로를 기록합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>문법</th>
+      <th>의미</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>원자 기호</td>
+      <td>흔한 유기 원자는 대괄호 없이 기록</td>
+      <td><code class="language-plaintext highlighter-rouge">C</code>, <code class="language-plaintext highlighter-rouge">N</code>, <code class="language-plaintext highlighter-rouge">O</code>, <code class="language-plaintext highlighter-rouge">Cl</code></td>
+    </tr>
+    <tr>
+      <td>대괄호 원자</td>
+      <td>전하·동위원소·명시적 수소 등 자세한 속성</td>
+      <td><code class="language-plaintext highlighter-rouge">[NH4+]</code>, <code class="language-plaintext highlighter-rouge">[O-]</code>, <code class="language-plaintext highlighter-rouge">[13CH3]</code></td>
+    </tr>
+    <tr>
+      <td>결합</td>
+      <td>단일은 보통 생략, 이중 <code class="language-plaintext highlighter-rouge">=</code>, 삼중 <code class="language-plaintext highlighter-rouge">#</code></td>
+      <td><code class="language-plaintext highlighter-rouge">CC</code>, <code class="language-plaintext highlighter-rouge">C=C</code>, <code class="language-plaintext highlighter-rouge">C#N</code></td>
+    </tr>
+    <tr>
+      <td>가지</td>
+      <td>분기점 다음 괄호 안에 기록</td>
+      <td>이소프로판올 <code class="language-plaintext highlighter-rouge">CC(O)C</code></td>
+    </tr>
+    <tr>
+      <td>고리 닫기</td>
+      <td>연결할 두 원자에 같은 숫자 표시</td>
+      <td><code class="language-plaintext highlighter-rouge">C1CCCCC1</code></td>
+    </tr>
+    <tr>
+      <td>분리된 성분</td>
+      <td>점으로 염·혼합물의 성분 구분</td>
+      <td><code class="language-plaintext highlighter-rouge">[Na+].[Cl-]</code></td>
+    </tr>
+    <tr>
+      <td>방향족</td>
+      <td>방향족 원자를 소문자로 기록</td>
+      <td><code class="language-plaintext highlighter-rouge">c1ccccc1</code></td>
+    </tr>
+    <tr>
+      <td>사면체 입체</td>
+      <td><code class="language-plaintext highlighter-rouge">@</code>, <code class="language-plaintext highlighter-rouge">@@</code>로 이웃 순서에 따른 배치 표현</td>
+      <td><code class="language-plaintext highlighter-rouge">N[C@@H](C)C(=O)O</code></td>
+    </tr>
+    <tr>
+      <td>이중 결합 입체</td>
+      <td><code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">\</code>로 결합 방향 관계 표현</td>
+      <td><code class="language-plaintext highlighter-rouge">F/C=C/F</code>, <code class="language-plaintext highlighter-rouge">F/C=C\F</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>에탄올       CCO
+아세트산     CC(=O)O
+벤젠         c1ccccc1
+사이클로헥산 C1CCCCC1
+</code></pre></div></div>
+
+<p>지하철 지도 전체를 그리는 대신 역과 갈림길을 지나는 경로로 적는 것과 비슷합니다. 같은 그래프도 여러 경로로 순회할 수 있으므로 한 분자에 여러 유효한 SMILES가 존재합니다. <strong>Canonical SMILES</strong>는 재현 가능한 하나의 표현을 고르지만, 도구마다 결과가 같다고 보장되지는 않습니다.</p>
+
+<p>다음 개념도 구별해야 합니다.</p>
+
+<ul>
+  <li><strong>Isomeric SMILES:</strong> 알고 있는 입체화학과 동위원소 정보를 포함합니다.</li>
+  <li><strong>Canonical SMILES:</strong> 정해진 알고리즘으로 재현 가능한 순서를 선택합니다.</li>
+  <li><strong>Randomized SMILES:</strong> 데이터 증강을 위해 의도적으로 여러 순회 순서를 사용합니다.</li>
+</ul>
+
+<p>왼쪽부터 원자를 만들고 현재 원자와 새 원자를 연결한다고 생각하면 SMILES를 읽기 쉽습니다. 괄호에서는 현재 위치를 기억한 채 가지를 읽고 돌아오며, 같은 고리 숫자를 만나면 두 위치를 연결합니다. SMILES는 2D 그림의 좌우 배치를 저장하지 않으므로 문자열 모양만 보고 실제 공간 형태를 단정하면 안 됩니다.</p>
+
+<h2 id="inchi와-inchikey-화학적-식별-정보-연결하기">InChI와 InChIKey: 화학적 식별 정보 연결하기</h2>
+
+<p>InChI는 정규화된 화학 정보를 분자식, 연결, 수소, 전하, 입체화학, 동위원소 등의 층으로 나누어 기록합니다. IUPAC은 InChI를 인쇄물과 전자 자료의 화학 기록을 더 쉽게 연결하기 위한 비독점 식별자로 설명합니다(<a href="https://iupac.org/who-we-are/divisions/division-details/inchi/">IUPAC InChI</a>).</p>
+
+<p><strong>InChIKey</strong>는 InChI에서 만든 고정 길이 해시입니다. 데이터베이스 색인과 검색에는 편리하지만 전체 구조로 되돌릴 수 없으며 이론적으로 해시 충돌 가능성이 있습니다.</p>
+
+<p>쉽게 구별하면 다음과 같습니다.</p>
+
+<ul>
+  <li>SMILES는 압축된 <strong>그래프 기록 언어</strong>입니다.</li>
+  <li>InChI는 층으로 구성된 <strong>신원 기록</strong>입니다.</li>
+  <li>InChIKey는 짧은 <strong>목록 검색 키</strong>입니다.</li>
+</ul>
+
+<h2 id="selfies-분자-생성에-유리한-견고한-언어">SELFIES: 분자 생성에 유리한 견고한 언어</h2>
+
+<p>SMILES의 문자를 임의로 바꾸면 문법이 틀리거나 원자가 규칙에 맞지 않는 문자열이 쉽게 생깁니다. 생성 모델이 토큰을 하나씩 제안할 때 특히 불편합니다.</p>
+
+<p>SELFIES는 <strong>SELF-referencIng Embedded Strings</strong>의 약자입니다. 해석 과정에서 화학적 제약을 추적하는 문법을 사용합니다. Krenn, Häse, Nigam, Friederich, Aspuru-Guzik은 2020년 <em>Machine Learning: Science and Technology</em>에 이를 견고한 분자 문자열 표현으로 발표했습니다(1, 045024; <a href="https://doi.org/10.1088/2632-2153/aba947">DOI</a>).</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMILES:  CCO
+SELFIES: [C][C][O]
+</code></pre></div></div>
+
+<p>핵심은 SELFIES 문자열이 제약 체계 안에서 분자 그래프로 해석된다는 것입니다. 그러나 해석된 모든 분자가 안정하고, 합성 가능하고, 안전하고, 유용하다는 뜻은 아닙니다. SELFIES는 <strong>표현의 유효성 문제</strong>를 해결할 뿐 화학의 모든 조건을 해결하지 않습니다.</p>
+
+<h2 id="smarts-분자가-아니라-검색-조건">SMARTS: 분자가 아니라 검색 조건</h2>
+
+<p>정확한 명칭은 SMART가 아니라 <strong>SMARTS</strong>이며, <strong>SMILES Arbitrary Target Specification</strong>의 약자입니다. SMILES에 논리 연산자와 화학적 검색 조건을 확장하여 여러 구조에 대응하는 패턴을 표현합니다(<a href="https://www.daylight.com/dayhtml_tutorials/languages/smarts/index.html">Daylight SMARTS tutorial</a>).</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMILES  CCO                  하나의 특정 분자 구조
+SMARTS  [#6][OX2H]           탄소에 연결된 하이드록실 산소
+SMARTS  [NX3][CX3](=[OX1])   아마이드와 비슷한 N–C(=O) 패턴
+</code></pre></div></div>
+
+<p>핵심 차이는 간단합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>언어</th>
+      <th>답하는 질문</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SMILES</td>
+      <td>“이것은 어떤 분자인가?”</td>
+    </tr>
+    <tr>
+      <td>SMARTS</td>
+      <td>“어떤 구조 패턴을 찾을 것인가?”</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SMARTS는 와일드카드, 원자 속성, 고리 조건, 논리 조합, 재귀 패턴, 반응 질의를 지원합니다. 작용기 탐지, 부분 구조 필터, 구조 경고, 변환 규칙과 구조 표준화에 사용됩니다.</p>
+
+<h1 id="4-구조-파일과-화학-데이터-표">4. 구조 파일과 화학 데이터 표</h1>
+
+<p>선형 표기법만으로 모든 데이터를 저장하지는 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>형식</th>
+      <th>저장 내용</th>
+      <th>알맞은 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.smi</code></td>
+      <td>보통 한 줄에 SMILES와 식별자</td>
+      <td>단순한 분자 모음과 교환</td>
+    </tr>
+    <tr>
+      <td>Molfile (<code class="language-plaintext highlighter-rouge">.mol</code>)</td>
+      <td>하나의 분자 연결표와 2D/3D 좌표</td>
+      <td>자세한 단일 구조</td>
+    </tr>
+    <tr>
+      <td>SDF (<code class="language-plaintext highlighter-rouge">.sdf</code>)</td>
+      <td>여러 Molfile과 이름이 붙은 속성 필드</td>
+      <td>구조와 측정값을 함께 가진 데이터</td>
+    </tr>
+    <tr>
+      <td>MOL2</td>
+      <td>원자, 결합, 좌표와 원자 유형</td>
+      <td>3차원 구조와 모델링</td>
+    </tr>
+    <tr>
+      <td>PDB/mmCIF</td>
+      <td>거대 분자 좌표와 구성 요소</td>
+      <td>단백질·핵산·복합체</td>
+    </tr>
+    <tr>
+      <td>CSV/Parquet</td>
+      <td>SMILES 열을 포함할 수 있는 표 데이터</td>
+      <td>스키마를 명확히 정한 분석</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SDF는 서류철과 비슷합니다. 각 장에 분자 구조가 있고 그 뒤에 화합물 ID, 활성값, 출처 같은 이름표가 붙은 항목들이 들어갑니다. CSV는 편리하지만 단위, 입체화학 정책, 결측값 의미 같은 화학적 맥락을 스스로 정의하지는 않습니다.</p>
+
+<h1 id="5-구조-표준화-같은-분자는-결정해야-하는-문제">5. 구조 표준화: ‘같은 분자’는 결정해야 하는 문제</h1>
+
+<p>지문을 계산하거나 모델을 학습하기 전에 어떤 구조를 같은 것으로 비교할지 정해야 합니다.</p>
+
+<ul>
+  <li>반대 이온과 용매를 제거할 것인가?</li>
+  <li>어느 조각을 주성분으로 선택할 것인가?</li>
+  <li>전하를 정규화할 것인가?</li>
+  <li>토토머 형태를 하나로 통일할 것인가?</li>
+  <li>입체화학이 알려진 것인가, 모르는 것인가, 일부러 무시한 것인가?</li>
+  <li>동위원소가 중요한가?</li>
+  <li>중복 측정값을 평균 낼 것인가, 모두 유지할 것인가, 제외할 것인가?</li>
+</ul>
+
+<p>예를 들어 유리 염기와 염산염은 어떤 연구에서는 같은 활성 본체로 볼 수 있지만, 다른 연구에서는 실제로 시험한 서로 다른 물질로 구분해야 합니다. 따라서 ‘모든 염을 제거한다’는 보편적인 규칙은 없습니다.</p>
+
+<p>설명 가능한 데이터 기록은 다음을 함께 보관합니다.</p>
+
+<ol>
+  <li>처음 제출된 원본 구조</li>
+  <li>분석에 사용한 표준화 구조</li>
+  <li>변환 규칙과 소프트웨어 버전</li>
+  <li>두 구조를 연결하는 식별자</li>
+  <li>구조를 제외한 이유</li>
+</ol>
+
+<p>표준화는 보기 좋게 청소하는 과정이 아닙니다. 이후의 모든 비교에서 어떤 화학적 동일성을 가정할지 정하는 과정입니다.</p>
+
+<h1 id="6-구조를-숫자로-바꾸기">6. 구조를 숫자로 바꾸기</h1>
+
+<h2 id="descriptor분자-기술자-분자의-측정표">Descriptor(분자 기술자): 분자의 측정표</h2>
+
+<p>기술자는 분자를 수치로 요약합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>기술자</th>
+      <th>의미</th>
+      <th>설명에 도움이 되는 성질</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>분자량</td>
+      <td>구성 원자 질량의 합</td>
+      <td>분자의 크기와 이동 경향</td>
+    </tr>
+    <tr>
+      <td>LogP</td>
+      <td>중성 분자가 물보다 기름과 비슷한 환경을 선호하는 정도</td>
+      <td>지용성</td>
+    </tr>
+    <tr>
+      <td>TPSA</td>
+      <td>극성 표면 기여도의 근삿값</td>
+      <td>극성과 막 투과</td>
+    </tr>
+    <tr>
+      <td>수소 결합 공여체/수용체</td>
+      <td>수소 결합을 주거나 받을 수 있는 자리</td>
+      <td>물·표적과의 상호작용</td>
+    </tr>
+    <tr>
+      <td>회전 가능 결합</td>
+      <td>유연성을 나타내는 단순한 수치</td>
+      <td>형태의 자유도</td>
+    </tr>
+    <tr>
+      <td>고리·방향족 수</td>
+      <td>고리계의 요약</td>
+      <td>형태와 골격 특징</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 값들은 단서이지 생물학적 결론이 아닙니다. 흡수에는 이온화, 용해도, 제형, 수송체, 대사, 투여량과 생물학적 환경도 영향을 줍니다.</p>
+
+<h3 id="lipinski의-rule-of-five">Lipinski의 Rule of Five</h3>
+
+<p>Lipinski, Lombardo, Dominy, Feeney는 1997년 <em>Advanced Drug Delivery Reviews</em>(23, 3–25)에서 용해도나 투과성이 낮은 경우와 관련된 물성 범위를 분석했습니다.</p>
+
+<ul>
+  <li>분자량 500 초과</li>
+  <li>LogP 5 초과</li>
+  <li>수소 결합 공여체 5개 초과</li>
+  <li>수소 결합 수용체 10개 초과</li>
+</ul>
+
+<p>여러 조건을 벗어나면 수동적인 경구 흡수가 어려울 가능성을 의심할 수 있습니다. Rule of Five는 경험적 필터이지 자연법칙이나 약효 예측이 아닙니다. 펩타이드와 일부 천연물 같은 화학 계열은 일반적인 적용 범위 밖에 있을 수 있습니다(<a href="https://pubmed.ncbi.nlm.nih.gov/11259830/">Lipinski et al. 논문 정보</a>).</p>
+
+<h2 id="fingerprint분자-지문-구조적-특징의-바코드">Fingerprint(분자 지문): 구조적 특징의 바코드</h2>
+
+<p>fingerprint는 구조 특징을 고정 길이 또는 sparse vector(희소 벡터)에 대응시킨 표현입니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>분자 A: 0 1 1 0 0 1 0 1
+분자 B: 0 1 0 0 1 1 0 1
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>지문</th>
+      <th>기본 생각</th>
+      <th>대표적인 학습 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Morgan/ECFP</td>
+      <td>원자 주변의 원형 이웃 구조</td>
+      <td>유사도와 구조–활성 학습</td>
+    </tr>
+    <tr>
+      <td>RDKit/path 지문</td>
+      <td>결합 경로와 부분 그래프</td>
+      <td>일반적인 구조 비교</td>
+    </tr>
+    <tr>
+      <td>MACCS keys</td>
+      <td>미리 정의된 구조 키</td>
+      <td>작고 해석하기 쉬운 선별</td>
+    </tr>
+    <tr>
+      <td>Atom-pair</td>
+      <td>원자 쌍과 위상 거리</td>
+      <td>더 먼 구조 관계 표현</td>
+    </tr>
+    <tr>
+      <td>Pharmacophore 지문</td>
+      <td>기능적 특징의 종류와 거리</td>
+      <td>상호작용 특징 표현</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Rogers와 Hahn은 “Extended-Connectivity Fingerprints” (2010, <em>Journal of Chemical Information and Modeling</em>, 50, 742–754; <a href="https://doi.org/10.1021/ci100050t">DOI</a>)에서 ECFP를 설명했습니다.</p>
+
+<h2 id="유사도-검색과-부분-구조-검색은-다른-질문이다">유사도 검색과 부분 구조 검색은 다른 질문이다</h2>
+
+<p>이진 지문의 Tanimoto 유사도는 다음과 같습니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tanimoto(A, B) = 함께 켜진 비트 수 / 둘 중 하나라도 켜진 비트 수
+</code></pre></div></div>
+
+<p>공통 비트가 3개이고 합집합이 5개라면 <code class="language-plaintext highlighter-rouge">0.60</code>입니다. 결과는 지문 종류, 반지름, 길이, 특징 설정, 입체화학과 표준화 방식에 따라 달라집니다. 모든 상황에서 통하는 하나의 ‘비슷함’ 기준값은 없습니다.</p>
+
+<p>두 검색을 구별해야 합니다.</p>
+
+<ul>
+  <li><strong>유사도 검색:</strong> “전체적으로 이 분자와 닮은 분자는 무엇인가?”<br />
+지문과 Tanimoto 점수를 주로 사용합니다.</li>
+  <li><strong>부분 구조 검색:</strong> “이 구조 패턴을 반드시 포함하는 분자는 무엇인가?”<br />
+SMARTS 등으로 표현한 그래프 질의를 직접 비교합니다.</li>
+</ul>
+
+<p>지문은 후보를 빠르게 줄이는 데 사용할 수 있지만, 정확한 부분 구조 포함 여부는 그래프 매칭으로 확인해야 합니다.</p>
+
+<h1 id="7-유용한-화학-정보학-라이브러리-지도">7. 유용한 화학 정보학 라이브러리 지도</h1>
+
+<h2 id="핵심-화학-도구">핵심 화학 도구</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>라이브러리</th>
+      <th>언어/인터페이스</th>
+      <th>주요 강점</th>
+      <th>처음 해볼 일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://www.rdkit.org/docs/">RDKit</a></td>
+      <td>C++와 Python</td>
+      <td>구조 읽기, 기술자, 지문, SMARTS, 반응, 그림, 3D 형태</td>
+      <td>Python 학습자의 가장 넓은 출발점</td>
+    </tr>
+    <tr>
+      <td><a href="https://openbabel.org/docs/">Open Babel</a></td>
+      <td>C++와 CLI/Python</td>
+      <td>많은 화학 파일 형식 변환과 구조 처리</td>
+      <td>명령줄에서 파일 변환</td>
+    </tr>
+    <tr>
+      <td><a href="https://cdk.github.io/">CDK</a></td>
+      <td>Java</td>
+      <td>화학 객체, 기술자, 지문과 반응</td>
+      <td>Java 환경에서 화학 알고리즘 학습</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/Actelion/openchemlib">OpenChemLib</a></td>
+      <td>Java/JavaScript</td>
+      <td>구조 검색, 기술자, 브라우저 기반 화학 기능</td>
+      <td>Java 또는 웹 중심 탐구</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Python 학습자에게는 RDKit이 가장 유용한 첫 도구인 경우가 많습니다. 하나의 분자 객체로 구조 읽기, 그림, SMARTS 매칭, 기술자, 지문과 3차원 형태 생성을 이어갈 수 있기 때문입니다.</p>
+
+<h2 id="rdkit으로-구조를-읽고-그림으로-확인하기">RDKit으로 구조를 읽고 그림으로 확인하기</h2>
+
+<p><code class="language-plaintext highlighter-rouge">MolFromSmiles()</code>는 문자열을 분자 그래프로 해석하고 기본적인 원자가·방향족성 검사를 수행합니다. <code class="language-plaintext highlighter-rouge">MolToImage()</code>는 한 분자를, <code class="language-plaintext highlighter-rouge">MolsToGridImage()</code>는 여러 분자를 격자로 그립니다.</p>
+
+<p><img src="/assets/images/cheminformatics/rdkit-molecule-grid.png" alt="RDKit으로 그린 에탄올, 아스피린, 카페인, 벤젠의 2차원 구조" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<p>위 그림의 선 길이와 각도는 읽기 좋은 2D 배치를 위한 것이며 실험에서 측정한 결합 길이나 실제 3D 자세가 아닙니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Draw</span><span class="p">,</span> <span class="n">Descriptors</span><span class="p">,</span> <span class="n">Crippen</span><span class="p">,</span> <span class="n">rdMolDescriptors</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdFingerprintGenerator</span>
+<span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">DataStructs</span>
+
+<span class="n">molecule_data</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s">"Ethanol"</span><span class="p">,</span> <span class="s">"CCO"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"Aspirin"</span><span class="p">,</span> <span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"Caffeine"</span><span class="p">,</span> <span class="s">"Cn1c(=O)n(C)c2ncn(C)c2c1=O"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"Benzene"</span><span class="p">,</span> <span class="s">"c1ccccc1"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">molecules</span> <span class="o">=</span> <span class="p">[</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="n">molecule_data</span><span class="p">]</span>
+
+<span class="n">image</span> <span class="o">=</span> <span class="n">Draw</span><span class="p">.</span><span class="n">MolsToGridImage</span><span class="p">(</span>
+    <span class="n">molecules</span><span class="p">,</span>
+    <span class="n">molsPerRow</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">subImgSize</span><span class="o">=</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">250</span><span class="p">),</span>
+    <span class="n">legends</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s"> · </span><span class="si">{</span><span class="n">smiles</span><span class="si">}</span><span class="s">"</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="n">molecule_data</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">image</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"rdkit-molecule-grid.png"</span><span class="p">)</span>
+
+<span class="n">ethanol</span> <span class="o">=</span> <span class="n">molecules</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">propanol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCCO"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Descriptors</span><span class="p">.</span><span class="n">MolWt</span><span class="p">(</span><span class="n">ethanol</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Crippen</span><span class="p">.</span><span class="n">MolLogP</span><span class="p">(</span><span class="n">ethanol</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcTPSA</span><span class="p">(</span><span class="n">ethanol</span><span class="p">))</span>
+
+<span class="n">generator</span> <span class="o">=</span> <span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fpSize</span><span class="o">=</span><span class="mi">2048</span><span class="p">)</span>
+<span class="n">fp1</span> <span class="o">=</span> <span class="n">generator</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">ethanol</span><span class="p">)</span>
+<span class="n">fp2</span> <span class="o">=</span> <span class="n">generator</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">propanol</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">DataStructs</span><span class="p">.</span><span class="n">TanimotoSimilarity</span><span class="p">(</span><span class="n">fp1</span><span class="p">,</span> <span class="n">fp2</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>SMARTS로 찾은 원자를 강조할 수도 있습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">aspirin</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">)</span>
+<span class="n">query</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"C(=O)[OH]"</span><span class="p">)</span>
+<span class="n">matches</span> <span class="o">=</span> <span class="n">aspirin</span><span class="p">.</span><span class="n">GetSubstructMatches</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+<span class="n">highlight_atoms</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">idx</span> <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">matches</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">match</span><span class="p">})</span>
+
+<span class="n">Draw</span><span class="p">.</span><span class="n">MolToFile</span><span class="p">(</span>
+    <span class="n">aspirin</span><span class="p">,</span>
+    <span class="s">"aspirin-carboxylic-acid.png"</span><span class="p">,</span>
+    <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span>
+    <span class="n">highlightAtoms</span><span class="o">=</span><span class="n">highlight_atoms</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">MolFromSmiles()</code>는 구체적인 분자를 만들고 <code class="language-plaintext highlighter-rouge">MolFromSmarts()</code>는 검색용 질의 그래프를 만듭니다. <code class="language-plaintext highlighter-rouge">GetSubstructMatches()</code>가 반환한 원자 인덱스를 그림 함수에 전달하면 일치한 부분 구조를 강조할 수 있습니다.</p>
+
+<h2 id="표현과-데이터-처리를-돕는-도구">표현과 데이터 처리를 돕는 도구</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>라이브러리</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://github.com/aspuru-guzik-group/selfies">SELFIES</a></td>
+      <td>SMILES와 SELFIES 변환, SELFIES 토큰 처리</td>
+    </tr>
+    <tr>
+      <td><a href="https://molvs.readthedocs.io/">MolVS</a></td>
+      <td>구조 검증·표준화 개념을 담은 기존 독립 도구. 여러 기능은 현재 RDKit에도 포함됨</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/mordred-descriptor/mordred">Mordred</a></td>
+      <td>다양한 2D·3D 분자 기술자 계산</td>
+    </tr>
+    <tr>
+      <td><a href="https://docs.datamol.io/">Datamol</a></td>
+      <td>RDKit을 바탕으로 반복적인 데이터 작업을 단순화</td>
+    </tr>
+    <tr>
+      <td><a href="https://molfeat.datamol.io/">Molfeat</a></td>
+      <td>여러 분자 특징화 방법을 통일된 인터페이스로 제공</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>편의 라이브러리는 반복 코드를 줄여 주지만, 먼저 RDKit과 그 아래의 화학 규칙이 무엇을 하는지 이해하는 편이 좋습니다.</p>
+
+<h2 id="분자-학습을-위한-라이브러리">분자 학습을 위한 라이브러리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>라이브러리</th>
+      <th>중심 기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://scikit-learn.org/stable/">scikit-learn</a></td>
+      <td>기술자나 지문을 이용한 중요한 기준 모델</td>
+    </tr>
+    <tr>
+      <td><a href="https://deepchem.io/">DeepChem</a></td>
+      <td>분자 데이터셋, 특징화, 모델과 학습 자료</td>
+    </tr>
+    <tr>
+      <td><a href="https://pytorch-geometric.readthedocs.io/">PyTorch Geometric</a></td>
+      <td>분자 그래프를 포함한 범용 그래프 신경망</td>
+    </tr>
+    <tr>
+      <td><a href="https://lifesci.dgl.ai/">DGL-LifeSci</a></td>
+      <td>분자·생물 데이터를 위한 그래프 학습 도구와 모델</td>
+    </tr>
+    <tr>
+      <td><a href="https://chemprop.readthedocs.io/">Chemprop</a></td>
+      <td>분자 물성 예측을 위한 방향성 메시지 전달 모델</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>어떤 라이브러리가 ‘가장 좋은가’를 먼저 묻기보다 어떤 표현, 예측 대상, 데이터 크기, 분할 방식, 평가 지표와 불확실성 표현이 알맞은지 질문해야 합니다.</p>
+
+<h1 id="8-공개-분자-데이터-소스">8. 공개 분자 데이터 소스</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>데이터베이스</th>
+      <th>주요 내용</th>
+      <th>대략적인 규모</th>
+      <th>접근 방식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://pubchem.ncbi.nlm.nih.gov/">PubChem</a></td>
+      <td>구조, 이름, 물성, 활성 시험, 문헌 연결</td>
+      <td>2024년 9월 기준 화합물 1억 1,900만 개, 제출 물질 3억 2,200만 개</td>
+      <td>웹, PUG-REST, PUG-View, 대량 다운로드</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.ebi.ac.uk/chembl/beta/">ChEMBL 37</a></td>
+      <td>선별된 분자, 표적, 시험과 활성값</td>
+      <td>2026년 5월 기준 화합물 292만 개, 활성값 2,453만 개</td>
+      <td>웹, REST API, 데이터베이스/파일</td>
+    </tr>
+    <tr>
+      <td><a href="https://zinc.docking.org/">ZINC</a></td>
+      <td>구매 가능하거나 주문 제작 가능한 분자</td>
+      <td>매우 큰 구매 가능 화학 공간, 부분집합별 규모가 다름</td>
+      <td>웹과 부분집합 다운로드</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.rcsb.org/">PDB</a></td>
+      <td>단백질·핵산·복합체의 3D 구조</td>
+      <td>2026년 7월 기준 약 25만 7천 개 구조</td>
+      <td>웹, API, 구조 파일</td>
+    </tr>
+    <tr>
+      <td><a href="https://deepchem.readthedocs.io/en/latest/api_reference/moleculenet.html">MoleculeNet</a></td>
+      <td>분자 학습을 위한 여러 벤치마크 과제</td>
+      <td>데이터셋에 따라 다름</td>
+      <td>DeepChem 로더와 원본 다운로드</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>PubChem은 제출자가 제공한 <strong>Substance</strong>와 표준화된 <strong>Compound</strong> 구조를 구분합니다. 위 수치는 Kim et al. (2025, <em>Nucleic Acids Research</em>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11701573/">PubChem 2025 update</a>)의 집계입니다. 데이터베이스 규모는 계속 바뀌므로 공부나 분석 기록에는 릴리스 또는 접근 날짜를 남겨야 합니다.</p>
+
+<p>PDB는 생물 정보학과의 중요한 접점입니다. 단백질은 거대 분자이고 결합한 리간드는 작은 분자인 경우가 많으며, 두 분자의 3차원 복합체가 화학과 생물학을 연결합니다.</p>
+
+<h1 id="9-지문에서-학습된-분자-표현으로">9. 지문에서 학습된 분자 표현으로</h1>
+
+<p>전통적인 모델은 미리 계산한 기술자나 지문을 사용합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A1["SMILES"] --&gt; A2["표준화된 분자"]
+  A2 --&gt; A3["기술자 / ECFP"]
+  A3 --&gt; A4["선형 모델 / RF / 부스팅"]
+  A4 --&gt; A5["물성 추정"]
+</code></pre>
+
+<p>그래프 신경망은 원자와 결합에서 표현을 직접 학습합니다. Message Passing Neural Network에서는 이웃한 원자가 정보를 교환하고, 원자 상태를 하나의 분자 벡터로 모은 뒤 원하는 값을 예측합니다.</p>
+
+<p>Gilmer et al.은 “Neural Message Passing for Quantum Chemistry” (2017, <em>ICML</em>; <a href="https://proceedings.mlr.press/v70/gilmer17a.html">PMLR</a>)에서 이 계열을 MPNN이라는 공통 틀로 정리했습니다. Yang et al.은 Chemprop의 바탕이 된 방향성 결합 모델 D-MPNN을 “Analyzing Learned Molecular Representations for Property Prediction” (2019, <em>Journal of Chemical Information and Modeling</em>; <a href="https://doi.org/10.1021/acs.jcim.9b00237">DOI</a>)에서 연구했습니다.</p>
+
+<p>SMILES 언어모델은 또 다른 방향입니다. ChemBERTa는 가려진 토큰 예측을 분자 문자열에 적용하며, MoLFormer는 약 11억 개의 라벨 없는 분자로 사전학습되었습니다(Ross et al., 2022, <em>Nature Machine Intelligence</em>; <a href="https://www.nature.com/articles/s42256-022-00580-7">논문</a>).</p>
+
+<p>learned representation(학습된 표현)이 언제나 fingerprint보다 좋은 것은 아닙니다. 데이터가 작거나 잡음이 많으면 Morgan fingerprint를 사용한 Random Forest가 더 강하고 이해하기 쉬운 baseline(기준 모델)이 될 수 있습니다. random split은 가까운 analogue(유사체)를 학습·시험 데이터 양쪽에 넣을 수 있지만, scaffold split은 새로운 scaffold(핵심 골격)로 확장하는 능력을 더 엄격하게 평가합니다.</p>
+
+<h1 id="10-대학-교육과정을-참고한-학습-순서">10. 대학 교육과정을 참고한 학습 순서</h1>
+
+<p>Southampton의 Cheminformatics 모듈은 기초 화학 → molecular representation → graph algorithm과 similarity → chemical data → QSAR/ML/GNN 순으로 구성됩니다. Brandeis는 molecular interaction과 docking 뒤 descriptor, clustering, similarity search를 다루며, TeachOpenCADD는 ChEMBL data acquisition에서 filtering, similarity, clustering, maximum common substructure와 ML로 이어집니다. 이를 입문자가 독학하기 좋은 순서로 재구성하면 다음과 같습니다. (<a href="https://www.southampton.ac.uk/courses/2027-28/modules/comp3229">Southampton COMP3229</a>, <a href="https://www.brandeis.edu/gps/course-descriptions/rbif-110.html">Brandeis RBIF 110</a>, <a href="https://projects.volkamerlab.org/teachopencadd/all_talktorials.html">TeachOpenCADD</a>)</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>핵심 내용</th>
+      <th>도구·개념</th>
+      <th>확인 과제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Chemical structure 기초</td>
+      <td>원자, bond order, valence, charge, aromaticity, stereochemistry, functional group</td>
+      <td>IUPAC, 2D 구조식</td>
+      <td>구조 10개의 작용기와 주작용기 표시</td>
+    </tr>
+    <tr>
+      <td>2. Molecular representation</td>
+      <td>SMILES, SMARTS, InChI, SELFIES, MOL/SDF와 molecular graph</td>
+      <td>RDKit, Open Babel</td>
+      <td>하나의 분자를 각 형식으로 변환</td>
+    </tr>
+    <tr>
+      <td>3. Chemical data와 database</td>
+      <td>PubChem·ChEMBL·PDB의 record, identifier, assay와 unit</td>
+      <td>API, SDF, pandas</td>
+      <td>ChEMBL에서 작은 compound set 수집</td>
+    </tr>
+    <tr>
+      <td>4. Curation과 standardization</td>
+      <td>salt, charge, tautomer, duplicate, stereochemistry, unit 정리</td>
+      <td>RDKit MolStandardize</td>
+      <td>원본·표준화 구조와 제외 사유 보존</td>
+    </tr>
+    <tr>
+      <td>5. Substructure와 graph search</td>
+      <td>SMARTS, graph isomorphism, ring, MCS</td>
+      <td>RDKit matching</td>
+      <td>여러 functional group과 PAINS pattern 검색</td>
+    </tr>
+    <tr>
+      <td>6. Descriptor와 property</td>
+      <td>0D/1D/2D/3D descriptor, LogP, TPSA, conformer</td>
+      <td>RDKit, Mordred</td>
+      <td>descriptor 분포와 상관관계 시각화</td>
+    </tr>
+    <tr>
+      <td>7. Fingerprint와 similarity</td>
+      <td>Morgan/ECFP, MACCS, Tanimoto, similarity principle</td>
+      <td>RDKit</td>
+      <td>fingerprint 설정별 nearest neighbor 비교</td>
+    </tr>
+    <tr>
+      <td>8. Chemical space 탐색</td>
+      <td>clustering, PCA/UMAP, scaffold와 diversity</td>
+      <td>scikit-learn, Butina clustering</td>
+      <td>compound map과 cluster 대표 구조 표시</td>
+    </tr>
+    <tr>
+      <td>9. QSAR/QSPR 기초</td>
+      <td>classification/regression, feature selection, baseline</td>
+      <td>scikit-learn</td>
+      <td>ESOL 또는 BBBP baseline 작성</td>
+    </tr>
+    <tr>
+      <td>10. Validation</td>
+      <td>random/scaffold/time split, metric, leakage, applicability domain, uncertainty</td>
+      <td>cross-validation</td>
+      <td>split별 성능과 실패 구조 비교</td>
+    </tr>
+    <tr>
+      <td>11. 3D와 molecular interaction</td>
+      <td>conformer, force field, pharmacophore, docking의 기본 가정</td>
+      <td>RDKit 3D, PDB</td>
+      <td>한 분자의 conformer 생성·최적화</td>
+    </tr>
+    <tr>
+      <td>12. Graph와 language model</td>
+      <td>MPNN/GNN, Chemprop, ChemBERTa, SELFIES generation</td>
+      <td>PyG, DeepChem, Chemprop</td>
+      <td>fingerprint baseline과 GNN을 같은 split에서 비교</td>
+    </tr>
+    <tr>
+      <td>13. Reaction informatics</td>
+      <td>reaction SMILES/SMARTS, atom mapping, reaction fingerprint, retrosynthesis 개념</td>
+      <td>RDKit Reactions</td>
+      <td>간단한 변환 pattern 적용</td>
+    </tr>
+    <tr>
+      <td>14. Reproducibility와 해석</td>
+      <td>data provenance, version, seed, model card, chemical error analysis</td>
+      <td>Git, environment file</td>
+      <td>새 환경에서 결과 재현 및 오류 사례 설명</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>추천 순서:</p>
+
+<ol>
+  <li><a href="https://www.rdkit.org/docs/GettingStartedInPython.html">RDKit Getting Started</a></li>
+  <li><a href="https://practicalcheminformatics.blogspot.com/">Practical Cheminformatics</a></li>
+  <li><a href="https://deepchem.io/tutorials/">DeepChem Tutorials</a></li>
+  <li><a href="https://deepchem.readthedocs.io/en/latest/api_reference/moleculenet.html">MoleculeNet documentation</a></li>
+  <li>전통적인 기준 모델을 만든 뒤 Chemprop 또는 PyTorch Geometric</li>
+</ol>
+
+<h1 id="마무리">마무리</h1>
+
+<p>화학 정보학은 번역의 연속입니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>화학 물질
+→ 검토된 분자 식별 정보
+→ 그래프, 문자열 또는 3차원 표현
+→ descriptor, fingerprint 또는 learned embedding
+→ 검색과 예측
+→ 가설
+→ 실험을 통한 확인
+</code></pre></div></div>
+
+<p>각 화살표에는 가정이 들어 있습니다. 모델은 주어진 화학적 대상, 측정값과 표현만 학습할 수 있습니다. 따라서 가장 중요한 기초는 최신 신경망의 이름보다 다음 질문을 할 수 있는 능력입니다.</p>
+
+<ul>
+  <li>이 분자 기록은 정확히 무엇을 나타내는가?</li>
+  <li>어떤 정보가 보존되거나 버려졌는가?</li>
+  <li>부분 구조 질의인가, 유사도 비교인가, 물성 예측인가?</li>
+  <li>시험 데이터가 정말 새로운 화학 구조를 나타내는가?</li>
+  <li>결과를 실험으로 확인할 수 있는가?</li>
+</ul>
+
+<p>AI 분자 설계는 탐색할 수 있는 구조의 수를 크게 늘리지만, 그 탐색이 의미 있는지를 결정하는 것은 화학적 이해, 세심한 데이터 정리와 실험적 근거입니다. 이 글의 언어와 도구를 이해하는 것이 거대한 분자 공간을 읽고, 나아가 탐색하는 첫걸음입니다.</p>
+
+<h1 id="참고-논문">참고 논문</h1>
+
+<ul>
+  <li>Lipinski, C. A., Lombardo, F., Dominy, B. W., &amp; Feeney, P. J. (1997). “Experimental and computational approaches to estimate solubility and permeability in drug discovery and development settings.” <em>Advanced Drug Delivery Reviews</em>, 23, 3–25.</li>
+  <li>Rogers, D., &amp; Hahn, M. (2010). “Extended-Connectivity Fingerprints.” <em>Journal of Chemical Information and Modeling</em>, 50, 742–754.</li>
+  <li>Krenn, M., Häse, F., Nigam, A. K., Friederich, P., &amp; Aspuru-Guzik, A. (2020). “Self-referencing embedded strings (SELFIES): A 100% robust molecular string representation.” <em>Machine Learning: Science and Technology</em>, 1, 045024.</li>
+  <li>Gilmer, J., Schoenholz, S. S., Riley, P. F., Vinyals, O., &amp; Dahl, G. E. (2017). “Neural Message Passing for Quantum Chemistry.” <em>Proceedings of the 34th ICML</em>, PMLR 70, 1263–1272.</li>
+  <li>Yang, K. et al. (2019). “Analyzing Learned Molecular Representations for Property Prediction.” <em>Journal of Chemical Information and Modeling</em>, 59, 3370–3388.</li>
+  <li>Ross, J. et al. (2022). “Large-Scale Chemical Language Representations Capture Molecular Structure and Properties.” <em>Nature Machine Intelligence</em>, 4, 1256–1264.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#graph-neural-network" class="page__taxonomy-item p-category" rel="tag">graph-neural-network</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-fingerprint" class="page__taxonomy-item p-category" rel="tag">molecular-fingerprint</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-representation" class="page__taxonomy-item p-category" rel="tag">molecular-representation</a><span class="sep">, </span>
+    
+      <a href="/tags/#rdkit" class="page__taxonomy-item p-category" rel="tag">rdkit</a><span class="sep">, </span>
+    
+      <a href="/tags/#selfies" class="page__taxonomy-item p-category" rel="tag">selfies</a><span class="sep">, </span>
+    
+      <a href="/tags/#smarts" class="page__taxonomy-item p-category" rel="tag">smarts</a><span class="sep">, </span>
+    
+      <a href="/tags/#smiles" class="page__taxonomy-item p-category" rel="tag">smiles</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#cheminformatics" class="page__taxonomy-item p-category" rel="tag">cheminformatics</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-18T16:30:00+09:00">July 18, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1333 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[AI] CRISP-DM 기반 ML·DL 데이터 준비 - ChemDev.ai</title>
+<meta name="description" content="예측 시점과 데이터 누수를 기준으로 분할, 전처리, 불균형 대응, 평가와 배포를 하나의 재현 가능한 흐름으로 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/data-preprocessing-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/data-preprocessing/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/data-preprocessing-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[AI] CRISP-DM 기반 ML·DL 데이터 준비">
+<meta property="og:url" content="https://dukduk12.github.io/ai/data-preprocessing-ko/">
+<meta property="og:description" content="예측 시점과 데이터 누수를 기준으로 분할, 전처리, 불균형 대응, 평가와 배포를 하나의 재현 가능한 흐름으로 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[AI] CRISP-DM 기반 ML·DL 데이터 준비">
+    <meta itemprop="description" content="예측 시점과 데이터 누수를 기준으로 분할, 전처리, 불균형 대응, 평가와 배포를 하나의 재현 가능한 흐름으로 정리합니다.">
+    <meta itemprop="datePublished" content="2026-07-10T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/data-preprocessing-ko/" itemprop="url">[AI] CRISP-DM 기반 ML·DL 데이터 준비
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/data-preprocessing-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/data-preprocessing/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#crisp-dm-기반-mldl-데이터-준비">CRISP-DM 기반 ML·DL 데이터 준비</a><ul><li><a href="#0-최소-학습-흐름">0. 최소 학습 흐름</a></li><li><a href="#1-비즈니스-이해--목표-오류-비용-지표">1. 비즈니스 이해 — 목표, 오류 비용, 지표</a><ul><li><a href="#모델보다-의사결정을-먼저-정의하기">모델보다 의사결정을 먼저 정의하기</a></li><li><a href="#분류-혼동-행렬-오류-비용-지표">분류: 혼동 행렬, 오류 비용, 지표</a></li><li><a href="#회귀-의사결정에-맞는-오차-척도-선택">회귀: 의사결정에 맞는 오차 척도 선택</a></li></ul></li><li><a href="#2-데이터-이해--구조와-품질">2. 데이터 이해 — 구조와 품질</a><ul><li><a href="#분석-전에-확인할-데이터-구조">분석 전에 확인할 데이터 구조</a></li><li><a href="#자료형중복결측범위-프로파일링">자료형·중복·결측·범위 프로파일링</a></li><li><a href="#클래스-균형-확인">클래스 균형 확인</a></li><li><a href="#분포와-이상-패턴-탐색">분포와 이상 패턴 탐색</a></li></ul></li><li><a href="#3-데이터-준비--누수-없는-입력">3. 데이터 준비 — 누수 없는 입력</a><ul><li><a href="#변환-전에-결정할-사항">변환 전에 결정할 사항</a></li><li><a href="#학습검증테스트-분할">학습·검증·테스트 분할</a></li><li><a href="#결측치인코딩스케일링특성-생성">결측치·인코딩·스케일링·특성 생성</a></li><li><a href="#특성-선택">특성 선택</a></li></ul></li><li><a href="#4-모델링--파이프라인과-불균형">4. 모델링 — 파이프라인과 불균형</a><ul><li><a href="#재현-가능한-전처리-파이프라인">재현 가능한 전처리 파이프라인</a></li><li><a href="#클래스-불균형-전략">클래스 불균형 전략</a></li><li><a href="#안정적인-딥러닝-학습">안정적인 딥러닝 학습</a></li></ul></li><li><a href="#5-평가--보지-않은-데이터로-일반화-확인">5. 평가 — 보지 않은 데이터로 일반화 확인</a><ul><li><a href="#교차-검증으로-후보-비교">교차 검증으로 후보 비교</a></li><li><a href="#검증-데이터로-분류-임계값-선택">검증 데이터로 분류 임계값 선택</a></li></ul></li><li><a href="#6-배포--입력-품질과-드리프트">6. 배포 — 입력 품질과 드리프트</a><ul><li><a href="#기준-분포와-운영-분포-비교">기준 분포와 운영 분포 비교</a></li><li><a href="#추론-스키마-검증">추론 스키마 검증</a></li></ul></li><li><a href="#전체-작업-순서">전체 작업 순서</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“모델의 품질은 모델을 고르기 훨씬 전, 데이터를 이해하고 나누고 변환하고 평가하는 과정에서 결정됩니다.”</em></p>
+</blockquote>
+
+<h1 id="crisp-dm-기반-mldl-데이터-준비">CRISP-DM 기반 ML·DL 데이터 준비</h1>
+
+<p><img src="/assets/images/ai/crisp-dm.jpg" alt="CRISP-DM 과정" width="640" style="max-width:100%; height:auto;" /></p>
+
+<p>CRISP-DM은 머신러닝의 전체 생명주기를 정리하는 유용한 틀입니다. 가장 중요한 원칙은 <strong>예측 시점에 알 수 있는 정보만 사용하고, 모든 전처리 규칙은 학습 데이터에서만 학습하는 것</strong>입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>목적</th>
+      <th>핵심 확인 사항</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. 비즈니스 이해</td>
+      <td>문제와 성공 기준 정의</td>
+      <td>타깃, 예측 시점, 오류 비용, 지표</td>
+    </tr>
+    <tr>
+      <td>2. 데이터 이해</td>
+      <td>구조와 품질 파악</td>
+      <td>자료형, 결측치, 중복, 클래스 비율, 분포</td>
+    </tr>
+    <tr>
+      <td>3. 데이터 준비</td>
+      <td>누수 없는 입력 구성</td>
+      <td>분할, 정제, 인코딩, 스케일링, 특성, 파이프라인</td>
+    </tr>
+    <tr>
+      <td>4. 모델링</td>
+      <td>모델 학습과 튜닝</td>
+      <td>교차 검증, 불균형 전략, 재현성</td>
+    </tr>
+    <tr>
+      <td>5. 평가</td>
+      <td>일반화 성능 확인</td>
+      <td>분류·회귀 지표, 오류 분석</td>
+    </tr>
+    <tr>
+      <td>6. 배포</td>
+      <td>운영 중 품질 유지</td>
+      <td>입력 스키마, 데이터 드리프트, 성능 모니터링</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h2 id="0-최소-학습-흐름">0. 최소 학습 흐름</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s">"target"</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"target"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1_000</span><span class="p">)</span>
+<span class="n">model</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">f1_score</span><span class="p">,</span> <span class="n">roc_auc_score</span>
+
+<span class="n">proba</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"F1:"</span><span class="p">,</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"ROC-AUC:"</span><span class="p">,</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">proba</span><span class="p">))</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>분할하기 전에 전체 데이터로 결측치 대체기, 스케일러, 인코더, 샘플러, 특성 선택기를 학습하면 안 됩니다.</strong></p>
+</blockquote>
+
+<hr />
+
+<h2 id="1-비즈니스-이해--목표-오류-비용-지표">1. 비즈니스 이해 — 목표, 오류 비용, 지표</h2>
+
+<h3 id="모델보다-의사결정을-먼저-정의하기">모델보다 의사결정을 먼저 정의하기</h3>
+
+<p>모델보다 먼저 다음 결정을 명확히 합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>목표: 누구의 무엇을 어느 시점에 예측하는가?
+타깃: 결과를 나타내는 열은 무엇인가?
+예측 시점: 그 시점에 실제로 사용할 수 있는 특성은 무엇인가?
+오류 비용: 거짓 양성과 거짓 음성 중 무엇이 더 비싼가?
+성공 기준: 어떤 지표가 어느 값 이상이어야 하는가?
+</code></pre></div></div>
+
+<p>예를 들어 결제 승인 전에 사기를 예측한다면 <code class="language-plaintext highlighter-rouge">refund_status</code>는 아직 알 수 없는 미래 정보이므로 사용할 수 없습니다. 이런 특성은 대표적인 타깃 누수입니다.</p>
+
+<h3 id="분류-혼동-행렬-오류-비용-지표">분류: 혼동 행렬, 오류 비용, 지표</h3>
+
+<p><img src="/assets/images/ai/confusion-matrix.png" alt="혼동 행렬" width="500" style="max-width:100%; height:auto;" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>결과</th>
+      <th>쉬운 표현</th>
+      <th>의미</th>
+      <th>예시: 질병 검사</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TP (True Positive)</td>
+      <td>정탐</td>
+      <td>실제 양성을 양성으로 맞힘</td>
+      <td>환자를 환자로 판정</td>
+    </tr>
+    <tr>
+      <td>TN (True Negative)</td>
+      <td>정거절</td>
+      <td>실제 음성을 음성으로 맞힘</td>
+      <td>정상인을 정상으로 판정</td>
+    </tr>
+    <tr>
+      <td>FP (False Positive)</td>
+      <td>오탐</td>
+      <td>실제 음성을 양성으로 잘못 판정</td>
+      <td>정상인을 환자로 판정</td>
+    </tr>
+    <tr>
+      <td>FN (False Negative)</td>
+      <td>미탐</td>
+      <td>실제 양성을 음성으로 놓침</td>
+      <td>환자를 정상으로 판정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>FP는 <strong>없는 것을 있다고 판단한 오탐</strong>, FN은 <strong>있는 것을 놓친 미탐</strong>입니다. 질병·사기·고장 탐지처럼 놓치는 비용이 큰 문제에서는 FN과 Recall을, 잘못 경보하는 비용이 큰 문제에서는 FP와 Precision을 우선 확인합니다.</p>
+
+<p>이진 분류 지표는 혼동 행렬의 네 값으로 정의합니다.</p>
+
+\[\mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}\]
+
+\[\mathrm{Precision}=\frac{TP}{TP+FP}\]
+
+\[\mathrm{Recall}=\frac{TP}{TP+FN}\]
+
+\[\mathrm{Specificity}=\frac{TN}{TN+FP}\]
+
+\[F_1=2\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}}\]
+
+<table>
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>의미</th>
+      <th>적합한 상황</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Accuracy</td>
+      <td>전체 예측 중 정답 비율</td>
+      <td>클래스가 균형이고 오류 비용이 비슷함</td>
+      <td>불균형 데이터에서 오해하기 쉬움</td>
+    </tr>
+    <tr>
+      <td>Precision</td>
+      <td>양성 예측 중 실제 양성 비율</td>
+      <td>거짓 양성 비용이 큼</td>
+      <td>양성을 적게 예측하면 높아질 수 있음</td>
+    </tr>
+    <tr>
+      <td>Recall</td>
+      <td>실제 양성 중 찾아낸 비율</td>
+      <td>거짓 음성 비용이 큼</td>
+      <td>양성을 과도하게 예측하면 높아질 수 있음</td>
+    </tr>
+    <tr>
+      <td>Specificity</td>
+      <td>실제 음성 중 음성으로 맞힌 비율</td>
+      <td>음성 클래스 오류도 별도로 통제</td>
+      <td>양성 탐지 성능은 설명하지 못함</td>
+    </tr>
+    <tr>
+      <td>F1</td>
+      <td>Precision과 Recall의 조화 평균</td>
+      <td>두 오류를 함께 고려</td>
+      <td>임계값에 따라 달라짐</td>
+    </tr>
+    <tr>
+      <td>ROC-AUC</td>
+      <td>양성과 음성의 순위 구분 능력</td>
+      <td>확률 모델 비교</td>
+      <td>극심한 불균형에서 낙관적일 수 있음</td>
+    </tr>
+    <tr>
+      <td>PR-AUC</td>
+      <td>양성 클래스 탐지 품질</td>
+      <td>희소한 양성 클래스</td>
+      <td>양성 비율과 함께 해석</td>
+    </tr>
+    <tr>
+      <td>Log Loss</td>
+      <td>예측 확률의 품질</td>
+      <td>확률 자체가 의사결정에 사용됨</td>
+      <td>정확도와 별개로 확인</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>불균형 분류에서는 정확도만 사용하지 말고 F1, ROC-AUC 또는 PR-AUC, 혼동 행렬을 함께 확인합니다.</p>
+
+<h3 id="회귀-의사결정에-맞는-오차-척도-선택">회귀: 의사결정에 맞는 오차 척도 선택</h3>
+
+<p>표본 수를 $n$, 실제값을 $y_i$, 예측값을 $\hat y_i$, 실제값 평균을 $\bar y$라 하면 대표 지표는 다음과 같습니다.</p>
+
+\[\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|\]
+
+\[\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}\]
+
+\[R^2=1-\frac{\sum_{i=1}^{n}(y_i-\hat y_i)^2}
+{\sum_{i=1}^{n}(y_i-\bar y)^2}\]
+
+<table>
+  <thead>
+    <tr>
+      <th>지표</th>
+      <th>의미</th>
+      <th>적합한 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MAE</td>
+      <td>절대 오차의 평균</td>
+      <td>목표값 단위로 오류를 설명할 때</td>
+    </tr>
+    <tr>
+      <td>RMSE</td>
+      <td>큰 오류에 더 큰 벌점을 주는 평균 오차</td>
+      <td>큰 실수가 특히 위험할 때</td>
+    </tr>
+    <tr>
+      <td>R²</td>
+      <td>평균 예측 기준선 대비 설명한 변동</td>
+      <td>같은 타깃과 분할에서 모델 비교</td>
+    </tr>
+    <tr>
+      <td>MAPE</td>
+      <td>절대 백분율 오차의 평균</td>
+      <td>실제값이 0에서 충분히 떨어진 양수일 때</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>MAPE는 $y_i=0$에서 정의되지 않고 0에 가까울수록 불안정합니다. 이 경우 MAE, RMSE 또는 WAPE처럼 문제의 단위와 목적에 맞는 대안을 사용합니다.</p>
+
+<hr />
+
+<h2 id="2-데이터-이해--구조와-품질">2. 데이터 이해 — 구조와 품질</h2>
+
+<h3 id="분석-전에-확인할-데이터-구조">분석 전에 확인할 데이터 구조</h3>
+
+<p>행 하나가 사용자, 주문, 세션 중 무엇을 의미하는지 먼저 정의합니다. 관측 단위가 섞이면 중복 처리, 분할, 집계가 모두 잘못될 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>반드시 확인할 항목</th>
+      <th>확인 질문</th>
+      <th>놓쳤을 때 생기는 문제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>관측 단위와 키</td>
+      <td>한 행은 무엇이며 유일 키는 무엇인가?</td>
+      <td>중복 제거와 집계 단위가 틀어짐</td>
+    </tr>
+    <tr>
+      <td>타깃 정의</td>
+      <td>라벨은 언제, 어떤 규칙으로 확정되는가?</td>
+      <td>미확정·오염 라벨로 학습함</td>
+    </tr>
+    <tr>
+      <td>사건 시간</td>
+      <td>특성과 타깃은 각각 언제 생성되는가?</td>
+      <td>미래 정보가 입력에 들어감</td>
+    </tr>
+    <tr>
+      <td>데이터 범위</td>
+      <td>기간·지역·채널·집단이 충분히 포함됐는가?</td>
+      <td>특정 집단에만 맞는 모델이 됨</td>
+    </tr>
+    <tr>
+      <td>자료형과 단위</td>
+      <td>날짜·통화·길이·범주 표현이 일관적인가?</td>
+      <td>비교와 변환 결과가 왜곡됨</td>
+    </tr>
+    <tr>
+      <td>결측과 중복</td>
+      <td>원인은 오류인가, 정상적인 과정인가?</td>
+      <td>유효한 사건을 삭제하거나 오류를 보존함</td>
+    </tr>
+    <tr>
+      <td>이상값과 도메인 규칙</td>
+      <td>음수 나이, 미래 날짜처럼 불가능한 값이 있는가?</td>
+      <td>극단값이 통계와 모델을 왜곡함</td>
+    </tr>
+    <tr>
+      <td>클래스·집단 분포</td>
+      <td>희소 클래스와 소수 집단이 충분한가?</td>
+      <td>전체 지표가 취약 집단의 실패를 숨김</td>
+    </tr>
+    <tr>
+      <td>ID·민감정보</td>
+      <td>원시 ID나 개인정보가 포함됐는가?</td>
+      <td>암기, 개인정보 노출, 규제 위험이 생김</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>2단계의 산출물:</strong> 데이터 사전, 관측 단위와 키, 타깃 생성 규칙, 예측 시점, 품질 이슈 목록, 누수 의심 열 목록을 문서로 남깁니다.</p>
+</blockquote>
+
+<h3 id="자료형중복결측범위-프로파일링">자료형·중복·결측·범위 프로파일링</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">info</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s">"all"</span><span class="p">).</span><span class="n">T</span><span class="p">)</span>
+
+<span class="n">df</span><span class="p">[</span><span class="s">"age"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"age"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"created_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"created_at"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"중복 행:"</span><span class="p">,</span> <span class="n">df</span><span class="p">.</span><span class="n">duplicated</span><span class="p">().</span><span class="nb">sum</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"중복 주문:"</span><span class="p">,</span> <span class="n">df</span><span class="p">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s">"user_id"</span><span class="p">,</span> <span class="s">"order_id"</span><span class="p">]).</span><span class="nb">sum</span><span class="p">())</span>
+
+<span class="n">missing</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"count"</span><span class="p">:</span> <span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="nb">sum</span><span class="p">(),</span>
+    <span class="s">"ratio(%)"</span><span class="p">:</span> <span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="p">}).</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"ratio(%)"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>중복이 데이터 오류인지 반복 구매 같은 실제 사건인지 확인하기 전에는 삭제하지 않습니다. 결측치도 곧바로 채우기보다 발생 원인과 시간·그룹별 패턴을 먼저 살펴봅니다.</p>
+
+<h3 id="클래스-균형-확인">클래스 균형 확인</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"target"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"target"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="bp">False</span><span class="p">).</span><span class="n">mul</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>양성이 1%인 데이터에서 모두 음성으로 예측하면 정확도는 99%지만 재현율은 0입니다.</p>
+
+<h3 id="분포와-이상-패턴-탐색">분포와 이상 패턴 탐색</h3>
+
+<p>수치형은 히스토그램·상자 그림·분위수로 왜도와 이상치를 보고, 범주형은 빈도와 희귀 범주를 확인합니다. 시간 또는 그룹별로 같은 통계를 다시 계산하면 전체 평균이 숨기는 수집 오류와 분포 변화를 찾을 수 있습니다.</p>
+
+<hr />
+
+<h2 id="3-데이터-준비--누수-없는-입력">3. 데이터 준비 — 누수 없는 입력</h2>
+
+<h3 id="변환-전에-결정할-사항">변환 전에 결정할 사항</h3>
+
+<p>예측 시점, 분할 단위, 누수 가능 열, 수치·범주형 열과 결측 정책을 먼저 고정합니다. 변환 코드를 먼저 작성하면 미래 정보나 테스트 통계가 파이프라인에 섞이기 쉽습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>반드시 결정할 항목</th>
+      <th>권장 원칙</th>
+      <th>누수·운영 위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>데이터 분할</td>
+      <td>시간·그룹·클래스 구조에 맞춰 먼저 분할</td>
+      <td>같은 개체나 미래 사건이 평가 세트에 섞임</td>
+    </tr>
+    <tr>
+      <td>결측치 처리</td>
+      <td>학습 데이터에서 대체 규칙을 학습</td>
+      <td>전체 데이터 통계가 테스트 정보를 포함함</td>
+    </tr>
+    <tr>
+      <td>이상값 처리</td>
+      <td>오류와 희귀한 정상 사례를 구분</td>
+      <td>중요한 소수 사례를 임의로 제거함</td>
+    </tr>
+    <tr>
+      <td>범주형 인코딩</td>
+      <td>미지 범주 처리 방식을 함께 정의</td>
+      <td>운영 중 새 범주에서 추론이 실패함</td>
+    </tr>
+    <tr>
+      <td>스케일링·변환</td>
+      <td>학습 데이터에서만 <code class="language-plaintext highlighter-rouge">fit</code></td>
+      <td>검증·테스트 분포가 변환 규칙에 반영됨</td>
+    </tr>
+    <tr>
+      <td>특성 생성</td>
+      <td>예측 시점 이전 정보만 사용</td>
+      <td>타깃 또는 미래 집계가 입력에 섞임</td>
+    </tr>
+    <tr>
+      <td>특성 선택</td>
+      <td>교차 검증 파이프라인 안에서 수행</td>
+      <td>전체 데이터로 선택한 열이 성능을 부풀림</td>
+    </tr>
+    <tr>
+      <td>불균형 처리</td>
+      <td>샘플링은 학습 폴드에만 적용</td>
+      <td>검증·테스트 분포가 인위적으로 바뀜</td>
+    </tr>
+    <tr>
+      <td>재현성</td>
+      <td>seed, 열 순서, 데이터·코드 버전을 기록</td>
+      <td>학습과 운영의 입력 변환이 달라짐</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>3단계의 산출물:</strong> 분할된 데이터, 학습 가능한 전처리 파이프라인, 최종 입력 스키마, 특성 생성 규칙과 데이터 버전을 함께 고정합니다.</p>
+</blockquote>
+
+<h3 id="학습검증테스트-분할">학습·검증·테스트 분할</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">X_train_valid</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train_valid</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_valid</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_valid</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X_train_valid</span><span class="p">,</span> <span class="n">y_train_valid</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y_train_valid</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>데이터 구조</th>
+      <th>권장 방식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>독립적인 분류 표본</td>
+      <td>계층화 분할, <code class="language-plaintext highlighter-rouge">StratifiedKFold</code></td>
+    </tr>
+    <tr>
+      <td>시계열</td>
+      <td>시간 순서 분할, <code class="language-plaintext highlighter-rouge">TimeSeriesSplit</code></td>
+    </tr>
+    <tr>
+      <td>같은 사용자·환자·기기의 반복 측정</td>
+      <td>그룹 분할, <code class="language-plaintext highlighter-rouge">GroupKFold</code></td>
+    </tr>
+    <tr>
+      <td>회귀</td>
+      <td>데이터 구조에 따라 무작위 또는 시간 분할</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>테스트 세트는 전처리, 모델, 임계값이 모두 결정될 때까지 건드리지 않습니다.</p>
+
+<h3 id="결측치인코딩스케일링특성-생성">결측치·인코딩·스케일링·특성 생성</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>일반적인 선택</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>수치 결측치</td>
+      <td>중앙값, 결측 표시 열</td>
+      <td>학습 데이터 통계만 사용</td>
+    </tr>
+    <tr>
+      <td>범주 결측치</td>
+      <td>최빈값 또는 <code class="language-plaintext highlighter-rouge">Unknown</code></td>
+      <td>결측 자체가 신호일 수 있음</td>
+    </tr>
+    <tr>
+      <td>명목형 범주</td>
+      <td>원-핫 인코딩</td>
+      <td>미지 범주 처리 필요</td>
+    </tr>
+    <tr>
+      <td>고카디널리티 범주</td>
+      <td>빈도, OOF 타깃 인코딩, 임베딩</td>
+      <td>원시 ID 암기 주의</td>
+    </tr>
+    <tr>
+      <td>스케일링</td>
+      <td>Standard, Robust, MinMax</td>
+      <td>선형·거리·신경망 모델에 중요</td>
+    </tr>
+    <tr>
+      <td>특성 생성</td>
+      <td>날짜, 횟수, 비율, 과거 집계</td>
+      <td>예측 시점 이후 정보 금지</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="특성-선택">특성 선택</h3>
+
+<p>특성 선택도 데이터에서 규칙을 학습합니다. 따라서 선택기를 <code class="language-plaintext highlighter-rouge">Pipeline</code> 안에 넣어 각 학습 폴드에서만 <code class="language-plaintext highlighter-rouge">fit</code>해야 합니다. 상관계수나 중요도로 고른 열 목록도 검증 과정 안에서 결정하지 않으면 테스트 정보가 선택 과정에 스며듭니다.</p>
+
+<hr />
+
+<h2 id="4-모델링--파이프라인과-불균형">4. 모델링 — 파이프라인과 불균형</h2>
+
+<h3 id="재현-가능한-전처리-파이프라인">재현 가능한 전처리 파이프라인</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.compose</span> <span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span> <span class="nn">sklearn.impute</span> <span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+
+<span class="n">preprocessor</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"num"</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">([</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"median"</span><span class="p">,</span> <span class="n">add_indicator</span><span class="o">=</span><span class="bp">True</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"scaler"</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">()),</span>
+    <span class="p">]),</span> <span class="p">[</span><span class="s">"age"</span><span class="p">,</span> <span class="s">"income"</span><span class="p">,</span> <span class="s">"visits"</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s">"cat"</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">([</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"most_frequent"</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"onehot"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s">"ignore"</span><span class="p">)),</span>
+    <span class="p">]),</span> <span class="p">[</span><span class="s">"city"</span><span class="p">,</span> <span class="s">"membership"</span><span class="p">]),</span>
+<span class="p">])</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"preprocessor"</span><span class="p">,</span> <span class="n">preprocessor</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"classifier"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1_000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s">"balanced"</span><span class="p">)),</span>
+<span class="p">])</span>
+</code></pre></div></div>
+
+<p>파이프라인은 교차 검증의 각 학습 폴드 안에서 전처리를 학습하게 하므로 누수 방지와 배포 재현성에 도움이 됩니다.</p>
+
+<h3 id="클래스-불균형-전략">클래스 불균형 전략</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>불균형 전략</th>
+      <th>장점</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>클래스 가중치</td>
+      <td>빠르고 원본 표본을 유지</td>
+      <td>거짓 양성이 늘 수 있음</td>
+    </tr>
+    <tr>
+      <td>언더샘플링</td>
+      <td>큰 데이터의 비용 감소</td>
+      <td>다수 클래스 정보 손실</td>
+    </tr>
+    <tr>
+      <td>SMOTE</td>
+      <td>단순 복제보다 다양한 합성 표본</td>
+      <td>학습 폴드 안에서만 적용</td>
+    </tr>
+    <tr>
+      <td>Focal loss</td>
+      <td>어려운 표본에 집중</td>
+      <td><code class="language-plaintext highlighter-rouge">alpha</code>, <code class="language-plaintext highlighter-rouge">gamma</code> 튜닝 필요</td>
+    </tr>
+    <tr>
+      <td>임계값 조정</td>
+      <td>오류 비용을 직접 반영</td>
+      <td>검증 데이터에서만 선택</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SMOTE는 소수 클래스 표본 $x_i$와 이웃 $x_{nn}$ 사이를 보간합니다.</p>
+
+\[x_{new}=x_i+\lambda(x_{nn}-x_i), \qquad \lambda\sim U(0,1)\]
+
+<p>이는 새로운 정보를 생성하는 것이 아니라 기존 소수 표본 사이를 채우는 방식입니다. 잡음과 클래스 중첩도 함께 증폭할 수 있으므로 학습 폴드 안에서만 적용해야 합니다. 범주형과 수치형이 섞여 있다면 일반 SMOTE보다 <code class="language-plaintext highlighter-rouge">SMOTENC</code>를 검토합니다.</p>
+
+<p>Focal loss는 정답 클래스에 부여한 확률 $p_t$가 높은 쉬운 표본의 기여를 줄입니다.</p>
+
+\[\mathrm{FL}(p_t)=-\alpha_t(1-p_t)^\gamma\log(p_t)\]
+
+<p>$\gamma=0$이면 가중 cross-entropy와 같고, $\gamma$가 커질수록 어려운 표본에 더 집중합니다. <code class="language-plaintext highlighter-rouge">alpha</code>와 <code class="language-plaintext highlighter-rouge">gamma</code>는 검증 데이터로 조정하며, 임계값 조정을 대신하는 기법은 아닙니다.</p>
+
+<h3 id="안정적인-딥러닝-학습">안정적인 딥러닝 학습</h3>
+
+<p>신경망에서도 학습 데이터 통계로만 정규화를 계산하고 검증·테스트 데이터에는 그대로 적용합니다. Logit을 직접 받는 안정적인 손실 함수를 사용하고 seed, batch size, optimizer, learning-rate schedule과 early-stopping 기준을 기록합니다. 불균형 분류에서는 class weight나 focal loss를 학습 손실에만 적용하고 임계값은 검증 세트에서 선택합니다.</p>
+
+<hr />
+
+<h2 id="5-평가--보지-않은-데이터로-일반화-확인">5. 평가 — 보지 않은 데이터로 일반화 확인</h2>
+
+<h3 id="교차-검증으로-후보-비교">교차 검증으로 후보 비교</h3>
+
+<p>교차 검증은 학습 데이터 안에서 후보 파이프라인을 비교하는 데 사용합니다. 전처리까지 포함한 <code class="language-plaintext highlighter-rouge">Pipeline</code> 전체를 교차 검증해야 각 폴드의 검증 부분이 전처리 학습에 섞이지 않습니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">StratifiedKFold</span><span class="p">,</span> <span class="n">cross_validate</span>
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">cross_validate</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="p">{</span><span class="s">"f1"</span><span class="p">:</span> <span class="s">"f1"</span><span class="p">,</span> <span class="s">"roc_auc"</span><span class="p">:</span> <span class="s">"roc_auc"</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="검증-데이터로-분류-임계값-선택">검증 데이터로 분류 임계값 선택</h3>
+
+<p>ROC-AUC 같은 순위 지표는 확률을 0과 1로 나누는 임계값을 정하지 않습니다. 운영상의 FP·FN 비용 또는 사전에 선택한 목표 지표를 기준으로 검증 세트에서 임계값을 결정합니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">f1_score</span>
+
+<span class="n">model</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">valid_proba</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_valid</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">thresholds</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.91</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">best_threshold</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+    <span class="n">thresholds</span><span class="p">,</span>
+    <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_valid</span><span class="p">,</span> <span class="p">(</span><span class="n">valid_proba</span> <span class="o">&gt;=</span> <span class="n">t</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)),</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>임계값을 고른 뒤 필요하면 학습·검증 데이터를 합쳐 파이프라인을 다시 학습하고, 최종 테스트 세트는 마지막 보고에서 한 번만 평가합니다. 테스트 결과를 보고 모델이나 임계값을 다시 고르면 테스트 세트가 사실상 검증 세트가 됩니다.</p>
+
+<hr />
+
+<h2 id="6-배포--입력-품질과-드리프트">6. 배포 — 입력 품질과 드리프트</h2>
+
+<h3 id="기준-분포와-운영-분포-비교">기준 분포와 운영 분포 비교</h3>
+
+<p>운영 입력과 학습 기준 데이터의 결측률, 범주 비율, 수치 분위수를 같은 기간 단위로 비교합니다. 모집단 변화와 파이프라인 장애를 구분하려면 특성별 변화량과 데이터 수집 상태를 함께 기록해야 합니다.</p>
+
+<h3 id="추론-스키마-검증">추론 스키마 검증</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">expected_columns</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">X_train</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">missing_columns</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected_columns</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">inference_df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">unexpected_columns</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">inference_df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected_columns</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">missing_columns</span> <span class="ow">or</span> <span class="n">unexpected_columns</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s">"missing=</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">missing_columns</span><span class="p">)</span><span class="si">}</span><span class="s">, unexpected=</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unexpected_columns</span><span class="p">)</span><span class="si">}</span><span class="s">"</span>
+    <span class="p">)</span>
+
+<span class="n">inference_df</span> <span class="o">=</span> <span class="n">inference_df</span><span class="p">[</span><span class="n">expected_columns</span><span class="p">]</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>모니터링 대상</th>
+      <th>이상 신호</th>
+      <th>대응</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>수치 분포</td>
+      <td>평균, 분산, 분위수 변화</td>
+      <td>데이터 소스 확인, 필요 시 재학습</td>
+    </tr>
+    <tr>
+      <td>범주</td>
+      <td>새 범주, 비율 급변</td>
+      <td>미지 범주 지원, 계약 갱신</td>
+    </tr>
+    <tr>
+      <td>결측률</td>
+      <td>갑작스러운 증가</td>
+      <td>ETL 확인, 안전한 대체 경로</td>
+    </tr>
+    <tr>
+      <td>스키마와 자료형</td>
+      <td>열 누락·추가, 파싱 실패</td>
+      <td>입력 계약 검증</td>
+    </tr>
+    <tr>
+      <td>예측·타깃 비율</td>
+      <td>결과 비율 이동</td>
+      <td>라벨 수집 후 재평가</td>
+    </tr>
+    <tr>
+      <td>운영 성능</td>
+      <td>F1·AUC 또는 MAE·RMSE 저하</td>
+      <td>데이터와 모델, 임계값 재검토</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>드리프트 검정의 p-value 하나만으로 자동 재학습하지 않습니다. 변화 크기와 지속 시간, 입력 품질, 지연되어 들어오는 실제 성능 라벨을 함께 판단합니다.</p>
+
+<hr />
+
+<h2 id="전체-작업-순서">전체 작업 순서</h2>
+
+<ol>
+  <li>타깃, 예측 시점, 오류 비용, 성공 지표를 정의합니다.</li>
+  <li>스키마, 관측 단위, 시간, 결측, 중복, 분포, 클래스 비율을 확인합니다.</li>
+  <li>데이터 구조에 맞게 학습·검증·테스트를 나눕니다.</li>
+  <li>전처리와 특성 선택은 학습 데이터에서만 학습합니다.</li>
+  <li>교차 검증으로 기준 파이프라인을 비교합니다.</li>
+  <li>불균형 전략은 한 번에 하나씩 비교합니다.</li>
+  <li>검증 데이터로 모델과 임계값을 고르고 테스트 세트는 마지막에 평가합니다.</li>
+  <li>동일한 파이프라인을 배포하고 스키마, 드리프트, 성능을 모니터링합니다.</li>
+</ol>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#crisp-dm" class="page__taxonomy-item p-category" rel="tag">crisp-dm</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-preprocessing" class="page__taxonomy-item p-category" rel="tag">data-preprocessing</a><span class="sep">, </span>
+    
+      <a href="/tags/#deep-learning" class="page__taxonomy-item p-category" rel="tag">deep-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#scikit-learn" class="page__taxonomy-item p-category" rel="tag">scikit-learn</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-10T20:00:00+09:00">July 10, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

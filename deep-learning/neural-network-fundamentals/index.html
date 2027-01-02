@@ -1,0 +1,1400 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Deep Learning] Neural Network Fundamentals Cheat Sheet - ChemDev.ai</title>
+<meta name="description" content="“A neural network learns by turning prediction error into a direction for changing a composed function.”">
+<link rel="canonical" href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Deep Learning] Neural Network Fundamentals Cheat Sheet">
+<meta property="og:url" content="https://dukduk12.github.io/deep-learning/neural-network-fundamentals/">
+<meta property="og:description" content="“A neural network learns by turning prediction error into a direction for changing a composed function.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Deep Learning] Neural Network Fundamentals Cheat Sheet">
+    <meta itemprop="description" content="  “A neural network learns by turning prediction error into a direction for changing a composed function.”">
+    <meta itemprop="datePublished" content="2026-08-14T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals/" itemprop="url">[Deep Learning] Neural Network Fundamentals Cheat Sheet
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          10 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/deep-learning/neural-network-fundamentals-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/deep-learning/neural-network-fundamentals/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="deep-learning" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-the-whole-neural-network-map">Part 0. The Whole Neural-Network Map</a></li><li><a href="#part-1-input-hidden-and-output-layers">Part 1. Input, Hidden, and Output Layers</a></li><li><a href="#part-2-one-neuron-and-function-composition">Part 2. One Neuron and Function Composition</a></li><li><a href="#part-3-activation-functions">Part 3. Activation Functions</a></li><li><a href="#part-4-output-target-y-and-prediction-hat-y">Part 4. Output, Target $y$, and Prediction $\hat y$</a></li><li><a href="#part-5-loss-functions">Part 5. Loss Functions</a></li><li><a href="#part-6-weights-and-initialization">Part 6. Weights and Initialization</a></li><li><a href="#part-7-gradients-and-backpropagation">Part 7. Gradients and Backpropagation</a></li><li><a href="#part-8-gradient-estimates-batch-gd-sgd-and-mini-batch-sgd">Part 8. Gradient Estimates: Batch GD, SGD, and Mini-Batch SGD</a></li><li><a href="#part-9-optimizer-genealogy">Part 9. Optimizer Genealogy</a><ul><li><a href="#91-plain-gdsgd-and-momentum">9.1 Plain GD/SGD and momentum</a></li><li><a href="#92-adagrad-and-rmsprop">9.2 AdaGrad and RMSProp</a></li></ul></li><li><a href="#part-10-learning-rate-epochs-and-batch-size">Part 10. Learning Rate, Epochs, and Batch Size</a></li><li><a href="#part-11-dropout-and-batch-normalization">Part 11. Dropout and Batch Normalization</a></li><li><a href="#part-12-what-the-researcher-actually-chooses">Part 12. What the Researcher Actually Chooses</a><ul><li><a href="#121-architecture">12.1 Architecture</a></li><li><a href="#122-initialization-normalization-and-regularization">12.2 Initialization, normalization, and regularization</a></li><li><a href="#123-objective-and-optimization">12.3 Objective and optimization</a></li><li><a href="#124-data-and-evaluation">12.4 Data and evaluation</a></li><li><a href="#references-and-free-official-resources">References and free official resources</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A neural network learns by turning prediction error into a direction for changing a composed function.”</em></p>
+</blockquote>
+
+<h1 id="part-0-the-whole-neural-network-map">Part 0. The Whole Neural-Network Map</h1>
+
+<p>A feed-forward neural network is a parameterized function. The forward pass converts an input into a prediction; the loss compares that prediction with a target; backpropagation differentiates the loss; an optimizer changes the parameters. These are not four independent topics but one closed learning loop.</p>
+
+<p><strong>Memorize this:</strong> the input $\mathbf x$ becomes a pre-activation $\mathbf z=W\mathbf a+\mathbf b$ at each layer and then a new representation $\mathbf a$ through a nonlinear activation; the last representation produces the prediction $\hat{\mathbf y}$. The loss turns the difference between target $\mathbf y$ and prediction $\hat{\mathbf y}$ into one objective, backpropagation applies the chain rule to compute each weight’s gradient, and the optimizer updates parameters in a descent direction. The model learns $W,b$; the researcher selects depth, width, activations, initialization, loss, optimizer, learning rate, batch size, epochs, and regularization.</p>
+
+\[\mathbf{x}
+\longrightarrow
+\mathbf{z}^{(l)}=W^{(l)}\mathbf{a}^{(l-1)}+\mathbf{b}^{(l)}
+\longrightarrow
+\mathbf{a}^{(l)}=\sigma^{(l)}\!\left(\mathbf{z}^{(l)}\right)
+\longrightarrow
+\hat{\mathbf y}
+\longrightarrow
+\mathcal L(\mathbf y,\hat{\mathbf y})
+\longrightarrow
+\nabla_\theta\mathcal L
+\longrightarrow
+\theta'\]
+
+<pre><code class="language-mermaid">flowchart LR
+    X["Input x"] --&gt; F["Forward pass&lt;br/&gt;z = Wa + b&lt;br/&gt;a = σ(z)"]
+    F --&gt; YH["Prediction ŷ"]
+    Y["Target y"] --&gt; L["Loss L(y, ŷ)"]
+    YH --&gt; L
+    L --&gt; B["Backpropagation&lt;br/&gt;∇θL"]
+    B --&gt; O["Optimizer&lt;br/&gt;θ ← θ - update"]
+    O --&gt; F
+</code></pre>
+
+<p>The trainable parameter set is typically</p>
+
+\[\theta=\left\{W^{(1)},\mathbf b^{(1)},\ldots,W^{(L)},\mathbf b^{(L)}\right\}.\]
+
+<p>The researcher does not normally choose the final numerical values in $\theta$. The researcher chooses the architecture, initialization, objective, optimization rule, and training budget that determine how those values will be learned.</p>
+
+<h1 id="part-1-input-hidden-and-output-layers">Part 1. Input, Hidden, and Output Layers</h1>
+
+<p><img src="/assets/images/neural-network-fundamentals/layer-shapes.svg" alt="Input, hidden, and output layers with matrix shapes" /></p>
+
+<p>If layer $l$ has $n_{l-1}$ inputs and $n_l$ outputs,</p>
+
+\[\mathbf z^{(l)}=W^{(l)}\mathbf a^{(l-1)}+\mathbf b^{(l)},
+\qquad \mathbf a^{(l)}=\sigma(\mathbf z^{(l)})\]
+
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th>Meaning</th>
+      <th style="text-align: right">Shape</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>$l$</td>
+      <td>layer index</td>
+      <td style="text-align: right">$1,\ldots,L$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf a^{(0)}=\mathbf x$</td>
+      <td>input feature vector</td>
+      <td style="text-align: right">$n_0\times1$</td>
+    </tr>
+    <tr>
+      <td>$W^{(l)}$</td>
+      <td>weights from layer $l-1$ to $l$</td>
+      <td style="text-align: right">$n_l\times n_{l-1}$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf b^{(l)}$</td>
+      <td>bias of layer $l$</td>
+      <td style="text-align: right">$n_l\times1$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf z^{(l)}$</td>
+      <td>pre-activation</td>
+      <td style="text-align: right">$n_l\times1$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf a^{(l)}$</td>
+      <td>post-activation</td>
+      <td style="text-align: right">$n_l\times1$</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Shape check:</strong> $(n_l!\times!n_{l-1})(n_{l-1}!\times!1)+(n_l!\times!1)=n_l!\times!1$. Parameter count: $(n_{l-1}+1)n_l$.</p>
+
+<h1 id="part-2-one-neuron-and-function-composition">Part 2. One Neuron and Function Composition</h1>
+
+<p>For neuron $j$,</p>
+
+\[z_j=\sum_{i=1}^{n}w_{ji}x_i+b_j,
+\qquad
+a_j=\sigma(z_j).\]
+
+<p>The summation combines input signals after scaling them by weights. The bias shifts the activation threshold: without $b$, every affine decision boundary would be forced through the origin.</p>
+
+<p>For a complete multilayer perceptron,</p>
+
+\[f_\theta(\mathbf x)
+=f^{(L)}\circ f^{(L-1)}\circ\cdots\circ f^{(1)}(\mathbf x),\]
+
+<p>where</p>
+
+\[f^{(l)}(\mathbf a)=\sigma^{(l)}(W^{(l)}\mathbf a+\mathbf b^{(l)}).\]
+
+<p>If every $\sigma^{(l)}$ is the identity, the entire composition collapses to one affine map. Nonlinear activation is what allows depth to create nonlinear decision boundaries and representations.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Form</th>
+      <th>Stacking layers</th>
+      <th>Memorize</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Affine (commonly called a linear layer)</td>
+      <td>$Wx+b$</td>
+      <td>collapses to one $W’x+b’$</td>
+      <td>depth alone cannot model nonlinearity</td>
+    </tr>
+    <tr>
+      <td>Nonlinear</td>
+      <td>$\sigma(Wx+b)$</td>
+      <td>builds curved/piecewise boundaries</td>
+      <td>hidden layers need nonlinear activations</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-3-activation-functions">Part 3. Activation Functions</h1>
+
+<figure>
+  <a href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTukyA1TDPwCdWnmT9dEJxEx03P5u3XUymP7iQyKVR0bw&amp;s=10">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTukyA1TDPwCdWnmT9dEJxEx03P5u3XUymP7iQyKVR0bw&amp;s=10" alt="Comparison plots of activation functions" loading="lazy" />
+  </a>
+  <figcaption>Activation-function comparison.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>Essential formula</th>
+      <th>What it does</th>
+      <th>Memorize</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sigmoid</td>
+      <td>$1/(1+e^{-z})$</td>
+      <td>compresses to 0–1</td>
+      <td>binary/multi-label output; saturates</td>
+    </tr>
+    <tr>
+      <td>Tanh</td>
+      <td>$\tanh z$</td>
+      <td>compresses to -1–1</td>
+      <td>zero-centered; saturates</td>
+    </tr>
+    <tr>
+      <td>ReLU</td>
+      <td>$\max(0,z)$</td>
+      <td>clips negatives</td>
+      <td>default hidden activation; dead-unit risk</td>
+    </tr>
+    <tr>
+      <td>Leaky ReLU</td>
+      <td>$\max(\alpha z,z)$</td>
+      <td>keeps a negative slope</td>
+      <td>mitigates dead ReLU</td>
+    </tr>
+    <tr>
+      <td>GELU</td>
+      <td>$z\Phi(z)$</td>
+      <td>smooth magnitude-dependent gate</td>
+      <td>common Transformer default</td>
+    </tr>
+    <tr>
+      <td>SiLU</td>
+      <td>$z\,\text{sigmoid}(z)$</td>
+      <td>smooth self-gate</td>
+      <td>modern CNN/general deep network</td>
+    </tr>
+    <tr>
+      <td>Softmax</td>
+      <td>$e^{z_k}/\sum_j e^{z_j}$</td>
+      <td>converts all logits to probabilities summing to 1</td>
+      <td>mutually exclusive multiclass output</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Memorize:</strong> hidden activations supply nonlinearity. The output activation and loss must be selected as a pair.</p>
+
+<h1 id="part-4-output-target-y-and-prediction-hat-y">Part 4. Output, Target $y$, and Prediction $\hat y$</h1>
+
+<p>$y$ is the observed target, $\hat y$ is the prediction, and a logit is an unrestricted score before conversion to probability.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th style="text-align: right">Output dimension</th>
+      <th>Output activation</th>
+      <th>Common loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Scalar regression</td>
+      <td style="text-align: right">1</td>
+      <td>identity</td>
+      <td>MAE, MSE, Huber</td>
+    </tr>
+    <tr>
+      <td>Multi-output regression</td>
+      <td style="text-align: right">$K$</td>
+      <td>identity</td>
+      <td>MAE, MSE</td>
+    </tr>
+    <tr>
+      <td>Binary classification</td>
+      <td style="text-align: right">1</td>
+      <td>sigmoid</td>
+      <td>binary cross-entropy</td>
+    </tr>
+    <tr>
+      <td>$K$-class classification</td>
+      <td style="text-align: right">$K$</td>
+      <td>softmax</td>
+      <td>categorical cross-entropy</td>
+    </tr>
+    <tr>
+      <td>$K$ independent labels</td>
+      <td style="text-align: right">$K$</td>
+      <td>sigmoid per label</td>
+      <td>binary cross-entropy per label</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In practice, use numerically stable losses that accept logits and combine activation with the logarithm internally.</p>
+
+<h1 id="part-5-loss-functions">Part 5. Loss Functions</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Loss</th>
+      <th>Essential meaning</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MAE</td>
+      <td>absolute error</td>
+      <td>regression requiring less outlier sensitivity</td>
+    </tr>
+    <tr>
+      <td>MSE</td>
+      <td>penalizes large errors more strongly</td>
+      <td>general regression</td>
+    </tr>
+    <tr>
+      <td>Binary cross-entropy</td>
+      <td>probability error for two outcomes or independent labels</td>
+      <td>binary/multi-label classification</td>
+    </tr>
+    <tr>
+      <td>Categorical cross-entropy</td>
+      <td>penalizes low probability for the true class</td>
+      <td>mutually exclusive multiclass classification</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Memorize:</strong> a loss is the differentiable training objective; a metric is for reporting. Prefer numerically stable losses that accept logits. See <a href="https://keras.io/api/losses/">Keras Losses</a> for definitions.</p>
+
+<h1 id="part-6-weights-and-initialization">Part 6. Weights and Initialization</h1>
+
+<p>Weights determine how input directions are mixed; biases set offsets. Zero initialization of all weights is harmful because neurons in the same layer receive identical gradients and remain symmetric.</p>
+
+<p>Initialization should preserve activation and gradient variance across depth. Xavier/Glorot initialization uses approximately</p>
+
+\[\operatorname{Var}(w)\approx\frac{2}{n_{\text{in}}+n_{\text{out}}},\]
+
+<p>which suits tanh-like activations. He/Kaiming initialization uses</p>
+
+\[\operatorname{Var}(w)\approx\frac{2}{n_{\text{in}}},\]
+
+<p>which compensates for the inactive half of a ReLU-like layer.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Activation</th>
+      <th>Common initialization</th>
+      <th>Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sigmoid/tanh</td>
+      <td>Xavier/Glorot</td>
+      <td>balance fan-in and fan-out variance</td>
+    </tr>
+    <tr>
+      <td>ReLU/Leaky ReLU</td>
+      <td>He/Kaiming</td>
+      <td>compensate for rectification</td>
+    </tr>
+    <tr>
+      <td>Linear output</td>
+      <td>scale based on preceding layer</td>
+      <td>avoid extreme initial predictions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Initialization is a hyperparameter choice; the subsequent weights are learned parameters.</p>
+
+<h1 id="part-7-gradients-and-backpropagation">Part 7. Gradients and Backpropagation</h1>
+
+<p>The gradient</p>
+
+\[\nabla_\theta\mathcal L
+=\left[
+\frac{\partial\mathcal L}{\partial\theta_1},\ldots,
+\frac{\partial\mathcal L}{\partial\theta_p}
+\right]^\top\]
+
+<p>points in the direction of steepest local increase. Gradient descent moves in the negative direction.</p>
+
+<p><img src="/assets/images/neural-network-fundamentals/loss-landscape.svg" alt="Error E against weight W, with gradient direction and step size" /></p>
+
+\[W_{t+1}=W_t-\eta\frac{\partial E}{\partial W}\]
+
+<ul>
+  <li><strong>Direction:</strong> $-\partial E/\partial W$ points downhill from the current point.</li>
+  <li><strong>Move size:</strong> the gradient magnitude multiplied by learning rate $\eta$. A rate that is too large overshoots; one that is too small is slow.</li>
+  <li><strong>Limit:</strong> GD sees only local slope. It does not identify the global minimum and may slow near local minima, saddles, or plateaus.</li>
+</ul>
+
+<p>For a scalar chain $\mathcal L(a(z(w)))$,</p>
+
+\[\frac{\partial\mathcal L}{\partial w}
+=\frac{\partial\mathcal L}{\partial a}
+\frac{\partial a}{\partial z}
+\frac{\partial z}{\partial w}.\]
+
+<p>Products of many small derivatives cause vanishing gradients; large matrix singular values or derivatives can cause exploding gradients. Activation choice, initialization, normalization, residual connections, and gradient clipping address different parts of this problem.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    X["x"] --&gt; Z1["z¹"] --&gt; A1["a¹"] --&gt; Z2["z²"] --&gt; YH["ŷ"] --&gt; L["L"]
+    L -. "∂L/∂ŷ" .-&gt; YH
+    YH -. "δ²" .-&gt; Z2
+    Z2 -. "W²ᵀδ²" .-&gt; A1
+    A1 -. "δ¹" .-&gt; Z1
+</code></pre>
+
+<h1 id="part-8-gradient-estimates-batch-gd-sgd-and-mini-batch-sgd">Part 8. Gradient Estimates: Batch GD, SGD, and Mini-Batch SGD</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Gradient estimate</th>
+      <th style="text-align: right">Samples/update</th>
+      <th style="text-align: right">Memory</th>
+      <th style="text-align: right">Noise</th>
+      <th>Typical use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Batch GD</td>
+      <td style="text-align: right">$N$</td>
+      <td style="text-align: right">high</td>
+      <td style="text-align: right">none for fixed dataset</td>
+      <td>small convex problems</td>
+    </tr>
+    <tr>
+      <td>Strict SGD</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">low</td>
+      <td style="text-align: right">very high</td>
+      <td>online learning, theory</td>
+    </tr>
+    <tr>
+      <td>Mini-batch SGD</td>
+      <td style="text-align: right">$m$</td>
+      <td style="text-align: right">adjustable</td>
+      <td style="text-align: right">moderate</td>
+      <td>modern deep learning</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Memorize:</strong> these methods differ by the number of samples used to estimate a gradient, not by the optimizer. In deep-learning practice, “SGD” usually means mini-batch SGD.</p>
+
+<h1 id="part-9-optimizer-genealogy">Part 9. Optimizer Genealogy</h1>
+
+<pre><code class="language-mermaid">flowchart TD
+    G["gradient gₜ"] --&gt; D["correct direction"]
+    G --&gt; S["correct per-parameter step size"]
+    D --&gt; M["Momentum"] --&gt; N["Nesterov"]
+    S --&gt; AG["AdaGrad"] --&gt; R["RMSProp"]
+    M --&gt; AD["Adam: direction + size"]
+    R --&gt; AD --&gt; AW["AdamW: + decoupled weight decay"]
+</code></pre>
+
+<blockquote>
+  <p><strong>Memorize:</strong> Momentum accumulates past gradients to <strong>reduce oscillation in the update direction</strong>. AdaGrad uses accumulated squared gradients to <strong>adjust each parameter’s step size</strong>. Adam combines direction history with per-parameter scaling.</p>
+</blockquote>
+
+<h2 id="91-plain-gdsgd-and-momentum">9.1 Plain GD/SGD and momentum</h2>
+
+\[\theta_{t+1}=\theta_t-\eta g_t.\]
+
+<p>$\eta$ is the learning rate. Momentum accumulates a velocity:</p>
+
+\[v_t=\beta v_{t-1}+g_t,
+\qquad
+\theta_{t+1}=\theta_t-\eta v_t.\]
+
+<p>It damps oscillation across a narrow valley while accumulating progress along a consistent direction. Nesterov evaluates the gradient near the look-ahead point:</p>
+
+\[g_t=\nabla J(\theta_t-\eta\beta v_{t-1}).\]
+
+<h2 id="92-adagrad-and-rmsprop">9.2 AdaGrad and RMSProp</h2>
+
+<p>AdaGrad accumulates squared gradients elementwise:</p>
+
+\[r_t=r_{t-1}+g_t\odot g_t,
+\qquad
+\theta_{t+1}=\theta_t-
+\frac{\eta}{\sqrt{r_t}+\epsilon}\odot g_t.\]
+
+<p>It adapts each parameter’s step size, but the accumulator only grows, so learning may stop prematurely. RMSProp uses an exponential moving average:</p>
+
+\[r_t=\rho r_{t-1}+(1-\rho)g_t\odot g_t.\]
+
+<table>
+  <thead>
+    <tr>
+      <th>Optimizer</th>
+      <th>Direction information</th>
+      <th>Step size</th>
+      <th>Memorize</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SGD</td>
+      <td>current gradient</td>
+      <td>global $\eta$</td>
+      <td>simplest baseline</td>
+    </tr>
+    <tr>
+      <td>Momentum</td>
+      <td>current + past gradients</td>
+      <td>global $\eta$</td>
+      <td>reduces cross-valley oscillation</td>
+    </tr>
+    <tr>
+      <td>AdaGrad</td>
+      <td>current gradient</td>
+      <td>per parameter, continually shrinking</td>
+      <td>useful for sparse features; may stop early</td>
+    </tr>
+    <tr>
+      <td>RMSProp</td>
+      <td>current gradient</td>
+      <td>recent squared-gradient average</td>
+      <td>prevents AdaGrad’s scale from only shrinking</td>
+    </tr>
+    <tr>
+      <td>Adam</td>
+      <td>first moment</td>
+      <td>second-moment scaling per parameter</td>
+      <td>fast general default</td>
+    </tr>
+    <tr>
+      <td>AdamW</td>
+      <td>same as Adam</td>
+      <td>Adam + decoupled weight decay</td>
+      <td>common modern default</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>There is no universal winner; compare with the same validation protocol. See <a href="https://keras.io/api/optimizers/">Keras Optimizers</a> and <a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html">PyTorch Adam</a>.</p>
+
+<h1 id="part-10-learning-rate-epochs-and-batch-size">Part 10. Learning Rate, Epochs, and Batch Size</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Too small</th>
+      <th>Too large</th>
+      <th>Memorize</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Learning rate $\eta$</td>
+      <td>slow training</td>
+      <td>overshoot, oscillation, divergence</td>
+      <td>check first</td>
+    </tr>
+    <tr>
+      <td>Batch size</td>
+      <td>noisy gradient, more steps</td>
+      <td>more memory, fewer steps</td>
+      <td>retune learning rate when changed</td>
+    </tr>
+    <tr>
+      <td>Epochs</td>
+      <td>underfitting</td>
+      <td>overfitting</td>
+      <td>early-stop on validation loss</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Warmup stabilizes the beginning; decay reduces late-stage step size. Tune with validation data and reserve the test set for final evaluation.</p>
+
+<h1 id="part-11-dropout-and-batch-normalization">Part 11. Dropout and Batch Normalization</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Main purpose</th>
+      <th>Training</th>
+      <th>Inference</th>
+      <th>Learned values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dropout</td>
+      <td>stochastic regularization</td>
+      <td>random mask, rescaled</td>
+      <td>no mask</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>BatchNorm</td>
+      <td>normalize/parameterize activations</td>
+      <td>batch statistics</td>
+      <td>moving statistics</td>
+      <td>$\gamma,\beta$</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Memorize:</strong> Dropout is enabled only during training. BatchNorm uses different statistics for training and inference. See <a href="https://keras.io/api/layers/normalization_layers/batch_normalization/">Keras BatchNormalization</a>.</p>
+
+<h1 id="part-12-what-the-researcher-actually-chooses">Part 12. What the Researcher Actually Chooses</h1>
+
+<h2 id="121-architecture">12.1 Architecture</h2>
+
+<ul>
+  <li>Number of hidden layers: representation depth, compute, and gradient path length.</li>
+  <li>Neurons per layer: capacity and parameter count.</li>
+  <li>Activation function: nonlinearity, output range, and gradient behavior.</li>
+  <li>Output head: target semantics and compatible loss.</li>
+</ul>
+
+<h2 id="122-initialization-normalization-and-regularization">12.2 Initialization, normalization, and regularization</h2>
+
+<ul>
+  <li>Weight initializer matched to activation and fan-in/fan-out.</li>
+  <li>Dropout location and probability $p$.</li>
+  <li>Whether to use BatchNorm, and its axis, $\epsilon$, momentum, and placement.</li>
+  <li>Weight decay coefficient $\lambda$ and early-stopping policy.</li>
+</ul>
+
+<h2 id="123-objective-and-optimization">12.3 Objective and optimization</h2>
+
+<ul>
+  <li>Loss function and reduction.</li>
+  <li>Batch GD, strict SGD, or mini-batch estimate.</li>
+  <li>Plain SGD, momentum, Adam, AdamW, or another update rule.</li>
+  <li>Initial learning rate, schedule, warmup, and clipping.</li>
+  <li>Batch size, epochs, and checkpoint criterion.</li>
+</ul>
+
+<h2 id="124-data-and-evaluation">12.4 Data and evaluation</h2>
+
+<ul>
+  <li>Feature representation and normalization.</li>
+  <li>Train/validation/test split.</li>
+  <li>Sampling, augmentation, class weighting, and label definition.</li>
+  <li>Metrics chosen for the real decision problem.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Examples</th>
+      <th>How obtained</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Learned parameters</td>
+      <td>$W,b,\gamma,\beta$</td>
+      <td>optimized by gradients</td>
+    </tr>
+    <tr>
+      <td>Non-trainable learned state</td>
+      <td>BatchNorm moving mean/variance</td>
+      <td>updated from batches</td>
+    </tr>
+    <tr>
+      <td>Hyperparameters</td>
+      <td>depth, width, activation, $p$, loss, optimizer, $\eta$, epochs, batch size</td>
+      <td>chosen/tuned by researcher</td>
+    </tr>
+    <tr>
+      <td>Data-derived constants</td>
+      <td>feature mean/std, vocabulary</td>
+      <td>estimated from training data only</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A disciplined experiment changes a small number of choices, records seeds and configurations, selects with validation data, and touches the test set only for the final unbiased evaluation.</p>
+
+<p>Common failures include incompatible activation/loss pairs, a learning rate that dominates every other choice, changing batch size without reconsidering optimization, applying dropout during inference, using BatchNorm batch statistics incorrectly at inference, and tuning on the test set.</p>
+
+<div class="notice--info">
+  <p><strong>Reference: training settings not expanded earlier</strong></p>
+
+  <ul>
+    <li><strong>Input normalization:</strong> center or scale features, commonly to zero mean and unit variance or a fixed range. Fit statistics on the training set only and reuse them for validation, test, and production inputs.</li>
+    <li><strong>Layer Normalization:</strong> compute mean and variance across features within each sample. It is less dependent on batch size than BatchNorm and is common in Transformers and sequence models; it does not keep BatchNorm-style running statistics.</li>
+    <li><strong>Regularization:</strong> the family of methods used to reduce memorization of the training data. It includes dropout, weight decay, data augmentation, and early stopping.</li>
+    <li><strong>Weight decay:</strong> shrink weights during updates to discourage excessive magnitude. AdamW applies decay separately from Adam’s gradient-based update.</li>
+    <li><strong>Early stopping:</strong> stop after validation loss fails to improve for a chosen patience and restore the best checkpoint. Using test loss for this decision leaks test information.</li>
+    <li><strong>Gradient clipping:</strong> cap a gradient value or norm so an exploding gradient cannot dominate one update. It does not solve vanishing gradients.</li>
+    <li><strong>Learning-rate schedule:</strong> change the learning rate over training with step, cosine, or plateau-driven rules, allowing broad early movement and smaller late updates.</li>
+    <li><strong>Warmup:</strong> raise the learning rate gradually over the first steps to soften unstable early gradients and optimizer statistics.</li>
+    <li><strong>Checkpoint:</strong> a saved model state, optionally including optimizer and scheduler state. A checkpoint is not necessarily the best model; record its selection metric and rule.</li>
+  </ul>
+
+  <p><strong>One-line distinction:</strong> normalization manages feature or activation scale, regularization targets generalization, and optimization settings control the path and size of parameter updates.</p>
+</div>
+
+<h2 id="references-and-free-official-resources">References and free official resources</h2>
+
+<ul>
+  <li><a href="https://keras.io/api/">Keras API</a> — layers, activations, initializers, callbacks, and training APIs.</li>
+  <li><a href="https://keras.io/api/losses/">Keras losses</a> — regression and probabilistic losses.</li>
+  <li><a href="https://keras.io/api/optimizers/">Keras optimizers</a> — SGD, RMSProp, Adam, AdamW, and schedules.</li>
+  <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html">PyTorch Adam</a> — algorithm and implementation parameters.</li>
+  <li><a href="https://d2l.ai/">Dive into Deep Learning</a> — free interactive deep-learning textbook.</li>
+  <li><a href="https://www.deeplearningbook.org/">Deep Learning</a> — free online book by Goodfellow, Bengio, and Courville.</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>A neural network is a composition of affine transformations and nonlinear activations.</li>
+  <li>$y$ is the target; $\hat y$ is the current prediction; the loss converts their mismatch into an optimization objective.</li>
+  <li>Backpropagation applies the chain rule; it does not itself update weights.</li>
+  <li>Batch GD, strict SGD, and mini-batch SGD differ in how they estimate the gradient.</li>
+  <li>Momentum and adaptive optimizers differ in how they transform and accumulate that gradient.</li>
+  <li>The model learns parameters, while the researcher chooses architecture, initialization, loss, optimizer, learning rate, training budget, normalization, and regularization.</li>
+  <li>Validation data guides those choices; the test set is reserved for final evaluation.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#activation-function" class="page__taxonomy-item p-category" rel="tag">activation-function</a><span class="sep">, </span>
+    
+      <a href="/tags/#deep-learning" class="page__taxonomy-item p-category" rel="tag">deep-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#gradient-descent" class="page__taxonomy-item p-category" rel="tag">gradient-descent</a><span class="sep">, </span>
+    
+      <a href="/tags/#loss-function" class="page__taxonomy-item p-category" rel="tag">loss-function</a><span class="sep">, </span>
+    
+      <a href="/tags/#neural-network" class="page__taxonomy-item p-category" rel="tag">neural-network</a><span class="sep">, </span>
+    
+      <a href="/tags/#optimizer" class="page__taxonomy-item p-category" rel="tag">optimizer</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#deep-learning" class="page__taxonomy-item p-category" rel="tag">deep-learning</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-14T20:00:00+09:00">August 14, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

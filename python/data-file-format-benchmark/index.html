@@ -1,0 +1,1271 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Python] CSV, JSON, Parquet, and Beyond: A Measured Guide to Data File Formats - ChemDev.ai</title>
+<meta name="description" content="“A data format is not a neutral container; it decides how much work the next reader must do.”">
+<link rel="canonical" href="https://dukduk12.github.io/python/data-file-format-benchmark/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/python/data-file-format-benchmark/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/python/data-file-format-benchmark-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Python] CSV, JSON, Parquet, and Beyond: A Measured Guide to Data File Formats">
+<meta property="og:url" content="https://dukduk12.github.io/python/data-file-format-benchmark/">
+<meta property="og:description" content="“A data format is not a neutral container; it decides how much work the next reader must do.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Python] CSV, JSON, Parquet, and Beyond: A Measured Guide to Data File Formats">
+    <meta itemprop="description" content="  “A data format is not a neutral container; it decides how much work the next reader must do.”">
+    <meta itemprop="datePublished" content="2026-08-05T10:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/python/data-file-format-benchmark/" itemprop="url">[Python] CSV, JSON, Parquet, and Beyond: A Measured Guide to Data File Formats
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          9 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/python/data-file-format-benchmark-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/python/data-file-format-benchmark/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="python" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-1-the-formats-are-different-data-structures">Part 1. The Formats Are Different Data Structures</a><ul><li><a href="#11-text-binary-row-oriented-and-columnar">1.1 Text, binary, row-oriented, and columnar</a></li></ul></li><li><a href="#part-2-measurement-design">Part 2. Measurement Design</a><ul><li><a href="#21-environment">2.1 Environment</a></li><li><a href="#22-dataset-and-protocol">2.2 Dataset and protocol</a></li></ul></li><li><a href="#part-3-storage-results">Part 3. Storage Results</a><ul><li><a href="#31-one-million-rows">3.1 One million rows</a></li><li><a href="#32-the-100000-row-check">3.2 The 100,000-row check</a></li></ul></li><li><a href="#part-4-write-and-full-read-results">Part 4. Write and Full-Read Results</a></li><li><a href="#part-5-reading-only-required-columns">Part 5. Reading Only Required Columns</a></li><li><a href="#part-6-disk-size-is-not-dataframe-memory">Part 6. Disk Size Is Not DataFrame Memory</a></li><li><a href="#part-7-choosing-a-format">Part 7. Choosing a Format</a></li><li><a href="#part-8-what-this-benchmark-does-and-does-not-prove">Part 8. What This Benchmark Does and Does Not Prove</a></li><li><a href="#closing">Closing</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A data format is not a neutral container; it decides how much work the next reader must do.”</em></p>
+</blockquote>
+
+<p>A DataFrame can become a 73 MiB CSV, a 145 MiB JSON Lines file, or a 14 MiB ORC file without changing its logical rows. This entry measures that difference on one machine and explains it through layout, encoding, compression, schema, and the pandas conversion path. It reports results rather than benchmark source code.</p>
+
+<h1 id="part-1-the-formats-are-different-data-structures">Part 1. The Formats Are Different Data Structures</h1>
+
+<h2 id="11-text-binary-row-oriented-and-columnar">1.1 Text, binary, row-oriented, and columnar</h2>
+
+<p>CSV stores delimited text rows. It is inspectable and widely accepted, but its file does not intrinsically preserve pandas dtypes. JSON preserves JSON value types and nesting, while JSON Lines makes each line an independent JSON value that can be appended or streamed. Repeating field names for every record costs space.</p>
+
+<p>Parquet and ORC physically group values by column. Feather V2 is Arrow IPC on disk and favors fast interchange of Arrow tables and DataFrames. Avro stores schema-governed binary records in blocks. Pickle serializes Python object graphs. XLSX is a document-oriented workbook container. SQLite is a transactional embedded database, not merely a serialization format.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Format</th>
+      <th>Physical orientation</th>
+      <th>Schema</th>
+      <th>Strongest fit</th>
+      <th>Main cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CSV</td>
+      <td>Row text</td>
+      <td>External or inferred</td>
+      <td>Open exchange and inspection</td>
+      <td>Parsing and dtype inference</td>
+    </tr>
+    <tr>
+      <td>JSONL</td>
+      <td>Row text</td>
+      <td>Usually external</td>
+      <td>Nested events and appendable logs</td>
+      <td>Repeated keys and parsing</td>
+    </tr>
+    <tr>
+      <td>Parquet</td>
+      <td>Columnar binary</td>
+      <td>Embedded</td>
+      <td>Analytical tables and selective reads</td>
+      <td>Less useful for tiny row-at-a-time changes</td>
+    </tr>
+    <tr>
+      <td>Feather / Arrow IPC</td>
+      <td>Columnar binary</td>
+      <td>Embedded</td>
+      <td>Fast Arrow/DataFrame interchange</td>
+      <td>Fewer data-lake pruning features than Parquet</td>
+    </tr>
+    <tr>
+      <td>ORC</td>
+      <td>Columnar binary</td>
+      <td>Embedded</td>
+      <td>Type-aware analytical scans</td>
+      <td>Ecosystem is strongest around Hive-style systems</td>
+    </tr>
+    <tr>
+      <td>Avro</td>
+      <td>Row binary</td>
+      <td>Embedded</td>
+      <td>Record streams and schema evolution</td>
+      <td>pandas conversion is not column-native</td>
+    </tr>
+    <tr>
+      <td>Pickle</td>
+      <td>Python object graph</td>
+      <td>Python-specific</td>
+      <td>Trusted, local Python state</td>
+      <td>Unsafe for untrusted input; weak interoperability</td>
+    </tr>
+    <tr>
+      <td>XLSX</td>
+      <td>Zipped workbook XML</td>
+      <td>Cell-oriented</td>
+      <td>Human-reviewed small tables</td>
+      <td>Slow, memory-heavy, row limit</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td>Page-based database</td>
+      <td>Embedded</td>
+      <td>Indexed queries and transactional updates</td>
+      <td>Database overhead for full scans</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  D[DataFrame] --&gt; T{Primary access pattern}
+  T --&gt;|Human inspection / exchange| C[CSV]
+  T --&gt;|Nested records / append| J[JSON Lines or Avro]
+  T --&gt;|Analytical scans| P[Parquet or ORC]
+  T --&gt;|Fast Arrow interchange| F[Feather]
+  T --&gt;|Queries and updates| S[SQLite]
+</code></pre>
+
+<p>Parquet files contain row groups; each row group contains one column chunk per column, and chunks contain pages. Encoding and compression happen at page level. This lets readers locate required column chunks and potentially skip pages or row groups using metadata. ORC uses stripes and indexes at file, stripe, and row-group levels. These structures explain both compact files and selective reads; “binary” alone does not.</p>
+
+<h1 id="part-2-measurement-design">Part 2. Measurement Design</h1>
+
+<h2 id="21-environment">2.1 Environment</h2>
+
+<p>The benchmark ran on 2026-08-05 under the following environment:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Operating system</td>
+      <td>Windows 11, build 10.0.26200</td>
+    </tr>
+    <tr>
+      <td>Processor</td>
+      <td>Intel64 Family 6 Model 170, 22 logical CPUs</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>31.36 GiB</td>
+    </tr>
+    <tr>
+      <td>File system</td>
+      <td>NTFS fixed drive; files measured through a OneDrive-backed workspace</td>
+    </tr>
+    <tr>
+      <td>Python</td>
+      <td>3.13.1</td>
+    </tr>
+    <tr>
+      <td>pandas / NumPy</td>
+      <td>2.3.3 / 2.3.1</td>
+    </tr>
+    <tr>
+      <td>PyArrow / fastavro</td>
+      <td>20.0.0 / 1.12.2</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Absolute timings belong to this environment. Rankings can change with CPU, SSD, cache state, compression implementation, dataset shape, and library version.</p>
+
+<h2 id="22-dataset-and-protocol">2.2 Dataset and protocol</h2>
+
+<p>Two deterministic datasets contained 100,000 and 1,000,000 rows. Their seven columns were int64 ID, float64 measurement, low-cardinality category, repeated higher-cardinality label, second-resolution timestamp, Boolean flag, and nullable integer with 5% missing values. The million-row in-memory DataFrame occupied 143.62 MiB with deep object accounting.</p>
+
+<p>Every format was written and read three times; tables report the median. Full reads reconstruct all seven columns. Projection reads request only <code class="language-plaintext highlighter-rouge">id</code> and <code class="language-plaintext highlighter-rouge">measurement</code> where the format/API supports it. Measurements are warm-cache elapsed times, not storage-device throughput tests. XLSX was limited to 100,000 rows. On Windows, the ORC timestamp column was stored as an equivalent int64 epoch value because the PyArrow ORC path required external time-zone data; this is disclosed because it changes dtype round-trip semantics.</p>
+
+<h1 id="part-3-storage-results">Part 3. Storage Results</h1>
+
+<h2 id="31-one-million-rows">3.1 One million rows</h2>
+
+<figure><img src="/assets/images/python-data-formats/file-size-1m.svg" alt="File sizes for one million rows across eleven formats" /><figcaption>Measured file size. Lower is smaller; MiB uses $2^{20}$ bytes.</figcaption></figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Format</th>
+      <th style="text-align: right">Size (MiB)</th>
+      <th style="text-align: right">Relative to CSV</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ORC Zlib</td>
+      <td style="text-align: right">13.73</td>
+      <td style="text-align: right">18.8%</td>
+      <td>Column streams, type-aware encoding, compression</td>
+    </tr>
+    <tr>
+      <td>Parquet Zstd</td>
+      <td style="text-align: right">18.22</td>
+      <td style="text-align: right">24.9%</td>
+      <td>Column locality, dictionary/other encodings, Zstandard</td>
+    </tr>
+    <tr>
+      <td>Parquet Gzip</td>
+      <td style="text-align: right">18.31</td>
+      <td style="text-align: right">25.0%</td>
+      <td>Strong compression at higher write CPU cost</td>
+    </tr>
+    <tr>
+      <td>Pickle gzip</td>
+      <td style="text-align: right">18.39</td>
+      <td style="text-align: right">25.1%</td>
+      <td>Python binary representation plus gzip</td>
+    </tr>
+    <tr>
+      <td>Avro Deflate</td>
+      <td style="text-align: right">20.25</td>
+      <td style="text-align: right">27.7%</td>
+      <td>Binary records in compressed blocks</td>
+    </tr>
+    <tr>
+      <td>JSONL gzip</td>
+      <td style="text-align: right">21.35</td>
+      <td style="text-align: right">29.2%</td>
+      <td>Repeated keys compress well, but must first exist in text</td>
+    </tr>
+    <tr>
+      <td>CSV gzip</td>
+      <td style="text-align: right">21.83</td>
+      <td style="text-align: right">29.8%</td>
+      <td>Repeated textual patterns compress well</td>
+    </tr>
+    <tr>
+      <td>Feather Zstd</td>
+      <td style="text-align: right">23.59</td>
+      <td style="text-align: right">32.2%</td>
+      <td>Arrow IPC optimized for fast interchange with Zstd</td>
+    </tr>
+    <tr>
+      <td>Parquet Snappy</td>
+      <td style="text-align: right">26.42</td>
+      <td style="text-align: right">36.1%</td>
+      <td>Snappy favors speed over maximum compression</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td style="text-align: right">62.19</td>
+      <td style="text-align: right">85.0%</td>
+      <td>Database pages and row representation</td>
+    </tr>
+    <tr>
+      <td>CSV</td>
+      <td style="text-align: right">73.17</td>
+      <td style="text-align: right">100%</td>
+      <td>Decimal and timestamp text</td>
+    </tr>
+    <tr>
+      <td>JSONL</td>
+      <td style="text-align: right">144.93</td>
+      <td style="text-align: right">198.1%</td>
+      <td>Every row repeats field names and JSON syntax</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The smallest result does not prove that ORC is universally best. This dataset contains repeated strings and homogeneous columns, a favorable case for column encoding. High-entropy unique strings would reduce the advantage. JSONL was almost twice the CSV size because record keys were repeated, yet gzip reduced it to 14.7% of its original size: redundancy is expensive before compression and useful to a compressor.</p>
+
+<h2 id="32-the-100000-row-check">3.2 The 100,000-row check</h2>
+
+<p>At 100,000 rows, ORC Zlib was 1.32 MiB, Pickle gzip 1.78 MiB, Avro Deflate 1.95 MiB, JSONL gzip 2.08 MiB, CSV gzip 2.13 MiB, Parquet Zstd 2.24 MiB, Feather Zstd 2.31 MiB, Parquet Snappy 2.82 MiB, XLSX 4.90 MiB, SQLite 6.18 MiB, CSV 7.22 MiB, and JSONL 14.40 MiB. Fixed metadata matters more at small scale, so ratios are not perfectly constant.</p>
+
+<h1 id="part-4-write-and-full-read-results">Part 4. Write and Full-Read Results</h1>
+
+<figure><img src="/assets/images/python-data-formats/io-time-1m.svg" alt="Median write and full-read times for one million rows" /><figcaption>Elapsed seconds. Pickle gzip writing took 32.28 seconds and is clipped to keep the other bars readable.</figcaption></figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Format</th>
+      <th style="text-align: right">Write (s)</th>
+      <th style="text-align: right">Full read (s)</th>
+      <th>Interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Feather Zstd</td>
+      <td style="text-align: right">0.259</td>
+      <td style="text-align: right">0.331</td>
+      <td>Arrow-native contiguous arrays minimize conversion work</td>
+    </tr>
+    <tr>
+      <td>Parquet Snappy</td>
+      <td style="text-align: right">0.402</td>
+      <td style="text-align: right">0.347</td>
+      <td>Fast codec and columnar engine</td>
+    </tr>
+    <tr>
+      <td>Parquet Zstd</td>
+      <td style="text-align: right">0.681</td>
+      <td style="text-align: right">0.399</td>
+      <td>More compression for modest additional CPU</td>
+    </tr>
+    <tr>
+      <td>ORC Zlib</td>
+      <td style="text-align: right">1.134</td>
+      <td style="text-align: right">0.497</td>
+      <td>Smallest file, but stronger encoding/compression costs more</td>
+    </tr>
+    <tr>
+      <td>JSONL</td>
+      <td style="text-align: right">2.427</td>
+      <td style="text-align: right">4.010</td>
+      <td>Writing is simple; parsing repeated objects is expensive</td>
+    </tr>
+    <tr>
+      <td>Parquet Gzip</td>
+      <td style="text-align: right">3.156</td>
+      <td style="text-align: right">0.384</td>
+      <td>Strong write compression, still fast columnar read</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td style="text-align: right">3.349</td>
+      <td style="text-align: right">2.595</td>
+      <td>Table insertion and SQL conversion overhead</td>
+    </tr>
+    <tr>
+      <td>CSV</td>
+      <td style="text-align: right">4.162</td>
+      <td style="text-align: right">1.742</td>
+      <td>Numeric formatting on write and text parsing on read</td>
+    </tr>
+    <tr>
+      <td>Avro Deflate</td>
+      <td style="text-align: right">5.235</td>
+      <td style="text-align: right">5.514</td>
+      <td>Row records were converted through Python objects/fastavro</td>
+    </tr>
+    <tr>
+      <td>CSV gzip</td>
+      <td style="text-align: right">12.359</td>
+      <td style="text-align: right">1.697</td>
+      <td>Compression dominates writing; reduced I/O can offset decompression on read</td>
+    </tr>
+    <tr>
+      <td>JSONL gzip</td>
+      <td style="text-align: right">13.096</td>
+      <td style="text-align: right">4.841</td>
+      <td>JSON parsing remains after decompression</td>
+    </tr>
+    <tr>
+      <td>Pickle gzip</td>
+      <td style="text-align: right">32.276</td>
+      <td style="text-align: right">0.435</td>
+      <td>Excellent round-trip read here, but gzip writing was the slowest</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>CSV gzip read slightly faster than plain CSV in this warm-cache run. That is not a law: fewer bytes can offset decompression, and the difference is within the kind of variation that storage and cache state can reverse. Report ranges or rerun locally before capacity planning.</p>
+
+<p>XLSX at 100,000 rows took 11.227 s to write and 6.036 s to read—far slower than every analytical binary format at that scale. XLSX remains valuable when workbook features and direct human editing matter; it is a poor neutral storage baseline.</p>
+
+<h1 id="part-5-reading-only-required-columns">Part 5. Reading Only Required Columns</h1>
+
+<figure><img src="/assets/images/python-data-formats/projection-time-1m.svg" alt="Time to read two of seven columns from one million rows" /><figcaption>Column projection avoids parsing and materializing five unused columns in columnar files.</figcaption></figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Format</th>
+      <th style="text-align: right">Full read (s)</th>
+      <th style="text-align: right">Two columns (s)</th>
+      <th style="text-align: right">Fraction of full read</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Parquet Snappy</td>
+      <td style="text-align: right">0.347</td>
+      <td style="text-align: right">0.033</td>
+      <td style="text-align: right">9.4%</td>
+    </tr>
+    <tr>
+      <td>Feather Zstd</td>
+      <td style="text-align: right">0.331</td>
+      <td style="text-align: right">0.034</td>
+      <td style="text-align: right">10.4%</td>
+    </tr>
+    <tr>
+      <td>Parquet Zstd</td>
+      <td style="text-align: right">0.399</td>
+      <td style="text-align: right">0.041</td>
+      <td style="text-align: right">10.3%</td>
+    </tr>
+    <tr>
+      <td>ORC Zlib</td>
+      <td style="text-align: right">0.497</td>
+      <td style="text-align: right">0.067</td>
+      <td style="text-align: right">13.6%</td>
+    </tr>
+    <tr>
+      <td>Parquet Gzip</td>
+      <td style="text-align: right">0.384</td>
+      <td style="text-align: right">0.072</td>
+      <td style="text-align: right">18.8%</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td style="text-align: right">2.595</td>
+      <td style="text-align: right">1.019</td>
+      <td style="text-align: right">39.3%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Seven columns reduced to two, but Parquet Snappy time fell by about 90.6%, more than the simple 5/7 byte fraction. The reader also avoided decoding strings, timestamps, Booleans, nullable integers, and their pandas object allocation. SQLite selected only two columns, but row pages and SQL-to-DataFrame conversion still had to be traversed.</p>
+
+<p>This run measured projection, not predicate pushdown. Parquet row-group statistics, optional page indexes, ORC stripe/row indexes, and database indexes can skip data for filters, but the gain depends on file organization, statistics, sort order, and engine support.</p>
+
+<h1 id="part-6-disk-size-is-not-dataframe-memory">Part 6. Disk Size Is Not DataFrame Memory</h1>
+
+<p>The source million-row DataFrame occupied 143.62 MiB. Parquet, Feather, and Pickle reconstructed that amount because they preserved datetime and nullable <code class="language-plaintext highlighter-rouge">Int64</code>. CSV and SQLite reads occupied 199.89 and 206.56 MiB: timestamps returned as Python-backed strings, Boolean/nullable columns widened, and object overhead grew. JSONL, ORC, and Avro reads were about 142.67 MiB, but that numerical similarity does not mean identical dtypes.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Storage result</th>
+      <th>Important dtype behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CSV</td>
+      <td><code class="language-plaintext highlighter-rouge">event_time</code> became object; nullable integer became float64</td>
+    </tr>
+    <tr>
+      <td>JSONL</td>
+      <td>Timestamp parsed as UTC datetime; nullable integer became float64</td>
+    </tr>
+    <tr>
+      <td>Parquet</td>
+      <td>datetime and pandas nullable <code class="language-plaintext highlighter-rouge">Int64</code> preserved</td>
+    </tr>
+    <tr>
+      <td>Feather</td>
+      <td>Arrow/pandas metadata preserved the tested dtypes</td>
+    </tr>
+    <tr>
+      <td>ORC in this run</td>
+      <td>Timestamp intentionally stored as epoch int64 due to Windows reader constraint</td>
+    </tr>
+    <tr>
+      <td>Avro</td>
+      <td>Schema preserved logical timestamp, but pandas construction changed nullable integer representation</td>
+    </tr>
+    <tr>
+      <td>Pickle</td>
+      <td>Exact tested pandas dtypes preserved</td>
+    </tr>
+    <tr>
+      <td>SQLite</td>
+      <td>timestamp became object, Boolean became int64, nullable integer became float64</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Compression changes disk representation, not the fully materialized pandas representation. <code class="language-plaintext highlighter-rouge">object</code> strings store references to Python objects; Arrow strings and categorical/dictionary encodings can reduce memory when applicable. A small Parquet file can still become a large DataFrame once decoded.</p>
+
+<h1 id="part-7-choosing-a-format">Part 7. Choosing a Format</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Need</th>
+      <th>Default candidate</th>
+      <th>Reason to reconsider</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open exchange and manual inspection</td>
+      <td>CSV</td>
+      <td>Schema fidelity, large repeated reads</td>
+    </tr>
+    <tr>
+      <td>Nested API/event records</td>
+      <td>JSON or JSONL</td>
+      <td>Large tabular analytics</td>
+    </tr>
+    <tr>
+      <td>Appendable record stream with schema</td>
+      <td>Avro</td>
+      <td>Column projection dominates</td>
+    </tr>
+    <tr>
+      <td>pandas analytics and selected columns</td>
+      <td>Parquet</td>
+      <td>Tiny files or frequent row updates</td>
+    </tr>
+    <tr>
+      <td>Hive-oriented analytical storage</td>
+      <td>ORC</td>
+      <td>Broader cross-tool Parquet interoperability is needed</td>
+    </tr>
+    <tr>
+      <td>Fast Arrow/DataFrame handoff</td>
+      <td>Feather</td>
+      <td>Long-term lake features and pruning matter</td>
+    </tr>
+    <tr>
+      <td>Human-edited workbook</td>
+      <td>XLSX</td>
+      <td>Scale, automation, dtype fidelity</td>
+    </tr>
+    <tr>
+      <td>Indexed queries and transactions in one file</td>
+      <td>SQLite</td>
+      <td>Mostly full analytical scans</td>
+    </tr>
+    <tr>
+      <td>Trusted local Python checkpoint</td>
+      <td>Pickle</td>
+      <td>Any untrusted input or non-Python consumer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Pickle deserves a hard boundary: Python’s documentation warns that unpickling untrusted data can execute arbitrary code. Its fast read and dtype fidelity in this benchmark do not make it a safe exchange format.</p>
+
+<p>Small-file count also matters. Thousands of tiny Parquet files repeat metadata and create open/list overhead. Row-group sizing trades larger sequential I/O and compression against buffering and pruning granularity. Compression is another explicit trade: Snappy was larger but faster to write; Zstd approached Gzip size with much lower write time in this dataset.</p>
+
+<h1 id="part-8-what-this-benchmark-does-and-does-not-prove">Part 8. What This Benchmark Does and Does Not Prove</h1>
+
+<ul>
+  <li>It compares one mixed tabular schema, not every distribution.</li>
+  <li>Three warm-cache repetitions describe library conversion cost better than cold-device throughput.</li>
+  <li>No index was added to SQLite; no partitioned Parquet dataset was constructed.</li>
+  <li>Projection was tested; filter pushdown was not benchmarked.</li>
+  <li>ORC timestamp storage was adapted for a Windows PyArrow limitation.</li>
+  <li>Relative direction is more portable than absolute seconds.</li>
+  <li>A format decision also includes governance, interoperability, append/update behavior, and recovery—not just a leaderboard.</li>
+</ul>
+
+<h1 id="closing">Closing</h1>
+
+<p>For this dataset, Parquet Zstd was the most balanced analytical choice: 18.22 MiB, 0.681 s write, 0.399 s full read, and 0.041 s two-column read. Feather was fastest for whole DataFrame interchange. ORC produced the smallest file. CSV remained the easiest universal text exchange. JSONL retained record boundaries and nesting at substantial uncompressed cost. SQLite supplied database behavior that the file-only formats do not attempt to provide.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>File layout determines the work a reader can avoid; columnar formats win most clearly when only some columns are needed.</li>
+  <li>Compression ratio and read/write speed are separate objectives.</li>
+  <li>The smallest file in this run was ORC Zlib, while the fastest write was Feather Zstd.</li>
+  <li>CSV and JSON require parsing and dtype inference; a successful read is not necessarily a faithful dtype round trip.</li>
+  <li>Disk size says little about the memory of the decoded DataFrame.</li>
+  <li>Avro, SQLite, and Pickle solve different problems from Parquet despite all being binary.</li>
+  <li>Benchmark with representative values, engines, and access patterns before selecting a default.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://parquet.apache.org/docs/concepts/">Apache Parquet concepts</a> and <a href="https://parquet.apache.org/docs/file-format/">file format</a></li>
+  <li><a href="https://parquet.apache.org/docs/file-format/pageindex/">Apache Parquet page index</a></li>
+  <li><a href="https://arrow.apache.org/docs/python/feather.html">Apache Arrow Feather format</a></li>
+  <li><a href="https://orc.apache.org/docs/">Apache ORC background</a> and <a href="https://orc.apache.org/docs/indexes.html">indexes</a></li>
+  <li><a href="https://avro.apache.org/docs/current/specification/">Apache Avro specification</a></li>
+  <li><a href="https://pandas.pydata.org/docs/user_guide/io.html">pandas I/O tools</a></li>
+  <li><a href="https://docs.python.org/3/library/pickle.html">Python pickle documentation and security warning</a></li>
+  <li><a href="https://jsonlines.org/">JSON Lines specification</a></li>
+  <li><a href="https://www.sqlite.org/docs.html">SQLite documentation</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#arrow" class="page__taxonomy-item p-category" rel="tag">arrow</a><span class="sep">, </span>
+    
+      <a href="/tags/#benchmark" class="page__taxonomy-item p-category" rel="tag">benchmark</a><span class="sep">, </span>
+    
+      <a href="/tags/#csv" class="page__taxonomy-item p-category" rel="tag">csv</a><span class="sep">, </span>
+    
+      <a href="/tags/#json" class="page__taxonomy-item p-category" rel="tag">json</a><span class="sep">, </span>
+    
+      <a href="/tags/#pandas" class="page__taxonomy-item p-category" rel="tag">pandas</a><span class="sep">, </span>
+    
+      <a href="/tags/#parquet" class="page__taxonomy-item p-category" rel="tag">parquet</a><span class="sep">, </span>
+    
+      <a href="/tags/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-05T10:00:00+09:00">August 5, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

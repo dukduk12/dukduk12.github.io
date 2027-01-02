@@ -1,0 +1,1172 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Basic] Regex Cheat Sheet - ChemDev.ai</title>
+<meta name="description" content="“The real power of regex comes from describing text patterns with small, composable symbols.”">
+<link rel="canonical" href="https://dukduk12.github.io/regex/regex/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/regex/regex/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/regex/regex-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Basic] Regex Cheat Sheet">
+<meta property="og:url" content="https://dukduk12.github.io/regex/regex/">
+<meta property="og:description" content="“The real power of regex comes from describing text patterns with small, composable symbols.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Basic] Regex Cheat Sheet">
+    <meta itemprop="description" content="  “The real power of regex comes from describing text patterns with small, composable symbols.”">
+    <meta itemprop="datePublished" content="2026-07-07T19:03:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/regex/regex/" itemprop="url">[Basic] Regex Cheat Sheet
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          2 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/regex/regex-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/regex/regex/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="regex" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#-top-20-most-useful-patterns">🚀 Top 20 Most Useful Patterns</a></li><li><a href="#-basic-form">📌 Basic Form</a></li><li><a href="#-groups--ranges">🧩 Groups &amp; Ranges</a></li><li><a href="#-quantifiers">🔁 Quantifiers</a></li><li><a href="#-boundaries">🧱 Boundaries</a></li><li><a href="#-character-classes">🔤 Character Classes</a></li><li><a href="#-regex-formula">⭐ Regex Formula</a></li><li><a href="#️-practical-examples">🛠️ Practical Examples</a></li><li><a href="#-learn-more">📚 Learn More</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“The real power of regex comes from describing text patterns with small, composable symbols.”</em></p>
+</blockquote>
+
+<hr />
+
+<h1 id="-top-20-most-useful-patterns">🚀 Top 20 Most Useful Patterns</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">.</code></span></td>
+      <td>Any single character except newline</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">\d</code></span></td>
+      <td>Digit</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">\D</code></span></td>
+      <td>Not a digit</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">\w</code></span></td>
+      <td>Word character</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">\W</code></span></td>
+      <td>Not a word character</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">\s</code></span></td>
+      <td>Whitespace</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">\S</code></span></td>
+      <td>Not whitespace</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">[abc]</code></span></td>
+      <td>Match <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">b</code>, or <code class="language-plaintext highlighter-rouge">c</code></td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">[^abc]</code></span></td>
+      <td>Match anything except <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">b</code>, <code class="language-plaintext highlighter-rouge">c</code></td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">[a-z]</code></span></td>
+      <td>Lowercase letter range</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">*</code></span></td>
+      <td>0 or more</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">+</code></span></td>
+      <td>1 or more</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">?</code></span></td>
+      <td>0 or 1</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">{n}</code></span></td>
+      <td>Exactly <code class="language-plaintext highlighter-rouge">n</code> times</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">{m,n}</code></span></td>
+      <td>Between <code class="language-plaintext highlighter-rouge">m</code> and <code class="language-plaintext highlighter-rouge">n</code> times</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">^</code></span></td>
+      <td>Start of line</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">$</code></span></td>
+      <td>End of line</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">\b</code></span></td>
+      <td>Word boundary</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">(abc)</code></span></td>
+      <td>Capturing group</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">(?:abc)</code></span></td>
+      <td>Non-capturing group</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-basic-form">📌 Basic Form</h1>
+
+<p>Most regex patterns are written as a pattern, often with optional flags.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/pattern/flags
+</code></pre></div></div>
+
+<p>Examples</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Regex</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/cat/</code></td>
+      <td>Match the text <code class="language-plaintext highlighter-rouge">cat</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/cat/i</code></td>
+      <td>Match <code class="language-plaintext highlighter-rouge">cat</code> case-insensitively</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/cat/g</code></td>
+      <td>Find all matches, not just the first match</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/^cat$/</code></td>
+      <td>Match a line that is exactly <code class="language-plaintext highlighter-rouge">cat</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/cat     | dog/</code></td>
+      <td>Match <code class="language-plaintext highlighter-rouge">cat</code> or <code class="language-plaintext highlighter-rouge">dog</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>Remember:</strong> The pattern is the core part. Flags change how the pattern is applied.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="-groups--ranges">🧩 Groups &amp; Ranges</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a        | b</code></td>
+      <td>Match <code class="language-plaintext highlighter-rouge">a</code> or <code class="language-plaintext highlighter-rouge">b</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(abc)</code></td>
+      <td>Capture <code class="language-plaintext highlighter-rouge">abc</code> as a group</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(?:abc)</code></td>
+      <td>Group without capturing</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[abc]</code></td>
+      <td>Match any one character: <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">b</code>, or <code class="language-plaintext highlighter-rouge">c</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[^abc]</code></td>
+      <td>Match any one character except <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">b</code>, or <code class="language-plaintext highlighter-rouge">c</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[a-z]</code></td>
+      <td>Match any lowercase letter</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[A-Z]</code></td>
+      <td>Match any uppercase letter</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[0-9]</code></td>
+      <td>Match any digit</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-quantifiers">🔁 Quantifiers</h1>
+
+<p>Quantifiers control <strong>how many times</strong> the previous token should appear.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Description</th>
+      <th>Example Match</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a?</code></td>
+      <td>0 or 1 <code class="language-plaintext highlighter-rouge">a</code></td>
+      <td>``, <code class="language-plaintext highlighter-rouge">a</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a*</code></td>
+      <td>0 or more <code class="language-plaintext highlighter-rouge">a</code>s</td>
+      <td>``, <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">aaa</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a+</code></td>
+      <td>1 or more <code class="language-plaintext highlighter-rouge">a</code>s</td>
+      <td><code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">aaa</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a{3}</code></td>
+      <td>Exactly 3 <code class="language-plaintext highlighter-rouge">a</code>s</td>
+      <td><code class="language-plaintext highlighter-rouge">aaa</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a{2,}</code></td>
+      <td>At least 2 <code class="language-plaintext highlighter-rouge">a</code>s</td>
+      <td><code class="language-plaintext highlighter-rouge">aa</code>, <code class="language-plaintext highlighter-rouge">aaaa</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a{2,4}</code></td>
+      <td>Between 2 and 4 <code class="language-plaintext highlighter-rouge">a</code>s</td>
+      <td><code class="language-plaintext highlighter-rouge">aa</code>, <code class="language-plaintext highlighter-rouge">aaa</code>, <code class="language-plaintext highlighter-rouge">aaaa</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-boundaries">🧱 Boundaries</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">^</code></td>
+      <td>Start of line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>End of line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\b</code></td>
+      <td>Word boundary</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\B</code></td>
+      <td>Not a word boundary</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Examples</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Regex</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">^Hello</code></td>
+      <td>Line starts with <code class="language-plaintext highlighter-rouge">Hello</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">world$</code></td>
+      <td>Line ends with <code class="language-plaintext highlighter-rouge">world</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\bcat\b</code></td>
+      <td>Match <code class="language-plaintext highlighter-rouge">cat</code> as a whole word</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\Bcat\B</code></td>
+      <td>Match <code class="language-plaintext highlighter-rouge">cat</code> inside another word</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-character-classes">🔤 Character Classes</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\.</code></td>
+      <td>Literal dot</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>Any single character except newline</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\d</code></td>
+      <td>Digit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\D</code></td>
+      <td>Not a digit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\w</code></td>
+      <td>Word character</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\W</code></td>
+      <td>Not a word character</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\s</code></td>
+      <td>Whitespace</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">\S</code></td>
+      <td>Not whitespace</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> Use <code class="language-plaintext highlighter-rouge">\</code> to escape special characters when you want to match them literally.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="-regex-formula">⭐ Regex Formula</h1>
+
+<p>A useful way to think about regex is <strong>target + amount + position</strong>.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Character/Group + Quantifier + Boundary
+</code></pre></div></div>
+
+<p>Examples</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Regex</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">\d+</code></span></td>
+      <td>One or more digits</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">\w+</code></span></td>
+      <td>One or more word characters</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">\s+</code></span></td>
+      <td>One or more whitespace characters</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">^[A-Z]</code></span></td>
+      <td>Line starts with an uppercase letter</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">\d{4}</code></span></td>
+      <td>Exactly 4 digits</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">\b\w+\b</code></span></td>
+      <td>A whole word</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="️-practical-examples">🛠️ Practical Examples</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>Regex</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Match an email-like string</td>
+      <td><code class="language-plaintext highlighter-rouge">\b[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}\b</code></td>
+    </tr>
+    <tr>
+      <td>Match a phone number</td>
+      <td><code class="language-plaintext highlighter-rouge">\b\d{3}-\d{3,4}-\d{4}\b</code></td>
+    </tr>
+    <tr>
+      <td>Match a date like 2026-07-07</td>
+      <td><code class="language-plaintext highlighter-rouge">\b\d{4}-\d{2}-\d{2}\b</code></td>
+    </tr>
+    <tr>
+      <td>Match a URL starting with http</td>
+      <td><code class="language-plaintext highlighter-rouge">https?://\S+</code></td>
+    </tr>
+    <tr>
+      <td>Match trailing whitespace</td>
+      <td><code class="language-plaintext highlighter-rouge">\s+$</code></td>
+    </tr>
+    <tr>
+      <td>Match empty lines</td>
+      <td><code class="language-plaintext highlighter-rouge">^\s*$</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-learn-more">📚 Learn More</h1>
+
+<p>If you’d like to practice regex, these are good places to start.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Resource</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>🧪 <a href="https://regexone.com/">RegexOne</a></td>
+      <td>Interactive lessons for learning regex step by step.</td>
+    </tr>
+    <tr>
+      <td>🧰 <a href="https://regexr.com/">RegExr</a></td>
+      <td>Online regex tester with explanations and examples.</td>
+    </tr>
+    <tr>
+      <td>📖 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions">MDN Regex Guide</a></td>
+      <td>Practical JavaScript regex reference.</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> Learn regex by testing small patterns first, then combine them into larger expressions.</p>
+</blockquote>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#regex" class="page__taxonomy-item p-category" rel="tag">regex</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-07T19:03:00+09:00">July 7, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

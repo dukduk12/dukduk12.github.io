@@ -1,0 +1,1460 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Machine Learning] 머신러닝 기초: 비즈니스 문제에서 지속적인 운영까지 - ChemDev.ai</title>
+<meta name="description" content="머신러닝의 정의와 AI·딥러닝·통계학의 관계부터 비즈니스 활용, 도입 조건, 문제 정의, 특징 공학, 평가, 데이터 거버넌스와 운영까지 설명하는 개념 가이드입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/machine-learning-fundamentals-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/machine-learning-fundamentals/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/machine-learning-fundamentals-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Machine Learning] 머신러닝 기초: 비즈니스 문제에서 지속적인 운영까지">
+<meta property="og:url" content="https://dukduk12.github.io/ai/machine-learning-fundamentals-ko/">
+<meta property="og:description" content="머신러닝의 정의와 AI·딥러닝·통계학의 관계부터 비즈니스 활용, 도입 조건, 문제 정의, 특징 공학, 평가, 데이터 거버넌스와 운영까지 설명하는 개념 가이드입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Machine Learning] 머신러닝 기초: 비즈니스 문제에서 지속적인 운영까지">
+    <meta itemprop="description" content="머신러닝의 정의와 AI·딥러닝·통계학의 관계부터 비즈니스 활용, 도입 조건, 문제 정의, 특징 공학, 평가, 데이터 거버넌스와 운영까지 설명하는 개념 가이드입니다.">
+    <meta itemprop="datePublished" content="2026-08-23T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/machine-learning-fundamentals-ko/" itemprop="url">[Machine Learning] 머신러닝 기초: 비즈니스 문제에서 지속적인 운영까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/machine-learning-fundamentals-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/machine-learning-fundamentals/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-머신러닝-전체-지도">Part 0. 머신러닝 전체 지도</a></li><li><a href="#part-1-머신러닝이란-무엇인가">Part 1. 머신러닝이란 무엇인가</a><ul><li><a href="#11-데이터에서-규칙을-학습한다">1.1 데이터에서 규칙을 학습한다</a></li><li><a href="#12-전통적인-프로그래밍-학습과-추론">1.2 전통적인 프로그래밍, 학습과 추론</a></li><li><a href="#13-학습모델추론예측의사결정">1.3 학습·모델·추론·예측·의사결정</a></li><li><a href="#14-간단한-문제-세-가지">1.4 간단한 문제 세 가지</a></li></ul></li><li><a href="#part-2-aimachine-learningdeep-learning의-관계">Part 2. AI·Machine Learning·Deep Learning의 관계</a></li><li><a href="#part-3-통계학과-머신러닝">Part 3. 통계학과 머신러닝</a></li><li><a href="#part-4-비즈니스에서-머신러닝이-하는-일">Part 4. 비즈니스에서 머신러닝이 하는 일</a><ul><li><a href="#41-반복-업무-자동화">4.1 반복 업무 자동화</a></li><li><a href="#42-비즈니스-문제-해결-절차-자동화">4.2 비즈니스 문제 해결 절차 자동화</a></li><li><a href="#43-데이터-기반-의사결정-강화">4.3 데이터 기반 의사결정 강화</a></li><li><a href="#44-리스크-관리와-사기-탐지">4.4 리스크 관리와 사기 탐지</a></li><li><a href="#45-개인화와-맞춤형-서비스">4.5 개인화와 맞춤형 서비스</a></li><li><a href="#46-의사결정-자동화">4.6 의사결정 자동화</a></li><li><a href="#47-스트리밍-데이터-분석">4.7 스트리밍 데이터 분석</a></li></ul></li><li><a href="#part-5-머신러닝-도입-전-비즈니스-고려사항">Part 5. 머신러닝 도입 전 비즈니스 고려사항</a><ul><li><a href="#51-비즈니스-목표-설정">5.1 비즈니스 목표 설정</a></li><li><a href="#52-예산-계획과-일정-수립">5.2 예산 계획과 일정 수립</a></li><li><a href="#53-데이터-품질-관리">5.3 데이터 품질 관리</a></li><li><a href="#54-데이터-거버넌스-체계-구축">5.4 데이터 거버넌스 체계 구축</a></li><li><a href="#55-성과-측정-체계-만들기">5.5 성과 측정 체계 만들기</a></li><li><a href="#56-지속적인-운영과-유지관리">5.6 지속적인 운영과 유지관리</a></li><li><a href="#57-내부-구성원의-수용성과-협조-확보">5.7 내부 구성원의 수용성과 협조 확보</a></li></ul></li><li><a href="#part-6-비즈니스-문제를-ml-문제로-재정의하기">Part 6. 비즈니스 문제를 ML 문제로 재정의하기</a><ul><li><a href="#61-알고리즘보다-의사결정에서-시작한다">6.1 알고리즘보다 의사결정에서 시작한다</a></li><li><a href="#62-관측-단위target예측-시점-정의">6.2 관측 단위·Target·예측 시점 정의</a></li><li><a href="#63-문제-유형으로-연결하기">6.3 문제 유형으로 연결하기</a></li><li><a href="#64-예측값을-사용할-사람과-시스템-확인">6.4 예측값을 사용할 사람과 시스템 확인</a></li><li><a href="#65-ml이-필요하지-않은-문제-구분">6.5 ML이 필요하지 않은 문제 구분</a></li></ul></li><li><a href="#part-7-모델-개발의-핵심-고려사항">Part 7. 모델 개발의 핵심 고려사항</a><ul><li><a href="#71-feature-engineering">7.1 Feature Engineering</a></li><li><a href="#72-데이터의-품질과-양">7.2 데이터의 품질과 양</a></li><li><a href="#73-모델-평가-지표">7.3 모델 평가 지표</a></li><li><a href="#74-설명-가능성">7.4 설명 가능성</a></li><li><a href="#75-실시간-처리-요구사항">7.5 실시간 처리 요구사항</a></li><li><a href="#76-데이터-누수와-편향">7.6 데이터 누수와 편향</a></li></ul></li><li><a href="#part-8-배포-이후의-머신러닝">Part 8. 배포 이후의 머신러닝</a><ul><li><a href="#81-네-계층을-모니터링한다">8.1 네 계층을 모니터링한다</a></li><li><a href="#82-data-drift와-concept-drift">8.2 Data Drift와 Concept Drift</a></li><li><a href="#83-재학습-전략">8.3 재학습 전략</a></li><li><a href="#84-rollback과-폐기">8.4 Rollback과 폐기</a></li></ul></li><li><a href="#part-9-도입-판단을-위한-한-장-체크리스트">Part 9. 도입 판단을 위한 한 장 체크리스트</a><ul><li><a href="#문제와-가치">문제와 가치</a></li><li><a href="#데이터와-거버넌스">데이터와 거버넌스</a></li><li><a href="#평가와-운영">평가와 운영</a></li></ul></li><li><a href="#closing">Closing</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#공식-학습거버넌스-자료">공식 학습·거버넌스 자료</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“목표는 모델을 만드는 것이 아니라 의사결정을 개선하고, 세상이 달라져도 그 개선을 이어가는 것이다.”</em></p>
+</blockquote>
+
+<p>머신러닝은 과거의 관측값에서 규칙을 학습하여 새로운 관측값을 예측하는 기술입니다. 프로그래밍·도메인 지식·사람의 판단을 없애는 것이 아니라 <strong>의사결정 규칙을 만드는 방식</strong>을 바꿉니다. 모든 규칙을 사람이 직접 나열하는 대신 학습 알고리즘이 데이터와 정답, 목적함수를 바탕으로 모델을 추정합니다.</p>
+
+<h1 id="part-0-머신러닝-전체-지도">Part 0. 머신러닝 전체 지도</h1>
+
+<figure>
+  <img src="/assets/images/ai/ml-outline.png" alt="머신러닝에서 지도학습, 비지도학습, 준지도학습, 강화학습, 앙상블, 분류, 회귀, 군집화, 차원 축소, 배깅, 부스팅, 보팅과 스태킹으로 이어지는 개념 지도" />
+  <figcaption>머신러닝의 주요 학습 방식, 문제 유형과 앙상블 전략을 연결한 개념도입니다. 서로 연결되어 있지만 모두 같은 기준으로 나눈 분류는 아닙니다.</figcaption>
+</figure>
+
+<p>그림은 중앙의 ML에서 바깥쪽으로 읽습니다. 첫 번째 가지는 주로 <strong>어떤 피드백으로 학습하는가</strong>를 나타냅니다. 그다음의 분류·회귀·군집화 등은 <strong>어떤 결과를 얻으려는가</strong>에 가깝습니다. Random Forest와 SVM은 <strong>모델 계열</strong>, Bagging과 Boosting은 여러 모델을 결합하는 <strong>앙상블 전략</strong>입니다. 이 층위를 구분해야 알고리즘 이름을 문제 유형과 혼동하지 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>가지</th>
+      <th>핵심 질문</th>
+      <th>간단한 예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>지도학습</td>
+      <td>원하는 답이 붙은 학습 사례가 있는가?</td>
+      <td>고객의 이탈 여부 예측</td>
+    </tr>
+    <tr>
+      <td>비지도학습</td>
+      <td>정답 없이 데이터의 구조를 찾을 수 있는가?</td>
+      <td>구매 행동이 비슷한 고객 군집화</td>
+    </tr>
+    <tr>
+      <td>준지도학습</td>
+      <td>소량의 정답 데이터로 대량의 미라벨 데이터를 활용할 수 있는가?</td>
+      <td>일부만 검수된 문서 분류</td>
+    </tr>
+    <tr>
+      <td>강화학습</td>
+      <td>연속된 행동의 보상을 바탕으로 전략을 개선할 수 있는가?</td>
+      <td>시뮬레이터에서 행동 선택</td>
+    </tr>
+    <tr>
+      <td>앙상블 학습</td>
+      <td>여러 모델의 결과를 결합해 더 안정적인 예측을 만들 수 있는가?</td>
+      <td>여러 수요 예측의 평균 사용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>분류와 회귀는 대표적인 지도학습 문제이고, 군집화와 차원 축소는 대표적인 비지도학습 문제입니다. 강화학습은 각 행에 고정된 정답을 붙이는 방식보다 상태·행동·보상의 상호작용으로 정의됩니다. 앙상블은 여러 지도학습 모델을 결합할 수도 있으므로 완전히 독립된 피드백 종류라기보다 다른 가지를 가로지르는 방법입니다.</p>
+
+<h1 id="part-1-머신러닝이란-무엇인가">Part 1. 머신러닝이란 무엇인가</h1>
+
+<h2 id="11-데이터에서-규칙을-학습한다">1.1 데이터에서 규칙을 학습한다</h2>
+
+<p>머신러닝은 시스템의 동작을 전부 사람이 작성한 규칙으로 지정하는 대신, 그 일부를 데이터에서 학습하도록 만드는 방법입니다. 관계는 존재하지만 경우의 수가 너무 많거나 노이즈와 맥락 변화가 커서 규칙을 일일이 작성하기 어려울 때 유용합니다.</p>
+
+<p>“프로그래밍하지 않고 학습한다”는 표현은 좋은 직관이지만 문자 그대로는 아닙니다. 개발자는 데이터 파이프라인, 학습 절차, 검증, 서비스 연결과 모니터링을 여전히 구현합니다. 데이터에서 학습되는 것은 모델의 매개변수로 표현된 의사결정 규칙입니다.</p>
+
+<h2 id="12-전통적인-프로그래밍-학습과-추론">1.2 전통적인 프로그래밍, 학습과 추론</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  subgraph Traditional[전통적인 프로그래밍]
+    TD[데이터] --&gt; TP[프로그램]
+    TR[사람이 작성한 규칙] --&gt; TP
+    TP --&gt; TO[결괏값]
+  end
+
+  subgraph Training[머신러닝 학습]
+    MD[과거 데이터] --&gt; LA[학습 알고리즘]
+    MY[알려진 결괏값 / 정답] --&gt; LA
+    LO[목적함수와 제약] --&gt; LA
+    LA --&gt; MM[학습된 모델]
+  end
+
+  subgraph Inference[머신러닝 추론]
+    ND[새로운 데이터] --&gt; MI[학습된 모델]
+    MI --&gt; PR[예측값 / 점수]
+  end
+</code></pre>
+
+<p>핵심을 짧게 쓰면 다음과 같습니다.</p>
+
+<ul>
+  <li>전통적인 프로그래밍: <strong>데이터 + 규칙 → 결괏값</strong></li>
+  <li>지도학습의 학습: <strong>데이터 + 알려진 결괏값 → 학습된 규칙(모델)</strong></li>
+  <li>머신러닝 추론: <strong>새로운 데이터 + 학습된 모델 → 예측값</strong></li>
+</ul>
+
+<p>예측 알고리즘이 “모델 추론의 결과를 다시 예측한다”고 표현하기보다는, <strong>학습 알고리즘이 모델을 적합하고 학습된 모델이 추론 시점에 예측값을 만든다</strong>고 구분하는 편이 정확합니다. 이 예측값은 이후 의사결정의 근거로 사용됩니다.</p>
+
+<h2 id="13-학습모델추론예측의사결정">1.3 학습·모델·추론·예측·의사결정</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>뜻</th>
+      <th>고객 이탈 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>학습</td>
+      <td>과거 사례에서 모델 매개변수를 추정하는 과정</td>
+      <td>과거 고객의 이용 기록으로 학습</td>
+    </tr>
+    <tr>
+      <td>모델</td>
+      <td>학습된 함수와 매개변수</td>
+      <td>이탈 확률을 반환하는 함수</td>
+    </tr>
+    <tr>
+      <td>추론</td>
+      <td>새로운 입력에 모델을 적용하는 과정</td>
+      <td>현재 고객에게 점수 계산</td>
+    </tr>
+    <tr>
+      <td>예측</td>
+      <td>모델이 출력한 값</td>
+      <td>이탈 확률 <code class="language-plaintext highlighter-rouge">0.78</code></td>
+    </tr>
+    <tr>
+      <td>의사결정</td>
+      <td>예측과 업무 정책을 조합한 행동</td>
+      <td>기준값 이상이면 유지 상담 제안</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>좋은 예측이 항상 좋은 의사결정으로 이어지는 것은 아닙니다. 유지 혜택은 비용이 들고 일부 고객에게 불편을 줄 수 있으며, 혜택이 없어도 남을 고객에게 낭비될 수 있습니다. 비용·제약·처리 용량·사람의 검토를 포함한 의사결정 정책이 별도로 필요합니다.</p>
+
+<h2 id="14-간단한-문제-세-가지">1.4 간단한 문제 세 가지</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>비즈니스 질문</th>
+      <th>ML 문제</th>
+      <th>출력</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>30일 안에 이탈할 고객은 누구인가?</td>
+      <td>이진 분류</td>
+      <td>이탈 확률</td>
+    </tr>
+    <tr>
+      <td>이 주택은 얼마에 거래될 것인가?</td>
+      <td>회귀</td>
+      <td>예상 가격</td>
+    </tr>
+    <tr>
+      <td>생산 라인에서 평소와 다른 제품은 무엇인가?</td>
+      <td>이상 탐지</td>
+      <td>이상 점수</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-2-aimachine-learningdeep-learning의-관계">Part 2. AI·Machine Learning·Deep Learning의 관계</h1>
+
+<p>인공지능(Artificial Intelligence, AI)은 인식·추론·언어·계획·의사결정처럼 지능과 관련된 작업을 수행하는 시스템을 만드는 넓은 분야입니다. 머신러닝은 데이터를 통해 그 목표를 달성하는 방법의 한 갈래입니다. 딥러닝은 여러 층의 신경망으로 표현과 예측을 학습하는 머신러닝의 하위 분야입니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  AI[Artificial Intelligence&lt;br/&gt;가장 넓은 분야]
+  ML[Machine Learning&lt;br/&gt;데이터에서 패턴 학습]
+  DL[Deep Learning&lt;br/&gt;다층 신경망 사용]
+  RB[규칙 기반 AI&lt;br/&gt;논리·탐색·계획]
+
+  AI --&gt; ML
+  AI --&gt; RB
+  ML --&gt; DL
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>범위</th>
+      <th>구분 기준</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AI</td>
+      <td>지능적 작업의 수행이 목표</td>
+      <td>탐색 규칙을 사용하는 경로 계획기</td>
+    </tr>
+    <tr>
+      <td>ML</td>
+      <td>데이터로 의사결정 함수를 학습</td>
+      <td>사기 위험 예측 모델</td>
+    </tr>
+    <tr>
+      <td>DL</td>
+      <td>심층 신경망으로 표현과 출력을 함께 학습</td>
+      <td>이미지 불량 탐지</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>모든 AI 시스템이 데이터에서 학습하는 것은 아니며 모든 ML 모델이 신경망인 것도 아닙니다. Decision Tree, Linear Regression과 Random Forest는 머신러닝 모델이지만 딥러닝 모델은 아닙니다. 규칙 기반 전문가 시스템은 ML을 사용하지 않는 AI가 될 수 있습니다.</p>
+
+<h1 id="part-3-통계학과-머신러닝">Part 3. 통계학과 머신러닝</h1>
+
+<p>통계학은 데이터가 만들어진 과정과 변수의 관계를 이해하고, 불확실성을 정량화하며, 어떤 근거가 주장을 뒷받침하는지 설명하는 데 중점을 두는 경우가 많습니다. 머신러닝은 보지 못한 데이터에 대한 예측 성능과 그 예측이 의사결정에 얼마나 유용한지를 강조하는 경우가 많습니다. 이는 관심의 차이지 두 분야를 나누는 단단한 경계가 아닙니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>관점</th>
+      <th>통계학이 자주 묻는 질문</th>
+      <th>ML이 자주 묻는 질문</th>
+      <th>공통 기반</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>목표</td>
+      <td>어떤 관계가 있으며 불확실성은 얼마나 큰가?</td>
+      <td>새로운 사례에도 얼마나 잘 일반화되는가?</td>
+      <td>올바른 측정과 표본 설계</td>
+    </tr>
+    <tr>
+      <td>결과물</td>
+      <td>효과 추정, 구간, 검정, 모형</td>
+      <td>예측, 점수, 순위, 정책 입력</td>
+      <td>수학적 모델</td>
+    </tr>
+    <tr>
+      <td>검증</td>
+      <td>가정, 불확실성, 연구 설계</td>
+      <td>Holdout, 교차 검증, 운영 성능</td>
+      <td>오류 분석</td>
+    </tr>
+    <tr>
+      <td>실패</td>
+      <td>교란과 잘못된 추론</td>
+      <td>과적합과 분포 변화</td>
+      <td>편향과 낮은 데이터 품질</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>월 매출이 감소했다고 가정해 봅시다. 통계 분석은 가격·프로모션·계절·매장 구성이 매출 감소와 어떤 관계가 있는지 불확실성과 함께 추정할 수 있습니다. 예측 모델은 재고 계획을 위해 다음 달 매출을 예측할 수 있습니다. 예측에는 표본과 불확실성에 관한 통계적 사고가 필요하고, 설명 연구에도 예측 검증이 도움이 됩니다. 두 분야는 서로 보완적입니다.</p>
+
+<p>예측력만으로 인과관계가 입증되지는 않습니다. 이탈을 잘 예측하는 변수도 원인이 아니라 증상일 수 있습니다. 정책을 바꾸기 전에는 그 개입이 실제 결과를 변화시키는지 별도로 확인해야 합니다.</p>
+
+<h1 id="part-4-비즈니스에서-머신러닝이-하는-일">Part 4. 비즈니스에서 머신러닝이 하는 일</h1>
+
+<h2 id="41-반복-업무-자동화">4.1 반복 업무 자동화</h2>
+
+<p>사람이 반복해서 분류·순위화·검사하는 작업을 ML로 1차 선별할 수 있습니다.</p>
+
+<p><strong>예시:</strong> 고객 문의 메일을 주제와 긴급도에 따라 자동 분류합니다. 위험도가 높은 문의는 전문 상담팀으로 보내고 확신이 낮은 사례는 사람이 검토합니다. 성공 여부는 모델 Accuracy뿐 아니라 배정 시간과 재분류율로 판단합니다.</p>
+
+<h2 id="42-비즈니스-문제-해결-절차-자동화">4.2 비즈니스 문제 해결 절차 자동화</h2>
+
+<p>모델은 대개 전체 업무 흐름을 대체하지 않고 한 단계를 자동화합니다.</p>
+
+<p><strong>예시:</strong> 보험 청구 건의 검토 우선순위를 점수화합니다. 모델이 사기를 최종 확정하는 것이 아니라 제한된 조사 인력을 어디에 먼저 배치할지 돕습니다. 증거 수집, 이관과 이의 제기 절차는 별도로 필요합니다.</p>
+
+<h2 id="43-데이터-기반-의사결정-강화">4.3 데이터 기반 의사결정 강화</h2>
+
+<p>담당자가 제약과 경험을 적용하기 전에 일관된 예측값을 제공할 수 있습니다.</p>
+
+<p><strong>예시:</strong> 매장별 수요 예측으로 재고 보충 계획을 세웁니다. 최종 발주량에는 재고 한도, 공급업체의 Lead time, 유통기한과 프로모션 일정도 반영해야 합니다.</p>
+
+<h2 id="44-리스크-관리와-사기-탐지">4.4 리스크 관리와 사기 탐지</h2>
+
+<p>사람이 모든 규칙을 작성하기 어려운 패턴을 학습해 거래나 계정의 위험도를 순위화할 수 있습니다.</p>
+
+<p><strong>예시:</strong> 결제가 들어오면 수 밀리초 안에 위험 점수를 계산합니다. 낮은 위험은 승인하고 중간 위험은 추가 인증을 요청하며 높은 위험은 검토 대상으로 보류합니다. 정상 거래를 막는 오류와 사기를 놓치는 오류의 비용은 다릅니다.</p>
+
+<h2 id="45-개인화와-맞춤형-서비스">4.5 개인화와 맞춤형 서비스</h2>
+
+<p>사용자의 맥락과 과거 행동에 따라 콘텐츠·상품·시점·채널을 선택할 수 있습니다.</p>
+
+<p><strong>예시:</strong> 추천 시스템이 방문자별 상품 순위를 만듭니다. 클릭 수만이 아니라 다양성, 새로움, 사용자의 제어권, 장기 만족도와 비즈니스 가치도 함께 평가해야 합니다.</p>
+
+<h2 id="46-의사결정-자동화">4.6 의사결정 자동화</h2>
+
+<p>위험이 낮고 되돌릴 수 있는 결정은 명확한 한계 안에서 자동 실행할 수 있습니다.</p>
+
+<p><strong>예시:</strong> 광고 시스템이 예산과 브랜드 안전 제약 안에서 입찰가를 조정합니다. 신용·고용·의료처럼 영향이 큰 결정에는 더 강한 거버넌스, 설명과 사람의 책임이 필요합니다.</p>
+
+<h2 id="47-스트리밍-데이터-분석">4.7 스트리밍 데이터 분석</h2>
+
+<p>예측 가치가 빠르게 사라지는 문제는 이벤트가 도착하는 즉시 점수화합니다.</p>
+
+<p><strong>예시:</strong> 공장 센서의 짧은 시간 구간을 분석해 비정상 진동을 찾습니다. 지연시간, 이벤트 순서, 누락 신호, 과도한 경보와 안전한 대체 동작을 함께 설계해야 합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>활용</th>
+      <th>예측</th>
+      <th>업무 행동</th>
+      <th>안전장치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>문의 배정</td>
+      <td>주제와 긴급도</td>
+      <td>담당 Queue 배정</td>
+      <td>낮은 확신은 사람이 검토</td>
+    </tr>
+    <tr>
+      <td>수요 계획</td>
+      <td>날짜·매장별 수량</td>
+      <td>재고 보충</td>
+      <td>용량과 Lead time 제약</td>
+    </tr>
+    <tr>
+      <td>사기 탐지</td>
+      <td>거래 위험도</td>
+      <td>승인·추가 인증·검토</td>
+      <td>이의 제기와 오탐 모니터링</td>
+    </tr>
+    <tr>
+      <td>개인화</td>
+      <td>관련성 점수</td>
+      <td>항목 순위화</td>
+      <td>다양성과 사용자 제어</td>
+    </tr>
+    <tr>
+      <td>예지 정비</td>
+      <td>고장 위험도</td>
+      <td>점검 일정 수립</td>
+      <td>안전 절차를 우회하지 않음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-5-머신러닝-도입-전-비즈니스-고려사항">Part 5. 머신러닝 도입 전 비즈니스 고려사항</h1>
+
+<h2 id="51-비즈니스-목표-설정">5.1 비즈니스 목표 설정</h2>
+
+<p>“AI를 사용한다”는 목표가 아닙니다. 현재의 의사결정, 영향을 받는 사람, 원하는 변화와 허용 가능한 위험을 구체적으로 적어야 합니다.</p>
+
+<p><strong>예시:</strong> “이탈 모델 개발” 대신 “월간 혜택 예산과 민원 한도를 넘지 않으면서 고가치 고객의 유지율을 높인다”라고 정의합니다.</p>
+
+<h2 id="52-예산-계획과-일정-수립">5.2 예산 계획과 일정 수립</h2>
+
+<p>데이터 구매와 라벨링, 개인정보 검토, 인프라, 시스템 연동, 테스트, 모니터링, 장애 대응, 재학습과 사용자 교육 비용까지 계산합니다. 작은 모델도 실제 업무에 안전하게 연결하고 계속 운영하는 비용이 최초 학습 비용보다 클 수 있습니다.</p>
+
+<p>일정은 모델 완성일보다 근거가 쌓이는 단계로 나눕니다. Baseline 설정, 데이터 준비도 확인, Offline 검증, 제한된 Pilot, 운영 승인과 점진적 배포가 대표적입니다. 데이터 접근과 Target 정의를 확인하기 전에 운영 시작일을 확정하면 안 됩니다.</p>
+
+<h2 id="53-데이터-품질-관리">5.3 데이터 품질 관리</h2>
+
+<p>데이터 품질은 해당 의사결정에 사용하기에 적합한지를 뜻합니다. 완전성, 유효성, 일관성, 유일성, 최신성, 대표성, 라벨 신뢰도와 Lineage를 확인합니다.</p>
+
+<p><strong>예시:</strong> 사기 여부가 긴 조사 뒤에만 확정된다면 최근 거래는 아직 조사가 끝나지 않았다는 이유로 정상처럼 보일 수 있습니다. 행을 더 많이 모아도 잘못된 라벨 구조는 해결되지 않습니다.</p>
+
+<h2 id="54-데이터-거버넌스-체계-구축">5.4 데이터 거버넌스 체계 구축</h2>
+
+<p><strong>데이터 거버넌스(Data Governance)</strong>는 데이터에 관한 의사결정 권한과 책임을 정하는 조직 체계입니다. 누가 데이터의 소유자인지, 누가 어떤 목적으로 접근할 수 있는지, 어떤 품질 기준을 적용하는지, 변경 이력을 어떻게 남기는지, 얼마 동안 보관하고 언제 폐기하는지, 개인정보·보안 사고에 누가 대응하는지를 정합니다.</p>
+
+<p>거버넌스는 단순한 데이터 Catalog나 승인 문서가 아닙니다. 정책을 실제 운영 통제와 연결해야 합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>거버넌스 질문</th>
+      <th>구체적인 통제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>누가 책임지는가?</td>
+      <td>Data Owner와 Steward 지정</td>
+    </tr>
+    <tr>
+      <td>누가 사용할 수 있는가?</td>
+      <td>역할 기반 접근 권한과 정기 검토</td>
+    </tr>
+    <tr>
+      <td>왜 사용할 수 있는가?</td>
+      <td>사용 목적과 법적 근거 기록</td>
+    </tr>
+    <tr>
+      <td>신뢰할 수 있는가?</td>
+      <td>품질 기준, Lineage와 문제 담당자 지정</td>
+    </tr>
+    <tr>
+      <td>변경은 어떻게 관리하는가?</td>
+      <td>Schema Contract, Version과 변경 승인</td>
+    </tr>
+    <tr>
+      <td>얼마나 보관하는가?</td>
+      <td>보존·삭제 일정</td>
+    </tr>
+    <tr>
+      <td>결과를 감사할 수 있는가?</td>
+      <td>Dataset, Feature, Model과 결정 Log</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>예시:</strong> 고객 데이터를 사용한다면 식별자에 접근할 수 있는 팀, 개인화 동의의 범위, 수신 거부의 반영 방법, 새로운 Feature 승인자와 원본 데이터 삭제 시점을 기록합니다.</p>
+
+<h2 id="55-성과-측정-체계-만들기">5.5 성과 측정 체계 만들기</h2>
+
+<p>기술 지표를 비즈니스 성과와 안전 지표에 연결합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>계층</th>
+      <th>지표 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>모델</td>
+      <td>Recall, Precision, MAE, Calibration</td>
+    </tr>
+    <tr>
+      <td>의사결정</td>
+      <td>검토 승인율, Threshold 통과 건수</td>
+    </tr>
+    <tr>
+      <td>비즈니스</td>
+      <td>방지한 손실, 절약한 시간, 유지율 상승</td>
+    </tr>
+    <tr>
+      <td>안전장치</td>
+      <td>민원율, 집단 간 격차, 지연시간</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>기존 방식의 Baseline과 비교하고 필요하면 통제된 Pilot을 수행합니다. 배포 후 지표가 좋아졌다는 사실만으로 모델이 개선을 일으켰다고 결론 내릴 수는 없습니다. 평가 설계가 인과적 결론을 뒷받침해야 합니다.</p>
+
+<h2 id="56-지속적인-운영과-유지관리">5.6 지속적인 운영과 유지관리</h2>
+
+<p>사용자 행동, 상품, 정책, 센서와 데이터 파이프라인이 변하면 모델도 낡습니다. 서비스 안정성, 데이터 장애, 모델 성능, 재학습 승인, Rollback, 문서화와 폐기의 책임자를 지정해야 합니다.</p>
+
+<h2 id="57-내부-구성원의-수용성과-협조-확보">5.7 내부 구성원의 수용성과 협조 확보</h2>
+
+<p>데이터를 제공하고 예측을 검토하며 오류에 대응하고 고객을 만나는 구성원이 초기부터 참여해야 합니다. 시스템이 결정할 수 있는 범위와 한계를 설명하고, 불확실성을 보여 주며, Override와 Feedback 경로를 제공해야 합니다. 모델의 출력을 무조건 따르는 행동을 성과로 보상해서도 안 됩니다.</p>
+
+<h1 id="part-6-비즈니스-문제를-ml-문제로-재정의하기">Part 6. 비즈니스 문제를 ML 문제로 재정의하기</h1>
+
+<h2 id="61-알고리즘보다-의사결정에서-시작한다">6.1 알고리즘보다 의사결정에서 시작한다</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  BP[비즈니스 문제] --&gt; DC[개선할 의사결정]
+  DC --&gt; PU[예측값의 사용 목적]
+  PU --&gt; ML[ML 문제와 Target]
+  ML --&gt; AC[업무 행동]
+  AC --&gt; KPI[비즈니스 성과와 안전 지표]
+  KPI --&gt; RV[검토와 수정]
+</code></pre>
+
+<p>“이탈을 줄인다”는 표현만으로는 부족합니다. “매주 점수화하는 시점에 현재 가입자가 30일 안에 해지할 확률을 예측하여, 유지팀이 최대 5,000명에게 혜택을 제안한다”라고 정의하면 관측 단위, 예측 시점, 예측 기간, Target, 사용자, 처리 용량과 행동이 드러납니다.</p>
+
+<h2 id="62-관측-단위target예측-시점-정의">6.2 관측 단위·Target·예측 시점 정의</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>요소</th>
+      <th>질문</th>
+      <th>이탈 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>관측 단위</td>
+      <td>예측 하나를 받는 대상은 무엇인가?</td>
+      <td>활성 고객 계정</td>
+    </tr>
+    <tr>
+      <td>예측 시점</td>
+      <td>언제까지의 정보만 사용하는가?</td>
+      <td>월요일 00:00</td>
+    </tr>
+    <tr>
+      <td>예측 기간</td>
+      <td>얼마나 먼 미래를 예측하는가?</td>
+      <td>이후 30일</td>
+    </tr>
+    <tr>
+      <td>Target</td>
+      <td>무엇을 정답으로 관측하는가?</td>
+      <td>자발적인 해지</td>
+    </tr>
+    <tr>
+      <td>행동</td>
+      <td>점수 다음에 무엇을 하는가?</td>
+      <td>혜택 제안 여부 결정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>예측 시점에 알 수 있는 정보만 Feature로 사용해야 합니다. 이후에 입력된 해지 사유 코드를 학습에 넣으면 정답이 누출됩니다.</p>
+
+<h2 id="63-문제-유형으로-연결하기">6.3 문제 유형으로 연결하기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>원하는 출력</th>
+      <th>대표 문제</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>여러 Label 중 하나</td>
+      <td>분류</td>
+      <td>사기 / 정상</td>
+    </tr>
+    <tr>
+      <td>연속적인 수치</td>
+      <td>회귀</td>
+      <td>배송 소요 시간</td>
+    </tr>
+    <tr>
+      <td>정답 없이 비슷한 그룹</td>
+      <td>군집화</td>
+      <td>고객 Segment</td>
+    </tr>
+    <tr>
+      <td>순서가 있는 항목</td>
+      <td>Ranking·추천</td>
+      <td>사용자별 상품 목록</td>
+    </tr>
+    <tr>
+      <td>평소와 다른 관측값</td>
+      <td>이상 탐지</td>
+      <td>비정상 센서 구간</td>
+    </tr>
+    <tr>
+      <td>시간에 따른 행동</td>
+      <td>강화학습</td>
+      <td>연속적인 자원 제어</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="64-예측값을-사용할-사람과-시스템-확인">6.4 예측값을 사용할 사람과 시스템 확인</h2>
+
+<p>분석가가 보는 점수, API가 소비하는 점수, 거래를 즉시 차단하는 점수는 요구사항이 다릅니다. 의사결정 지연시간, 처리량, 설명, Override, 감사 기록과 장애 시 대체 동작을 정의합니다.</p>
+
+<h2 id="65-ml이-필요하지-않은-문제-구분">6.5 ML이 필요하지 않은 문제 구분</h2>
+
+<p>규칙이 안정적으로 알려져 있거나 필요한 값이 단순한 DB 집계인 경우, 반복되는 신호가 없는 경우, 평가할 결과가 지나치게 적은 경우, 예측 후 취할 행동이 없는 경우, 오류 비용을 통제할 수 없는 경우에는 더 단순한 해결책이 낫습니다.</p>
+
+<p><strong>예시:</strong> “10MB가 넘는 파일을 거부한다”는 결정적 규칙입니다. 반면 “업로드된 파일이 악성일 가능성은 얼마인가?”는 Signature와 Sandbox에 위험 모델을 결합할 수 있는 문제입니다.</p>
+
+<h1 id="part-7-모델-개발의-핵심-고려사항">Part 7. 모델 개발의 핵심 고려사항</h1>
+
+<h2 id="71-feature-engineering">7.1 Feature Engineering</h2>
+
+<p><strong>Feature</strong>는 예측 시점에 사용할 수 있는 입력 표현입니다. Feature Engineering은 원시 이벤트를 시간과 의미를 지키면서 예측에 유용한 표현으로 바꾸는 과정입니다.</p>
+
+<p><strong>예시:</strong> 개별 구매 행으로부터 <code class="language-plaintext highlighter-rouge">최근 30일 구매 횟수</code>, <code class="language-plaintext highlighter-rouge">마지막 구매 후 경과일</code>, <code class="language-plaintext highlighter-rouge">할인 상품 구매 비율</code>을 만듭니다. 시간 구간은 반드시 점수화 시점에서 끝나야 하며 미래 기록을 포함하면 안 됩니다.</p>
+
+<p>딥러닝은 이미지·음성·텍스트에서 표현을 학습할 수 있지만 Feature 관련 작업을 없애지는 않습니다. Sampling, 정규화, Context Window, Label 정의, 결측치와 Leakage는 여전히 설계해야 합니다.</p>
+
+<h2 id="72-데이터의-품질과-양">7.2 데이터의 품질과 양</h2>
+
+<p>유용한 데이터 양은 중요한 사례를 충분히 대표하는 양이지 단순히 파일 크기가 큰 상태가 아닙니다. 천만 건의 정상 거래가 있어도 확인된 사기 사례가 부족할 수 있습니다. 편향되거나 중복된 데이터를 더 모으면 잘못된 패턴만 더 강하게 학습할 수 있습니다.</p>
+
+<p>시간·지역·기기·고객 집단·희귀 사건·운영 조건별 Coverage를 확인합니다. Label이 만들어진 절차와 검토자 사이의 불일치도 기록해야 합니다.</p>
+
+<h2 id="73-모델-평가-지표">7.3 모델 평가 지표</h2>
+
+<p>오류 비용과 실제 행동 정책을 바탕으로 지표를 선택합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>문제</th>
+      <th>지표</th>
+      <th>강조하는 것</th>
+      <th>고려할 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>분류</td>
+      <td>Precision</td>
+      <td>탐지한 사례 중 실제 Positive 비율</td>
+      <td>조사 인력의 한계</td>
+    </tr>
+    <tr>
+      <td>분류</td>
+      <td>Recall</td>
+      <td>실제 Positive 중 찾아낸 비율</td>
+      <td>놓친 사기의 비용</td>
+    </tr>
+    <tr>
+      <td>분류</td>
+      <td>F1</td>
+      <td>Precision과 Recall의 균형</td>
+      <td>두 오류 비용이 비슷할 때</td>
+    </tr>
+    <tr>
+      <td>확률 예측</td>
+      <td>Log loss·Calibration</td>
+      <td>확률값의 품질</td>
+      <td>위험 기반 Threshold</td>
+    </tr>
+    <tr>
+      <td>회귀</td>
+      <td>MAE</td>
+      <td>평균적인 절대 오차</td>
+      <td>수요 예측 오차 단위</td>
+    </tr>
+    <tr>
+      <td>Ranking</td>
+      <td>Precision@k·NDCG</td>
+      <td>목록 상단의 품질</td>
+      <td>추천 공간이 제한될 때</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Accuracy는 쉽게 오해를 부릅니다. 결제의 0.1%만 사기라면 모든 거래를 정상으로 예측해도 Accuracy는 99.9%이지만 업무에는 쓸 수 없습니다. 배포 상황을 닮은 미사용 데이터에서 평가해야 하며, 미래를 예측하는 문제는 시간 순서로 데이터를 나누는 경우가 많습니다.</p>
+
+<h2 id="74-설명-가능성">7.4 설명 가능성</h2>
+
+<p>설명 가능성은 관련된 사람이 해당 맥락에서 모델의 동작을 충분히 이해할 수 있는지를 묻습니다. 개발자는 Feature Drift를 진단해야 하고, 운영자는 검토 이유가 필요하며, 고객은 조치 가능한 결정 사유가 필요할 수 있고, 감사자는 추적 가능성을 확인해야 합니다.</p>
+
+<p>Feature Importance는 인과관계의 증거가 아닙니다. 그럴듯한 설명도 예측이 맞다는 증거가 아닙니다. 전체 모델 분석, 개별 사례의 이유, 오류 분석, 문서와 사람의 절차를 함께 사용합니다.</p>
+
+<h2 id="75-실시간-처리-요구사항">7.5 실시간 처리 요구사항</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방식</th>
+      <th>적합한 상황</th>
+      <th>비용과 위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Batch</td>
+      <td>예측값이 몇 시간·며칠 동안 유효함</td>
+      <td>단순하고 저렴하며 감사하기 쉬움</td>
+    </tr>
+    <tr>
+      <td>Near-real-time</td>
+      <td>수분 단위 갱신이 필요함</td>
+      <td>Stream 일관성과 최신성 관리</td>
+    </tr>
+    <tr>
+      <td>Online</td>
+      <td>요청마다 수 밀리초 안에 응답해야 함</td>
+      <td>가용성, 지연, Feature 일치와 Fallback</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>고급으로 보인다는 이유로 Online 추론을 선택하면 안 됩니다. 고객 이탈은 복잡한 실시간 서비스보다 매일 밤 생성하는 목록이 더 유용하고 안정적일 수 있습니다. Feature 조회, 모델 실행, Network와 정책 로직을 모두 합친 Latency Budget을 정합니다.</p>
+
+<h2 id="76-데이터-누수와-편향">7.6 데이터 누수와 편향</h2>
+
+<p><strong>데이터 누수(Data Leakage)</strong>는 실제 예측 시점에 알 수 없는 정보를 학습에 사용하거나 평가 정보가 학습 과정에 영향을 미치는 문제입니다. <strong>편향(Bias)</strong>은 표본, 측정, Label, 과거 정책, 결측과 배포 후 Feedback Loop에서 들어올 수 있습니다.</p>
+
+<p><strong>예시:</strong> 중증 환자에게 제공된 집중 치료 코드는 중증도를 잘 예측할 수 있지만 의료진이 이미 중증도를 파악한 뒤 기록됩니다. 더 이른 시점의 분류에는 사용할 수 없습니다. 과거 채용 결과로 학습한 모델은 과거의 배제 패턴을 재현할 수도 있습니다.</p>
+
+<h1 id="part-8-배포-이후의-머신러닝">Part 8. 배포 이후의 머신러닝</h1>
+
+<p>배포는 프로젝트의 끝이 아니라 운영 근거를 수집하는 시작입니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  D[데이터 수집과 거버넌스] --&gt; T[학습]
+  T --&gt; E[Offline 평가]
+  E --&gt; V[업무 흐름에서 검증]
+  V --&gt; P[배포]
+  P --&gt; M[데이터·서비스·모델·성과 모니터링]
+  M --&gt; C{변화나 장애 발생?}
+  C -- 아니요 --&gt; P
+  C -- 예 --&gt; R[조사 후 재학습 또는 설계 수정]
+  R --&gt; E
+  P --&gt; B[Rollback / 안전한 Fallback]
+</code></pre>
+
+<h2 id="81-네-계층을-모니터링한다">8.1 네 계층을 모니터링한다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>계층</th>
+      <th>관찰할 신호</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>서비스</td>
+      <td>가용성, Latency, 오류율, 자원 사용량</td>
+    </tr>
+    <tr>
+      <td>데이터</td>
+      <td>Schema, 결측, 범위, Category 변화, 최신성</td>
+    </tr>
+    <tr>
+      <td>모델</td>
+      <td>점수 분포, Calibration, Label 도착 후 성능</td>
+    </tr>
+    <tr>
+      <td>결과</td>
+      <td>비즈니스 KPI, 민원, Override, 집단 간 격차, 부작용</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Accuracy 하나만 감시해서는 부족합니다. 실제 결과가 몇 주 뒤에 도착할 수 있으므로 데이터 유효성과 점수 분포 같은 선행 신호를 지연된 성능 지표와 함께 봅니다.</p>
+
+<h2 id="82-data-drift와-concept-drift">8.2 Data Drift와 Concept Drift</h2>
+
+<p><strong>Data Drift</strong>는 입력 데이터의 분포가 변하는 현상이고, <strong>Concept Drift</strong>는 입력과 결과의 관계가 변하는 현상입니다. 새로운 센서 기기가 측정값의 범위를 바꾸어도 고장의 물리 원리는 같을 수 있습니다. 새로운 사기 수법은 입력과 사기 여부의 관계 자체를 바꿀 수 있습니다.</p>
+
+<p>Drift는 조사하라는 신호이지 무조건 재학습하라는 명령이 아닙니다. 일부 변화는 성능에 영향이 없으며, 무작정 재학습하면 손상된 Label이나 일시적인 장애를 모델이 흡수할 수 있습니다.</p>
+
+<h2 id="83-재학습-전략">8.3 재학습 전략</h2>
+
+<p>장애가 나기 전에 Trigger, 학습 데이터 기간, Label 성숙도, 평가 Gate, 승인, 배포와 Rollback 절차를 정합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>전략</th>
+      <th>적합한 상황</th>
+      <th>위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>일정 기반</td>
+      <td>데이터 흐름과 계절성이 안정적임</td>
+      <td>변화가 없어도 불필요하게 재학습</td>
+    </tr>
+    <tr>
+      <td>지표 Trigger</td>
+      <td>신뢰할 수 있는 Label이 빠르게 도착함</td>
+      <td>불안정한 기준값이 잦은 교체 유발</td>
+    </tr>
+    <tr>
+      <td>Event 기반</td>
+      <td>상품이나 정책 변경 시점을 알고 있음</td>
+      <td>알려지지 않은 변화를 놓침</td>
+    </tr>
+    <tr>
+      <td>혼합형</td>
+      <td>정기 검토와 Alert 조사를 결합</td>
+      <td>운영 조정 비용 증가</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>새 모델은 관련 Segment와 비즈니스 제약에서 현재 운영 모델과 비교해야 합니다. 재현 가능한 데이터, 코드, 설정, 지표, 승인 기록과 모델 Artifact를 함께 보존합니다.</p>
+
+<h2 id="84-rollback과-폐기">8.4 Rollback과 폐기</h2>
+
+<p>마지막으로 검증된 모델이나 안전한 규칙 기반 Fallback을 유지합니다. 누가 자동 결정을 멈출 수 있는지, 영향을 받은 사례를 어떻게 복구할지 정의합니다. 의사결정 자체가 사라졌거나 데이터를 더 사용할 수 없거나 위험이 가치보다 커졌거나 더 단순한 방식으로 충분하다면 모델을 폐기합니다.</p>
+
+<h1 id="part-9-도입-판단을-위한-한-장-체크리스트">Part 9. 도입 판단을 위한 한 장 체크리스트</h1>
+
+<h2 id="문제와-가치">문제와 가치</h2>
+
+<ul>
+  <li>개선할 비즈니스 의사결정과 영향을 받는 사용자가 명확한가?</li>
+  <li>예측 결과가 실행 가능한 행동으로 이어지는가?</li>
+  <li>비교할 기존 방식의 Baseline이 있는가?</li>
+  <li>이익, 오류 비용, 처리 용량과 안전 지표를 측정할 수 있는가?</li>
+</ul>
+
+<h2 id="데이터와-거버넌스">데이터와 거버넌스</h2>
+
+<ul>
+  <li>관측 단위, 예측 시점, 예측 기간과 Target을 정의했는가?</li>
+  <li>데이터가 대표성을 가지며 해당 목적으로 합법적으로 사용 가능한가?</li>
+  <li>소유권, 접근, Lineage, 보존과 삭제가 통제되는가?</li>
+  <li>학습과 운영 Feature를 누수 없이 재현할 수 있는가?</li>
+</ul>
+
+<h2 id="평가와-운영">평가와 운영</h2>
+
+<ul>
+  <li>Test 설계가 미래의 실제 사용 방식을 닮았는가?</li>
+  <li>지표가 오류 비용과 집단별 성능을 반영하는가?</li>
+  <li>Batch, Streaming 또는 Online Latency가 정말 필요한가?</li>
+  <li>모니터링, 장애 대응, 재학습, Rollback과 폐기의 책임자가 있는가?</li>
+  <li>운영자와 영향을 받는 사람이 필요할 때 결과를 이해하고 이의를 제기하거나 Override할 수 있는가?</li>
+</ul>
+
+<p>답을 모르는 항목이 여러 개라면 다음 단계는 모델 학습이 아니라 문제와 데이터의 탐색입니다.</p>
+
+<h1 id="closing">Closing</h1>
+
+<p>머신러닝은 알고리즘 하나를 골라 Accuracy를 보고하는 작업이 아닙니다. 의사결정을 학습 가능한 Target으로 바꾸고, 누수 없는 근거를 만들며, 예측을 통제된 행동과 연결하고, 운영 환경이 변해도 성능을 유지하는 규율입니다. 통계학은 근거와 불확실성에 관한 이해를 강화하고, 거버넌스는 데이터 사용에 책임을 부여하며, 지속적인 운영은 배포 후에도 시스템의 가치를 유지합니다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>전통적인 프로그램은 사람이 쓴 규칙을 적용하고, 지도학습은 데이터와 정답에서 모델을 추정한 뒤 추론 시 새로운 데이터에 적용합니다.</li>
+  <li>AI는 ML보다 넓은 개념이고 Deep Learning은 ML의 한 하위 분야입니다.</li>
+  <li>통계학과 ML은 설명·불확실성·예측·일반화의 서로 다른 강점을 제공하는 보완 관계입니다.</li>
+  <li>비즈니스 가치는 예측값 자체가 아니라 그 예측으로 개선한 의사결정에서 나옵니다.</li>
+  <li>데이터 거버넌스는 문서 작성에 그치지 않고 소유권·접근·품질·Lineage·보존과 책임을 운영 규칙으로 만듭니다.</li>
+  <li>Feature, 대표성 있는 데이터, 목적에 맞는 평가 지표, 설명 가능성과 현실적인 Latency가 모델의 유용성을 결정합니다.</li>
+  <li>모니터링, 통제된 재학습, Rollback과 구성원의 수용성이 ML을 일회성 개발이 아닌 지속 가능한 운영 역량으로 만듭니다.</li>
+</ul>
+
+<h2 id="공식-학습거버넌스-자료">공식 학습·거버넌스 자료</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>자료</th>
+      <th>살펴볼 내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://developers.google.com/machine-learning/intro-to-ml">Google: Introduction to Machine Learning</a></td>
+      <td>ML 유형과 전통적인 접근법의 차이를 설명하는 짧은 공식 입문 과정</td>
+    </tr>
+    <tr>
+      <td><a href="https://scikit-learn.org/stable/getting_started.html">scikit-learn Getting Started</a></td>
+      <td>학습·예측·전처리·Pipeline·교차 검증과 평가의 공식 예제</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></td>
+      <td>AI 생애주기의 신뢰성과 위험 관리를 위한 자율적 Framework</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.oecd.org/en/topics/sub-issues/ai-principles.html">OECD AI Principles</a></td>
+      <td>신뢰할 수 있는 AI와 책임 있는 관리에 관한 국제 원칙</td>
+    </tr>
+    <tr>
+      <td><a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/machine-learning-operations-v2">Microsoft: Machine Learning Operations v2</a></td>
+      <td>개발·배포·모니터링·재학습을 잇는 MLOps 참조 Architecture</td>
+    </tr>
+  </tbody>
+</table>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#artificial-intelligence" class="page__taxonomy-item p-category" rel="tag">artificial-intelligence</a><span class="sep">, </span>
+    
+      <a href="/tags/#business" class="page__taxonomy-item p-category" rel="tag">business</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-governance" class="page__taxonomy-item p-category" rel="tag">data-governance</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#mlops" class="page__taxonomy-item p-category" rel="tag">mlops</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-23T20:00:00+09:00">August 23, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

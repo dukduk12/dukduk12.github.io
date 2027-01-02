@@ -1,0 +1,1489 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Backend Framework] Rust vs Spring Boot vs FastAPI vs Node.js: A Practical Comparison Cheat Sheet - ChemDev.ai</title>
+<meta name="description" content="A mechanism-first comparison of Axum, Spring Boot, FastAPI, and Express using one Book API, with guidance on concurrency, validation, databases, testing, ope...">
+<link rel="canonical" href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Backend Framework] Rust vs Spring Boot vs FastAPI vs Node.js: A Practical Comparison Cheat Sheet">
+<meta property="og:url" content="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet/">
+<meta property="og:description" content="A mechanism-first comparison of Axum, Spring Boot, FastAPI, and Express using one Book API, with guidance on concurrency, validation, databases, testing, ope...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Backend Framework] Rust vs Spring Boot vs FastAPI vs Node.js: A Practical Comparison Cheat Sheet">
+    <meta itemprop="description" content="A mechanism-first comparison of Axum, Spring Boot, FastAPI, and Express using one Book API, with guidance on concurrency, validation, databases, testing, operations, and polyglot architecture.">
+    <meta itemprop="datePublished" content="2026-09-15T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/backend-framework-comparison-cheatsheet/" itemprop="url">[Backend Framework] Rust vs Spring Boot vs FastAPI vs Node.js: A Practical Comparison Cheat Sheet
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          19 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/backend-framework-comparison-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/backend-framework-comparison-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="framework-comparison" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-why-compare-these-four-stacks">Part 0. Why Compare These Four Stacks?</a></li><li><a href="#part-1-the-30-second-comparison">Part 1. The 30-Second Comparison</a><ul><li><a href="#11-core-characteristics">1.1 Core characteristics</a></li><li><a href="#12-where-each-stack-fits">1.2 Where each stack fits</a></li><li><a href="#13-hidden-costs">1.3 Hidden costs</a></li></ul></li><li><a href="#part-2-how-one-request-is-executed">Part 2. How One Request Is Executed</a><ul><li><a href="#21-rust-and-axum">2.1 Rust and Axum</a></li><li><a href="#22-java-and-spring-boot">2.2 Java and Spring Boot</a></li><li><a href="#23-python-and-fastapi">2.3 Python and FastAPI</a></li><li><a href="#24-nodejs-and-express">2.4 Node.js and Express</a></li></ul></li><li><a href="#part-3-implement-the-same-book-api-four-times">Part 3. Implement the Same Book API Four Times</a><ul><li><a href="#31-shared-contract">3.1 Shared contract</a></li><li><a href="#32-axum-core">3.2 Axum core</a></li><li><a href="#33-spring-boot-core">3.3 Spring Boot core</a></li><li><a href="#34-fastapi-core">3.4 FastAPI core</a></li><li><a href="#35-express-core">3.5 Express core</a></li></ul></li><li><a href="#part-4-database-and-transaction-boundaries">Part 4. Database and Transaction Boundaries</a><ul><li><a href="#41-a-connection-is-a-scarce-resource">4.1 A connection is a scarce resource</a></li><li><a href="#42-data-access-choices">4.2 Data-access choices</a></li><li><a href="#43-transactions-and-external-effects">4.3 Transactions and external effects</a></li><li><a href="#44-the-n1-trap">4.4 The N+1 trap</a></li></ul></li><li><a href="#part-5-concurrency-performance-and-scaling">Part 5. Concurrency, Performance, and Scaling</a><ul><li><a href="#51-io-bound-and-cpu-bound-are-different-problems">5.1 I/O-bound and CPU-bound are different problems</a></li><li><a href="#52-four-concurrency-models">5.2 Four concurrency models</a></li><li><a href="#53-multicore-deployment">5.3 Multicore deployment</a></li><li><a href="#54-benchmark-correctly">5.4 Benchmark correctly</a></li><li><a href="#55-cold-start-memory-and-tail-latency">5.5 Cold start, memory, and tail latency</a></li></ul></li><li><a href="#part-6-type-safety-and-failure-modes">Part 6. Type Safety and Failure Modes</a><ul><li><a href="#61-compile-time-guarantees">6.1 Compile-time guarantees</a></li><li><a href="#62-fastapi-and-runtime-boundaries">6.2 FastAPI and runtime boundaries</a></li><li><a href="#63-what-typescript-does-not-guarantee">6.3 What TypeScript does not guarantee</a></li><li><a href="#64-failure-vocabulary">6.4 Failure vocabulary</a></li></ul></li><li><a href="#part-7-testing-observability-and-operations">Part 7. Testing, Observability, and Operations</a><ul><li><a href="#71-test-layers">7.1 Test layers</a></li><li><a href="#72-observability">7.2 Observability</a></li><li><a href="#73-containers-and-deployment-artifacts">7.3 Containers and deployment artifacts</a></li><li><a href="#74-health-and-graceful-shutdown">7.4 Health and graceful shutdown</a></li></ul></li><li><a href="#part-8-security-and-api-reliability">Part 8. Security and API Reliability</a><ul><li><a href="#81-authentication-and-authorization">8.1 Authentication and authorization</a></li><li><a href="#82-input-is-not-trusted-because-it-is-typed">8.2 Input is not trusted because it is typed</a></li><li><a href="#83-timeouts-retries-and-idempotency">8.3 Timeouts, retries, and idempotency</a></li><li><a href="#84-backpressure">8.4 Backpressure</a></li></ul></li><li><a href="#part-9-which-stack-should-you-choose">Part 9. Which Stack Should You Choose?</a><ul><li><a href="#91-choose-axum-when">9.1 Choose Axum when</a></li><li><a href="#92-choose-spring-boot-when">9.2 Choose Spring Boot when</a></li><li><a href="#93-choose-fastapi-when">9.3 Choose FastAPI when</a></li><li><a href="#94-choose-express-when">9.4 Choose Express when</a></li><li><a href="#95-decision-tree">9.5 Decision tree</a></li></ul></li><li><a href="#part-10-a-practical-polyglot-architecture">Part 10. A Practical Polyglot Architecture</a><ul><li><a href="#responsibility-map">Responsibility map</a></li><li><a href="#101-spring-boot-for-the-transactional-core">10.1 Spring Boot for the transactional core</a></li><li><a href="#102-fastapi-for-model-facing-apis">10.2 FastAPI for model-facing APIs</a></li><li><a href="#103-express-for-the-bff">10.3 Express for the BFF</a></li><li><a href="#104-axum-for-ingestion">10.4 Axum for ingestion</a></li><li><a href="#105-when-not-to-split-into-microservices">10.5 When not to split into microservices</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Choose a backend by the failure modes you can operate, not by the benchmark you can screenshot.”</em></p>
+</blockquote>
+
+<h1 id="part-0-why-compare-these-four-stacks">Part 0. Why Compare These Four Stacks?</h1>
+
+<p>Rust, Java, Python, and JavaScript can all serve the same HTTP endpoint. They do not make the same trade-offs while compiling it, waiting on a database, validating untrusted JSON, using multiple CPU cores, or recovering at 3 a.m.</p>
+
+<p>This guide compares <strong>Rust with Axum</strong>, <strong>Java with Spring Boot</strong>, <strong>Python with FastAPI</strong>, and <strong>Node.js with Express</strong>. Rust and Node.js are not frameworks: Rust is a language and Node.js is a JavaScript runtime. Axum and Express make them comparable to Spring Boot and FastAPI at the HTTP application layer.</p>
+
+<p>The reference stack is current as of September 2026: Axum 0.8, Spring Boot 4.1.1, FastAPI 0.141, and Node.js 24 LTS with Express 5. Always pin exact dependency versions in a lockfile or managed build. Spring Boot publishes a managed dependency set, Node recommends production use of an LTS line, and Express 5 requires Node 18 or later (<a href="https://spring.io/projects/spring-boot">Spring Boot</a>, <a href="https://nodejs.org/en/about/previous-releases">Node releases</a>, <a href="https://expressjs.com/en/guide/migrating-5/">Express 5 migration</a>).</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    HTTP[HTTP request] --&gt; Contract[Shared API contract]
+    Contract --&gt; AX[Axum on Tokio and Hyper]
+    Contract --&gt; SB[Spring Boot on JVM and Servlet]
+    Contract --&gt; FA[FastAPI on ASGI and Starlette]
+    Contract --&gt; EX[Express on Node.js]
+    AX --&gt; DB[(Database)]
+    SB --&gt; DB
+    FA --&gt; DB
+    EX --&gt; DB
+</code></pre>
+
+<h1 id="part-1-the-30-second-comparison">Part 1. The 30-Second Comparison</h1>
+
+<h2 id="11-core-characteristics">1.1 Core characteristics</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Rust + Axum</th>
+      <th>Spring Boot</th>
+      <th>FastAPI</th>
+      <th>Node.js + Express</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Language model</td>
+      <td>Ownership, algebraic types</td>
+      <td>GC, nominal types, annotations</td>
+      <td>Dynamic runtime, type hints</td>
+      <td>Dynamic runtime, usually TypeScript</td>
+    </tr>
+    <tr>
+      <td>HTTP abstraction</td>
+      <td>Extractors and <code class="language-plaintext highlighter-rouge">tower::Service</code></td>
+      <td>Controllers, filters, DI beans</td>
+      <td>Path operations and dependencies</td>
+      <td>Ordered middleware and routers</td>
+    </tr>
+    <tr>
+      <td>Typical concurrency</td>
+      <td>Tokio tasks on worker threads</td>
+      <td>Platform or virtual thread per request</td>
+      <td>ASGI coroutines plus thread pool</td>
+      <td>Event loop plus libuv and workers</td>
+    </tr>
+    <tr>
+      <td>Validation</td>
+      <td>Serde plus validator crates</td>
+      <td>Bean Validation</td>
+      <td>Pydantic</td>
+      <td>Explicit schema library required</td>
+    </tr>
+    <tr>
+      <td>Data access</td>
+      <td>SQLx, Diesel, SeaORM</td>
+      <td>JDBC/JPA, jOOQ, R2DBC</td>
+      <td>SQLAlchemy, SQLModel</td>
+      <td><code class="language-plaintext highlighter-rouge">pg</code>, Prisma, Drizzle, Sequelize</td>
+    </tr>
+    <tr>
+      <td>Startup and memory</td>
+      <td>Usually lean</td>
+      <td>Usually highest baseline</td>
+      <td>Moderate</td>
+      <td>Usually lean to moderate</td>
+    </tr>
+    <tr>
+      <td>Development speed</td>
+      <td>Slow start, strong refactoring</td>
+      <td>Fast in established domains</td>
+      <td>Fastest for Python teams</td>
+      <td>Fast for JS/TS product teams</td>
+    </tr>
+    <tr>
+      <td>Operational default</td>
+      <td>Explicit assembly</td>
+      <td>Batteries included</td>
+      <td>Good API defaults</td>
+      <td>Minimal core, assemble your own stack</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These are tendencies, not benchmark results. A blocking driver can make an async stack behave badly. An indexed query in Spring Boot can outperform a badly modeled query in Rust. Architecture and database behavior usually dominate framework overhead.</p>
+
+<h2 id="12-where-each-stack-fits">1.2 Where each stack fits</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Workload or organization</th>
+      <th>Strong default</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Core transactional business system</td>
+      <td>Spring Boot</td>
+      <td>Mature data, security, transaction, and observability ecosystem</td>
+    </tr>
+    <tr>
+      <td>ML inference or data-science API</td>
+      <td>FastAPI</td>
+      <td>Direct access to Python models and array libraries</td>
+    </tr>
+    <tr>
+      <td>Low-latency proxy or ingestion path</td>
+      <td>Axum</td>
+      <td>Predictable memory use and low runtime overhead</td>
+    </tr>
+    <tr>
+      <td>BFF, webhooks, frontend-adjacent API</td>
+      <td>Express</td>
+      <td>Shared TypeScript skills and a flexible middleware ecosystem</td>
+    </tr>
+    <tr>
+      <td>Tiny team validating a product</td>
+      <td>FastAPI or Express</td>
+      <td>Short feedback loop and low ceremony</td>
+    </tr>
+    <tr>
+      <td>Large team with long-lived modules</td>
+      <td>Spring Boot</td>
+      <td>Strong conventions and dependency boundaries</td>
+    </tr>
+    <tr>
+      <td>Resource-constrained high-volume service</td>
+      <td>Axum</td>
+      <td>No GC and compact native deployment</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="13-hidden-costs">1.3 Hidden costs</h2>
+
+<p>Framework choice changes the cost curve rather than eliminating cost.</p>
+
+<ul>
+  <li>Axum moves many errors to compilation, but ownership and trait errors raise the learning cost.</li>
+  <li>Spring Boot removes integration boilerplate, but its implicit container and proxies require framework literacy.</li>
+  <li>FastAPI makes typed endpoints concise, but Python type hints do not turn every internal call into a runtime check.</li>
+  <li>Express is intentionally small. Validation, dependency boundaries, OpenAPI, and error policy remain application decisions.</li>
+</ul>
+
+<h1 id="part-2-how-one-request-is-executed">Part 2. How One Request Is Executed</h1>
+
+<h2 id="21-rust-and-axum">2.1 Rust and Axum</h2>
+
+<p>Axum routes requests to async handlers and extracts typed values from the request. It deliberately reuses the Tower middleware model instead of inventing a private one. Axum currently targets Tokio and Hyper rather than runtime independence (<a href="https://docs.rs/axum/latest/axum/">Axum documentation</a>).</p>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">async</span> <span class="k">fn</span> <span class="nf">get_book</span><span class="p">(</span>
+    <span class="nf">State</span><span class="p">(</span><span class="n">state</span><span class="p">):</span> <span class="n">State</span><span class="o">&lt;</span><span class="n">AppState</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="nf">Path</span><span class="p">(</span><span class="n">id</span><span class="p">):</span> <span class="n">Path</span><span class="o">&lt;</span><span class="n">Uuid</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="n">Json</span><span class="o">&lt;</span><span class="n">BookResponse</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">AppError</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="k">let</span> <span class="n">book</span> <span class="o">=</span> <span class="n">state</span><span class="py">.books</span><span class="nf">.find</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="k">.await</span><span class="o">?</span><span class="nf">.ok_or</span><span class="p">(</span><span class="nn">AppError</span><span class="p">::</span><span class="n">NotFound</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="nf">Ok</span><span class="p">(</span><span class="nf">Json</span><span class="p">(</span><span class="n">book</span><span class="nf">.into</span><span class="p">()))</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Calling this function creates a <code class="language-plaintext highlighter-rouge">Future</code>. Tokio polls it until it is ready. At <code class="language-plaintext highlighter-rouge">.await</code>, the task may yield so a worker can poll another task. Long CPU work or blocking I/O between yield points stalls other futures on that worker. Tokio recommends <code class="language-plaintext highlighter-rouge">spawn_blocking</code> for bounded blocking work and a dedicated CPU pool such as Rayon for substantial CPU work (<a href="https://docs.rs/tokio/latest/tokio/">Tokio runtime</a>, <a href="https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html">spawn_blocking</a>).</p>
+
+<h2 id="22-java-and-spring-boot">2.2 Java and Spring Boot</h2>
+
+<p>Spring MVC maps the request through the servlet container, filters, a <code class="language-plaintext highlighter-rouge">DispatcherServlet</code>, interceptors, argument resolvers, a controller, and usually service and repository beans. Dependency injection and proxies attach transaction, security, cache, and observation behavior around business methods.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/{id}"</span><span class="o">)</span>
+<span class="nc">BookResponse</span> <span class="nf">get</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="no">UUID</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">service</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>The classic servlet model occupies a platform thread while blocking on JDBC. With Java 21 or later, Spring Boot can enable virtual threads using <code class="language-plaintext highlighter-rouge">spring.threads.virtual.enabled=true</code>. That makes blocking code scale to many waiting requests without rewriting it as reactive code, but pinned virtual threads can reduce throughput and ordinary thread-pool properties no longer apply (<a href="https://docs.spring.io/spring-boot/reference/features/spring-application.html#features.spring-application.virtual-threads">Spring Boot virtual threads</a>).</p>
+
+<h2 id="23-python-and-fastapi">2.3 Python and FastAPI</h2>
+
+<p>FastAPI builds on Starlette and ASGI. It reads Python annotations to construct request validation and OpenAPI metadata. An <code class="language-plaintext highlighter-rouge">async def</code> path operation runs as a coroutine; a normal <code class="language-plaintext highlighter-rouge">def</code> path operation is executed in an external thread pool so it does not directly block the event loop (<a href="https://fastapi.tiangolo.com/async/">FastAPI concurrency</a>).</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/books/{book_id}"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">BookResponse</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">get_book</span><span class="p">(</span><span class="n">book_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">AsyncSession</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)):</span>
+    <span class="n">book</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">Book</span><span class="p">,</span> <span class="n">book_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">book</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s">"Book not found"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">book</span>
+</code></pre></div></div>
+
+<p>The dangerous case is an <code class="language-plaintext highlighter-rouge">async def</code> handler that calls a synchronous database or ML function directly. No <code class="language-plaintext highlighter-rouge">await</code> appears while that function runs, so the event loop cannot schedule other requests. Use an async client, a synchronous <code class="language-plaintext highlighter-rouge">def</code> endpoint for blocking libraries, or explicitly move work to a thread/process pool.</p>
+
+<h2 id="24-nodejs-and-express">2.4 Node.js and Express</h2>
+
+<p>Express sends each request through an ordered stack of middleware and route handlers. JavaScript runs on an event-loop thread. Network and filesystem work is delegated to operating-system facilities or libuv; callbacks and Promise continuations return to the event loop.</p>
+
+<div class="language-typescript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">router</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="dl">"</span><span class="s2">/books/:id</span><span class="dl">"</span><span class="p">,</span> <span class="k">async</span> <span class="p">(</span><span class="nx">req</span><span class="p">,</span> <span class="nx">res</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">id</span> <span class="o">=</span> <span class="nx">BookId</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">params</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+  <span class="kd">const</span> <span class="nx">book</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">books</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">book</span><span class="p">)</span> <span class="k">throw</span> <span class="k">new</span> <span class="nx">NotFoundError</span><span class="p">(</span><span class="dl">"</span><span class="s2">Book not found</span><span class="dl">"</span><span class="p">);</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">(</span><span class="nx">book</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p>Express 5 forwards rejected Promises from async handlers to error middleware automatically. Detached Promises that are neither returned nor awaited remain outside that chain (<a href="https://expressjs.com/en/guide/error-handling.html">Express error handling</a>). CPU-heavy JavaScript blocks every request in the process. Worker threads help CPU-intensive JavaScript, while asynchronous I/O is normally better handled by Node’s built-ins (<a href="https://nodejs.org/api/worker_threads.html">Node worker threads</a>).</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    R[Request] --&gt; AX[Axum extractor then Future]
+    R --&gt; SB[Servlet filter then controller thread]
+    R --&gt; FA[ASGI middleware then coroutine]
+    R --&gt; EX[Express middleware then event loop]
+    AX --&gt; IO[Await database]
+    SB --&gt; IO
+    FA --&gt; IO
+    EX --&gt; IO
+    IO --&gt; RESP[HTTP response]
+</code></pre>
+
+<h1 id="part-3-implement-the-same-book-api-four-times">Part 3. Implement the Same Book API Four Times</h1>
+
+<h2 id="31-shared-contract">3.1 Shared contract</h2>
+
+<p>The examples implement two operations:</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">POST /books
+Content-Type: application/json
+Idempotency-Key: 95da58a5-0452-4dc0-94f5-c92bf3e649d8
+
+{"title":"Domain-Driven Design","isbn":"9780321125217","price":48.00}
+</span></code></pre></div></div>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">GET /books/{id}
+</span></code></pre></div></div>
+
+<p>The contract requires title length 1–200, a unique ISBN, a positive decimal price, <code class="language-plaintext highlighter-rouge">201 Created</code> with <code class="language-plaintext highlighter-rouge">Location</code>, <code class="language-plaintext highlighter-rouge">404</code> for an unknown ID, and <code class="language-plaintext highlighter-rouge">409</code> for a duplicate ISBN. Errors use <code class="language-plaintext highlighter-rouge">application/problem+json</code> following RFC 9457.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://example.com/problems/duplicate-isbn"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Duplicate ISBN"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="mi">409</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A book with this ISBN already exists"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="32-axum-core">3.2 Axum core</h2>
+
+<div class="language-rust highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">#[derive(Deserialize)]</span>
+<span class="k">struct</span> <span class="n">CreateBook</span> <span class="p">{</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">String</span><span class="p">,</span>
+    <span class="n">isbn</span><span class="p">:</span> <span class="nb">String</span><span class="p">,</span>
+    <span class="n">price</span><span class="p">:</span> <span class="n">Decimal</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">async</span> <span class="k">fn</span> <span class="nf">create_book</span><span class="p">(</span>
+    <span class="nf">State</span><span class="p">(</span><span class="n">state</span><span class="p">):</span> <span class="n">State</span><span class="o">&lt;</span><span class="n">AppState</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="n">headers</span><span class="p">:</span> <span class="n">HeaderMap</span><span class="p">,</span>
+    <span class="nf">Json</span><span class="p">(</span><span class="n">input</span><span class="p">):</span> <span class="n">Json</span><span class="o">&lt;</span><span class="n">CreateBook</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">)</span> <span class="k">-&gt;</span> <span class="nb">Result</span><span class="o">&lt;</span><span class="p">(</span><span class="n">StatusCode</span><span class="p">,</span> <span class="p">[(</span><span class="n">HeaderName</span><span class="p">,</span> <span class="nb">String</span><span class="p">);</span> <span class="mi">1</span><span class="p">],</span> <span class="n">Json</span><span class="o">&lt;</span><span class="n">BookResponse</span><span class="o">&gt;</span><span class="p">),</span> <span class="n">AppError</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="nf">validate_create</span><span class="p">(</span><span class="o">&amp;</span><span class="n">input</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">key</span> <span class="o">=</span> <span class="nf">require_idempotency_key</span><span class="p">(</span><span class="o">&amp;</span><span class="n">headers</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">book</span> <span class="o">=</span> <span class="n">state</span><span class="py">.books</span><span class="nf">.create_once</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">input</span><span class="p">)</span><span class="k">.await</span><span class="o">?</span><span class="p">;</span>
+    <span class="k">let</span> <span class="n">location</span> <span class="o">=</span> <span class="nd">format!</span><span class="p">(</span><span class="s">"/books/{}"</span><span class="p">,</span> <span class="n">book</span><span class="py">.id</span><span class="p">);</span>
+    <span class="nf">Ok</span><span class="p">((</span><span class="nn">StatusCode</span><span class="p">::</span><span class="n">CREATED</span><span class="p">,</span> <span class="p">[(</span><span class="n">LOCATION</span><span class="p">,</span> <span class="n">location</span><span class="p">)],</span> <span class="nf">Json</span><span class="p">(</span><span class="n">book</span><span class="p">)))</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Use a single <code class="language-plaintext highlighter-rouge">AppError</code> enum and implement <code class="language-plaintext highlighter-rouge">IntoResponse</code>. Translate a unique-index violation into <code class="language-plaintext highlighter-rouge">409</code>; do not pre-check and assume the later insert cannot race.</p>
+
+<h2 id="33-spring-boot-core">3.3 Spring Boot core</h2>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">record</span> <span class="nf">CreateBookRequest</span><span class="o">(</span>
+    <span class="nd">@NotBlank</span> <span class="nd">@Size</span><span class="o">(</span><span class="n">max</span> <span class="o">=</span> <span class="mi">200</span><span class="o">)</span> <span class="nc">String</span> <span class="n">title</span><span class="o">,</span>
+    <span class="nd">@NotBlank</span> <span class="nc">String</span> <span class="n">isbn</span><span class="o">,</span>
+    <span class="nd">@NotNull</span> <span class="nd">@Positive</span> <span class="nc">BigDecimal</span> <span class="n">price</span>
+<span class="o">)</span> <span class="o">{}</span>
+
+<span class="nd">@PostMapping</span>
+<span class="nc">ResponseEntity</span><span class="o">&lt;</span><span class="nc">BookResponse</span><span class="o">&gt;</span> <span class="nf">create</span><span class="o">(</span>
+        <span class="nd">@RequestHeader</span><span class="o">(</span><span class="s">"Idempotency-Key"</span><span class="o">)</span> <span class="no">UUID</span> <span class="n">key</span><span class="o">,</span>
+        <span class="nd">@Valid</span> <span class="nd">@RequestBody</span> <span class="nc">CreateBookRequest</span> <span class="n">request</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">BookResponse</span> <span class="n">created</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="na">createOnce</span><span class="o">(</span><span class="n">key</span><span class="o">,</span> <span class="n">request</span><span class="o">);</span>
+    <span class="k">return</span> <span class="nc">ResponseEntity</span><span class="o">.</span><span class="na">created</span><span class="o">(</span><span class="no">URI</span><span class="o">.</span><span class="na">create</span><span class="o">(</span><span class="s">"/books/"</span> <span class="o">+</span> <span class="n">created</span><span class="o">.</span><span class="na">id</span><span class="o">())).</span><span class="na">body</span><span class="o">(</span><span class="n">created</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Put the transaction on a public service boundary and enforce uniqueness in MySQL. <code class="language-plaintext highlighter-rouge">@ControllerAdvice</code> can map domain exceptions and constraint violations to <code class="language-plaintext highlighter-rouge">ProblemDetail</code>. Remember that a self-call such as <code class="language-plaintext highlighter-rouge">this.create()</code> bypasses proxy advice.</p>
+
+<h2 id="34-fastapi-core">3.4 FastAPI core</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">CreateBook</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">title</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">200</span><span class="p">)]</span>
+    <span class="n">isbn</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">17</span><span class="p">)]</span>
+    <span class="n">price</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">Decimal</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)]</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"/books"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">BookResponse</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span> <span class="nf">create_book</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">CreateBook</span><span class="p">,</span>
+    <span class="n">response</span><span class="p">:</span> <span class="n">Response</span><span class="p">,</span>
+    <span class="n">idempotency_key</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">UUID</span><span class="p">,</span> <span class="n">Header</span><span class="p">()],</span>
+    <span class="n">session</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">AsyncSession</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_session</span><span class="p">)],</span>
+<span class="p">):</span>
+    <span class="n">book</span> <span class="o">=</span> <span class="k">await</span> <span class="n">create_once</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">idempotency_key</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="n">response</span><span class="p">.</span><span class="n">headers</span><span class="p">[</span><span class="s">"Location"</span><span class="p">]</span> <span class="o">=</span> <span class="sa">f</span><span class="s">"/books/</span><span class="si">{</span><span class="n">book</span><span class="p">.</span><span class="nb">id</span><span class="si">}</span><span class="s">"</span>
+    <span class="k">return</span> <span class="n">book</span>
+</code></pre></div></div>
+
+<p>Pydantic validates the network boundary. Keep database rollback inside the session/transaction dependency, and translate <code class="language-plaintext highlighter-rouge">IntegrityError</code> without exposing SQL or credentials.</p>
+
+<h2 id="35-express-core">3.5 Express core</h2>
+
+<div class="language-typescript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">const</span> <span class="nx">CreateBook</span> <span class="o">=</span> <span class="nx">z</span><span class="p">.</span><span class="nx">object</span><span class="p">({</span>
+  <span class="na">title</span><span class="p">:</span> <span class="nx">z</span><span class="p">.</span><span class="kr">string</span><span class="p">().</span><span class="nx">trim</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="nx">max</span><span class="p">(</span><span class="mi">200</span><span class="p">),</span>
+  <span class="na">isbn</span><span class="p">:</span> <span class="nx">z</span><span class="p">.</span><span class="kr">string</span><span class="p">().</span><span class="nx">min</span><span class="p">(</span><span class="mi">10</span><span class="p">).</span><span class="nx">max</span><span class="p">(</span><span class="mi">17</span><span class="p">),</span>
+  <span class="na">price</span><span class="p">:</span> <span class="nx">z</span><span class="p">.</span><span class="nx">coerce</span><span class="p">.</span><span class="kr">number</span><span class="p">().</span><span class="nx">positive</span><span class="p">(),</span>
+<span class="p">});</span>
+
+<span class="nx">router</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="dl">"</span><span class="s2">/books</span><span class="dl">"</span><span class="p">,</span> <span class="k">async</span> <span class="p">(</span><span class="nx">req</span><span class="p">,</span> <span class="nx">res</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="nx">input</span> <span class="o">=</span> <span class="nx">CreateBook</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">body</span><span class="p">);</span>
+  <span class="kd">const</span> <span class="nx">key</span> <span class="o">=</span> <span class="nx">z</span><span class="p">.</span><span class="kr">string</span><span class="p">().</span><span class="nx">uuid</span><span class="p">().</span><span class="nx">parse</span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="dl">"</span><span class="s2">Idempotency-Key</span><span class="dl">"</span><span class="p">));</span>
+  <span class="kd">const</span> <span class="nx">book</span> <span class="o">=</span> <span class="k">await</span> <span class="nx">books</span><span class="p">.</span><span class="nx">createOnce</span><span class="p">(</span><span class="nx">key</span><span class="p">,</span> <span class="nx">input</span><span class="p">);</span>
+  <span class="nx">res</span><span class="p">.</span><span class="nx">location</span><span class="p">(</span><span class="s2">`/books/</span><span class="p">${</span><span class="nx">book</span><span class="p">.</span><span class="nx">id</span><span class="p">}</span><span class="s2">`</span><span class="p">).</span><span class="nx">status</span><span class="p">(</span><span class="mi">201</span><span class="p">).</span><span class="nx">json</span><span class="p">(</span><span class="nx">book</span><span class="p">);</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<p>TypeScript types disappear at runtime. Zod, JSON Schema, Valibot, or another validator must check untrusted input. Register the error middleware last and handle <code class="language-plaintext highlighter-rouge">res.headersSent</code> before delegating to Express’s default handler.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Concern</th>
+      <th>Axum</th>
+      <th>Spring Boot</th>
+      <th>FastAPI</th>
+      <th>Express</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Boundary decoding</td>
+      <td>Serde extractor</td>
+      <td>Jackson converter</td>
+      <td>Pydantic</td>
+      <td><code class="language-plaintext highlighter-rouge">express.json()</code> plus schema library</td>
+    </tr>
+    <tr>
+      <td>Validation time</td>
+      <td>Runtime with typed result</td>
+      <td>Runtime annotations</td>
+      <td>Runtime model construction</td>
+      <td>Runtime only if explicitly added</td>
+    </tr>
+    <tr>
+      <td>Error composition</td>
+      <td>Enum and <code class="language-plaintext highlighter-rouge">IntoResponse</code></td>
+      <td>Exceptions and advice</td>
+      <td>Exceptions and handlers</td>
+      <td><code class="language-plaintext highlighter-rouge">next(error)</code> and error middleware</td>
+    </tr>
+    <tr>
+      <td>OpenAPI</td>
+      <td>Add-on crate</td>
+      <td>springdoc add-on</td>
+      <td>Built in</td>
+      <td>Add-on or schema-first tooling</td>
+    </tr>
+    <tr>
+      <td>Refactor pressure</td>
+      <td>Compiler is strictest</td>
+      <td>Compiler plus container tests</td>
+      <td>Type checker plus tests</td>
+      <td>TypeScript plus tests</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-database-and-transaction-boundaries">Part 4. Database and Transaction Boundaries</h1>
+
+<h2 id="41-a-connection-is-a-scarce-resource">4.1 A connection is a scarce resource</h2>
+
+<p>An async function does not make the database unlimited. If a pool has 20 connections, at most 20 database interactions can actively use them. Holding a transaction open while calling another service wastes pool capacity and increases lock time.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Requests[Concurrent requests] --&gt; Pool{Connection pool}
+    Pool --&gt; Tx[Short database transaction]
+    Tx --&gt; DB[(Database)]
+    Pool --&gt; Wait[Bounded wait queue]
+    Tx --&gt; Commit[Commit or rollback]
+    Commit --&gt; External[External call after commit]
+</code></pre>
+
+<h2 id="42-data-access-choices">4.2 Data-access choices</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stack</th>
+      <th>SQL-first</th>
+      <th>Higher abstraction</th>
+      <th>Main risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rust</td>
+      <td>SQLx</td>
+      <td>SeaORM or Diesel</td>
+      <td>Complex ownership across transaction scopes</td>
+    </tr>
+    <tr>
+      <td>Spring</td>
+      <td>JDBC or jOOQ</td>
+      <td>JPA/Hibernate</td>
+      <td>Hidden queries and persistence-context surprises</td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>SQLAlchemy Core</td>
+      <td>SQLAlchemy ORM or SQLModel</td>
+      <td>Mixing sync and async sessions</td>
+    </tr>
+    <tr>
+      <td>Express</td>
+      <td><code class="language-plaintext highlighter-rouge">pg</code> or Kysely</td>
+      <td>Prisma, Drizzle, Sequelize</td>
+      <td>Leaking clients or transaction callbacks</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Explicit SQL makes query behavior visible. An ORM accelerates aggregate persistence and change tracking. Neither prevents missing indexes, bad cardinality estimates, or oversized result sets.</p>
+
+<h2 id="43-transactions-and-external-effects">4.3 Transactions and external effects</h2>
+
+<p>Do not hold a transaction open while publishing HTTP calls and then assume rollback will undo the remote effect. Store an outbox record in the same database transaction, commit, and let a worker publish it. Use a unique idempotency key so a retried request returns the original result.</p>
+
+<h2 id="44-the-n1-trap">4.4 The N+1 trap</h2>
+
+<p>JPA lazy loading is a common source of N+1 queries, but every ORM can issue repeated queries when relations are loaded in a loop. Observe actual SQL. Use fetch joins/entity graphs, eager loader options, or explicit batch queries only when their row multiplication and memory cost are understood.</p>
+
+<h1 id="part-5-concurrency-performance-and-scaling">Part 5. Concurrency, Performance, and Scaling</h1>
+
+<h2 id="51-io-bound-and-cpu-bound-are-different-problems">5.1 I/O-bound and CPU-bound are different problems</h2>
+
+<p>Waiting for PostgreSQL is concurrency. Encoding video, parsing a large molecule file, or running inference is parallel compute. <code class="language-plaintext highlighter-rouge">async</code> improves utilization while tasks wait; it does not make CPU work free.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stack</th>
+      <th>Waiting I/O</th>
+      <th>CPU-heavy work</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Axum</td>
+      <td>Tokio Future yields</td>
+      <td>Rayon, dedicated workers, or bounded <code class="language-plaintext highlighter-rouge">spawn_blocking</code></td>
+    </tr>
+    <tr>
+      <td>Spring Boot</td>
+      <td>Platform or virtual thread blocks</td>
+      <td>Executor, batch worker, or separate service</td>
+    </tr>
+    <tr>
+      <td>FastAPI</td>
+      <td>Coroutine yields to ASGI loop</td>
+      <td>Process pool or model-serving worker</td>
+    </tr>
+    <tr>
+      <td>Express</td>
+      <td>Promise returns control to event loop</td>
+      <td>Worker-thread pool or separate process</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="52-four-concurrency-models">5.2 Four concurrency models</h2>
+
+<p>The programming syntax looks similar because every stack has something called <code class="language-plaintext highlighter-rouge">async</code>, a task, or a lightweight thread. The scheduling unit is not the same.</p>
+
+<ul>
+  <li>A Rust Future is lazy and advances when an executor polls it. Cancellation usually means dropping the Future, so resource cleanup must be cancellation-safe.</li>
+  <li>A Spring MVC request can keep straightforward blocking code. Virtual threads reduce the cost of waiting, but the database pool and downstream capacity remain finite.</li>
+  <li>A Python coroutine cooperatively yields at <code class="language-plaintext highlighter-rouge">await</code>. Multiple ASGI workers add process-level parallelism and isolation.</li>
+  <li>A JavaScript Promise represents eventual completion, while Node’s event loop decides when its continuation runs. Creating a Promise does not move CPU work to another thread.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart TD
+    Work{Work type} --&gt;|Async I/O| Await[Yield while waiting]
+    Work --&gt;|Short CPU| Inline[Run with strict budget]
+    Work --&gt;|Heavy CPU| Queue[Bounded job queue]
+    Queue --&gt; RustCPU[Rayon or worker]
+    Queue --&gt; JavaCPU[Executor or worker]
+    Queue --&gt; PyCPU[Process or model server]
+    Queue --&gt; NodeCPU[Worker thread or process]
+</code></pre>
+
+<h2 id="53-multicore-deployment">5.3 Multicore deployment</h2>
+
+<p>Axum’s multithreaded Tokio runtime and the JVM use multiple cores in one process. Python deployments commonly start multiple worker processes because of interpreter constraints and failure isolation. A Node process executes ordinary JavaScript on one event-loop thread, so production deployments use multiple processes/containers when one core is insufficient.</p>
+
+<h2 id="54-benchmark-correctly">5.4 Benchmark correctly</h2>
+
+<p>Publish workload and environment, not just requests per second. Keep response payload, validation, database schema, pool size, indexes, TLS, logging, and error rate equal. Warm up JIT-based runtimes, report p50/p95/p99 latency, CPU, RSS memory, and saturation behavior. Test a read, a write transaction, and a slow downstream dependency.</p>
+
+<p>The useful question is not “which framework wins at hello world?” It is “where does this service saturate, and does it fail predictably after saturation?”</p>
+
+<h2 id="55-cold-start-memory-and-tail-latency">5.5 Cold start, memory, and tail latency</h2>
+
+<p>Native Axum processes normally start quickly and have a small steady-state footprint. Node and Python also start quickly for small applications, but importing large dependency graphs or ML models changes the result. A JVM service usually needs more warm-up and memory, while layered containers, class-data sharing, AOT processing, or a GraalVM native image can shift that trade-off.</p>
+
+<p>Do not optimize only the median. GC pauses, pool queues, event-loop stalls, page faults, JIT compilation, and cold model loading appear in p99 latency. Measure the deployed artifact under realistic memory and CPU limits.</p>
+
+<h1 id="part-6-type-safety-and-failure-modes">Part 6. Type Safety and Failure Modes</h1>
+
+<h2 id="61-compile-time-guarantees">6.1 Compile-time guarantees</h2>
+
+<p>Rust prevents data races in safe code and forces explicit handling of <code class="language-plaintext highlighter-rouge">Result</code> in ordinary APIs. Java provides strong nominal types, checked compilation, and mature static analysis. Neither compiler proves that incoming JSON matches a DTO or that a database constraint will not fail at runtime.</p>
+
+<h2 id="62-fastapi-and-runtime-boundaries">6.2 FastAPI and runtime boundaries</h2>
+
+<p>Pydantic gives FastAPI strong boundary validation, but Python objects can still change shape internally. A type checker can catch inconsistent annotations before deployment, yet it does not validate values arriving from a network or a schemaless store.</p>
+
+<h2 id="63-what-typescript-does-not-guarantee">6.3 What TypeScript does not guarantee</h2>
+
+<p>TypeScript improves Express development, but generated JavaScript has no TypeScript types. <code class="language-plaintext highlighter-rouge">req.body as CreateBook</code> is an assertion to the compiler, not evidence about the request. Parse the value and carry the validator’s typed result forward. Validate HTTP, queues, environment variables, database JSON, and third-party responses.</p>
+
+<h2 id="64-failure-vocabulary">6.4 Failure vocabulary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Failure</th>
+      <th>Correct treatment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Malformed JSON</td>
+      <td>400 with a stable problem type</td>
+    </tr>
+    <tr>
+      <td>Valid JSON violating domain rules</td>
+      <td>422 or documented 400</td>
+    </tr>
+    <tr>
+      <td>Missing authenticated identity</td>
+      <td>401</td>
+    </tr>
+    <tr>
+      <td>Authenticated but forbidden</td>
+      <td>403</td>
+    </tr>
+    <tr>
+      <td>Missing resource</td>
+      <td>404</td>
+    </tr>
+    <tr>
+      <td>Unique or version conflict</td>
+      <td>409</td>
+    </tr>
+    <tr>
+      <td>Downstream timeout</td>
+      <td>Usually 503 or 504 at a gateway boundary</td>
+    </tr>
+    <tr>
+      <td>Programmer defect</td>
+      <td>Log correlation data and return sanitized 500</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Rust <code class="language-plaintext highlighter-rouge">panic!</code>, Java unchecked exceptions, Python exceptions, and Node uncaught exceptions should not become business control flow. Catch failures at a boundary where they can be classified, logged once, and translated consistently.</p>
+
+<h1 id="part-7-testing-observability-and-operations">Part 7. Testing, Observability, and Operations</h1>
+
+<h2 id="71-test-layers">7.1 Test layers</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Axum</th>
+      <th>Spring Boot</th>
+      <th>FastAPI</th>
+      <th>Express</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unit</td>
+      <td><code class="language-plaintext highlighter-rouge">cargo test</code></td>
+      <td>JUnit + Mockito</td>
+      <td>pytest</td>
+      <td>Vitest or Node test runner</td>
+    </tr>
+    <tr>
+      <td>HTTP in process</td>
+      <td>Tower <code class="language-plaintext highlighter-rouge">oneshot</code></td>
+      <td>MockMvc</td>
+      <td>TestClient or HTTPX</td>
+      <td>Supertest</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>Testcontainers or ephemeral DB</td>
+      <td>Testcontainers + Spring tests</td>
+      <td>pytest fixtures + container</td>
+      <td>Testcontainers for Node</td>
+    </tr>
+    <tr>
+      <td>Contract</td>
+      <td>OpenAPI validation</td>
+      <td>Spring Cloud Contract or OpenAPI</td>
+      <td>Generated OpenAPI checks</td>
+      <td>OpenAPI or consumer contracts</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Mocks check decisions, not SQL semantics. Keep unit tests fast, then run repository tests against the real database engine. One full-path test should cross HTTP decoding, authentication, transaction, constraint, and response encoding.</p>
+
+<h2 id="72-observability">7.2 Observability</h2>
+
+<p>Emit structured logs with <code class="language-plaintext highlighter-rouge">trace_id</code>, <code class="language-plaintext highlighter-rouge">request_id</code>, route template, status, duration, and deployment version. Do not use raw URLs as metric labels because IDs create unbounded cardinality. OpenTelemetry can normalize traces across all four stacks, but context propagation still needs tests around background tasks and queues.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant API as API service
+    participant DB as Database
+    participant Q as Queue worker
+    C-&gt;&gt;API: request with trace context
+    API-&gt;&gt;DB: query span
+    DB--&gt;&gt;API: rows
+    API-&gt;&gt;Q: message with trace context
+    API--&gt;&gt;C: response with request ID
+</code></pre>
+
+<h2 id="73-containers-and-deployment-artifacts">7.3 Containers and deployment artifacts</h2>
+
+<ul>
+  <li>Axum usually ships as one native binary plus certificates and configuration.</li>
+  <li>Spring Boot commonly ships as a layered JVM container or a GraalVM native image.</li>
+  <li>FastAPI needs the application, Python environment, ASGI server, and an explicit worker plan.</li>
+  <li>Express needs Node, production dependencies, an init/signal strategy, and often multiple replicas.</li>
+</ul>
+
+<p>Pin base images by digest in controlled pipelines, run as a non-root user, keep build tools out of the runtime image, and generate an SBOM. Image size affects transfer and cold start, but a tiny image is not automatically safer or faster if it removes diagnostics needed during an incident.</p>
+
+<h2 id="74-health-and-graceful-shutdown">7.4 Health and graceful shutdown</h2>
+
+<p>On shutdown, stop accepting traffic, fail readiness, drain in-flight requests with a deadline, close consumers, and release database pools. A health endpoint that always returns 200 is not a readiness check.</p>
+
+<p>Use separate semantics:</p>
+
+<ul>
+  <li><strong>Liveness</strong> answers whether the process is irrecoverably stuck and should be restarted.</li>
+  <li><strong>Readiness</strong> answers whether this replica should receive new traffic.</li>
+  <li><strong>Startup</strong> protects slow initialization from premature liveness failure.</li>
+  <li><strong>Dependency status</strong> belongs in diagnostics, but not every optional dependency should make liveness fail.</li>
+</ul>
+
+<h1 id="part-8-security-and-api-reliability">Part 8. Security and API Reliability</h1>
+
+<h2 id="81-authentication-and-authorization">8.1 Authentication and authorization</h2>
+
+<p>Authenticate near the transport boundary, but authorize inside the use case using the resource and action. Middleware can establish identity; it cannot decide every domain rule. Spring Security offers the broadest integrated policy system. Axum layers, FastAPI dependencies, and Express middleware remain effective when policy is centralized and tested.</p>
+
+<h2 id="82-input-is-not-trusted-because-it-is-typed">8.2 Input is not trusted because it is typed</h2>
+
+<p>Limit body size before parsing. Reject unexpected content types, normalize identifiers deliberately, parameterize SQL, and never expose exception stacks in production. Validate uploaded file content rather than trusting the extension.</p>
+
+<h2 id="83-timeouts-retries-and-idempotency">8.3 Timeouts, retries, and idempotency</h2>
+
+<p>Every outbound call needs a timeout. Retry only transient failures, add jitter, cap attempts, and preserve the original deadline. Retrying a non-idempotent write without a key can create duplicate payments, orders, or messages.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant A as API
+    participant D as Database
+    C-&gt;&gt;A: POST with idempotency key
+    A-&gt;&gt;D: insert key and result in one transaction
+    D--&gt;&gt;A: committed
+    A--xC: response lost
+    C-&gt;&gt;A: retry with same key
+    A-&gt;&gt;D: read stored result
+    D--&gt;&gt;A: original result
+    A--&gt;&gt;C: same response
+</code></pre>
+
+<h2 id="84-backpressure">8.4 Backpressure</h2>
+
+<p>Rate limits protect policy, while concurrency limits protect capacity. Bound queues and pool waits. Return <code class="language-plaintext highlighter-rouge">429</code> when a client exceeds a defined quota and <code class="language-plaintext highlighter-rouge">503</code> when the service cannot safely accept more work. An unbounded queue only converts overload into memory exhaustion and extreme tail latency.</p>
+
+<h1 id="part-9-which-stack-should-you-choose">Part 9. Which Stack Should You Choose?</h1>
+
+<h2 id="91-choose-axum-when">9.1 Choose Axum when</h2>
+
+<ul>
+  <li>Latency, memory, or predictable resource usage is a product requirement.</li>
+  <li>The team can invest in Rust ownership, traits, and async debugging.</li>
+  <li>The service has a narrow boundary and benefits from a native binary.</li>
+  <li>Compile-time refactoring confidence is worth slower initial delivery.</li>
+</ul>
+
+<h2 id="92-choose-spring-boot-when">9.2 Choose Spring Boot when</h2>
+
+<ul>
+  <li>The domain has complex transactions, authorization, integration, or audit requirements.</li>
+  <li>Many developers need shared conventions over several years.</li>
+  <li>The organization benefits from Spring Data, Security, Batch, messaging, and observability integration.</li>
+  <li>JVM operating knowledge and Java talent already exist.</li>
+</ul>
+
+<h2 id="93-choose-fastapi-when">9.3 Choose FastAPI when</h2>
+
+<ul>
+  <li>The service sits next to Python data, ML, scientific, or automation code.</li>
+  <li>Fast schema-driven API development matters more than the smallest runtime footprint.</li>
+  <li>The team understands the boundary between async I/O and blocking Python libraries.</li>
+  <li>Horizontal workers are acceptable for isolation and CPU utilization.</li>
+</ul>
+
+<h2 id="94-choose-express-when">9.4 Choose Express when</h2>
+
+<ul>
+  <li>The team shares TypeScript across frontend, BFF, and backend code.</li>
+  <li>Middleware flexibility and npm integrations are more valuable than built-in structure.</li>
+  <li>The application is I/O-heavy and CPU work can leave the event loop.</li>
+  <li>The team will explicitly own validation, error format, dependency boundaries, and OpenAPI.</li>
+</ul>
+
+<h2 id="95-decision-tree">9.5 Decision tree</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    Start[New backend service] --&gt; ML{Tightly coupled to Python ML or data tools?}
+    ML --&gt;|Yes| FastAPI[FastAPI]
+    ML --&gt;|No| Domain{Complex enterprise domain and transactions?}
+    Domain --&gt;|Yes| Spring[Spring Boot]
+    Domain --&gt;|No| Perf{Strict latency or memory target?}
+    Perf --&gt;|Yes| Rust[Axum]
+    Perf --&gt;|No| TS{TypeScript team or frontend-adjacent BFF?}
+    TS --&gt;|Yes| Express[Express]
+    TS --&gt;|No| Skills[Choose the best-operated team skill set]
+</code></pre>
+
+<h1 id="part-10-a-practical-polyglot-architecture">Part 10. A Practical Polyglot Architecture</h1>
+
+<p>Using four stacks does not mean splitting a system into four services on day one. Start with a modular monolith in the stack the team operates best. Extract a service only when independent scaling, failure isolation, deployment cadence, ownership, or a specialized ecosystem pays for the network boundary.</p>
+
+<h2 id="responsibility-map">Responsibility map</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Candidate stack</th>
+      <th>Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Order and catalog core</td>
+      <td>Spring Boot</td>
+      <td>Transactions, security, integration, long-lived domain model</td>
+    </tr>
+    <tr>
+      <td>ML recommendation API</td>
+      <td>FastAPI</td>
+      <td>Python model and feature ecosystem</td>
+    </tr>
+    <tr>
+      <td>Web BFF and WebSocket gateway</td>
+      <td>Express</td>
+      <td>TypeScript sharing and frontend-shaped aggregation</td>
+    </tr>
+    <tr>
+      <td>High-volume event ingestion</td>
+      <td>Axum</td>
+      <td>Tight resource control and native throughput</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="101-spring-boot-for-the-transactional-core">10.1 Spring Boot for the transactional core</h2>
+
+<p>Keep order state, authorization decisions, audit records, and cross-aggregate transaction rules in the Spring Boot core. Publish integration events through an outbox instead of allowing every service to write its tables.</p>
+
+<h2 id="102-fastapi-for-model-facing-apis">10.2 FastAPI for model-facing APIs</h2>
+
+<p>Keep model loading, feature transformation, and inference close to the Python ecosystem. Version request features and model artifacts independently, and bound concurrency so one expensive inference does not consume every worker.</p>
+
+<h2 id="103-express-for-the-bff">10.3 Express for the BFF</h2>
+
+<p>Let Express aggregate responses into frontend-shaped payloads, terminate browser-specific authentication flows, and manage WebSocket connections. Do not copy core business invariants into the BFF.</p>
+
+<h2 id="104-axum-for-ingestion">10.4 Axum for ingestion</h2>
+
+<p>Use Axum where compact payload parsing, protocol adaptation, controlled memory, and high connection counts matter. Apply backpressure before the event bus and preserve the producer’s idempotency identity.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    Web[Web and mobile clients] --&gt; BFF[Express BFF]
+    BFF --&gt; Core[Spring Boot domain core]
+    BFF --&gt; ML[FastAPI inference]
+    Devices[Events and uploads] --&gt; Ingest[Axum ingestion]
+    Ingest --&gt; Bus[(Event bus)]
+    Core --&gt; Bus
+    Bus --&gt; ML
+    Core --&gt; SQL[(Transactional database)]
+    ML --&gt; Models[(Model artifacts)]
+</code></pre>
+
+<h2 id="105-when-not-to-split-into-microservices">10.5 When not to split into microservices</h2>
+
+<p>Do not extract a service merely because another language can implement one endpoint faster. Keep the modular monolith when changes require coordinated releases, the same team owns every module, load is similar, or data consistency would require distributed transactions.</p>
+
+<p>Rules for a healthy polyglot system:</p>
+
+<ol>
+  <li>Define contracts with OpenAPI, AsyncAPI, or protobuf rather than sharing framework DTO classes.</li>
+  <li>Propagate identity, deadlines, idempotency keys, and trace context across every boundary.</li>
+  <li>Give each service ownership of its data instead of letting four ORMs mutate the same tables.</li>
+  <li>Standardize logs, metrics, deployment metadata, health semantics, and incident runbooks.</li>
+  <li>Keep the number of stacks below the number the on-call team can diagnose confidently.</li>
+</ol>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Axum maximizes compile-time guarantees and resource control, but asks the team to pay the Rust learning cost.</li>
+  <li>Spring Boot is the strongest default for long-lived transactional domains and convention-heavy organizations.</li>
+  <li>FastAPI is the shortest path from Python data or ML code to a validated API, provided blocking work is isolated.</li>
+  <li>Express 5 is a flexible Node.js HTTP layer, not a complete architecture; add runtime validation and explicit boundaries.</li>
+  <li>Async improves utilization during waits. CPU work still needs bounded parallel workers in every stack.</li>
+  <li>Measure end-to-end saturation, tail latency, memory, and failure behavior before choosing on framework benchmarks.</li>
+  <li>A polyglot design is valuable only when each service boundary pays for its additional operational cost.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#api" class="page__taxonomy-item p-category" rel="tag">api</a><span class="sep">, </span>
+    
+      <a href="/tags/#axum" class="page__taxonomy-item p-category" rel="tag">axum</a><span class="sep">, </span>
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#express" class="page__taxonomy-item p-category" rel="tag">express</a><span class="sep">, </span>
+    
+      <a href="/tags/#fastapi" class="page__taxonomy-item p-category" rel="tag">fastapi</a><span class="sep">, </span>
+    
+      <a href="/tags/#framework" class="page__taxonomy-item p-category" rel="tag">framework</a><span class="sep">, </span>
+    
+      <a href="/tags/#nodejs" class="page__taxonomy-item p-category" rel="tag">nodejs</a><span class="sep">, </span>
+    
+      <a href="/tags/#performance" class="page__taxonomy-item p-category" rel="tag">performance</a><span class="sep">, </span>
+    
+      <a href="/tags/#rust" class="page__taxonomy-item p-category" rel="tag">rust</a><span class="sep">, </span>
+    
+      <a href="/tags/#spring-boot" class="page__taxonomy-item p-category" rel="tag">spring-boot</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#framework-comparison" class="page__taxonomy-item p-category" rel="tag">framework-comparison</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-15T20:00:00+09:00">September 15, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

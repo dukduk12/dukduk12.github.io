@@ -1,0 +1,2003 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[AI Engineering] VPS부터 시작하는 Hermes Agent: 나만의 AI 비서 구축과 운영 - ChemDev.ai</title>
+<meta name="description" content="VPS에 Hermes Agent를 구성하고, 도구 권한, 메모리, 보안 경계와 운영을 설계하는 과정을 살펴봅니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/hermes-agent-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/hermes-agent-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/hermes-agent-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[AI Engineering] VPS부터 시작하는 Hermes Agent: 나만의 AI 비서 구축과 운영">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/hermes-agent-guide-ko/">
+<meta property="og:description" content="VPS에 Hermes Agent를 구성하고, 도구 권한, 메모리, 보안 경계와 운영을 설계하는 과정을 살펴봅니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[AI Engineering] VPS부터 시작하는 Hermes Agent: 나만의 AI 비서 구축과 운영">
+    
+    <meta itemprop="datePublished" content="2026-09-06T12:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/hermes-agent-guide-ko/" itemprop="url">[AI Engineering] VPS부터 시작하는 Hermes Agent: 나만의 AI 비서 구축과 운영
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/hermes-agent-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/hermes-agent-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai-engineering" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-내가-자는-동안-일하는-ai-비서">Part 0. 내가 자는 동안 일하는 AI 비서</a><ul><li><a href="#01-이-글에서-만들-것">0.1 이 글에서 만들 것</a></li><li><a href="#02-읽기-전에-기준일과-검증-범위">0.2 읽기 전에: 기준일과 검증 범위</a></li></ul></li><li><a href="#part-1-vps는-무엇이고-어떻게-고를까">Part 1. VPS는 무엇이고 어떻게 고를까</a><ul><li><a href="#11-서버vpssshubuntudocker">1.1 서버·VPS·SSH·Ubuntu·Docker</a></li><li><a href="#12-내-컴퓨터와-vps-중-무엇을-쓸까">1.2 내 컴퓨터와 VPS 중 무엇을 쓸까</a></li><li><a href="#13-데이터와-비용은-어디로-갈까">1.3 데이터와 비용은 어디로 갈까</a></li><li><a href="#14-hostingervultrlinodelightsail-비교">1.4 Hostinger·Vultr·Linode·Lightsail 비교</a></li><li><a href="#15-실제-운영비-계산하기">1.5 실제 운영비 계산하기</a></li></ul></li><li><a href="#part-2-hermes의-작동-원리와-스킬-생태계">Part 2. Hermes의 작동 원리와 스킬 생태계</a><ul><li><a href="#21-memory-나에-대한-메모와-일에-대한-메모">2.1 Memory: 나에 대한 메모와 일에 대한 메모</a></li><li><a href="#22-skills-필요할-때-펼쳐-보는-작업-절차">2.2 Skills: 필요할 때 펼쳐 보는 작업 절차</a></li><li><a href="#23-soul-비서의-말투와-설명-원칙">2.3 Soul: 비서의 말투와 설명 원칙</a></li><li><a href="#24-crons-정해진-시간에-실행하는-업무-알람">2.4 Crons: 정해진 시간에 실행하는 업무 알람</a></li><li><a href="#25-자기개선프로젝트-규칙다른-에이전트와의-비교">2.5 자기개선·프로젝트 규칙·다른 에이전트와의 비교</a></li><li><a href="#26-스킬-생태계를-이해하는-네-가지-묶음">2.6 스킬 생태계를 이해하는 네 가지 묶음</a></li><li><a href="#27-업무부터-정하고-원본을-확인하기">2.7 업무부터 정하고 원본을 확인하기</a></li><li><a href="#28-검색검토설치업데이트">2.8 검색·검토·설치·업데이트</a></li></ul></li><li><a href="#part-3-vps에-첫-hermes-설치하기">Part 3. VPS에 첫 Hermes 설치하기</a><ul><li><a href="#31-결제와-ubuntu-서버-준비">3.1 결제와 Ubuntu 서버 준비</a></li><li><a href="#32-서버-관리자와-에이전트-실행-계정-분리">3.2 서버 관리자와 에이전트 실행 계정 분리</a></li><li><a href="#33-a-경로-전용-사용자로-직접-설치">3.3 A 경로: 전용 사용자로 직접 설치</a></li><li><a href="#34-모델-선택과-인증">3.4 모델 선택과 인증</a></li><li><a href="#35-b-경로-docker로-실행">3.5 B 경로: Docker로 실행</a></li><li><a href="#36-telegram-연결과-재시작-확인">3.6 Telegram 연결과 재시작 확인</a></li></ul></li><li><a href="#part-4-첫-자동화인증-정보복구-가능한-백업">Part 4. 첫 자동화·인증 정보·복구 가능한 백업</a><ul><li><a href="#41-중요한-일을-맡기기-전에-예약부터-검증">4.1 중요한 일을 맡기기 전에 예약부터 검증</a></li><li><a href="#42-kstutc와-다음-실행-시각-확인">4.2 KST·UTC와 다음 실행 시각 확인</a><ul><li><a href="#서로-다른-질문에-답하는-세-가지-옵션">서로 다른 질문에 답하는 세 가지 옵션</a></li><li><a href="#작업-폴더---workdir">작업 폴더: --workdir</a></li><li><a href="#이전-결과-연결---context-from-대신-확인할-context_from">이전 결과 연결: --context-from 대신 확인할 context_from</a></li><li><a href="#정해진-절차만-실행---no-agent">정해진 절차만 실행: --no-agent</a></li></ul></li><li><a href="#43-github에-무엇을-백업할지-먼저-정하기">4.3 GitHub에 무엇을 백업할지 먼저 정하기</a></li><li><a href="#44-pat-권한과-api-키-저장">4.4 PAT 권한과 API 키 저장</a></li><li><a href="#45-확정된-백업-절차를-예약하기">4.5 확정된 백업 절차를 예약하기</a></li><li><a href="#46-복원한-뒤-반복-업무를-스킬로-만들기">4.6 복원한 뒤 반복 업무를 스킬로 만들기</a></li></ul></li><li><a href="#part-5-매일-운영하기와-에이전트-확장">Part 5. 매일 운영하기와 에이전트 확장</a><ul><li><a href="#51-새-동료에게-일을-맡기듯-운영하기">5.1 새 동료에게 일을 맡기듯 운영하기</a></li><li><a href="#52-방화벽과-야간-보안-점검">5.2 방화벽과 야간 보안 점검</a></li><li><a href="#53-cli와-telegram의-역할">5.3 CLI와 Telegram의 역할</a></li><li><a href="#54-반복-실수오래된-기억업데이트">5.4 반복 실수·오래된 기억·업데이트</a></li><li><a href="#55-스킬을-늘릴까-프로필을-나눌까-vps를-추가할까">5.5 스킬을 늘릴까, 프로필을 나눌까, VPS를 추가할까</a></li><li><a href="#56-일주일-실습-계획">5.6 일주일 실습 계획</a></li><li><a href="#참고-자료와-검증-기록">참고 자료와 검증 기록</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“자동화는 결과를 확인하고, 다시 실행하고, 복구할 수 있을 때 신뢰를 얻는다.”</em></p>
+</blockquote>
+
+<h1 id="part-0-내가-자는-동안-일하는-ai-비서">Part 0. 내가 자는 동안 일하는 AI 비서</h1>
+
+<h2 id="01-이-글에서-만들-것">0.1 이 글에서 만들 것</h2>
+
+<p>이 글에서는 임대한 Linux 서버에 개인 AI 비서를 올리고 Telegram으로 대화하는 환경을 만듭니다.
+첫 목표는 분명합니다. 예약한 알림을 받고, 범위를 정한 작업을 실행하고, 검토한 설정을 GitHub에서 복구하는 것입니다.
+서버를 처음 다뤄도 따라올 수 있도록 설명하되, 명령 실행 결과와 결제 조건은 직접 확인하며 진행합니다.</p>
+
+<p>Hermes Agent는 Nous Research가 MIT 라이선스로 공개한 프로젝트입니다.
+코드와 이용 조건은 <a href="https://github.com/NousResearch/hermes-agent">공식 저장소</a>와 <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE">LICENSE</a>에서 확인할 수 있습니다.
+오픈소스라는 말에 서버 임대료나 외부 모델 사용료까지 포함되는 것은 아닙니다.</p>
+
+<h2 id="02-읽기-전에-기준일과-검증-범위">0.2 읽기 전에: 기준일과 검증 범위</h2>
+
+<p>자료·가격 확인 기준일은 <strong>2026년 9월 6일</strong>입니다.
+특정 영상의 대본을 옮긴 글이 아니라 공식 자료를 토대로 새로 구성한 가이드입니다.
+“5월에 스타 14만 개”, “가장 빠르게 성장”, 고정된 스킬 개수는 당시를 입증하는 자료가 없으면 단정하지 않습니다.</p>
+
+<p>실습 환경은 <strong>Ubuntu 24.04 LTS, Bash, 전용 사용자 한 명, 외부 모델 제공자</strong>입니다.
+Windows에서는 처음 SSH에 접속할 때 PowerShell을 사용하고, 이후 Bash 명령은 VPS 안에서 실행합니다.
+직접 설치와 Docker 설치 중 하나를 선택한 뒤 해당 방식의 운영 명령을 사용합니다.</p>
+
+<p>문서 대조와 실제 배포 시험은 구분합니다.
+이 글을 준비하면서 유료 VPS를 구매하거나 실제 Telegram 봇·계정 인증을 실행하지는 않았습니다.
+독자는 설치 버전을 기록하고 각 단계의 확인 항목을 직접 통과해야 합니다.</p>
+
+<p>에이전트의 전체 설계 개념은 <a href="/ai-engineering/agent-engineering-cheatsheet-ko/">에이전트 엔지니어링 가이드</a>를 함께 참고할 수 있습니다.</p>
+
+<h1 id="part-1-vps는-무엇이고-어떻게-고를까">Part 1. VPS는 무엇이고 어떻게 고를까</h1>
+
+<h2 id="11-서버vpssshubuntudocker">1.1 서버·VPS·SSH·Ubuntu·Docker</h2>
+
+<p>서버는 다른 프로그램이나 사용자에게 서비스를 제공하는 컴퓨터입니다. 특별한 모양의 장비를 뜻하지는 않습니다.
+VPS는 업체가 운영하는 물리 서버 위에 만든 가상 컴퓨터를 임대하는 방식입니다.
+업체가 기반 장비를 관리하고, 사용자는 가상 컴퓨터의 운영체제와 프로그램을 관리합니다.
+<a href="https://www.hostinger.com/vps-hosting">Hostinger의 VPS 설명</a>을 참고할 수 있습니다.</p>
+
+<p>VPS를 사무실, Ubuntu를 업무 환경, SSH를 안전한 출입구, Hermes를 일하는 직원이라고 생각해 봅시다.
+Hermes가 판단이 필요할 때 모델 제공자에게 추론을 요청합니다.
+사무실을 넓힌다고 직원이 사용하는 모델까지 자동으로 좋아지는 것은 아닙니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Role in this guide</th>
+      <th>What you actually do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>VPS</td>
+      <td>Always-available virtual machine</td>
+      <td>Rent CPU, RAM, disk, and network capacity</td>
+    </tr>
+    <tr>
+      <td>Ubuntu</td>
+      <td>Server operating system</td>
+      <td>Install packages and manage users</td>
+    </tr>
+    <tr>
+      <td>SSH</td>
+      <td>Encrypted remote terminal</td>
+      <td>Connect from your laptop</td>
+    </tr>
+    <tr>
+      <td>Docker</td>
+      <td>Application packaging and process isolation</td>
+      <td>Run an image with persistent data</td>
+    </tr>
+    <tr>
+      <td>Hermes</td>
+      <td>Agent application</td>
+      <td>Connect a model, tools, memory, and jobs</td>
+    </tr>
+    <tr>
+      <td>Model provider</td>
+      <td>Inference service</td>
+      <td>Authenticate and monitor usage</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+    Phone[Telegram on your phone] --&gt; Telegram[Telegram service]
+    Telegram &lt;--&gt; Gateway[Hermes gateway on VPS]
+    Laptop[SSH from laptop] --&gt; VPS[Ubuntu administration]
+    VPS --&gt; Gateway
+    Gateway &lt;--&gt; Model[External model provider]
+    Gateway --&gt; Tools[Files and permitted tools]
+    Gateway &lt;--&gt; State[Persistent agent data]
+</code></pre>
+
+<h2 id="12-내-컴퓨터와-vps-중-무엇을-쓸까">1.2 내 컴퓨터와 VPS 중 무엇을 쓸까</h2>
+
+<p>대화와 스킬을 익히는 단계라면 내 컴퓨터로도 시작할 수 있습니다.
+다만 예약 작업을 실행하려면 컴퓨터가 켜져 있고, 절전 상태가 아니며, 네트워크와 실행 프로세스가 살아 있어야 합니다.
+VPS를 쓰면 노트북의 절전 시간에 영향을 받지 않지만, 장애·점검·작업 모니터링까지 없어지는 것은 아닙니다.</p>
+
+<p>첫 실습은 비서 하나와 작은 작업 하나로 시작합니다.
+이 글의 사양 계획 기준은 <strong>2 vCPU와 RAM 4GB</strong>이며, 브라우저 작업이나 다른 서비스를 함께 돌리면 8GB를 고려할 수 있습니다.
+이는 운영을 위한 추정치이지 공식 최소 사양이나 성능 보장이 아닙니다.
+실제 작업 중 메모리를 측정한 뒤 확장합니다.</p>
+
+<p>아래의 저가 VPS 비교는 외부 모델을 호출하는 구성을 전제로 합니다.
+모델 가중치를 직접 실행하려면 모델 크기·양자화·컨텍스트·GPU 메모리 등을 따로 계산해야 합니다.
+이 경로는 <a href="https://hermes-agent.nousresearch.com/docs/user-guide/local-models">Hermes 로컬 모델 가이드</a>를 참고합니다.</p>
+
+<h2 id="13-데이터와-비용은-어디로-갈까">1.3 데이터와 비용은 어디로 갈까</h2>
+
+<p>직접 호스팅하면 에이전트가 실행되는 컴퓨터와 파일·설정을 관리할 수 있습니다.
+클라우드 모델을 선택하면 요청 내용은 해당 제공자로 전송됩니다.
+Telegram과 외부 도구도 데이터가 거쳐 가는 서비스입니다.
+실제 고객 자료를 연결하기 전에 어느 서비스까지 전달해도 되는지 정합니다.</p>
+
+<p>처음에는 공개 자료와 가상 예제로 시험하는 편이 좋습니다.
+운영체제, 모델 제공자, 접근 허용 폴더, 알림 수신처, 지출 한도를 개인 운영 문서에 기록합니다.</p>
+
+<h2 id="14-hostingervultrlinodelightsail-비교">1.4 Hostinger·Vultr·Linode·Lightsail 비교</h2>
+
+<p>아래는 <strong>2026년 9월 6일</strong>에 확인한 USD 표시 가격입니다.
+세금·환전·모델 사용료·선택형 백업·트래픽 초과분에 따라 실제 청구액은 달라집니다.
+서로 사양이 다른 상품의 예시이며, 동일 성능을 측정한 벤치마크는 아닙니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Provider / plan</th>
+      <th style="text-align: right">vCPU</th>
+      <th style="text-align: right">RAM</th>
+      <th style="text-align: right">Disk</th>
+      <th style="text-align: right">USD / month</th>
+      <th>Billing context and source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hostinger KVM 1</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">4 GB</td>
+      <td style="text-align: right">50 GB NVMe</td>
+      <td style="text-align: right">6.49 promotional; 11.99 renewal</td>
+      <td>Upfront term payment; <a href="https://www.hostinger.com/vps-hosting">official pricing</a></td>
+    </tr>
+    <tr>
+      <td>Hostinger KVM 2</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">8 GB</td>
+      <td style="text-align: right">100 GB NVMe</td>
+      <td style="text-align: right">8.99 promotional; 14.99 renewal</td>
+      <td>Renewal displayed for 2 years; <a href="https://www.hostinger.com/vps-hosting">official pricing</a></td>
+    </tr>
+    <tr>
+      <td>Vultr vc2-1c-2gb</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">2 GB</td>
+      <td style="text-align: right">55 GB</td>
+      <td style="text-align: right">10</td>
+      <td>API monthly_cost; <a href="https://api.vultr.com/v2/plans?type=vc2&amp;per_page=100">official plans API</a></td>
+    </tr>
+    <tr>
+      <td>Vultr vc2-2c-4gb</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">4 GB</td>
+      <td style="text-align: right">80 GB</td>
+      <td style="text-align: right">20</td>
+      <td>API monthly_cost; <a href="https://api.vultr.com/v2/plans?type=vc2&amp;per_page=100">official plans API</a></td>
+    </tr>
+    <tr>
+      <td>Linode 4 GB / Akamai</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">4 GB</td>
+      <td style="text-align: right">80 GB</td>
+      <td style="text-align: right">24</td>
+      <td>Europe price example; <a href="https://www.akamai.com/cloud/pricing/europe">regional pricing</a></td>
+    </tr>
+    <tr>
+      <td>Lightsail Linux + public IPv4</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">2 GB</td>
+      <td style="text-align: right">60 GB SSD</td>
+      <td style="text-align: right">12</td>
+      <td>Bundle rate; <a href="https://aws.amazon.com/lightsail/pricing/">official pricing</a></td>
+    </tr>
+    <tr>
+      <td>Lightsail Linux + public IPv4</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">4 GB</td>
+      <td style="text-align: right">80 GB SSD</td>
+      <td style="text-align: right">24</td>
+      <td>Bundle rate; <a href="https://aws.amazon.com/lightsail/pricing/">official pricing</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Hostinger의 월 표시 금액은 기간 전체를 선결제했을 때의 월 환산 가격입니다.
+결제 화면에서 선택 기간과 총액을 확인하고 갱신 금액도 비교합니다. 갱신 안내에 적힌 기간을 최초 계약 기간으로 추정하면 안 됩니다.
+<a href="https://www.hostinger.com/vps-hosting">VPS 페이지</a>에는 주간 백업과 Docker 관리 기능도 안내되어 있습니다.</p>
+
+<p>Vultr 가격 페이지는 조사 과정에서 읽지 못해 공개 API의 정확한 플랜 ID와 <code class="language-plaintext highlighter-rouge">monthly_cost</code> 값을 사용했습니다.
+원하는 리전에서 해당 플랜을 만들 수 있는지는 별도로 확인해야 합니다.
+Vultr는 서버를 종료해도 삭제하기 전까지 과금되며, 자동 백업 옵션에는 20%가 추가됩니다.
+<a href="https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers">과금 문서</a>와 <a href="https://docs.vultr.com/products/storage/backups/faq">백업 문서</a>를 참고합니다.</p>
+
+<p>Linode는 현재 Akamai Cloud 안에서 제공됩니다. 유럽 가격을 모든 리전·제품 세대에 그대로 적용하면 안 됩니다.
+위 Lightsail 가격은 공인 IPv4가 포함된 상품이므로 IPv6 전용 최저가와 구분합니다.
+<a href="https://aws.amazon.com/lightsail/pricing/">Lightsail 요금 안내</a>에는 리전별 전송량과 별도 과금 자원도 설명되어 있습니다.</p>
+
+<p>선택은 사용 조건으로 좁힙니다. 약정이 맞고 안내형 관리 화면을 원하면 Hostinger, 일반적인 VM 운영을 원하면 Vultr·Linode, 이미 AWS 계정을 관리한다면 Lightsail을 검토할 수 있습니다.
+이는 사용 흐름에 따른 판단이며 안정성을 측정한 순위가 아닙니다.
+구매 전에는 가까운 리전, 복구 콘솔, 취소 조건, 백업 복원 방법을 함께 확인합니다.</p>
+
+<h2 id="15-실제-운영비-계산하기">1.5 실제 운영비 계산하기</h2>
+
+<p>아래 계산표에 실제 작업에서 관찰한 비용을 넣어 봅니다.
+모델과 도구 비용의 숫자는 계산을 설명하기 위한 가정이며 업체 견적이 아닙니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Example monthly budget, not a quote
+VPS                              $20.00
+Optional backup (20% of $20)       $4.00
+Model calls: 30 tasks x $0.10      $3.00
+Extra tools: assumed               $2.00
+Subtotal before tax / FX          $29.00
+</code></pre></div></div>
+
+<p>작업 하나에서도 모델 호출·검색·재시도가 여러 번 일어날 수 있습니다.
+메시지 한 개를 유료 요청 한 번으로 계산하지 말고, 완료된 작업 단위의 비용을 측정합니다.
+예산 알림과 실제 사용을 차단하는 한도는 다를 수 있으므로 제공자의 설정을 확인합니다.</p>
+
+<h1 id="part-2-hermes의-작동-원리와-스킬-생태계">Part 2. Hermes의 작동 원리와 스킬 생태계</h1>
+
+<h2 id="21-memory-나에-대한-메모와-일에-대한-메모">2.1 Memory: 나에 대한 메모와 일에 대한 메모</h2>
+
+<p><strong>USER.md는 ‘나에 대한 메모’, MEMORY.md는 ‘일하면서 배운 메모’</strong>라고 생각하면 쉽습니다.</p>
+
+<ul>
+  <li><strong>USER.md</strong>: “나는 한국어 답변을 좋아해”, “설명은 짧게 해 줘” 같은 사용자 선호.</li>
+  <li><strong>MEMORY.md</strong>: “보고서는 <code class="language-plaintext highlighter-rouge">/home/hermes/reports</code>에 저장한다” 같은 작업 환경의 사실.</li>
+</ul>
+
+<p>두 파일은 <code class="language-plaintext highlighter-rouge">~/.hermes/memories/</code>에 저장되며 새 대화에서도 참고합니다. 전체 대화 기록이나 비밀번호 보관함은 아닙니다.
+폴더처럼 바뀌는 정보는 다시 확인해 고칩니다. <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory/">공식 메모리 문서</a></p>
+
+<figure class="hermes-figure">
+  <img src="/assets/images/hermes-agent/memory-ko.svg" width="640" height="490" loading="lazy" alt="USER.md는 나의 선호를, MEMORY.md는 작업 환경에서 배운 사실을 적는 두 개의 메모장입니다." />
+  <figcaption>사용자 소개는 USER.md, 업무 메모는 MEMORY.md.</figcaption>
+</figure>
+
+<h2 id="22-skills-필요할-때-펼쳐-보는-작업-절차">2.2 Skills: 필요할 때 펼쳐 보는 작업 절차</h2>
+
+<p>스킬은 보통 <code class="language-plaintext highlighter-rouge">SKILL.md</code>와 보조 파일로 구성된 작업 지침 묶음입니다.
+Hermes는 설명으로 필요한 스킬을 찾고, 실제로 사용할 때 세부 절차를 읽습니다. 이것이 점진적 공개, 즉 progressive disclosure입니다.
+스킬을 설치했다고 그 절차에 필요한 외부 계정·실행 프로그램·권한까지 생기는 것은 아닙니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/">Hermes 스킬 문서</a>를 참고합니다.</p>
+
+<p>주간 보고서를 예로 들면 스킬에는 출처·필터·출력 형식·검증 방법을 담고, cron에는 실행 시각을 지정합니다.
+이렇게 나누면 보고서 작성법을 바꾸지 않고도 실행 시간을 조정할 수 있습니다.</p>
+
+<h2 id="23-soul-비서의-말투와-설명-원칙">2.3 Soul: 비서의 말투와 설명 원칙</h2>
+
+<p><code class="language-plaintext highlighter-rouge">~/.hermes/SOUL.md</code>에는 성격과 의사소통 지침을 적습니다.
+검토하기 편할 만큼 짧고, 답변에서 지켜졌는지 확인할 만큼 구체적으로 작성합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/personality/">SOUL.md 공식 설명</a>을 참고합니다.</p>
+
+<p>이 실습에서는 간결한 한국어, 근거 URL 제시, 관찰과 추론 구분, 실행 실패 공개를 기본 원칙으로 삼을 수 있습니다.
+성격 파일에 적은 문장은 운영체제의 접근 권한을 대신하지 않습니다.</p>
+
+<h2 id="24-crons-정해진-시간에-실행하는-업무-알람">2.4 Crons: 정해진 시간에 실행하는 업무 알람</h2>
+
+<p><strong>Cron은 ‘시간이 되면 이 일을 해 줘’라는 예약입니다.</strong> 예를 들어 “매일 오전 9시에 보고서를 요약해 Telegram으로 보내 줘”입니다. 표기는 <code class="language-plaintext highlighter-rouge">cron</code>이며 여러 예약 작업을 묶어 crons라고 부릅니다.</p>
+
+<p>일반 알람이 사람을 깨운다면, Hermes의 cron은 작업을 실행합니다. <strong>gateway가 켜져 있어야 예약이 실행</strong>됩니다.
+요약처럼 판단이 필요하면 AI를 사용하고, 이미 정해진 백업 스크립트만 돌릴 때는 <code class="language-plaintext highlighter-rouge">--no-agent</code>를 선택합니다.</p>
+
+<figure class="hermes-figure">
+  <img src="/assets/images/hermes-agent/cron-ko.svg" width="640" height="820" loading="lazy" alt="Cron은 실행 시각, 작업 폴더, 이전 결과와 실행 방식을 정합니다. workdir는 폴더, context_from은 다른 작업 결과, no-agent는 스크립트 전용 실행입니다." />
+  <figcaption>언제 할지, 어디서 할지, 무엇을 참고할지, AI가 필요한지를 나눠 정합니다.</figcaption>
+</figure>
+
+<p>결과 파일 생성과 Telegram 전달은 따로 확인합니다. 구체적인 옵션과 예제는 4.2절에 정리했습니다. <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/cron/">공식 cron 문서</a></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Stores or controls</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Memory</td>
+      <td>Durable facts and preferences</td>
+      <td>Preferred timezone</td>
+    </tr>
+    <tr>
+      <td>Skill</td>
+      <td>Reusable procedure</td>
+      <td>Weekly report steps</td>
+    </tr>
+    <tr>
+      <td>Soul</td>
+      <td>Voice and communication guidance</td>
+      <td>Explain uncertainty clearly</td>
+    </tr>
+    <tr>
+      <td>Cron</td>
+      <td>When a task runs</td>
+      <td>Daily at 06:00</td>
+    </tr>
+    <tr>
+      <td>Improvement loop</td>
+      <td>Review and revision</td>
+      <td>Fix a repeatable failure</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+    Request[Task] --&gt; Execute[Use tools]
+    Execute --&gt; Evidence[Inspect result]
+    Evidence --&gt; Review[Review success or failure]
+    Review --&gt; Memory[Update useful facts]
+    Review --&gt; Skill[Revise reusable procedure]
+    Memory --&gt; Next[Next task]
+    Skill --&gt; Next
+</code></pre>
+
+<h2 id="25-자기개선프로젝트-규칙다른-에이전트와의-비교">2.5 자기개선·프로젝트 규칙·다른 에이전트와의 비교</h2>
+
+<p>이 글에서 자기개선은 실행 결과를 검토한 뒤 저장된 절차와 작업 맥락을 개선한다는 뜻입니다.
+대화할 때마다 기반 모델의 가중치가 재학습되거나 다음 답변의 정확성이 보장된다는 뜻은 아닙니다.
+Hermes에는 에이전트가 만든 스킬을 관리하는 <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/curator/">Curator</a>도 문서화되어 있습니다.
+실제로 실패했던 사례를 다시 수행해 보고 개선 여부를 판단합니다.</p>
+
+<p>프로젝트별 규칙은 <code class="language-plaintext highlighter-rouge">AGENTS.md</code> 등 지원되는 맥락 파일에 둡니다. <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files/">컨텍스트 파일 문서</a>를 참고합니다.
+Linux에서는 대소문자를 구분하므로 <code class="language-plaintext highlighter-rouge">AGENTS.md</code>라는 파일명을 정확히 사용합니다.
+빌드 명령과 허용 경로는 성격 설명에 섞기보다 프로젝트 규칙에 적는 편이 찾기 쉽습니다.</p>
+
+<p>다음 표는 시작하기 좋은 사용 흐름을 비교한 것입니다. 특정 기능을 한 제품만 지원한다거나 절대적인 성능 순위가 있다는 뜻은 아닙니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Starting workflow</th>
+      <th>Primary reference</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hermes Agent</td>
+      <td>Persistent personal workflows, skills, messaging, schedules</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/">Hermes</a></td>
+    </tr>
+    <tr>
+      <td>Claude Code</td>
+      <td>Work in a codebase with a coding agent</td>
+      <td><a href="https://code.claude.com/docs/en/overview">Claude Code overview</a></td>
+    </tr>
+    <tr>
+      <td>OpenClaw</td>
+      <td>Operate a personal assistant through a messaging gateway</td>
+      <td><a href="https://docs.openclaw.ai/">OpenClaw documentation</a></td>
+    </tr>
+    <tr>
+      <td>Codex</td>
+      <td>Develop, inspect, and test software with a coding agent</td>
+      <td><a href="https://learn.chatgpt.com/docs/codex/cli">Codex CLI</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 글에서는 “Cloud Code”를 Claude Code의 다른 표기로 사용하지 않습니다.
+Anthropic의 코딩 도구를 가리킬 때는 <strong>Claude Code</strong>라고 정확히 적습니다.
+코딩 에이전트로 서버 운영 문서를 관리할 수 있지만, 실제 서버 접근 권한은 별도로 정해야 합니다.</p>
+
+<h2 id="26-스킬-생태계를-이해하는-네-가지-묶음">2.6 스킬 생태계를 이해하는 네 가지 묶음</h2>
+
+<p>아래 네 묶음은 독자의 이해를 돕는 분류이며 공식 4단계 체계가 아닙니다.
+“도메인 특화”는 업무 분야를 뜻하므로 다른 행과 겹칩니다.
+인기도는 채택 정도를 뜻할 뿐 제작 주체·호환성·안전성을 보장하지 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>View</th>
+      <th>Meaning</th>
+      <th>Where to inspect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Built-in</td>
+      <td>Skills shipped with Hermes</td>
+      <td><a href="https://github.com/NousResearch/hermes-agent/tree/main/skills">NousResearch/hermes-agent/skills</a></td>
+    </tr>
+    <tr>
+      <td>Nous official optional</td>
+      <td>Additional skills maintained in the Hermes repository</td>
+      <td><a href="https://github.com/NousResearch/hermes-agent/tree/main/optional-skills">optional-skills</a></td>
+    </tr>
+    <tr>
+      <td>Community and discovery</td>
+      <td>External packages and registries</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/skills/">Hermes Skills Hub</a></td>
+    </tr>
+    <tr>
+      <td>Domain-specific</td>
+      <td>Research, data, security, DevOps, or other focused work</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/skills/">Hub categories</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://hermes-agent.nousresearch.com/docs/skills/">Skills Hub</a>는 여러 레지스트리를 모아 보여줍니다.
+외부 레지스트리의 항목을 합한 숫자를 “Hermes에 기본 내장된 스킬 수”라고 쓰면 안 됩니다.
+개수와 갱신 시점은 변하므로 발표 자료에 넣는다면 표시 날짜도 기록합니다.
+목록에 있는 항목도 변환·운영체제 지원·추가 의존성이 필요할 수 있습니다.</p>
+
+<h2 id="27-업무부터-정하고-원본을-확인하기">2.7 업무부터 정하고 원본을 확인하기</h2>
+
+<p>다음 이름들은 공식 허브에서 확인한 예시이며, 활용 목적은 이 글에서 제안한 것입니다.
+설치 전 허브의 원본 링크를 열어 정확한 경로와 현재 요구사항을 확인합니다.
+이렇게 하면 이동한 저장소 폴더를 영구적인 설치 식별자로 오해하지 않을 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Skill example</th>
+      <th>Suggested first task</th>
+      <th>Human verification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>github-auth</td>
+      <td>Configure access to one test repository</td>
+      <td>Repository and permissions</td>
+    </tr>
+    <tr>
+      <td>github-code-review</td>
+      <td>Summarize a small pull request</td>
+      <td>Actual diff and test results</td>
+    </tr>
+    <tr>
+      <td>arxiv</td>
+      <td>Find papers for a bounded research question</td>
+      <td>Paper URL, date, and abstract</td>
+    </tr>
+    <tr>
+      <td>huggingface-hub</td>
+      <td>Locate a model or dataset</td>
+      <td>License and intended use</td>
+    </tr>
+    <tr>
+      <td>xlsx</td>
+      <td>Produce a small workbook from sample data</td>
+      <td>Totals and formulas</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Source catalog: <a href="https://hermes-agent.nousresearch.com/docs/skills/">Hermes Skills Hub</a>.</p>
+
+<p>화학·신약개발 분야라면 논문 메타데이터와 사람이 읽을 수 있는 근거 표부터 시작하는 편이 좋습니다.
+논문을 검색했다는 사실이 임상적 타당성을 입증하지는 않으며, 일반 연구 스킬에 전문적인 질문을 입력했다고 검증된 과학 파이프라인이 되지는 않습니다.
+필요한 식별자·단위·출처 버전·독립 계산 검증을 작업 조건에 명시합니다.</p>
+
+<h2 id="28-검색검토설치업데이트">2.8 검색·검토·설치·업데이트</h2>
+
+<p>실제 작업에서 부족했던 기능 하나를 채우는 스킬부터 고릅니다.
+다음 명령은 공식 목록을 살펴보고 선택형 스킬 예시를 설치 전에 검토하는 흐름입니다.
+1Password 예시는 별도 계정과 도구 설정이 필요하며, 이 글의 나머지 실습에 필수인 것은 아닙니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hermes skills browse <span class="nt">--source</span> official
+hermes skills search research
+hermes skills inspect official/security/1password
+hermes skills <span class="nb">install </span>official/security/1password
+hermes skills check
+hermes skills audit
+</code></pre></div></div>
+
+<p>주요 지침뿐 아니라 함께 실행되는 스크립트도 읽습니다.
+실행 프로그램·외부 접속 주소·인증 권한·파일 변경과 게시 여부를 확인합니다.
+자동 검사는 판단 자료 중 하나입니다. 작은 검증 예제를 남겨 두고 업데이트 후 다시 실행합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/">스킬 관리 문서</a>를 참고합니다.</p>
+
+<p>좋은 검증 예제에는 알려진 입력, 필요한 출력 항목, 실패 조건이 있습니다.
+논문 검색이라면 접근 가능한 원문 URL 세 개, 꾸며내지 않은 발행 날짜, 관련 논문이 세 개보다 적을 때의 명시적 보고를 조건으로 삼을 수 있습니다.</p>
+
+<h1 id="part-3-vps에-첫-hermes-설치하기">Part 3. VPS에 첫 Hermes 설치하기</h1>
+
+<h2 id="31-결제와-ubuntu-서버-준비">3.1 결제와 Ubuntu 서버 준비</h2>
+
+<p>Hostinger에서는 VPS 메뉴에서 KVM 2의 계약 기간·갱신 총액을 확인하고, 사용 가능한 가까운 리전과 Ubuntu 24.04 LTS를 선택합니다.
+<a href="https://www.hostinger.com/vps-hosting">Hostinger VPS 페이지</a>에서 플랜과 템플릿 선택을 시작할 수 있습니다.
+다른 업체도 목표는 같습니다. SSH 키로 접속할 수 있고 복구 콘솔이 있는 새 Ubuntu 서버를 준비합니다.</p>
+
+<p>영수증과 서버 식별자를 보관하고, 네트워크를 수정하기 전에 복구 콘솔 진입 방법을 기록합니다.
+브라우저 창을 닫는다고 주문이나 서버가 취소되는 것은 아닙니다.
+A 경로는 기본 Ubuntu, B 경로는 Docker를 사용할 수 있는 환경을 준비합니다.</p>
+
+<p>Windows 컴퓨터에서 이번 서버용 SSH 키가 없다면 전용 키를 만듭니다.
+개인 키는 내 컴퓨터에 보관하고, <code class="language-plaintext highlighter-rouge">.pub</code> 파일의 내용만 업체에 등록합니다.
+같은 경로에 기존 키가 있다면 덮어쓰지 않습니다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ssh-keygen</span><span class="w"> </span><span class="nt">-t</span><span class="w"> </span><span class="nx">ed25519</span><span class="w"> </span><span class="nt">-f</span><span class="w"> </span><span class="s2">"</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="s2">/.ssh/hermes_vps"</span><span class="w">
+</span><span class="n">Get-Content</span><span class="w"> </span><span class="s2">"</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="s2">/.ssh/hermes_vps.pub"</span><span class="w">
+</span><span class="n">ssh</span><span class="w"> </span><span class="nt">-i</span><span class="w"> </span><span class="s2">"</span><span class="nv">$</span><span class="nn">env</span><span class="p">:</span><span class="nv">USERPROFILE</span><span class="s2">/.ssh/hermes_vps"</span><span class="w"> </span><span class="nx">root</span><span class="err">@</span><span class="nx">YOUR_SERVER_IP</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">YOUR_SERVER_IP</code>는 업체 화면의 서버 주소로 바꿉니다.
+이미지의 초기 관리자가 root 대신 <code class="language-plaintext highlighter-rouge">ubuntu</code>라면 해당 계정으로 접속하고 아래 관리 명령 앞에 <code class="language-plaintext highlighter-rouge">sudo</code>를 붙입니다.
+처음 접속할 때 표시되는 SSH 호스트 지문은 업체 콘솔에서 확인한 값과 대조합니다.</p>
+
+<h2 id="32-서버-관리자와-에이전트-실행-계정-분리">3.2 서버 관리자와 에이전트 실행 계정 분리</h2>
+
+<p>다음 명령은 <strong>새 서버의 관리자</strong>로 실행합니다.
+<code class="language-plaintext highlighter-rouge">hermes</code>는 일반 사용자로 만들며 비밀번호 없는 sudo 권한을 주지 않습니다.
+편집기에는 공개 키를 붙여 넣습니다. 개인 키를 넣으면 안 됩니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apt-get update
+apt-get <span class="nb">install</span> <span class="nt">-y</span> git curl xz-utils nano ufw gh
+adduser hermes
+<span class="nb">install</span> <span class="nt">-d</span> <span class="nt">-m</span> 700 <span class="nt">-o</span> hermes <span class="nt">-g</span> hermes /home/hermes/.ssh
+nano /home/hermes/.ssh/authorized_keys
+<span class="nb">chown </span>hermes:hermes /home/hermes/.ssh/authorized_keys
+<span class="nb">chmod </span>600 /home/hermes/.ssh/authorized_keys
+loginctl enable-linger hermes
+</code></pre></div></div>
+
+<p>관리자 연결을 유지한 채 새 창에서 <code class="language-plaintext highlighter-rouge">hermes</code>로 SSH 접속을 시험합니다.
+새 계정 접속에 성공한 뒤 다음 단계로 진행합니다.
+기본 SSH 포트 22를 사용하는 경우 방화벽을 켜기 전에 SSH를 허용합니다.
+포트를 바꿨다면 먼저 규칙의 포트도 수정합니다.
+<a href="https://ubuntu.com/server/docs/how-to/security/firewalls/">Ubuntu 방화벽 문서</a>를 참고합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Administrator session; assumes SSH listens on TCP 22.</span>
+ufw allow 22/tcp
+ufw default deny incoming
+ufw default allow outgoing
+ufw <span class="nb">enable
+</span>ufw status verbose
+</code></pre></div></div>
+
+<p>업체 방화벽을 켰다면 그쪽에도 접속을 허용하는 규칙이 필요합니다.
+polling을 사용하는 개인 Telegram 비서 실습에서는 외부에 공개할 웹 대시보드가 필요하지 않습니다.
+이후 복구 접근 수단을 확보한 상태에서 SSH 접속 원본 주소를 제한할 수 있습니다.</p>
+
+<h2 id="33-a-경로-전용-사용자로-직접-설치">3.3 A 경로: 전용 사용자로 직접 설치</h2>
+
+<p>다음 명령은 별도 SSH 세션의 <strong><code class="language-plaintext highlighter-rouge">hermes</code> 계정</strong>으로 실행합니다.
+첫 문자 기반 실습에서는 브라우저와 computer-use 설치를 건너뛰는 옵션을 사용합니다.
+설치 파일을 내려받아 살펴본 뒤 실행합니다. 이 방식도 설치 프로그램과 그 프로그램이 가져오는 의존성을 신뢰한다는 전제가 있습니다.
+<a href="https://hermes-agent.nousresearch.com/docs/getting-started/installation/">공식 설치 문서</a>를 참고합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-fsSL</span> https://hermes-agent.nousresearch.com/install.sh <span class="nt">-o</span> hermes-install.sh
+less hermes-install.sh
+bash hermes-install.sh <span class="nt">--skip-browser</span> <span class="nt">--skip-computer-use</span>
+<span class="nb">source</span> ~/.bashrc
+<span class="nb">command</span> <span class="nt">-v</span> hermes
+hermes version
+hermes doctor
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">less</code>는 <code class="language-plaintext highlighter-rouge">q</code>로 종료합니다.
+명령을 찾지 못하면 새 로그인 셸을 열고 PATH에 <code class="language-plaintext highlighter-rouge">~/.local/bin</code>이 포함되는지 확인합니다.
+저장소 안의 Python 파일을 임의의 시스템 인터프리터로 실행하는 방식으로 우회하지 않습니다.
+버전 출력은 개인 운영 문서에 기록합니다. 이 글의 명령은 조사일의 공식 문서를 기준으로 하며 특정 릴리스를 실서버에서 시험한 기록은 아닙니다.</p>
+
+<h2 id="34-모델-선택과-인증">3.4 모델 선택과 인증</h2>
+
+<p>모델 선택기를 실행해 본인이 인증할 수 있는 제공자를 고릅니다.
+ChatGPT/Codex 구독 경로를 사용한다면 설치한 Hermes 버전에 표시되는 해당 항목을 선택하고 브라우저 인증을 마칩니다.
+API 경로라면 해당 제공자의 API 인증 정보와 과금 계정을 사용합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration/">Hermes 설정 문서</a>는 Codex 연동을 설명하며, <a href="https://learn.chatgpt.com/docs/auth">OpenAI 인증 문서</a>는 구독 로그인과 API 키 접근을 구분합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hermes model
+hermes config <span class="nb">set </span>timezone Asia/Seoul
+hermes config get timezone
+hermes
+</code></pre></div></div>
+
+<p>예전 영상의 GPT-5.5 메뉴가 지금도 기본이라고 가정하지 말고 현재 선택 가능한 모델을 확인합니다.
+GPT-5.5가 꼭 필요하다면 선택한 계정과 인증 경로에서 제공되는지 확인합니다. 모델 이름만 적는다고 이용 권한이 생기지는 않습니다.
+OAuth 토큰을 Telegram이나 Git 저장소에 복사하지 않습니다.</p>
+
+<p>첫 대화에서는 현재 작업 폴더와 작업 설명 한 문단을 요청하고 파일은 쓰지 않게 합니다.
+그다음 전용 작업 폴더에 무해한 <code class="language-plaintext highlighter-rouge">hello.txt</code>를 만들게 하고 SSH에서 직접 확인합니다.
+이렇게 하면 모델 응답 성공과 도구 실행 성공을 구분할 수 있습니다.</p>
+
+<h2 id="35-b-경로-docker로-실행">3.5 B 경로: Docker로 실행</h2>
+
+<p>컨테이너 운영을 선호하면 A 대신 이 경로를 선택합니다.
+<a href="https://docs.docker.com/engine/install/ubuntu/">Docker의 Ubuntu 설치 문서</a>대로 Docker Engine을 설치하거나 업체 템플릿에 설치되어 있는지 확인합니다.
+아래 명령은 컨테이너 관리자가 실행합니다.
+호스트의 영속 데이터 폴더 <code class="language-plaintext highlighter-rouge">/srv/hermes-data</code>가 컨테이너 안의 <code class="language-plaintext highlighter-rouge">/opt/data</code>에 연결됩니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker version
+<span class="nb">install</span> <span class="nt">-d</span> <span class="nt">-m</span> 700 /srv/hermes-data
+docker pull nousresearch/hermes-agent:latest
+docker image inspect nousresearch/hermes-agent:latest
+docker run <span class="nt">-it</span> <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">-v</span> /srv/hermes-data:/opt/data <span class="se">\</span>
+  nousresearch/hermes-agent:latest setup
+docker run <span class="nt">-d</span> <span class="nt">--name</span> hermes <span class="nt">--restart</span> unless-stopped <span class="se">\</span>
+  <span class="nt">-v</span> /srv/hermes-data:/opt/data <span class="se">\</span>
+  nousresearch/hermes-agent:latest gateway run
+docker logs <span class="nt">--tail</span> 50 hermes
+</code></pre></div></div>
+
+<p>이미지와 볼륨 경로는 <a href="https://hermes-agent.nousresearch.com/docs/user-guide/docker/">공식 Docker 가이드</a>를 따릅니다.
+조회한 digest를 기록하고 재현 가능한 운영 배포에서는 검토한 digest를 지정합니다. <code class="language-plaintext highlighter-rouge">latest</code>가 가리키는 이미지는 바뀝니다.
+이 예시는 컨테이너 포트를 공개하거나 호스트 Docker 소켓을 연결하지 않습니다.</p>
+
+<p>업체가 이미 컨테이너를 만들었다면 새로 추가하기 전에 이미지·마운트·환경 설정부터 확인합니다.
+데이터 마운트가 빠지면 컨테이너를 다시 만들었을 때 비서가 모든 것을 잊은 것처럼 보일 수 있습니다.
+Hostinger 원클릭 템플릿은 설치를 돕는 기능입니다. 실제 마운트 경로가 이 예시와 같다고 가정하면 안 됩니다.</p>
+
+<p>이후 Docker 경로에서 Hermes 명령을 실행할 때는 <code class="language-plaintext highlighter-rouge">docker exec -it hermes hermes ...</code> 형태를 사용합니다.
+예를 들어 <code class="language-plaintext highlighter-rouge">docker exec -it hermes hermes config set timezone Asia/Seoul</code>로 시간대를 설정한 뒤 컨테이너를 재시작합니다.
+같은 봇 토큰으로 별도의 native gateway를 동시에 실행하지 않습니다.</p>
+
+<h2 id="36-telegram-연결과-재시작-확인">3.6 Telegram 연결과 재시작 확인</h2>
+
+<p>실제 <a href="https://t.me/BotFather">BotFather</a>를 열고 <code class="language-plaintext highlighter-rouge">/newbot</code>을 보낸 뒤 표시 이름과 <code class="language-plaintext highlighter-rouge">bot</code>으로 끝나는 고유한 사용자명을 정합니다.
+한글 표시 이름과 username은 서로 다른 필드입니다. username은 현재 허용되는 문자 규칙을 따릅니다.
+발급된 봇 토큰은 비공개로 보관합니다.
+<a href="https://core.telegram.org/bots/features#botfather">Telegram의 BotFather 문서</a>를 참고합니다.</p>
+
+<p>gateway 설정 마법사에서 Telegram을 선택하고 토큰과 허용할 숫자 사용자 ID를 입력합니다.
+숫자 ID는 <code class="language-plaintext highlighter-rouge">@username</code>과 다릅니다. <a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram/">Hermes Telegram 가이드</a>에서 ID 확인과 허용 목록 설정을 설명합니다.
+본인 봇과 개인 대화를 시작하고 <code class="language-plaintext highlighter-rouge">/start</code>를 보냅니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Native path, as the hermes user.</span>
+hermes gateway setup
+hermes gateway <span class="nb">install
+</span>hermes gateway start
+hermes gateway status
+journalctl <span class="nt">--user</span> <span class="nt">-u</span> hermes-gateway <span class="nt">-n</span> 40 <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<p>사용자 서비스는 3.2절에서 관리자가 활성화한 linger 설정을 전제로 합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging/">gateway 서비스 관리 문서</a>를 참고합니다.
+Docker에서는 <code class="language-plaintext highlighter-rouge">docker exec -it hermes hermes gateway setup</code>으로 설정한 뒤 <code class="language-plaintext highlighter-rouge">docker restart hermes</code>를 실행합니다. 컨테이너 안에 systemd 서비스를 설치하지 않습니다.</p>
+
+<p>답장을 확인하고 SSH 연결을 끊은 뒤 다시 대화해 봅니다.
+진행 중인 작업이 없을 때 업체 콘솔에서 재부팅하고, 서버가 돌아온 뒤 복구 여부를 확인합니다.
+부팅 후 서비스 상태와 새로운 답장까지 확인해야 성공입니다.</p>
+
+<p>답장이 없으면 토큰·숫자 허용 목록·gateway 실행 상태·외부 네트워크·모델 인증을 나눠 점검합니다.
+Telegram으로 모델 인증 실패 메시지를 받았다면 메시징은 동작하지만 추론 단계에 문제가 있다는 뜻입니다.</p>
+
+<h1 id="part-4-첫-자동화인증-정보복구-가능한-백업">Part 4. 첫 자동화·인증 정보·복구 가능한 백업</h1>
+
+<h2 id="41-중요한-일을-맡기기-전에-예약부터-검증">4.1 중요한 일을 맡기기 전에 예약부터 검증</h2>
+
+<p>먼저 Telegram 개인 대화에서 2분 뒤 한 번만 알림을 보내 달라고 요청합니다.
+등록된 작업과 다음 실행 시각도 확인해 달라고 합니다.
+이 단계에서는 저장소 쓰기 권한 없이 예약과 전달을 시험할 수 있습니다.
+성공한 뒤 검토한 파일의 GitHub 동기화를 첫 정기 운영 작업으로 만듭니다.</p>
+
+<p>매일 백업하면 확인 가능한 산출물이 생기고 복구도 연습할 수 있습니다.
+반대로 인증 정보를 업로드하거나 몇 주째 조용히 실패한다면 좋은 자동화가 아닙니다.
+아래 예시는 의도적으로 검토한 소수의 텍스트 파일만 백업하며, 에이전트 상태 전체를 보존하지는 않습니다.</p>
+
+<h2 id="42-kstutc와-다음-실행-시각-확인">4.2 KST·UTC와 다음 실행 시각 확인</h2>
+
+<p>Hermes는 예약에 사용할 IANA 시간대 설정을 지원하므로 <code class="language-plaintext highlighter-rouge">Asia/Seoul</code>을 명시합니다.
+설정을 바꾼 뒤 실행 중인 gateway를 재시작하고 등록된 다음 실행 시각을 확인합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration/#timezone">시간대 설정 문서</a>를 참고합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hermes config <span class="nb">set </span>timezone Asia/Seoul
+hermes gateway restart
+hermes cron list
+hermes cron status
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Intended Korean time</th>
+      <th>Equivalent UTC time</th>
+      <th>Cron if scheduler uses Asia/Seoul</th>
+      <th>Cron if scheduler uses UTC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Daily 00:00 KST</td>
+      <td>Previous day 15:00 UTC</td>
+      <td><code class="language-plaintext highlighter-rouge">0 0 * * *</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0 15 * * *</code></td>
+    </tr>
+    <tr>
+      <td>Daily 06:00 KST</td>
+      <td>Previous day 21:00 UTC</td>
+      <td><code class="language-plaintext highlighter-rouge">0 6 * * *</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0 21 * * *</code></td>
+    </tr>
+    <tr>
+      <td>Daily 09:00 KST</td>
+      <td>Same day 00:00 UTC</td>
+      <td><code class="language-plaintext highlighter-rouge">0 9 * * *</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0 0 * * *</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Asia/Seoul</code>을 선택한 상태에서 cron 식에서도 9시간을 빼면 안 됩니다.
+시간대 변환이 두 번 적용됩니다.
+Docker에서는 컨테이너 안의 Hermes 설정을 바꾸고 컨테이너를 재시작합니다. 호스트에 표시되는 시간대만 보고 예약 시간대를 판단하지 않습니다.</p>
+
+<p>다섯 칸 cron 식은 분·시·일·월·요일 순서입니다.
+예약한 분이 초 단위의 정확한 실행을 보장하는 것은 아닙니다.
+설정을 바꾼 뒤에는 이미 실행이 끝난 일회성 작업을 계속 재사용하기보다 미래 시점의 알림을 새로 만들어 검증합니다.</p>
+
+<h3 id="서로-다른-질문에-답하는-세-가지-옵션">서로 다른 질문에 답하는 세 가지 옵션</h3>
+
+<p>현재 공식 CLI의 정확한 표기는 <strong><code class="language-plaintext highlighter-rouge">--workdir</code></strong>입니다. <code class="language-plaintext highlighter-rouge">--work-dir</code>가 아닙니다.
+또한 <strong><code class="language-plaintext highlighter-rouge">--context-from</code>은 현재 CLI에 등록되어 있지 않으며</strong>, 문서에 있는 연결 방식은 에이전트 도구의 <strong><code class="language-plaintext highlighter-rouge">context_from</code></strong> 매개변수입니다.
+다른 버전의 예제를 따라 하기 전에 <code class="language-plaintext highlighter-rouge">hermes cron create --help</code>로 설치 환경의 표기를 확인합니다.
+근거: <a href="https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/subcommands/cron.py">공식 CLI 파서 소스</a>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Purpose / 목적</th>
+      <th>Current spelling / 현재 표기</th>
+      <th>Meaning / 의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Working folder / 작업 폴더</td>
+      <td><code class="language-plaintext highlighter-rouge">--workdir /absolute/path</code></td>
+      <td>Run in an existing absolute directory / 존재하는 절대 경로에서 실행</td>
+    </tr>
+    <tr>
+      <td>Earlier output / 이전 결과</td>
+      <td><code class="language-plaintext highlighter-rouge">context_from</code> in <code class="language-plaintext highlighter-rouge">cronjob</code></td>
+      <td>Give an agent another job’s latest output / 다른 작업의 최근 결과 전달</td>
+    </tr>
+    <tr>
+      <td>Script only / 스크립트 전용</td>
+      <td><code class="language-plaintext highlighter-rouge">--no-agent --script file.sh</code></td>
+      <td>Run a script without an LLM / 모델 없이 스크립트 실행</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="작업-폴더---workdir">작업 폴더: <code class="language-plaintext highlighter-rouge">--workdir</code></h3>
+
+<p><code class="language-plaintext highlighter-rouge">hermes</code> 사용자로 <code class="language-plaintext highlighter-rouge">/home/hermes/reports</code>에 연습용 Markdown 보고서를 넣은 뒤 다음 예시를 실행합니다.
+이 옵션은 작업할 폴더와 프로젝트 맥락을 지정합니다. <strong>그 폴더 밖의 접근을 막는 보안 설정은 아닙니다.</strong>
+결과는 먼저 로컬에 저장해 확인하고, 이후 Telegram 전달을 연결합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hermes cron create <span class="nt">--help</span>
+<span class="nb">mkdir</span> <span class="nt">-p</span> /home/hermes/reports
+hermes cron create <span class="s1">'0 9 * * *'</span> <span class="se">\</span>
+  <span class="s1">'Read the Markdown reports in this folder and summarize their main points.'</span> <span class="se">\</span>
+  <span class="nt">--workdir</span> /home/hermes/reports <span class="se">\</span>
+  <span class="nt">--deliver</span> <span class="nb">local</span> <span class="se">\</span>
+  <span class="nt">--name</span> morning-reports
+</code></pre></div></div>
+
+<h3 id="이전-결과-연결---context-from-대신-확인할-context_from">이전 결과 연결: <code class="language-plaintext highlighter-rouge">--context-from</code> 대신 확인할 <code class="language-plaintext highlighter-rouge">context_from</code></h3>
+
+<p>A 작업은 자료를 모으고, B 작업은 그 결과를 요약한다고 생각해 봅시다.
+Hermes에게 B를 만들면서 <code class="language-plaintext highlighter-rouge">context_from</code>에 A의 작업 ID를 넣어 달라고 요청합니다.
+아래 JSON은 <strong>Hermes가 <code class="language-plaintext highlighter-rouge">cronjob</code> 도구에 전달하는 인수 예시</strong>입니다. Bash 명령이나 저장만 하면 예약되는 설정 파일은 아닙니다.
+먼저 <code class="language-plaintext highlighter-rouge">hermes cron list</code>로 실제 A의 ID를 확인하고 그 ID를 사용하도록 요청합니다.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"create"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"morning-summary"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"schedule"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0 9 * * *"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Summarize the supplied upstream output. Include its date; report stale or missing input."</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"context_from"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"REPLACE_WITH_UPSTREAM_JOB_ID"</span><span class="p">],</span><span class="w">
+  </span><span class="nl">"deliver"</span><span class="p">:</span><span class="w"> </span><span class="s2">"local"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>이 기능은 이전 결과를 전달합니다. A가 오늘 성공했다고 보장하거나 B가 A의 완료를 기다리게 만드는 기능은 아닙니다.
+B에게 입력 날짜를 확인하고, 오래됐거나 없는 입력은 그대로 보고하게 합니다.
+근거: <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/cron/#chaining-jobs-with-context_from">작업 결과 연결 문서</a>.</p>
+
+<h3 id="정해진-절차만-실행---no-agent">정해진 절차만 실행: <code class="language-plaintext highlighter-rouge">--no-agent</code></h3>
+
+<p>다음은 매시간 현재 시각을 기록하는 작은 예시입니다. 모델에게 해석을 맡기지 않습니다.
+뒤에서 만드는 백업 예제와 별개로 시험할 수 있습니다.
+일반 <code class="language-plaintext highlighter-rouge">--script</code>는 스크립트 결과를 AI가 이어서 처리할 수 있지만, <code class="language-plaintext highlighter-rouge">--no-agent</code>를 붙이면 그 추론 단계를 건너뜁니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/.hermes/scripts
+<span class="nb">cat</span> <span class="o">&gt;</span> ~/.hermes/scripts/clock-check.sh <span class="o">&lt;&lt;</span><span class="sh">'</span><span class="no">EOF</span><span class="sh">'
+#!/usr/bin/env bash
+set -euo pipefail
+date -Is
+</span><span class="no">EOF
+</span>hermes cron create <span class="s1">'every 1h'</span> <span class="se">\</span>
+  <span class="nt">--no-agent</span> <span class="se">\</span>
+  <span class="nt">--script</span> clock-check.sh <span class="se">\</span>
+  <span class="nt">--deliver</span> <span class="nb">local</span> <span class="se">\</span>
+  <span class="nt">--name</span> clock-check
+hermes cron list
+</code></pre></div></div>
+
+<p>이 작업의 모델 추론 비용은 발생하지 않지만 VPS나 스크립트가 호출하는 외부 서비스 비용까지 없어지는 것은 아닙니다.
+작업 목록에서 실제 ID를 확인해 실행 이력을 보고, 연습 후에는 일시 중지합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hermes cron runs YOUR_JOB_ID <span class="nt">--limit</span> 5
+hermes cron pause YOUR_JOB_ID
+</code></pre></div></div>
+
+<h2 id="43-github에-무엇을-백업할지-먼저-정하기">4.3 GitHub에 무엇을 백업할지 먼저 정하기</h2>
+
+<p>이번 실습에는 README도 없는 전용 <strong>비공개 빈 저장소</strong>를 사용합니다.
+백업 원본은 검토한 스냅샷을 두는 <code class="language-plaintext highlighter-rouge">~/hermes-reviewed</code> 폴더입니다.
+실행 중인 <code class="language-plaintext highlighter-rouge">~/.hermes</code> 전체를 대상으로 하지 않습니다.
+직접 검토한 변경만 이 폴더에 넣고, cron은 승인된 자료를 운반하도록 합니다.</p>
+
+<p>비밀정보가 없는 파일 두 개를 준비합니다. 의사소통 지침을 검토한 <code class="language-plaintext highlighter-rouge">SOUL.md</code>, 환경을 재구성할 때 참고할 <code class="language-plaintext highlighter-rouge">OPERATIONS.md</code>입니다.
+운영 메모에는 Ubuntu·Hermes 버전, 모델 제공자 이름, 시간대, 필요한 스킬 이름을 적습니다. 토큰·고객 내용·개인 대화 이력은 넣지 않습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/hermes-reviewed ~/hermes-backup
+<span class="nb">chmod </span>700 ~/hermes-reviewed ~/hermes-backup
+nano ~/hermes-reviewed/SOUL.md
+nano ~/hermes-reviewed/OPERATIONS.md
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Material</th>
+      <th>GitHub exercise</th>
+      <th>Recovery treatment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Reviewed SOUL.md</td>
+      <td>Include</td>
+      <td>Inspect before restoring</td>
+    </tr>
+    <tr>
+      <td>Non-secret OPERATIONS.md</td>
+      <td>Include</td>
+      <td>Rebuild settings manually</td>
+    </tr>
+    <tr>
+      <td>Selected custom skill</td>
+      <td>Add only after review and allowlist change</td>
+      <td>Check dependencies again</td>
+    </tr>
+    <tr>
+      <td>.env, OAuth data, private keys</td>
+      <td>Exclude</td>
+      <td>Re-authenticate or use a separate protected secret store</td>
+    </tr>
+    <tr>
+      <td>Memory, sessions, logs</td>
+      <td>Exclude</td>
+      <td>Separate private backup policy</td>
+    </tr>
+    <tr>
+      <td>Live database files</td>
+      <td>Exclude</td>
+      <td>Use an application-consistent backup method</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 범위의 백업으로는 과거 대화나 모델 설정 전체를 복구할 수 없습니다.
+완전 복구가 필요하면 <code class="language-plaintext highlighter-rouge">hermes backup --help</code>와 <a href="https://hermes-agent.nousresearch.com/docs/getting-started/installation/">설치 문서</a>가 연결하는 내보내기·가져오기 안내를 확인합니다.
+전체 아카이브는 민감한 자료로 취급해 별도로 보호합니다. 비공개 GitHub 저장소도 비밀정보 보관소는 아닙니다.</p>
+
+<h2 id="44-pat-권한과-api-키-저장">4.4 PAT 권한과 API 키 저장</h2>
+
+<p>GitHub 설정에서 Developer settings → Personal access tokens → Fine-grained tokens로 이동합니다.
+올바른 resource owner, 백업 저장소 하나, 만료일, <strong>Contents: Read and write</strong>를 선택합니다.
+조직 저장소라면 별도 승인 요구사항도 확인합니다.
+<a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">GitHub PAT 문서</a>에서 권한과 제한 사항을 설명합니다.</p>
+
+<p>백업 스크립트용 토큰은 <code class="language-plaintext highlighter-rouge">hermes</code> 사용자가 소유한 별도 파일에 토큰 값만 저장합니다.
+이것은 스크립트에 부여한 인증 경로이며, 같은 사용자로 실행되는 다른 프로그램도 파일을 읽을 수 있다는 한계가 있습니다.
+토큰을 명령 인수나 Git remote URL에 넣지 않습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">install</span> <span class="nt">-d</span> <span class="nt">-m</span> 700 ~/.config/hermes-backup
+<span class="nb">umask </span>077
+nano ~/.config/hermes-backup/github-token
+<span class="nb">chmod </span>600 ~/.config/hermes-backup/github-token
+</code></pre></div></div>
+
+<p>모델 API 키는 온보딩 입력창이나 비공개로 편집한 <code class="language-plaintext highlighter-rouge">~/.hermes/.env</code>에 저장합니다.
+<code class="language-plaintext highlighter-rouge">hermes config set</code>은 인식하는 비밀 설정을 <code class="language-plaintext highlighter-rouge">.env</code>로 보낼 수 있지만, <code class="language-plaintext highlighter-rouge">.env</code>는 암호화 저장소가 아니라 일반 텍스트 파일입니다.
+실제 키를 셸 명령에 직접 적으면 히스토리나 프로세스 인수에 노출될 수 있습니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration/">설정 저장 문서</a>를 참고합니다.</p>
+
+<p>문제 해결 대화에 <code class="language-plaintext highlighter-rouge">.env</code> 전체를 출력하지 않습니다.
+키 값 대신 파일 권한과 인증 성공 여부를 확인합니다.
+직접 설치 경로에서는 설정 완료 후 디렉터리와 파일 권한을 제한합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>700 ~/.hermes
+<span class="nb">chmod </span>600 ~/.hermes/.env
+<span class="nb">stat</span> <span class="nt">-c</span> <span class="s1">'%a %n'</span> ~/.hermes ~/.hermes/.env
+</code></pre></div></div>
+
+<h2 id="45-확정된-백업-절차를-예약하기">4.5 확정된 백업 절차를 예약하기</h2>
+
+<p>다음 스크립트는 <strong>직접 설치 경로</strong>와 전용 사용자의 홈 디렉터리를 기준으로 합니다.
+Docker 사용자는 실행 환경 안에 동등한 영속 폴더와 <code class="language-plaintext highlighter-rouge">git</code>·<code class="language-plaintext highlighter-rouge">gh</code>를 준비하고 경로를 조정해야 합니다. 호스트 경로가 자동으로 컨테이너 경로가 되지는 않습니다.
+다른 컨테이너 홈 디렉터리에 native 예시를 그대로 복사하면 안 됩니다.</p>
+
+<p>소유자와 작성자 정보를 바꿔 로컬 저장소를 초기화합니다.
+첫 push 전에 GitHub 저장소가 이미 존재하고 비어 있어야 합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git init <span class="nt">--initial-branch</span><span class="o">=</span>main ~/hermes-backup
+git <span class="nt">-C</span> ~/hermes-backup config user.name <span class="s1">'Hermes Backup'</span>
+git <span class="nt">-C</span> ~/hermes-backup config user.email <span class="s1">'YOUR_GITHUB_NOREPLY_EMAIL'</span>
+git <span class="nt">-C</span> ~/hermes-backup remote add origin https://github.com/YOUR_OWNER/hermes-backup.git
+<span class="nb">mkdir</span> <span class="nt">-p</span> ~/.hermes/scripts
+nano ~/.hermes/scripts/backup-reviewed.sh
+</code></pre></div></div>
+
+<p>열린 편집기에 아래 스크립트를 저장합니다.
+지정하지 않은 추적 파일·이미 stage에 올라간 변경·심볼릭 링크·지정 목적지와 다른 remote가 있으면 중단합니다.
+새 변경이 없어도 기존 로컬 커밋을 push하므로 이전 네트워크 실패 뒤 전송을 다시 시도할 수 있습니다.
+이 검사는 작은 작업에서의 실수를 줄이는 장치이며, 완전한 비밀정보 검사기나 계정 장악 공격에 대한 방어는 아닙니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-euo</span> pipefail
+<span class="nb">umask </span>077
+
+<span class="c"># Replace YOUR_OWNER once, after checking the destination repository.</span>
+<span class="nv">expected_remote</span><span class="o">=</span><span class="s1">'https://github.com/YOUR_OWNER/hermes-backup.git'</span>
+<span class="nv">reviewed</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/hermes-reviewed"</span>
+<span class="nv">repo</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/hermes-backup"</span>
+<span class="nv">secret</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/hermes-backup/github-token"</span>
+<span class="nv">allowed</span><span class="o">=(</span>SOUL.md OPERATIONS.md<span class="o">)</span>
+
+<span class="nb">command</span> <span class="nt">-v</span> git <span class="o">&gt;</span>/dev/null
+<span class="nb">command</span> <span class="nt">-v</span> gh <span class="o">&gt;</span>/dev/null
+<span class="nb">command</span> <span class="nt">-v</span> flock <span class="o">&gt;</span>/dev/null
+<span class="o">[[</span> <span class="nt">-d</span> <span class="s2">"</span><span class="nv">$reviewed</span><span class="s2">"</span> <span class="o">&amp;&amp;</span> <span class="o">!</span> <span class="nt">-L</span> <span class="s2">"</span><span class="nv">$reviewed</span><span class="s2">"</span> <span class="o">]]</span>
+<span class="o">[[</span> <span class="nt">-d</span> <span class="s2">"</span><span class="nv">$repo</span><span class="s2">/.git"</span> <span class="o">&amp;&amp;</span> <span class="o">!</span> <span class="nt">-L</span> <span class="s2">"</span><span class="nv">$repo</span><span class="s2">"</span> <span class="o">&amp;&amp;</span> <span class="o">!</span> <span class="nt">-L</span> <span class="s2">"</span><span class="nv">$repo</span><span class="s2">/.git"</span> <span class="o">]]</span>
+<span class="o">[[</span> <span class="nt">-f</span> <span class="s2">"</span><span class="nv">$secret</span><span class="s2">"</span> <span class="o">&amp;&amp;</span> <span class="o">!</span> <span class="nt">-L</span> <span class="s2">"</span><span class="nv">$secret</span><span class="s2">"</span> <span class="o">]]</span>
+<span class="o">[[</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">stat</span> <span class="nt">-c</span> %a <span class="s2">"</span><span class="nv">$secret</span><span class="s2">"</span><span class="si">)</span><span class="s2">"</span> <span class="o">==</span> 600 <span class="o">]]</span>
+<span class="o">[[</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">stat</span> <span class="nt">-c</span> %u <span class="s2">"</span><span class="nv">$secret</span><span class="s2">"</span><span class="si">)</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">id</span> <span class="nt">-u</span><span class="si">)</span><span class="s2">"</span> <span class="o">]]</span>
+
+<span class="nb">exec </span>9&gt;<span class="s2">"</span><span class="nv">$repo</span><span class="s2">/.git/reviewed-backup.lock"</span>
+flock <span class="nt">-n</span> 9 <span class="o">||</span> <span class="o">{</span> <span class="nb">echo</span> <span class="s1">'Another backup is running.'</span><span class="p">;</span> <span class="nb">exit </span>1<span class="p">;</span> <span class="o">}</span>
+<span class="nb">cd</span> <span class="s2">"</span><span class="nv">$repo</span><span class="s2">"</span>
+<span class="o">[[</span> <span class="s2">"</span><span class="si">$(</span>git remote get-url origin<span class="si">)</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"</span><span class="nv">$expected_remote</span><span class="s2">"</span> <span class="o">]]</span>
+<span class="o">[[</span> <span class="s2">"</span><span class="si">$(</span>git remote get-url <span class="nt">--push</span> origin<span class="si">)</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"</span><span class="nv">$expected_remote</span><span class="s2">"</span> <span class="o">]]</span>
+<span class="o">[[</span> <span class="s2">"</span><span class="si">$(</span>git branch <span class="nt">--show-current</span><span class="si">)</span><span class="s2">"</span> <span class="o">==</span> main <span class="o">]]</span>
+git diff <span class="nt">--cached</span> <span class="nt">--quiet</span> <span class="o">||</span> <span class="o">{</span> <span class="nb">echo</span> <span class="s1">'Unexpected staged changes.'</span><span class="p">;</span> <span class="nb">exit </span>1<span class="p">;</span> <span class="o">}</span>
+
+<span class="k">while </span><span class="nv">IFS</span><span class="o">=</span> <span class="nb">read</span> <span class="nt">-r</span> <span class="nt">-d</span> <span class="s1">''</span> tracked<span class="p">;</span> <span class="k">do
+  case</span> <span class="s2">"</span><span class="nv">$tracked</span><span class="s2">"</span> <span class="k">in
+    </span>SOUL.md|OPERATIONS.md<span class="p">)</span> <span class="p">;;</span>
+    <span class="k">*</span><span class="p">)</span> <span class="nb">echo</span> <span class="s1">'Unexpected tracked file; inspect the repository.'</span><span class="p">;</span> <span class="nb">exit </span>1 <span class="p">;;</span>
+  <span class="k">esac</span>
+<span class="k">done</span> &lt; &lt;<span class="o">(</span>git ls-files <span class="nt">-z</span><span class="o">)</span>
+
+<span class="k">for </span>name <span class="k">in</span> <span class="s2">"</span><span class="k">${</span><span class="nv">allowed</span><span class="p">[@]</span><span class="k">}</span><span class="s2">"</span><span class="p">;</span> <span class="k">do</span>
+  <span class="o">[[</span> <span class="nt">-f</span> <span class="s2">"</span><span class="nv">$reviewed</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">"</span> <span class="o">&amp;&amp;</span> <span class="o">!</span> <span class="nt">-L</span> <span class="s2">"</span><span class="nv">$reviewed</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">"</span> <span class="o">]]</span>
+  <span class="o">[[</span> <span class="o">!</span> <span class="nt">-L</span> <span class="s2">"</span><span class="nv">$repo</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">"</span> <span class="o">]]</span>
+  <span class="nb">install</span> <span class="nt">-m</span> 600 <span class="s2">"</span><span class="nv">$reviewed</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">"</span> <span class="s2">"</span><span class="nv">$repo</span><span class="s2">/</span><span class="nv">$name</span><span class="s2">"</span>
+<span class="k">done
+
+</span>git add <span class="nt">--</span> <span class="s2">"</span><span class="k">${</span><span class="nv">allowed</span><span class="p">[@]</span><span class="k">}</span><span class="s2">"</span>
+git diff <span class="nt">--cached</span> <span class="nt">--check</span>
+<span class="k">if</span> <span class="o">!</span> git diff <span class="nt">--cached</span> <span class="nt">--quiet</span><span class="p">;</span> <span class="k">then
+  </span>git commit <span class="nt">-m</span> <span class="s2">"Backup reviewed configuration </span><span class="si">$(</span><span class="nb">date</span> <span class="nt">-u</span> +%FT%TZ<span class="si">)</span><span class="s2">"</span>
+<span class="k">fi</span>
+
+<span class="c"># Dedicated credential, loaded explicitly; never echo it or enable shell tracing.</span>
+<span class="nv">GH_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">tr</span> <span class="nt">-d</span> <span class="s1">'\r\n'</span> &lt; <span class="s2">"</span><span class="nv">$secret</span><span class="s2">"</span><span class="si">)</span><span class="s2">"</span>
+<span class="o">[[</span> <span class="nt">-n</span> <span class="s2">"</span><span class="nv">$GH_TOKEN</span><span class="s2">"</span> <span class="o">]]</span>
+<span class="nb">export </span>GH_TOKEN
+<span class="nb">export </span><span class="nv">GIT_TERMINAL_PROMPT</span><span class="o">=</span>0
+<span class="nb">trap</span> <span class="s1">'unset GH_TOKEN'</span> EXIT
+git <span class="nt">-c</span> credential.helper<span class="o">=</span> <span class="se">\</span>
+  <span class="nt">-c</span> <span class="s1">'credential.helper=!gh auth git-credential'</span> <span class="se">\</span>
+  push origin HEAD:main
+<span class="nb">printf</span> <span class="s1">'Reviewed backup pushed: %s\n'</span> <span class="s2">"</span><span class="si">$(</span>git rev-parse <span class="nt">--short</span> HEAD<span class="si">)</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p>이 스크립트는 GitHub CLI를 Git 인증 도우미로 사용합니다. <a href="https://cli.github.com/manual/gh_auth_login">GitHub CLI 인증</a>과 <a href="https://cli.github.com/manual/gh_auth_setup-git">Git 인증 설정</a>을 참고합니다.
+토큰은 원본 폴더와 백업 저장소 밖에 둡니다.
+Hermes의 스크립트 전용 cron은 상속되는 비밀정보를 정리하므로, <code class="language-plaintext highlighter-rouge">.env</code>를 그대로 물려받는다고 가정하지 않고 저장소 하나에 제한한 토큰을 보호된 파일에서 명시적으로 읽습니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/cron/#no-agent-mode-script-only-jobs">스크립트 전용 cron 설명</a>을 참고합니다.</p>
+
+<p>검토 폴더의 두 파일을 마지막으로 읽어 보고 스크립트를 직접 실행합니다.
+두 번째 실행에서는 불필요한 커밋이 생기지 않아야 합니다.
+원격 저장소에서 실제 파일 목록과 마지막 커밋도 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>700 ~/.hermes/scripts/backup-reviewed.sh
+bash <span class="nt">-n</span> ~/.hermes/scripts/backup-reviewed.sh
+bash ~/.hermes/scripts/backup-reviewed.sh
+bash ~/.hermes/scripts/backup-reviewed.sh
+git <span class="nt">-C</span> ~/hermes-backup log <span class="nt">-2</span> <span class="nt">--oneline</span>
+</code></pre></div></div>
+
+<p>직접 실행 검증을 마친 뒤 수신 chat ID를 바꾸고 자정 작업을 등록합니다.
+자연어 요청으로 이미 만들었다면 아래 명령으로 중복 생성하지 말고 기존 작업을 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hermes cron create <span class="s1">'0 0 * * *'</span> <span class="se">\</span>
+  <span class="nt">--no-agent</span> <span class="se">\</span>
+  <span class="nt">--script</span> backup-reviewed.sh <span class="se">\</span>
+  <span class="nt">--deliver</span> <span class="s1">'telegram:YOUR_CHAT_ID'</span> <span class="se">\</span>
+  <span class="nt">--name</span> reviewed-backup
+hermes cron list
+</code></pre></div></div>
+
+<p>자연어로는 “매일 Asia/Seoul 자정에 기존 backup-reviewed.sh를 스크립트 전용 작업으로 실행하고 이 개인 대화에 결과를 보내 줘. 다음 실행 시각과 작업 ID도 보여 줘”라고 요청할 수 있습니다.
+자연어는 설정을 만들라는 지시이며, 실제 등록된 설정이 확인 근거입니다.</p>
+
+<p>Git이 non-fast-forward 오류를 내면 원격에서 누가 무엇을 바꿨는지 확인합니다.
+백업을 고치려고 force push하지 않습니다.
+토큰이 만료되면 보호된 파일의 값을 교체하고 직접 실행한 뒤 다음 예약 결과까지 확인합니다.</p>
+
+<h2 id="46-복원한-뒤-반복-업무를-스킬로-만들기">4.6 복원한 뒤 반복 업무를 스킬로 만들기</h2>
+
+<p>같은 보호된 인증 방식이나 인증된 Git 클라이언트로 백업 저장소를 새 임시 폴더에 clone합니다.
+두 파일을 읽고 검토 스냅샷과 내용을 비교합니다.
+새 테스트 설치에 필요한 파일만 복사한 뒤 새 세션에서 의도한 설명 방식이 적용되는지 확인합니다.
+복원을 시험한다는 이유로 현재 운영 환경을 바로 덮어쓰지 않습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Native path: use a new directory, never the active Hermes home.</span>
+<span class="nv">restore_root</span><span class="o">=</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/hermes-restore.XXXXXX"</span><span class="si">)</span>
+<span class="nv">GH_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">tr</span> <span class="nt">-d</span> <span class="s1">'\r\n'</span> &lt; <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.config/hermes-backup/github-token"</span><span class="si">)</span><span class="s2">"</span>
+<span class="nb">export </span>GH_TOKEN
+<span class="k">if </span>git <span class="nt">-c</span> credential.helper<span class="o">=</span> <span class="se">\</span>
+  <span class="nt">-c</span> <span class="s1">'credential.helper=!gh auth git-credential'</span> <span class="se">\</span>
+  clone https://github.com/YOUR_OWNER/hermes-backup.git <span class="s2">"</span><span class="nv">$restore_root</span><span class="s2">/repo"</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">unset </span>GH_TOKEN
+  cmp <span class="s2">"</span><span class="nv">$restore_root</span><span class="s2">/repo/SOUL.md"</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/hermes-reviewed/SOUL.md"</span>
+  cmp <span class="s2">"</span><span class="nv">$restore_root</span><span class="s2">/repo/OPERATIONS.md"</span> <span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/hermes-reviewed/OPERATIONS.md"</span>
+  <span class="nb">printf</span> <span class="s1">'Inspect restored files in %s\n'</span> <span class="s2">"</span><span class="nv">$restore_root</span><span class="s2">/repo"</span>
+<span class="k">else
+  </span><span class="nb">unset </span>GH_TOKEN
+  <span class="nb">echo</span> <span class="s1">'Restore failed; inspect authentication and repository access.'</span>
+<span class="k">fi</span>
+</code></pre></div></div>
+
+<p>원래 VPS 없이도 복구한 설정을 이해하고 활용할 수 있어야 복원 연습에 성공한 것입니다.
+모델 제공자나 설치 버전 기록이 잃어버린 VPS에만 있었다면 보완이 필요합니다.
+인증은 별도로 다시 진행합니다. 이 백업에는 의도적으로 비밀정보를 넣지 않았습니다.</p>
+
+<p>수동 상태 점검이 유용했다면 같은 프롬프트를 반복하는 대신 작은 스킬로 남깁니다.
+<code class="language-plaintext highlighter-rouge">~/.hermes/skills/server-health/SKILL.md</code>를 만들고 다음 직접 작성한 예시를 저장합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/.hermes/skills/server-health
+nano ~/.hermes/skills/server-health/SKILL.md
+</code></pre></div></div>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">name</span><span class="pi">:</span> <span class="s">server-health</span>
+<span class="na">description</span><span class="pi">:</span> <span class="s">Read-only host health summary when the user requests a server check.</span>
+<span class="nn">---</span>
+
+<span class="gh"># Server health</span>
+<span class="p">
+1.</span> Run date -Is, uptime, free -m, and df -h on the intended host.
+<span class="p">2.</span> Report the hostname or scope only if the user permits that disclosure.
+<span class="p">3.</span> Distinguish measured values from suspected causes.
+<span class="p">4.</span> Do not restart services, remove files, install packages, or change firewall rules.
+<span class="p">5.</span> If a command fails, state which observation is missing.
+<span class="p">6.</span> Return a short Korean summary with the measurement time.
+</code></pre></div></div>
+
+<p>필요할 때 스킬을 실행하고 내 터미널의 수치와 비교한 뒤 수정 사항을 기록합니다.
+이것은 상태 요약이며 종합 보안 감사는 아닙니다.
+나중에 백업 대상에 넣으려면 검토한 사본을 만들고 백업 스크립트의 허용 목록을 의도적으로 확장합니다.</p>
+
+<h1 id="part-5-매일-운영하기와-에이전트-확장">Part 5. 매일 운영하기와 에이전트 확장</h1>
+
+<h2 id="51-새-동료에게-일을-맡기듯-운영하기">5.1 새 동료에게 일을 맡기듯 운영하기</h2>
+
+<p>좁은 책임 범위, 구체적인 입력, 완료를 입증할 방법을 함께 줍니다.
+예를 들어 공개 문서 세 개를 링크가 있는 초안으로 요약하고, 외부로 보내기 전에 검토를 기다리게 합니다.
+멋진 자기소개보다 반복 작업의 성공을 기준으로 책임을 늘립니다.</p>
+
+<p>가능하면 별도 계정을 사용하고 인증 권한은 작업에 필요한 자원으로 제한합니다.
+실제 접근 범위는 운영체제 사용자·마운트 폴더·제공자 권한·메시징 허용 목록이 정합니다.
+“조심해서 일해”라는 문장은 이러한 제어와 같지 않습니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/security/">Hermes 보안 모델</a>을 참고합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Initial permission</th>
+      <th>Completion evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Literature digest</td>
+      <td>Read public sources</td>
+      <td>Source URLs and bounded summary</td>
+    </tr>
+    <tr>
+      <td>Document draft</td>
+      <td>Write one workspace</td>
+      <td>Draft file and review notes</td>
+    </tr>
+    <tr>
+      <td>Repository backup</td>
+      <td>Write one private repository</td>
+      <td>Remote commit and restore check</td>
+    </tr>
+    <tr>
+      <td>Server observation</td>
+      <td>Read selected metrics</td>
+      <td>Timestamped measurements</td>
+    </tr>
+    <tr>
+      <td>Customer communication</td>
+      <td>Draft only initially</td>
+      <td>Human-reviewed final message</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="52-방화벽과-야간-보안-점검">5.2 방화벽과 야간 보안 점검</h2>
+
+<p>기본은 필요한 인바운드 접속, 최신 패키지, 동작하는 백업, 읽을 수 있는 운영 로그입니다.
+비서가 매일 밤 관찰 내용을 요약하고 변화를 알릴 수는 있지만, 자기 서버가 침해되지 않았다는 사실을 독립적으로 입증할 수는 없습니다.
+더 높은 보증이 필요하면 해당 서버 밖에서도 모니터링합니다.</p>
+
+<p>우선 디스크 사용량 비교, 읽을 수 있는 서비스 오류 확인, 기록한 기준선과의 차이 보고를 맡깁니다.
+권한 오류가 나면 관찰하지 못한 항목을 적게 하고, 곧바로 광범위한 sudo를 부여하지 않습니다.
+패키지·방화벽처럼 관리자 권한이 필요한 변경은 근거를 확인한 뒤 직접 적용합니다.</p>
+
+<p>다음은 native 사용자로 확인할 수 있는 기본 관찰 명령입니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">date</span> <span class="nt">-Is</span>
+<span class="nb">uptime
+</span>free <span class="nt">-m</span>
+<span class="nb">df</span> <span class="nt">-h</span>
+hermes gateway status
+journalctl <span class="nt">--user</span> <span class="nt">-u</span> hermes-gateway <span class="nt">-p</span> warning <span class="nt">-n</span> 30 <span class="nt">--no-pager</span>
+</code></pre></div></div>
+
+<p>프로세스가 정상이어도 답변이 틀릴 수 있습니다.
+CPU·메모리뿐 아니라 작업 내용의 정확성과 전달 여부를 확인합니다.
+Docker에서는 컨테이너 로그와 지표를 사용하고, 컨테이너에서 보이는 자원과 VPS 전체 자원을 구분합니다.</p>
+
+<h2 id="53-cli와-telegram의-역할">5.3 CLI와 Telegram의 역할</h2>
+
+<p>설정·diff·로그·파일 권한·계획된 유지보수에는 SSH와 CLI를 사용합니다.
+범위를 정한 요청·진행 상황·알림·결과 요약은 Telegram으로 받습니다.
+긴 원본 로그와 인증 정보는 대화창에 붙이지 않습니다.</p>
+
+<p>같은 프로필이라도 접속 방식에 따라 대화 세션이 다를 수 있습니다.
+휴대폰에서 보낸 모든 메시지가 터미널에 자동으로 공유된다고 가정하지 않습니다.
+작업을 넘길 때는 식별자·파일 경로·마지막 검증 결과·다음 행동을 함께 전달합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/sessions">Hermes 세션 문서</a>를 참고합니다.</p>
+
+<h2 id="54-반복-실수오래된-기억업데이트">5.4 반복 실수·오래된 기억·업데이트</h2>
+
+<p>오류가 반복되면 스킬을 수정하기 전에 어느 층의 문제인지 찾습니다.
+잘못된 시각은 설정, 잘못된 경로는 오래된 기억, 정확한 절차에서의 토큰 실패는 인증 문제일 수 있습니다.
+일시적 장애가 생길 때마다 모든 지침을 다시 쓰면 원인을 이해하기 어려워집니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>First place to inspect</th>
+      <th>Evidence before changing anything</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Wrong execution time</td>
+      <td>Timezone and next run</td>
+      <td>Registered timestamp</td>
+    </tr>
+    <tr>
+      <td>No scheduled output</td>
+      <td>Gateway and job state</td>
+      <td>Run record and service status</td>
+    </tr>
+    <tr>
+      <td>Output exists, no message</td>
+      <td>Delivery target</td>
+      <td>Correct private chat ID</td>
+    </tr>
+    <tr>
+      <td>Git push fails</td>
+      <td>Token, permissions, remote history</td>
+      <td>Error category and remote state</td>
+    </tr>
+    <tr>
+      <td>Old path reappears</td>
+      <td>Memory and project instructions</td>
+      <td>Current path and saved fact</td>
+    </tr>
+    <tr>
+      <td>Skill invokes missing tool</td>
+      <td>Dependencies and runtime PATH</td>
+      <td>Executable availability</td>
+    </tr>
+    <tr>
+      <td>New model breaks a job</td>
+      <td>Provider/model configuration</td>
+      <td>Previously working model and error</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>메모리는 세션 시작 시점의 스냅샷으로 들어가므로 저장한 변경이 현재 프롬프트의 메모리 블록을 즉시 교체하지 않을 수 있습니다.
+수정 사항은 새 세션에서도 시험합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/which-file-does-what">파일별 역할 문서</a>를 참고합니다.</p>
+
+<p>업데이트 전에는 복구 지점을 마련하고 릴리스 노트를 읽으며 현재 버전을 기록합니다.
+직접 설치는 문서의 업데이트 명령을 사용하고, Docker는 같은 영속 볼륨을 유지하면서 검토한 새 이미지를 배포합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/getting-started/updating/">업데이트 안내</a>와 <a href="https://github.com/NousResearch/hermes-agent/releases">릴리스 목록</a>을 확인합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Native installation; run during a planned maintenance window.</span>
+hermes version
+hermes update
+hermes doctor
+hermes gateway status
+hermes cron list
+</code></pre></div></div>
+
+<p>작은 확인 항목을 반복합니다. 대화 답장 하나, 무해한 도구 작업 하나, 미래 시점 예약 알림 하나, 백업 확인 하나입니다.
+작업이 실패하면 스케줄러를 새로 만들기 전에 설정과 실행 이력을 확인합니다.
+<a href="https://hermes-agent.nousresearch.com/docs/guides/cron-troubleshooting/">cron 문제 해결 가이드</a>에서 별도 진단 절차를 제공합니다.</p>
+
+<h2 id="55-스킬을-늘릴까-프로필을-나눌까-vps를-추가할까">5.5 스킬을 늘릴까, 프로필을 나눌까, VPS를 추가할까</h2>
+
+<p>같은 비서에게 반복 절차가 하나 더 필요하면 스킬을 추가합니다.
+기억과 설정을 분리해야 하면 별도 프로필을 사용합니다.
+인증 정보와 데이터를 격리해야 하면 다른 운영체제 사용자나 별도 컴퓨터처럼 더 강한 실행 경계를 사용합니다.
+프로필은 상태를 정리하는 기능이며 그 자체가 운영체제의 보안 경계를 만들지는 않습니다.
+<a href="https://hermes-agent.nousresearch.com/docs/user-guide/profiles/">Hermes 프로필 문서</a>를 참고합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    Need[New responsibility] --&gt; Boundary{Separate security boundary needed?}
+    Boundary --&gt;|Yes| Isolate[Separate OS account or VPS]
+    Boundary --&gt;|No| State{Independent memory and configuration?}
+    State --&gt;|Yes| Profile[Separate Hermes profile]
+    State --&gt;|No| Procedure[Add or refine a skill]
+    Isolate --&gt; Verify[Test access and recovery]
+    Profile --&gt; Verify
+    Procedure --&gt; Verify
+</code></pre>
+
+<p>서로 독립적인 에이전트 여러 개를 같은 쓰기 가능한 Hermes 홈에 연결하지 않습니다.
+VPS가 여러 대라면 호스트 별칭·역할·설치 버전·복구 절차를 담은 작은 운영 저장소를 관리합니다.
+인증 정보는 그 저장소에 넣지 않습니다.
+Claude Code나 Codex로 운영 문서를 작성·검토할 수 있지만 각 서버의 접근 권한은 개별 범위로 유지합니다.</p>
+
+<p>에이전트 사이에 일을 넘길 때는 입력 산출물·출력 위치·완료 조건·책임 주체를 지정합니다.
+여러 에이전트가 같은 파일을 독립적으로 수정하고 결과를 합치지 않은 채 각각 성공을 보고하는 구조는 피합니다.</p>
+
+<h2 id="56-일주일-실습-계획">5.6 일주일 실습 계획</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Goal</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Understand VPS and choose a budget</td>
+      <td>Written provider and billing comparison</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Prepare account and install Hermes</td>
+      <td>SSH login and recorded version</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Connect model and Telegram</td>
+      <td>Reply after logout and reboot</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Verify timezone and one-shot reminder</td>
+      <td>Expected next run and received message</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Back up reviewed files</td>
+      <td>Remote commit with only approved files</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Restore and try one skill</td>
+      <td>Recovered settings and verified output</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Inspect costs and failures</td>
+      <td>Decision to keep, adjust, or stop the setup</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>일주일의 목표는 결과를 확인하고 복구할 수 있는 작은 비서입니다.
+현재 맡긴 일의 결과가 유용하고, 비용을 알며, 실패를 알아챌 담당자가 있을 때 다음 기능을 추가합니다.</p>
+
+<h2 id="참고-자료와-검증-기록">참고 자료와 검증 기록</h2>
+
+<p>본문에서 사용한 주요 공식 자료의 시작점입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Topic</th>
+      <th>Primary source</th>
+      <th>Verification note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Project and license</td>
+      <td><a href="https://github.com/NousResearch/hermes-agent">NousResearch/hermes-agent</a></td>
+      <td>Official repository; no historical star claim</td>
+    </tr>
+    <tr>
+      <td>Installation</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/getting-started/installation/">Hermes installation</a></td>
+      <td>Documentation checked; no live VPS provisioning</td>
+    </tr>
+    <tr>
+      <td>Skills</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/">Skills documentation</a></td>
+      <td>Distinguish source, category, and popularity</td>
+    </tr>
+    <tr>
+      <td>Telegram</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram/">Hermes Telegram</a></td>
+      <td>Token and allowlist setup</td>
+    </tr>
+    <tr>
+      <td>Schedules</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/cron/">Cron documentation</a></td>
+      <td>Gateway and script-only workflow</td>
+    </tr>
+    <tr>
+      <td>Configuration</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration/">Configuration</a></td>
+      <td>Timezone and secret-file behavior</td>
+    </tr>
+    <tr>
+      <td>Security</td>
+      <td><a href="https://hermes-agent.nousresearch.com/docs/user-guide/security/">Security documentation</a></td>
+      <td>Permissions and execution boundaries</td>
+    </tr>
+    <tr>
+      <td>Vultr price evidence</td>
+      <td><a href="https://api.vultr.com/v2/plans?type=vc2&amp;per_page=100">Public plan API</a></td>
+      <td>Queried 2026-09-06; exact plan IDs in price table</td>
+    </tr>
+    <tr>
+      <td>Reproduction</td>
+      <td><a href="https://github.com/NousResearch/hermes-agent/releases">Hermes releases</a></td>
+      <td>Record installed version or image digest locally</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>VPS를 쓰면 노트북과 독립적으로 에이전트를 운영할 수 있지만 프로세스와 접근 권한은 계속 관리해야 합니다.</li>
+  <li>서버·모델·외부 도구 비용은 별개이며, 선결제 총액과 갱신 요금까지 비교해야 합니다.</li>
+  <li>내장·공식 선택·커뮤니티·도메인 특화는 겹칠 수 있는 관점이며 고정된 공식 분류가 아닙니다.</li>
+  <li>Asia/Seoul을 명시하고 작은 미래 알림으로 예약 실행을 검증합니다.</li>
+  <li>검토한 파일을 좁은 권한으로 백업하고 복원까지 연습하며, 비밀정보와 전체 상태는 별도로 관리합니다.</li>
+  <li>검증된 실패를 바탕으로 절차를 개선하고 책임 범위에 맞춰 실행 환경을 분리합니다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#agent-skills" class="page__taxonomy-item p-category" rel="tag">agent-skills</a><span class="sep">, </span>
+    
+      <a href="/tags/#automation" class="page__taxonomy-item p-category" rel="tag">automation</a><span class="sep">, </span>
+    
+      <a href="/tags/#hermes-agent" class="page__taxonomy-item p-category" rel="tag">hermes-agent</a><span class="sep">, </span>
+    
+      <a href="/tags/#self-hosted" class="page__taxonomy-item p-category" rel="tag">self-hosted</a><span class="sep">, </span>
+    
+      <a href="/tags/#telegram" class="page__taxonomy-item p-category" rel="tag">telegram</a><span class="sep">, </span>
+    
+      <a href="/tags/#vps" class="page__taxonomy-item p-category" rel="tag">vps</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai-engineering" class="page__taxonomy-item p-category" rel="tag">ai-engineering</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-06T12:00:00+09:00">September 6, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

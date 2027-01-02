@@ -1,0 +1,1626 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Cheminformatics] RDKit Cheat Sheet: From SMILES and InChI to 3D, Descriptors, and Reactions - ChemDev.ai</title>
+<meta name="description" content="“Using RDKit well is less about memorizing functions than knowing when a chemical structure should be parsed, standardized, represented, and compared.”">
+<link rel="canonical" href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Cheminformatics] RDKit Cheat Sheet: From SMILES and InChI to 3D, Descriptors, and Reactions">
+<meta property="og:url" content="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet/">
+<meta property="og:description" content="“Using RDKit well is less about memorizing functions than knowing when a chemical structure should be parsed, standardized, represented, and compared.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Cheminformatics] RDKit Cheat Sheet: From SMILES and InChI to 3D, Descriptors, and Reactions">
+    <meta itemprop="description" content="  “Using RDKit well is less about memorizing functions than knowing when a chemical structure should be parsed, standardized, represented, and compared.”">
+    <meta itemprop="datePublished" content="2026-07-23T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cheminformatics/rdkit-cheatsheet/" itemprop="url">[Cheminformatics] RDKit Cheat Sheet: From SMILES and InChI to 3D, Descriptors, and Reactions
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cheminformatics/rdkit-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cheminformatics/rdkit-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="cheminformatics" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#a-practical-rdkit-cheat-sheet">A Practical RDKit Cheat Sheet</a><ul><li><a href="#core-chemical-and-cheminformatics-vocabulary">Core chemical and cheminformatics vocabulary</a></li><li><a href="#the-complete-workflow">The complete workflow</a></li></ul></li><li><a href="#1-installation-and-a-minimal-check">1. Installation and a minimal check</a></li><li><a href="#2-smiles-smarts-and-inchi">2. SMILES, SMARTS, and InChI</a><ul><li><a href="#inchi-and-inchikey">InChI and InChIKey</a></li></ul></li><li><a href="#3-file-input-and-output">3. File input and output</a></li><li><a href="#4-2d-visualization">4. 2D visualization</a><ul><li><a href="#svg-atom-indices-and-stereo-labels">SVG, atom indices, and stereo labels</a></li><li><a href="#highlight-a-substructure">Highlight a substructure</a></li></ul></li><li><a href="#5-generate-and-optimize-3d-conformers">5. Generate and optimize 3D conformers</a><ul><li><a href="#generate-an-ensemble">Generate an ensemble</a></li></ul></li><li><a href="#6-molecular-descriptors">6. Molecular descriptors</a><ul><li><a href="#3d-descriptors">3D descriptors</a></li></ul></li><li><a href="#7-fingerprints-and-molecular-similarity">7. Fingerprints and molecular similarity</a></li><li><a href="#8-smarts-substructure-search">8. SMARTS substructure search</a></li><li><a href="#9-define-and-run-reactions">9. Define and run reactions</a></li><li><a href="#10-standardization-before-analysis">10. Standardization before analysis</a></li><li><a href="#11-useful-features-that-are-easy-to-miss">11. Useful features that are easy to miss</a><ul><li><a href="#bemismurcko-scaffolds">Bemis–Murcko scaffolds</a></li><li><a href="#maximum-common-substructure">Maximum common substructure</a></li><li><a href="#molecular-hashes">Molecular hashes</a></li><li><a href="#brics-decomposition-and-stereocenters">BRICS decomposition and stereocenters</a></li><li><a href="#recover-a-molecule-from-rdkit-png-metadata">Recover a molecule from RDKit PNG metadata</a></li></ul></li><li><a href="#12-find-help-and-documentation">12. Find help and documentation</a></li><li><a href="#13-common-failure-modes">13. Common failure modes</a></li><li><a href="#14-a-minimal-reproducible-pipeline">14. A minimal reproducible pipeline</a></li><li><a href="#closing-checklist">Closing checklist</a><ul><li><a href="#official-references">Official references</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Using RDKit well is less about memorizing functions than knowing when a chemical structure should be parsed, standardized, represented, and compared.”</em></p>
+</blockquote>
+
+<h1 id="a-practical-rdkit-cheat-sheet">A Practical RDKit Cheat Sheet</h1>
+
+<p><a href="https://www.rdkit.org/">RDKit</a> is an open-source cheminformatics toolkit for representing molecules as graphs, producing 2D and 3D structures, calculating molecular properties, searching substructures, generating fingerprints, and applying chemical reaction transforms. This guide collects the Python operations that are most useful in notebooks and reproducible data pipelines.</p>
+
+<p>Most examples use aspirin:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span><span class="p">,</span> <span class="n">rdBase</span>
+
+<span class="n">SMILES</span> <span class="o">=</span> <span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span>
+<span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">SMILES</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>For official material, start with <a href="https://www.rdkit.org/docs/GettingStartedInPython.html">Getting Started in Python</a>, then use <a href="https://www.rdkit.org/docs/RDKit_Book.html">The RDKit Book</a>, the <a href="https://www.rdkit.org/docs/Cookbook.html">Cookbook</a>, and the <a href="https://www.rdkit.org/docs/api-docs.html">Python API Reference</a>.</p>
+
+<h2 id="core-chemical-and-cheminformatics-vocabulary">Core chemical and cheminformatics vocabulary</h2>
+
+<p>Understanding these concepts is more useful than memorizing function names.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Plain-language definition</th>
+      <th>Chemical or computational meaning</th>
+      <th>Interpretation caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Molecular graph</td>
+      <td>Atoms as nodes and bonds as edges</td>
+      <td>A graph carrying elements, charges, bond orders, aromaticity, and stereo data</td>
+      <td>An ordinary graph does not encode every electronic or 3D state</td>
+    </tr>
+    <tr>
+      <td>Valence</td>
+      <td>The allowed bonding pattern of an atom</td>
+      <td>A primary condition used to validate an input structure</td>
+      <td>Metals, highly charged species, and unusual bonds may need special handling</td>
+    </tr>
+    <tr>
+      <td>Aromaticity</td>
+      <td>Electron delocalization around a conjugated ring</td>
+      <td>Controls aromatic atom/bond flags and kekulization</td>
+      <td>Aromaticity perception depends on the model used</td>
+    </tr>
+    <tr>
+      <td>Formal charge</td>
+      <td>Charge assigned in a particular Lewis representation</td>
+      <td>Directly affects protonation, salts, and descriptors</td>
+      <td>It is not the same as partial charge or population at a measured pH</td>
+    </tr>
+    <tr>
+      <td>Stereochemistry</td>
+      <td>Spatial arrangement for the same connectivity</td>
+      <td>Distinguishes R/S centers, E/Z bonds, and other stereogenic elements</td>
+      <td>Unspecified stereo is not synonymous with a racemate</td>
+    </tr>
+    <tr>
+      <td>Tautomer</td>
+      <td>Structures related by movement of hydrogen and double bonds</td>
+      <td>Groups representations such as keto and enol forms</td>
+      <td>A canonical tautomer is not necessarily the dominant experimental form</td>
+    </tr>
+    <tr>
+      <td>Protonation state</td>
+      <td>Hydrogen and charge state controlled by acid–base chemistry</td>
+      <td>Changes binding, solubility, fingerprints, and descriptors</td>
+      <td>RDKit alone does not guarantee the dominant microspecies at a given pH</td>
+    </tr>
+    <tr>
+      <td>Salt or fragment</td>
+      <td>Multiple disconnected components separated by <code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>Parent compound, counterion, and solvent may share one record</td>
+      <td>The largest fragment is not always the desired active component</td>
+    </tr>
+    <tr>
+      <td>Sanitization</td>
+      <td>Consistency checks for valence, rings, and aromaticity</td>
+      <td>A central validation stage when making an RDKit molecule</td>
+      <td>Bypassing an error can corrupt later calculations</td>
+    </tr>
+    <tr>
+      <td>Canonicalization</td>
+      <td>Selecting one consistent representation among alternatives</td>
+      <td>Supports indexing and duplicate detection</td>
+      <td>It is a toolkit- and option-dependent rule, not a universal chemical identity</td>
+    </tr>
+    <tr>
+      <td>Conformer</td>
+      <td>One 3D arrangement with fixed connectivity</td>
+      <td>Rotatable bonds give a molecule multiple possible shapes</td>
+      <td>The lowest force-field conformer is not guaranteed to be the bioactive shape</td>
+    </tr>
+    <tr>
+      <td>Descriptor</td>
+      <td>A numerical summary derived from a molecule</td>
+      <td>Encodes size, polarity, lipophilicity, flexibility, or shape</td>
+      <td>A calculated descriptor is not an experimental measurement</td>
+    </tr>
+    <tr>
+      <td>Fingerprint</td>
+      <td>A bit or count vector of structural patterns</td>
+      <td>Used for similarity, clustering, and machine learning</td>
+      <td>Scores depend on fingerprint parameters and the similarity metric</td>
+    </tr>
+    <tr>
+      <td>Scaffold</td>
+      <td>Central rings and linkers after substituents are removed</td>
+      <td>Groups compounds into related chemical series</td>
+      <td>Substituents can still dominate activity and properties</td>
+    </tr>
+    <tr>
+      <td>SMARTS</td>
+      <td>A query language for atom and bond conditions</td>
+      <td>Defines functional groups, exclusions, and reaction sites</td>
+      <td>One pattern rarely captures every chemical exception</td>
+    </tr>
+    <tr>
+      <td>Atom mapping</td>
+      <td>Numbers that match atoms before and after a reaction</td>
+      <td>Tracks the reaction center and changed bonds</td>
+      <td>Mapping does not prove feasibility or atom balance</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="the-complete-workflow">The complete workflow</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SMILES, InChI, or SDF input
+→ parsing and sanitization
+→ salt, charge, and tautomer standardization
+→ 2D depiction or 3D conformer generation
+→ descriptor or fingerprint calculation
+→ substructure, similarity, or reaction analysis
+→ store the RDKit version and all parameters with the result
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stage</th>
+      <th>Main question</th>
+      <th>Representative RDKit tools</th>
+      <th>Failure mode</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Input</td>
+      <td>Was the string parsed into a valid molecule?</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromSmiles</code>, <code class="language-plaintext highlighter-rouge">MolFromInchi</code></td>
+      <td><code class="language-plaintext highlighter-rouge">None</code>, valence errors, lost stereo</td>
+    </tr>
+    <tr>
+      <td>Standardization</td>
+      <td>What should count as the same compound?</td>
+      <td><code class="language-plaintext highlighter-rouge">Cleanup</code>, <code class="language-plaintext highlighter-rouge">FragmentParent</code>, <code class="language-plaintext highlighter-rouge">Uncharger</code></td>
+      <td>Duplicates and contaminated model labels</td>
+    </tr>
+    <tr>
+      <td>Representation</td>
+      <td>Is this a 2D drawing or a possible 3D state?</td>
+      <td><code class="language-plaintext highlighter-rouge">MolDraw2D</code>, <code class="language-plaintext highlighter-rouge">ETKDGv3</code></td>
+      <td>Treating a generated conformer as an experimental structure</td>
+    </tr>
+    <tr>
+      <td>Featurization</td>
+      <td>Do we need interpretable properties or structural patterns?</td>
+      <td>descriptors, fingerprints</td>
+      <td>Features that do not fit the question</td>
+    </tr>
+    <tr>
+      <td>Search</td>
+      <td>Is the task identity, substructure, or similarity?</td>
+      <td>SMILES/InChIKey, SMARTS, Tanimoto</td>
+      <td>Confusing three different search problems</td>
+    </tr>
+    <tr>
+      <td>Reaction</td>
+      <td>Which bond-change rule is being applied?</td>
+      <td>Reaction SMARTS, <code class="language-plaintext highlighter-rouge">RunReactants</code></td>
+      <td>Unrealistic or duplicate product explosion</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="1-installation-and-a-minimal-check">1. Installation and a minimal check</h1>
+
+<p>The official installation guide supports both pip and conda-forge.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python <span class="nt">-m</span> pip <span class="nb">install </span>rdkit
+
+conda create <span class="nt">-c</span> conda-forge <span class="nt">-n</span> rdkit-env rdkit
+conda activate rdkit-env
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span><span class="p">,</span> <span class="n">rdBase</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCO"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span>
+</code></pre></div></div>
+
+<p>Pin the RDKit version in a reproducible environment and store <code class="language-plaintext highlighter-rouge">rdBase.rdkitVersion</code> with calculated results. Sanitization, descriptors, and depictions may change between releases.</p>
+
+<h1 id="2-smiles-smarts-and-inchi">2. SMILES, SMARTS, and InChI</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Representation</th>
+      <th>Main purpose</th>
+      <th>Representative functions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SMILES</td>
+      <td>String representation of a molecular structure</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromSmiles</code>, <code class="language-plaintext highlighter-rouge">MolToSmiles</code></td>
+    </tr>
+    <tr>
+      <td>SMARTS</td>
+      <td>Substructure query with atom and bond conditions</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromSmarts</code>, <code class="language-plaintext highlighter-rouge">HasSubstructMatch</code></td>
+    </tr>
+    <tr>
+      <td>InChI</td>
+      <td>Standardized, layered chemical identifier</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromInchi</code>, <code class="language-plaintext highlighter-rouge">MolToInchi</code></td>
+    </tr>
+    <tr>
+      <td>InChIKey</td>
+      <td>Fixed-length hash for indexing and search</td>
+      <td><code class="language-plaintext highlighter-rouge">MolToInchiKey</code></td>
+    </tr>
+    <tr>
+      <td>Mol/SDF</td>
+      <td>Record that may include coordinates and properties</td>
+      <td><code class="language-plaintext highlighter-rouge">MolFromMolFile</code>, <code class="language-plaintext highlighter-rouge">SDMolSupplier</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A SMILES string is not a name or universal persistent identifier. The same molecule can have multiple valid SMILES. RDKit canonical SMILES provides consistency under a specified toolkit and set of options.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"C[C@H](O)C(=O)O"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">mol</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"Could not parse SMILES"</span><span class="p">)</span>
+
+<span class="n">canonical</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">canonical</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">isomeric</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">isomericSmiles</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">cxsmiles</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToCXSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Always test the return value of <code class="language-plaintext highlighter-rouge">MolFromSmiles()</code> in batch pipelines: invalid input can return <code class="language-plaintext highlighter-rouge">None</code> rather than raising an exception.</p>
+
+<h2 id="inchi-and-inchikey">InChI and InChIKey</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">inchi</span>
+
+<span class="n">inchi_text</span> <span class="o">=</span> <span class="n">inchi</span><span class="p">.</span><span class="n">MolToInchi</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">inchi_key</span> <span class="o">=</span> <span class="n">inchi</span><span class="p">.</span><span class="n">MolToInchiKey</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">restored</span> <span class="o">=</span> <span class="n">inchi</span><span class="p">.</span><span class="n">MolFromInchi</span><span class="p">(</span><span class="n">inchi_text</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">inchi_text</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">inchi_key</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">restored</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>An InChIKey is a non-reversible hash. It is useful for joins and searches but cannot replace the source structure. Salt, tautomer, protonation, metal coordination, and stereochemistry policies still matter. See the official <a href="https://www.rdkit.org/docs/source/rdkit.Chem.inchi.html"><code class="language-plaintext highlighter-rouge">rdkit.Chem.inchi</code> API</a>.</p>
+
+<h1 id="3-file-input-and-output">3. File input and output</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">valid_mols</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">with</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SDMolSupplier</span><span class="p">(</span><span class="s">"input.sdf"</span><span class="p">,</span> <span class="n">removeHs</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">supplier</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">mol</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">supplier</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">mol</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+            <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"invalid record: </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">valid_mols</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+
+<span class="n">writer</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SDWriter</span><span class="p">(</span><span class="s">"output.sdf"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">mol</span> <span class="ow">in</span> <span class="n">valid_mols</span><span class="p">:</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">writer</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Molecular properties can be stored in SDF fields:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mol</span><span class="p">.</span><span class="n">SetProp</span><span class="p">(</span><span class="s">"compound_id"</span><span class="p">,</span> <span class="s">"CMP-001"</span><span class="p">)</span>
+<span class="n">mol</span><span class="p">.</span><span class="n">SetDoubleProp</span><span class="p">(</span><span class="s">"measured_pIC50"</span><span class="p">,</span> <span class="mf">7.2</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">GetProp</span><span class="p">(</span><span class="s">"compound_id"</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">GetPropsAsDict</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>For streaming large files, use <code class="language-plaintext highlighter-rouge">ForwardSDMolSupplier</code>. Multithreaded SMILES and SDF suppliers are also available, but their output order may differ from the input order.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s">"molecules.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"mol"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"smiles"</span><span class="p">].</span><span class="nb">map</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">)</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"mol"</span><span class="p">].</span><span class="n">isna</span><span class="p">()</span>
+
+<span class="n">clean</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">bad</span><span class="p">].</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">clean</span><span class="p">[</span><span class="s">"canonical_smiles"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s">"mol"</span><span class="p">].</span><span class="nb">map</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="4-2d-visualization">4. 2D visualization</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Draw</span>
+
+<span class="n">Draw</span><span class="p">.</span><span class="n">MolToFile</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="s">"molecule.png"</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">))</span>
+
+<span class="n">smiles</span> <span class="o">=</span> <span class="p">[</span><span class="s">"CCO"</span><span class="p">,</span> <span class="s">"CC(=O)O"</span><span class="p">,</span> <span class="s">"c1ccccc1"</span><span class="p">]</span>
+<span class="n">mols</span> <span class="o">=</span> <span class="p">[</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">smiles</span><span class="p">]</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">Draw</span><span class="p">.</span><span class="n">MolsToGridImage</span><span class="p">(</span>
+    <span class="n">mols</span><span class="p">,</span>
+    <span class="n">molsPerRow</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">subImgSize</span><span class="o">=</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span>
+    <span class="n">legends</span><span class="o">=</span><span class="p">[</span><span class="s">"ethanol"</span><span class="p">,</span> <span class="s">"acetic acid"</span><span class="p">,</span> <span class="s">"benzene"</span><span class="p">],</span>
+<span class="p">)</span>
+<span class="n">img</span><span class="p">.</span><span class="n">save</span><span class="p">(</span><span class="s">"molecule_grid.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="svg-atom-indices-and-stereo-labels">SVG, atom indices, and stereo labels</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.Draw</span> <span class="kn">import</span> <span class="n">rdMolDraw2D</span>
+
+<span class="n">drawer</span> <span class="o">=</span> <span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">MolDraw2DSVG</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">drawOptions</span><span class="p">().</span><span class="n">addAtomIndices</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">drawOptions</span><span class="p">().</span><span class="n">addStereoAnnotation</span> <span class="o">=</span> <span class="bp">True</span>
+<span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">PrepareAndDrawMolecule</span><span class="p">(</span><span class="n">drawer</span><span class="p">,</span> <span class="n">mol</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">FinishDrawing</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"indexed.svg"</span><span class="p">,</span> <span class="s">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="n">drawer</span><span class="p">.</span><span class="n">GetDrawingText</span><span class="p">())</span>
+</code></pre></div></div>
+
+<h2 id="highlight-a-substructure">Highlight a substructure</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">query</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"C(=O)O"</span><span class="p">)</span>
+<span class="n">match</span> <span class="o">=</span> <span class="n">mol</span><span class="p">.</span><span class="n">GetSubstructMatch</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+
+<span class="n">Draw</span><span class="p">.</span><span class="n">MolToFile</span><span class="p">(</span>
+    <span class="n">mol</span><span class="p">,</span>
+    <span class="s">"highlight.png"</span><span class="p">,</span>
+    <span class="n">highlightAtoms</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">match</span><span class="p">),</span>
+    <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">GetSubstructMatch()</code> returns the first match; <code class="language-plaintext highlighter-rouge">GetSubstructMatches()</code> returns all matches.</p>
+
+<h1 id="5-generate-and-optimize-3d-conformers">5. Generate and optimize 3D conformers</h1>
+
+<p>The usual order is <strong>add explicit hydrogens → embed coordinates → optimize with a force field → optionally remove hydrogens</strong>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">AllChem</span>
+
+<span class="n">mol3d</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">Mol</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">ETKDGv3</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">randomSeed</span> <span class="o">=</span> <span class="mi">42</span>
+
+<span class="n">status</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMolecule</span><span class="p">(</span><span class="n">mol3d</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">RuntimeError</span><span class="p">(</span><span class="s">"3D embedding failed"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">MMFFHasAllMoleculeParams</span><span class="p">(</span><span class="n">mol3d</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">MMFFOptimizeMolecule</span><span class="p">(</span><span class="n">mol3d</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">UFFOptimizeMolecule</span><span class="p">(</span><span class="n">mol3d</span><span class="p">)</span>
+
+<span class="n">Chem</span><span class="p">.</span><span class="n">MolToMolFile</span><span class="p">(</span><span class="n">mol3d</span><span class="p">,</span> <span class="s">"molecule_3d.mol"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>ETKDG combines experimentally informed distance geometry preferences with molecular geometry rules. MMFF and UFF are force fields: mathematical approximations used to score and optimize a geometry. Their energies are model values, not measured free energies.</p>
+
+<h2 id="generate-an-ensemble">Generate an ensemble</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">mol_conf</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">Mol</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">ETKDGv3</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">randomSeed</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">params</span><span class="p">.</span><span class="n">pruneRmsThresh</span> <span class="o">=</span> <span class="mf">0.5</span>
+
+<span class="n">conf_ids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMultipleConfs</span><span class="p">(</span><span class="n">mol_conf</span><span class="p">,</span> <span class="n">numConfs</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">))</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">MMFFOptimizeMoleculeConfs</span><span class="p">(</span><span class="n">mol_conf</span><span class="p">,</span> <span class="n">numThreads</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">energies</span> <span class="o">=</span> <span class="p">{</span><span class="n">cid</span><span class="p">:</span> <span class="n">results</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">cid</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">conf_ids</span><span class="p">)}</span>
+<span class="n">best_cid</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">energies</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">energies</span><span class="p">.</span><span class="n">get</span><span class="p">)</span>
+</code></pre></div></div>
+
+<ul>
+  <li>A generated conformer is a possible structure, not a crystal structure.</li>
+  <li>MMFF/UFF energies are meaningful only within the chosen force field and setup.</li>
+  <li>Solvent, pH, crystal packing, and protein binding require additional modeling.</li>
+  <li>Protonation and tautomer states should be defined before comparing conformers.</li>
+</ul>
+
+<h1 id="6-molecular-descriptors">6. Molecular descriptors</h1>
+
+<p>A descriptor is a number calculated from a molecular representation. Some summarize interpretable properties; others encode topology or shape.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Descriptor</th>
+      <th>Chemical meaning</th>
+      <th>Typical interpretation</th>
+      <th>Limitation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MolWt</code></td>
+      <td>Average molecular weight using natural isotope abundances</td>
+      <td>Basic measure of molecular size and mass</td>
+      <td>Changes substantially when salts are retained</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ExactMolWt</code></td>
+      <td>Monoisotopic mass for the most abundant isotope of each element</td>
+      <td>Compared with theoretical accurate mass in HRMS</td>
+      <td>It is not the full isotope envelope</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MolLogP</code></td>
+      <td>RDKit estimate of neutral-species octanol/water partitioning</td>
+      <td>Larger values generally indicate greater lipophilicity</td>
+      <td>Not experimental LogP, and not pH-dependent LogD</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TPSA</code></td>
+      <td>Topological polar surface contribution, mainly from N and O</td>
+      <td>Summarizes polarity and membrane-permeation tendency</td>
+      <td>Not a 3D solvent-accessible surface</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HBD</code></td>
+      <td>Number of hydrogen-bond donors</td>
+      <td>Potential donation from groups such as O–H and N–H</td>
+      <td>Does not directly capture intramolecular H-bonds or environment</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">HBA</code></td>
+      <td>Number of hydrogen-bond acceptors</td>
+      <td>Potential interaction through available lone pairs</td>
+      <td>Depends on protonation and resonance state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RotB</code></td>
+      <td>Number of rotatable bonds under a defined rule</td>
+      <td>A rough measure of flexibility and conformational entropy</td>
+      <td>Does not quantify rotation barriers or ring flexibility</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RingCount</code></td>
+      <td>Number of perceived rings</td>
+      <td>Rough indication of rigidity and scaffold complexity</td>
+      <td>Fused and spiro ring counting depends on the definition</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FractionCSP3</code></td>
+      <td>Fraction of carbon atoms that are sp3 hybridized</td>
+      <td>Simple indicator of saturation and three-dimensionality</td>
+      <td>Not a direct molecular-shape or synthetic-accessibility measure</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FormalCharge</code></td>
+      <td>Sum of atomic formal charges</td>
+      <td>Confirms ionization and salt handling</td>
+      <td>Not the same as partial charge</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">QED</code></td>
+      <td>Empirical combination of several drug-like properties</td>
+      <td>A 0–1 summary of overall drug-likeness</td>
+      <td>Does not predict potency, safety, or development success</td>
+    </tr>
+    <tr>
+      <td>SA-score family</td>
+      <td>Fragment frequency and complexity estimate of synthesis difficulty</td>
+      <td>Helps rank candidates by approximate accessibility</td>
+      <td>Not a core physical descriptor and depends on implementation data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">LogP</code> and <code class="language-plaintext highlighter-rouge">LogD</code> are commonly confused. LogP describes partitioning of the neutral species; <code class="language-plaintext highlighter-rouge">LogD(pH)</code> includes the mixture of ionization states present at a specified pH. <code class="language-plaintext highlighter-rouge">MolLogP</code> alone does not calculate pH-dependent LogD.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span><span class="p">,</span> <span class="n">Lipinski</span><span class="p">,</span> <span class="n">rdMolDescriptors</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"MolWt"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">MolWt</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"ExactMolWt"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">ExactMolWt</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"MolLogP"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">MolLogP</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"TPSA"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcTPSA</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"HBD"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHDonors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"HBA"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHAcceptors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"RotB"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumRotatableBonds</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"RingCount"</span><span class="p">:</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">RingCount</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"FractionCSP3"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcFractionCSP3</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"Formula"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcMolFormula</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+    <span class="s">"FormalCharge"</span><span class="p">:</span> <span class="n">Chem</span><span class="p">.</span><span class="n">GetFormalCharge</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">all_desc</span> <span class="o">=</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">CalcMolDescriptors</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">missingVal</span><span class="o">=</span><span class="bp">None</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="3d-descriptors">3D descriptors</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">shape</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"PMI1"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcPMI1</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"PMI2"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcPMI2</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"PMI3"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcPMI3</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"NPR1"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcNPR1</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"NPR2"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcNPR2</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"RadiusOfGyration"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcRadiusOfGyration</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+    <span class="s">"Asphericity"</span><span class="p">:</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcAsphericity</span><span class="p">(</span><span class="n">mol3d</span><span class="p">),</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Principal moments of inertia describe how mass is distributed around three axes. NPR ratios summarize whether a conformer is more rod-, disc-, or sphere-like. Radius of gyration measures spatial spread, while asphericity describes deviation from spherical shape. Every value depends on the selected conformer.</p>
+
+<h1 id="7-fingerprints-and-molecular-similarity">7. Fingerprints and molecular similarity</h1>
+
+<p>Use the unified fingerprint generator API in new code:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">DataStructs</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdFingerprintGenerator</span>
+
+<span class="n">morgan_gen</span> <span class="o">=</span> <span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fpSize</span><span class="o">=</span><span class="mi">2048</span><span class="p">)</span>
+<span class="n">m1</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCO"</span><span class="p">)</span>
+<span class="n">m2</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CCCO"</span><span class="p">)</span>
+<span class="n">fp1</span> <span class="o">=</span> <span class="n">morgan_gen</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">m1</span><span class="p">)</span>
+<span class="n">fp2</span> <span class="o">=</span> <span class="n">morgan_gen</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">m2</span><span class="p">)</span>
+
+<span class="n">similarity</span> <span class="o">=</span> <span class="n">DataStructs</span><span class="p">.</span><span class="n">TanimotoSimilarity</span><span class="p">(</span><span class="n">fp1</span><span class="p">,</span> <span class="n">fp2</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Morgan fingerprints iteratively describe circular atom environments. With <code class="language-plaintext highlighter-rouge">radius=2</code>, information propagates through neighborhoods up to two bonds from each center. Hashing folds these environments into a fixed number of bits, so collisions are possible. Tanimoto similarity measures the overlap of on-bits divided by their union.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fingerprint</th>
+      <th>Generator</th>
+      <th>Typical use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Morgan/ECFP-like</td>
+      <td><code class="language-plaintext highlighter-rouge">GetMorganGenerator</code></td>
+      <td>Local atom environments, similarity, ML</td>
+    </tr>
+    <tr>
+      <td>RDKit topological</td>
+      <td><code class="language-plaintext highlighter-rouge">GetRDKitFPGenerator</code></td>
+      <td>Bond-path-based comparison</td>
+    </tr>
+    <tr>
+      <td>Atom Pair</td>
+      <td><code class="language-plaintext highlighter-rouge">GetAtomPairGenerator</code></td>
+      <td>Atom types and topological distances</td>
+    </tr>
+    <tr>
+      <td>Topological Torsion</td>
+      <td><code class="language-plaintext highlighter-rouge">GetTopologicalTorsionGenerator</code></td>
+      <td>Sequences of bonded atom environments</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>There is no universal similarity threshold. Fingerprint family, radius, vector size, count/bit representation, and similarity metric all change the score.</p>
+
+<h1 id="8-smarts-substructure-search">8. SMARTS substructure search</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">amide</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"[C;X3](=[O;X1])[N;X3]"</span><span class="p">)</span>
+<span class="n">nitrile</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="s">"[C]#[N]"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">HasSubstructMatch</span><span class="p">(</span><span class="n">amide</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">mol</span><span class="p">.</span><span class="n">GetSubstructMatches</span><span class="p">(</span><span class="n">amide</span><span class="p">))</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>SMARTS</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[#6]</code></td>
+      <td>Atomic number 6: carbon</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[C]</code> / <code class="language-plaintext highlighter-rouge">[c]</code></td>
+      <td>Aliphatic / aromatic carbon</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[N,O]</code></td>
+      <td>Nitrogen or oxygen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[!#6]</code></td>
+      <td>A non-carbon atom</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[R]</code></td>
+      <td>An atom in a ring</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[nH]</code></td>
+      <td>Aromatic nitrogen bearing hydrogen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C(=O)N</code></td>
+      <td>An amide-like connectivity pattern</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SMARTS and SMILES look similar but answer different questions. Test each query against known positive and negative structures.</p>
+
+<h1 id="9-define-and-run-reactions">9. Define and run reactions</h1>
+
+<p>Reaction SMARTS uses either <code class="language-plaintext highlighter-rouge">reactants&gt;agents&gt;products</code> or <code class="language-plaintext highlighter-rouge">reactants&gt;&gt;products</code>. Atom-map numbers such as <code class="language-plaintext highlighter-rouge">:1</code> associate atoms across the transform.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdChemReactions</span>
+
+<span class="n">rxn</span> <span class="o">=</span> <span class="n">rdChemReactions</span><span class="p">.</span><span class="n">ReactionFromSmarts</span><span class="p">(</span>
+    <span class="s">"[C:1](=[O:2])[O;H1,-:3].[N;H1,H2:4]&gt;&gt;[C:1](=[O:2])[N:4]"</span>
+<span class="p">)</span>
+
+<span class="n">acid</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)O"</span><span class="p">)</span>
+<span class="n">amine</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CN"</span><span class="p">)</span>
+<span class="n">warnings</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">rxn</span><span class="p">.</span><span class="n">Validate</span><span class="p">()</span>
+
+<span class="n">product_sets</span> <span class="o">=</span> <span class="n">rxn</span><span class="p">.</span><span class="n">RunReactants</span><span class="p">((</span><span class="n">acid</span><span class="p">,</span> <span class="n">amine</span><span class="p">))</span>
+<span class="n">products</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">product_tuple</span> <span class="ow">in</span> <span class="n">product_sets</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">product</span> <span class="ow">in</span> <span class="n">product_tuple</span><span class="p">:</span>
+        <span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeMol</span><span class="p">(</span><span class="n">product</span><span class="p">)</span>
+        <span class="n">products</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">product</span><span class="p">)</span>
+
+<span class="n">unique_smiles</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">products</span><span class="p">})</span>
+<span class="k">print</span><span class="p">(</span><span class="n">unique_smiles</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The output is a tuple of tuples because a transform may produce multiple products and match multiple sites. Deduplicate under an explicitly chosen stereo, tautomer, salt, and identity policy. A reaction transform demonstrates graph editing; it does not predict synthetic feasibility, selectivity, yield, catalysts, or conditions.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Draw</span>
+
+<span class="n">drawer</span> <span class="o">=</span> <span class="n">Draw</span><span class="p">.</span><span class="n">MolDraw2DCairo</span><span class="p">(</span><span class="mi">900</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">DrawReaction</span><span class="p">(</span><span class="n">rxn</span><span class="p">,</span> <span class="n">highlightByReactant</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">FinishDrawing</span><span class="p">()</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">WriteDrawingText</span><span class="p">(</span><span class="s">"reaction.png"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>See the official <a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdChemReactions.html"><code class="language-plaintext highlighter-rouge">rdChemReactions</code> documentation</a> for validation, enumeration, and reaction fingerprints.</p>
+
+<h1 id="10-standardization-before-analysis">10. Standardization before analysis</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.MolStandardize</span> <span class="kn">import</span> <span class="n">rdMolStandardize</span>
+
+<span class="n">raw</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)[O-].[Na+]"</span><span class="p">)</span>
+<span class="n">clean</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">Cleanup</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">parent</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">FragmentParent</span><span class="p">(</span><span class="n">clean</span><span class="p">)</span>
+<span class="n">uncharged</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">Uncharger</span><span class="p">().</span><span class="n">uncharge</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span>
+<span class="n">tautomer</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">TautomerEnumerator</span><span class="p">().</span><span class="n">Canonicalize</span><span class="p">(</span><span class="n">uncharged</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">tautomer</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Do not apply every function automatically. Define the chemical identity policy first:</p>
+
+<ul>
+  <li>Should salts be removed or retained as the formulated substance?</li>
+  <li>Should structures be neutralized or stored at the measurement pH?</li>
+  <li>Should tautomers be canonicalized?</li>
+  <li>Will both raw and standardized structures be retained?</li>
+</ul>
+
+<p>A robust record stores <code class="language-plaintext highlighter-rouge">raw_structure</code>, <code class="language-plaintext highlighter-rouge">standardized_structure</code>, <code class="language-plaintext highlighter-rouge">standardization_version</code>, and <code class="language-plaintext highlighter-rouge">rules_applied</code>. See the official <a href="https://www.rdkit.org/docs/source/rdkit.Chem.MolStandardize.rdMolStandardize.html"><code class="language-plaintext highlighter-rouge">MolStandardize</code> API</a>.</p>
+
+<h1 id="11-useful-features-that-are-easy-to-miss">11. Useful features that are easy to miss</h1>
+
+<h2 id="bemismurcko-scaffolds">Bemis–Murcko scaffolds</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.Scaffolds</span> <span class="kn">import</span> <span class="n">MurckoScaffold</span>
+
+<span class="n">scaffold</span> <span class="o">=</span> <span class="n">MurckoScaffold</span><span class="p">.</span><span class="n">GetScaffoldForMol</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<span class="n">generic</span> <span class="o">=</span> <span class="n">MurckoScaffold</span><span class="p">.</span><span class="n">MakeScaffoldGeneric</span><span class="p">(</span><span class="n">scaffold</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="maximum-common-substructure">Maximum common substructure</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdFMCS</span>
+
+<span class="n">mols</span> <span class="o">=</span> <span class="p">[</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"CCOc1ccccc1"</span><span class="p">,</span> <span class="s">"CCNc1ccccc1"</span><span class="p">]]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rdFMCS</span><span class="p">.</span><span class="n">FindMCS</span><span class="p">(</span><span class="n">mols</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">mcs</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmarts</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">smartsString</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>MCS can become expensive, so set a timeout and inspect <code class="language-plaintext highlighter-rouge">result.canceled</code>.</p>
+
+<h2 id="molecular-hashes">Molecular hashes</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdMolHash</span>
+
+<span class="k">for</span> <span class="n">fn</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">CanonicalSmiles</span><span class="p">,</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">MurckoScaffold</span><span class="p">,</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">MolFormula</span><span class="p">,</span>
+    <span class="n">rdMolHash</span><span class="p">.</span><span class="n">HashFunction</span><span class="p">.</span><span class="n">HetAtomTautomer</span><span class="p">,</span>
+<span class="p">]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">fn</span><span class="p">.</span><span class="n">name</span><span class="p">,</span> <span class="n">rdMolHash</span><span class="p">.</span><span class="n">MolHash</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">fn</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Different hash functions group molecules under different notions of identity.</p>
+
+<h2 id="brics-decomposition-and-stereocenters">BRICS decomposition and stereocenters</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">BRICS</span>
+
+<span class="n">fragments</span> <span class="o">=</span> <span class="n">BRICS</span><span class="p">.</span><span class="n">BRICSDecompose</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+
+<span class="n">stereo_mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"C[C@H](O)C(=O)O"</span><span class="p">)</span>
+<span class="n">centers</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">FindMolChiralCenters</span><span class="p">(</span>
+    <span class="n">stereo_mol</span><span class="p">,</span>
+    <span class="n">includeUnassigned</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="n">includeCIP</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>BRICS cuts bonds using rule-based chemical environments. A <code class="language-plaintext highlighter-rouge">?</code> stereo assignment means that a potential stereocenter was not specified.</p>
+
+<h2 id="recover-a-molecule-from-rdkit-png-metadata">Recover a molecule from RDKit PNG metadata</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem.Draw</span> <span class="kn">import</span> <span class="n">rdMolDraw2D</span>
+
+<span class="n">drawer</span> <span class="o">=</span> <span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">MolDraw2DCairo</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+<span class="n">rdMolDraw2D</span><span class="p">.</span><span class="n">PrepareAndDrawMolecule</span><span class="p">(</span><span class="n">drawer</span><span class="p">,</span> <span class="n">mol</span><span class="p">)</span>
+<span class="n">drawer</span><span class="p">.</span><span class="n">FinishDrawing</span><span class="p">()</span>
+<span class="n">png</span> <span class="o">=</span> <span class="n">drawer</span><span class="p">.</span><span class="n">GetDrawingText</span><span class="p">()</span>
+
+<span class="n">restored</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromPNGString</span><span class="p">(</span><span class="n">png</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Image optimization or web upload software may remove metadata, so retain the original structure file.</p>
+
+<h1 id="12-find-help-and-documentation">12. Find help and documentation</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span><span class="p">,</span> <span class="n">rdFingerprintGenerator</span>
+
+<span class="n">help</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">)</span>
+<span class="n">help</span><span class="p">(</span><span class="n">Descriptors</span><span class="p">.</span><span class="n">MolWt</span><span class="p">)</span>
+<span class="n">help</span><span class="p">(</span><span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">.</span><span class="n">__doc__</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">dir</span><span class="p">(</span><span class="n">rdFingerprintGenerator</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>In IPython and Jupyter:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="err">?</span>
+<span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="err">??</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Best starting point</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Learn the overall workflow</td>
+      <td><a href="https://www.rdkit.org/docs/GettingStartedInPython.html">Getting Started in Python</a></td>
+    </tr>
+    <tr>
+      <td>SMILES, SMARTS, aromaticity, reaction rules</td>
+      <td><a href="https://www.rdkit.org/docs/RDKit_Book.html">The RDKit Book</a></td>
+    </tr>
+    <tr>
+      <td>Short practical recipes</td>
+      <td><a href="https://www.rdkit.org/docs/Cookbook.html">RDKit Cookbook</a></td>
+    </tr>
+    <tr>
+      <td>Exact signatures and arguments</td>
+      <td><a href="https://www.rdkit.org/docs/api-docs.html">Python API Reference</a></td>
+    </tr>
+    <tr>
+      <td>Release-specific code and changes</td>
+      <td><a href="https://github.com/rdkit/rdkit">RDKit GitHub</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="13-common-failure-modes">13. Common failure modes</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Common cause</th>
+      <th>What to inspect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mol is None</code></td>
+      <td>Invalid SMILES or valence</td>
+      <td>Input and RDKit log</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">KekulizeException</code></td>
+      <td>Inconsistent aromatic/bond representation</td>
+      <td>Aromatic atoms and bonds</td>
+    </tr>
+    <tr>
+      <td>3D embedding failure</td>
+      <td>Difficult rings or invalid structure</td>
+      <td>Sanitization, H addition, ETKDG options</td>
+    </tr>
+    <tr>
+      <td>Descriptor exception</td>
+      <td>Required conformer is absent</td>
+      <td>Whether the descriptor is 2D or 3D</td>
+    </tr>
+    <tr>
+      <td>Product explosion</td>
+      <td>Reaction SMARTS is too broad</td>
+      <td>Atom constraints, maps, duplicate matches</td>
+    </tr>
+    <tr>
+      <td>Unexpected similarity</td>
+      <td>Fingerprint settings differ</td>
+      <td>Family, radius, size, and metric</td>
+    </tr>
+    <tr>
+      <td>Bad deduplication</td>
+      <td>Salt, charge, tautomer, or stereo policy differs</td>
+      <td>Standardization and identity rules</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="14-a-minimal-reproducible-pipeline">14. A minimal reproducible pipeline</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span><span class="p">,</span> <span class="n">rdBase</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span><span class="p">,</span> <span class="n">rdFingerprintGenerator</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem.MolStandardize</span> <span class="kn">import</span> <span class="n">rdMolStandardize</span>
+
+<span class="n">morgan</span> <span class="o">=</span> <span class="n">rdFingerprintGenerator</span><span class="p">.</span><span class="n">GetMorganGenerator</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fpSize</span><span class="o">=</span><span class="mi">2048</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">prepare</span><span class="p">(</span><span class="n">smiles</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">None</span>
+
+    <span class="n">clean</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">Cleanup</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="n">rdMolStandardize</span><span class="p">.</span><span class="n">FragmentParent</span><span class="p">(</span><span class="n">clean</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s">"rdkit_version"</span><span class="p">:</span> <span class="n">rdBase</span><span class="p">.</span><span class="n">rdkitVersion</span><span class="p">,</span>
+        <span class="s">"canonical_smiles"</span><span class="p">:</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">isomericSmiles</span><span class="o">=</span><span class="bp">True</span><span class="p">),</span>
+        <span class="s">"mol"</span><span class="p">:</span> <span class="n">parent</span><span class="p">,</span>
+        <span class="s">"descriptors"</span><span class="p">:</span> <span class="n">Descriptors</span><span class="p">.</span><span class="n">CalcMolDescriptors</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">missingVal</span><span class="o">=</span><span class="bp">None</span><span class="p">),</span>
+        <span class="s">"fingerprint"</span><span class="p">:</span> <span class="n">morgan</span><span class="p">.</span><span class="n">GetFingerprint</span><span class="p">(</span><span class="n">parent</span><span class="p">),</span>
+    <span class="p">}</span>
+</code></pre></div></div>
+
+<p>Production data should also retain the original input, failure reason, standardization rule version, descriptor and fingerprint parameters, and data provenance.</p>
+
+<h1 id="closing-checklist">Closing checklist</h1>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>validate input
+→ sanitize and standardize under an explicit chemical policy
+→ generate the representation required by the question
+→ calculate interpretable descriptors or structural fingerprints
+→ search, compare, transform, or model
+→ save versions, parameters, and provenance
+</code></pre></div></div>
+
+<p>Three habits prevent many errors: check every parse result, do not treat 3D, similarity, or standardization output as an absolute truth, and record the RDKit version and calculation parameters with every result.</p>
+
+<h2 id="official-references">Official references</h2>
+
+<ul>
+  <li><a href="https://www.rdkit.org/docs/Install.html">RDKit installation</a></li>
+  <li><a href="https://www.rdkit.org/docs/GettingStartedInPython.html">Getting Started with the RDKit in Python</a></li>
+  <li><a href="https://www.rdkit.org/docs/RDKit_Book.html">The RDKit Book</a></li>
+  <li><a href="https://www.rdkit.org/docs/Cookbook.html">RDKit Cookbook</a></li>
+  <li><a href="https://www.rdkit.org/docs/api-docs.html">Python API Reference</a></li>
+  <li><a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdFingerprintGenerator.html"><code class="language-plaintext highlighter-rouge">rdFingerprintGenerator</code> API</a></li>
+  <li><a href="https://www.rdkit.org/docs/source/rdkit.Chem.rdChemReactions.html"><code class="language-plaintext highlighter-rouge">rdChemReactions</code> API</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#chemical-reaction" class="page__taxonomy-item p-category" rel="tag">chemical-reaction</a><span class="sep">, </span>
+    
+      <a href="/tags/#inchi" class="page__taxonomy-item p-category" rel="tag">inchi</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-descriptor" class="page__taxonomy-item p-category" rel="tag">molecular-descriptor</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-fingerprint" class="page__taxonomy-item p-category" rel="tag">molecular-fingerprint</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-visualization" class="page__taxonomy-item p-category" rel="tag">molecular-visualization</a><span class="sep">, </span>
+    
+      <a href="/tags/#rdkit" class="page__taxonomy-item p-category" rel="tag">rdkit</a><span class="sep">, </span>
+    
+      <a href="/tags/#smarts" class="page__taxonomy-item p-category" rel="tag">smarts</a><span class="sep">, </span>
+    
+      <a href="/tags/#smiles" class="page__taxonomy-item p-category" rel="tag">smiles</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#cheminformatics" class="page__taxonomy-item p-category" rel="tag">cheminformatics</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-23T21:00:00+09:00">July 23, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

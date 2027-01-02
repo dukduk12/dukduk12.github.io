@@ -1,0 +1,1317 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[백엔드] UML 전체 지도: 9가지 다이어그램 암기 노트 - ChemDev.ai</title>
+<meta name="description" content="설계 질문에 맞춰 UML 다이어그램 9가지를 고르고 클래스 관계, 상호작용과 상태 전이를 읽는 방법을 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/backend/uml-complete-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/uml-complete-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/uml-complete-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[백엔드] UML 전체 지도: 9가지 다이어그램 암기 노트">
+<meta property="og:url" content="https://dukduk12.github.io/backend/uml-complete-guide-ko/">
+<meta property="og:description" content="설계 질문에 맞춰 UML 다이어그램 9가지를 고르고 클래스 관계, 상호작용과 상태 전이를 읽는 방법을 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[백엔드] UML 전체 지도: 9가지 다이어그램 암기 노트">
+    
+    <meta itemprop="datePublished" content="2026-09-09T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/uml-complete-guide-ko/" itemprop="url">[백엔드] UML 전체 지도: 9가지 다이어그램 암기 노트
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/uml-complete-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/uml-complete-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="backend" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#uml-전체-지도">UML 전체 지도</a></li><li><a href="#1-30초-다이어그램-선택표">1. 30초 다이어그램 선택표</a></li><li><a href="#2-uml-화살표-암기법">2. UML 화살표 암기법</a><ul><li><a href="#21-화살표와-끝-장식">2.1 화살표와 끝 장식</a></li><li><a href="#22-다중성">2.2 다중성</a></li><li><a href="#23-클래스-한-줄-표기">2.3 클래스 한 줄 표기</a></li></ul></li><li><a href="#3-use-case--목표와-경계">3. Use Case — 목표와 경계</a><ul><li><a href="#반드시-기억할-것">반드시 기억할 것</a></li></ul></li><li><a href="#4-class--책임과-정적-관계">4. Class — 책임과 정적 관계</a><ul><li><a href="#관계-선택-순서">관계 선택 순서</a></li><li><a href="#검토-규칙">검토 규칙</a></li></ul></li><li><a href="#5-sequence와-communication--메시지">5. Sequence와 Communication — 메시지</a><ul><li><a href="#sequence">Sequence</a></li><li><a href="#communication">Communication</a></li></ul></li><li><a href="#6-activity--제어와-병렬-흐름">6. Activity — 제어와 병렬 흐름</a></li><li><a href="#7-state--한-대상의-생명주기">7. State — 한 대상의 생명주기</a></li><li><a href="#8-component-deployment-package--경계와-의존">8. Component, Deployment, Package — 경계와 의존</a><ul><li><a href="#component">Component</a></li><li><a href="#deployment">Deployment</a></li><li><a href="#package">Package</a></li></ul></li><li><a href="#9-다이어그램-간-교차-검증">9. 다이어그램 간 교차 검증</a></li><li><a href="#10-최종-암기-체크리스트">10. 최종 암기 체크리스트</a></li><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“다이어그램을 잘 그리는 것보다, 기호 하나를 틀리지 않게 읽는 것이 먼저다.”</em></p>
+</blockquote>
+
+<h1 id="uml-전체-지도">UML 전체 지도</h1>
+
+<p>UML(Unified Modeling Language)은 시스템의 <strong>구조와 행동을 정해진 기호로 표현하는 모델링 언어</strong>다. UML은 개발 절차도, 코드도 아니다. 이 글은 긴 설명 대신 자주 꺼내 쓰는 선택 기준, 화살표 방향, 다중성, 다이어그램 간 검증 규칙만 모은 HUB다.</p>
+
+<blockquote>
+  <p><strong>첫 문장부터 정한다:</strong> <code class="language-plaintext highlighter-rouge">누가 무엇을 원하는가</code>, <code class="language-plaintext highlighter-rouge">무엇이 존재하는가</code>, <code class="language-plaintext highlighter-rouge">누가 누구를 언제 호출하는가</code>, <code class="language-plaintext highlighter-rouge">어떤 상태로 바뀌는가</code>, <code class="language-plaintext highlighter-rouge">무엇으로 구성되는가</code>, <code class="language-plaintext highlighter-rouge">어디에서 실행되는가</code>.</p>
+</blockquote>
+
+<h1 id="1-30초-다이어그램-선택표">1. 30초 다이어그램 선택표</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>묻고 싶은 것</th>
+      <th>선택</th>
+      <th>외울 축</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>시스템 밖의 누가 어떤 목표를 달성하는가?</td>
+      <td>Use Case</td>
+      <td>Actor · Goal · Boundary</td>
+    </tr>
+    <tr>
+      <td>어떤 타입과 정적 관계가 존재하는가?</td>
+      <td>Class</td>
+      <td>Responsibility · Relation · Multiplicity</td>
+    </tr>
+    <tr>
+      <td>호출이 어떤 순서와 조건으로 진행되는가?</td>
+      <td>Sequence</td>
+      <td>Time · Message · Guard</td>
+    </tr>
+    <tr>
+      <td>어떤 객체들이 연결되어 협력하는가?</td>
+      <td>Communication</td>
+      <td>Link · Message number</td>
+    </tr>
+    <tr>
+      <td>작업·분기·병렬 흐름은 어떻게 진행되는가?</td>
+      <td>Activity</td>
+      <td>Control flow · Fork/Join</td>
+    </tr>
+    <tr>
+      <td>한 대상이 사건에 따라 어떻게 변하는가?</td>
+      <td>State</td>
+      <td>State · Event · Transition</td>
+    </tr>
+    <tr>
+      <td>구현 모듈이 어떤 계약에 의존하는가?</td>
+      <td>Component</td>
+      <td>Provided/Required interface</td>
+    </tr>
+    <tr>
+      <td>실행 파일이 어느 환경에 놓이는가?</td>
+      <td>Deployment</td>
+      <td>Node · Artifact · Protocol</td>
+    </tr>
+    <tr>
+      <td>코드와 모델의 의존 방향은 어떠한가?</td>
+      <td>Package</td>
+      <td>Namespace · Dependency</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+    Q{"질문의 중심은?"}
+    Q --&gt;|사용자 목표| UC["Use Case"]
+    Q --&gt;|정적 구조| CL["Class"]
+    Q --&gt;|호출 순서| SQ["Sequence"]
+    Q --&gt;|작업 흐름| AC["Activity"]
+    Q --&gt;|대상의 생명주기| ST["State"]
+    Q --&gt;|모듈과 계약| CP["Component · Package"]
+    Q --&gt;|실행 위치| DP["Deployment"]
+</code></pre>
+
+<p><strong>구분 공식</strong></p>
+
+<ul>
+  <li>Sequence는 <strong>여러 객체 사이 메시지의 시간 순서</strong>를 본다.</li>
+  <li>Activity는 <strong>여러 작업의 제어 흐름</strong>을 본다.</li>
+  <li>State는 <strong>한 대상의 상태 변화</strong>를 본다.</li>
+  <li>Class는 <strong>타입 수준의 정적 관계</strong>, Object는 <strong>특정 시점의 인스턴스 관계</strong>를 본다.</li>
+  <li>Component는 <strong>무엇으로 구성되는지</strong>, Deployment는 <strong>어디에서 실행되는지</strong>를 본다.</li>
+</ul>
+
+<h1 id="2-uml-화살표-암기법">2. UML 화살표 암기법</h1>
+
+<h2 id="21-화살표와-끝-장식">2.1 화살표와 끝 장식</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>관계</th>
+      <th>표기</th>
+      <th>출발 → 도착</th>
+      <th>한 문장 판별</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dependency</td>
+      <td>점선 화살표</td>
+      <td>사용하는 쪽 → 사용되는 쪽</td>
+      <td>잠깐 빌려 쓴다</td>
+    </tr>
+    <tr>
+      <td>Association</td>
+      <td>실선</td>
+      <td>연결된 타입 사이</td>
+      <td>구조적으로 참조한다</td>
+    </tr>
+    <tr>
+      <td>Aggregation</td>
+      <td>실선 + 빈 마름모</td>
+      <td>마름모가 전체 쪽</td>
+      <td>부분이 따로 살아남을 수 있다</td>
+    </tr>
+    <tr>
+      <td>Composition</td>
+      <td>실선 + 채운 마름모</td>
+      <td>마름모가 전체 쪽</td>
+      <td>전체가 부분의 생명주기를 소유한다</td>
+    </tr>
+    <tr>
+      <td>Generalization</td>
+      <td>실선 + 빈 삼각형</td>
+      <td>특수 타입 → 일반 타입</td>
+      <td><code class="language-plaintext highlighter-rouge">B is an A</code>가 성립한다</td>
+    </tr>
+    <tr>
+      <td>Realization</td>
+      <td>점선 + 빈 삼각형</td>
+      <td>구현체 → 계약</td>
+      <td>인터페이스를 구현한다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">«include»</code></td>
+      <td>점선 화살표</td>
+      <td>기본 Use Case → 포함 Use Case</td>
+      <td>항상 끌어다 쓴다</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">«extend»</code></td>
+      <td>점선 화살표</td>
+      <td>확장 Use Case → 기본 Use Case</td>
+      <td>조건일 때 끼어든다</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>끝 모양부터 읽는다:</strong> 삼각형은 일반 타입/계약, 마름모는 전체, 일반 화살촉은 의존 대상이나 메시지 수신자를 가리킨다.</p>
+</blockquote>
+
+<pre><code class="language-mermaid">classDiagram
+    class Notifier {
+        &lt;&lt;interface&gt;&gt;
+        +send(message) void
+    }
+    class EmailNotifier
+    class ReservationService
+    Notifier &lt;|.. EmailNotifier : realizes
+    ReservationService ..&gt; Notifier : uses
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">Notifier &lt;|.. EmailNotifier</code>는 그림상 삼각형이 왼쪽에 있어도 의미상 <strong>EmailNotifier → Notifier</strong>로 읽는다.</p>
+
+<h2 id="22-다중성">2.2 다중성</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>표기</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>정확히 하나</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0..1</code></td>
+      <td>없거나 하나</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">0..*</code></td>
+      <td>없거나 여러 개</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1..*</code></td>
+      <td>하나 이상</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">m..n</code></td>
+      <td>m개 이상 n개 이하</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>다중성은 <strong>반대편 인스턴스 하나를 기준으로 해당 끝에 몇 개가 연결되는지</strong> 읽는다.</p>
+
+<pre><code class="language-mermaid">classDiagram
+    Member "1" --&gt; "0..*" Reservation : makes
+    Reservation "0..*" --&gt; "1" BookCopy : targets
+</code></pre>
+
+<ul>
+  <li>회원 한 명은 예약을 0개 이상 만든다.</li>
+  <li>예약 하나는 도서 사본 하나를 대상으로 한다.</li>
+  <li>도서 사본 하나에는 예약이 0개 이상 연결될 수 있다.</li>
+</ul>
+
+<h2 id="23-클래스-한-줄-표기">2.3 클래스 한 줄 표기</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>가시성 이름 : 타입 [다중성] = 기본값
+가시성 연산명(인자명 : 타입) : 반환타입
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>기호</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">+</code></td>
+      <td>public</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-</code></td>
+      <td>private</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">#</code></td>
+      <td>protected</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">~</code></td>
+      <td>package</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/total</code></td>
+      <td>파생 속성</td>
+    </tr>
+    <tr>
+      <td>밑줄</td>
+      <td>static</td>
+    </tr>
+    <tr>
+      <td>이탤릭 또는 <code class="language-plaintext highlighter-rouge">{abstract}</code></td>
+      <td>abstract</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">{ordered}</code>, <code class="language-plaintext highlighter-rouge">{unique}</code></td>
+      <td>컬렉션 제약</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="3-use-case--목표와-경계">3. Use Case — 목표와 경계</h1>
+
+<h2 id="반드시-기억할-것">반드시 기억할 것</h2>
+
+<ul>
+  <li>Actor는 사람이 아니라 시스템 밖의 <strong>역할</strong>이다. 외부 시스템과 시간 장치도 Actor가 될 수 있다.</li>
+  <li>Use Case 이름은 내부 처리보다 Actor가 얻는 결과를 동사구로 쓴다: <code class="language-plaintext highlighter-rouge">대출을 예약한다</code>.</li>
+  <li>시스템 경계는 책임 범위다. Actor는 밖, Use Case는 안에 둔다.</li>
+  <li><code class="language-plaintext highlighter-rouge">include</code>는 공통 동작을 분리할 때 사용하며 기본 흐름에서 필수다.</li>
+  <li><code class="language-plaintext highlighter-rouge">extend</code>는 기본 Use Case가 단독으로도 완전하고, 특정 조건에서만 행동을 추가할 때 사용한다.</li>
+  <li>Actor–Use Case 실선은 참여 관계이지 데이터 흐름이나 호출 순서가 아니다.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["회원"] --- R(["도서 예약"])
+    R -.-&gt;|"«include»"| V(["대출 가능 여부 확인"])
+    C(["쿠폰 적용"]) -.-&gt;|"«extend» [쿠폰 보유]"| R
+</code></pre>
+
+<p><strong>틀리기 쉬운 판단</strong></p>
+
+<ul>
+  <li>여러 Use Case가 같은 동작을 쓴다는 이유만으로 무조건 <code class="language-plaintext highlighter-rouge">include</code>하지 않는다. 사용자의 독립 목표가 아니면 지나친 분해를 피한다.</li>
+  <li>로그인은 종종 독립 목표가 아니라 사전 조건이다. 목표가 “인증 자체”인지 먼저 확인한다.</li>
+  <li>화면, 버튼, DB 테이블을 Use Case로 그리지 않는다.</li>
+</ul>
+
+<h1 id="4-class--책임과-정적-관계">4. Class — 책임과 정적 관계</h1>
+
+<h2 id="관계-선택-순서">관계 선택 순서</h2>
+
+<ol>
+  <li>잠깐 사용하면 <strong>Dependency</strong>.</li>
+  <li>오래 참조하면 <strong>Association</strong>.</li>
+  <li>전체–부분이며 부분이 독립 생존하면 <strong>Aggregation</strong>.</li>
+  <li>전체가 생성·제거 책임까지 가지면 <strong>Composition</strong>.</li>
+  <li>치환 가능한 <code class="language-plaintext highlighter-rouge">is-a</code>면 <strong>Generalization</strong>.</li>
+  <li>계약을 구현하면 <strong>Realization</strong>.</li>
+</ol>
+
+<pre><code class="language-mermaid">classDiagram
+    class Order {
+        -OrderId id
+        -OrderStatus status
+        +cancel() void
+    }
+    class OrderLine {
+        -int quantity
+        -Money price
+    }
+    class PaymentGateway {
+        &lt;&lt;interface&gt;&gt;
+        +pay(Money) PaymentResult
+    }
+    class CardGateway
+    Order "1" *-- "1..*" OrderLine : owns
+    PaymentGateway &lt;|.. CardGateway : realizes
+    Order ..&gt; PaymentGateway : uses
+</code></pre>
+
+<h2 id="검토-규칙">검토 규칙</h2>
+
+<ul>
+  <li>속성보다 <strong>책임과 불변식</strong>을 먼저 잡는다.</li>
+  <li>양방향 Association은 양쪽 모두 상대를 탐색해야 할 때만 쓴다.</li>
+  <li>Aggregation은 의미가 모호하면 생략하고 Association을 쓴다.</li>
+  <li>Composition의 부분은 동시에 둘 이상의 전체에 속하지 않는다.</li>
+  <li>Generalization은 코드 재사용이 아니라 치환 가능성으로 판별한다.</li>
+  <li>파생 가능한 값과 단순 조회용 연산을 모두 넣어 그림을 채우지 않는다.</li>
+</ul>
+
+<h1 id="5-sequence와-communication--메시지">5. Sequence와 Communication — 메시지</h1>
+
+<h2 id="sequence">Sequence</h2>
+
+<ul>
+  <li>시간은 위에서 아래로 흐른다.</li>
+  <li>메시지는 <strong>송신자 → 수신자</strong>다.</li>
+  <li>동기 호출은 호출자가 응답을 기다리고, 비동기 메시지는 기다리지 않는다.</li>
+  <li>반환은 점선으로 표현하되 의미가 분명하면 생략할 수 있다.</li>
+  <li>객체 생성 메시지는 생명선의 시작점, 소멸은 <code class="language-plaintext highlighter-rouge">X</code>에 닿는다.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fragment</th>
+      <th>뜻</th>
+      <th>조건 위치</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">alt</code></td>
+      <td>if / else</td>
+      <td>각 operand의 <code class="language-plaintext highlighter-rouge">[guard]</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">opt</code></td>
+      <td>조건부 한 경로</td>
+      <td><code class="language-plaintext highlighter-rouge">[guard]</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">loop</code></td>
+      <td>반복</td>
+      <td><code class="language-plaintext highlighter-rouge">[조건]</code> 또는 <code class="language-plaintext highlighter-rouge">[최소..최대]</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">par</code></td>
+      <td>병렬 실행</td>
+      <td>병렬 operand</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">break</code></td>
+      <td>조건 충족 시 나머지 중단</td>
+      <td><code class="language-plaintext highlighter-rouge">[guard]</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">critical</code></td>
+      <td>다른 흐름과 섞이면 안 되는 구간</td>
+      <td>fragment 전체</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ref</code></td>
+      <td>다른 Interaction 참조</td>
+      <td>참조 이름</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    actor Member as 회원
+    participant API
+    participant Service
+    participant Repo
+    Member-&gt;&gt;API: 예약 요청
+    API-&gt;&gt;Service: reserve(memberId, copyId)
+    Service-&gt;&gt;Repo: findAvailable(copyId)
+    Repo--&gt;&gt;Service: copy / null
+    alt [대출 가능]
+        Service--&gt;&gt;API: reservationId
+    else [대출 불가]
+        Service--&gt;&gt;API: rejectionReason
+    end
+</code></pre>
+
+<p><strong>메시지 책임 검사:</strong> <code class="language-plaintext highlighter-rouge">A → B: calculate()</code>라면 <code class="language-plaintext highlighter-rouge">calculate</code> 책임은 원칙적으로 수신자 B에 있어야 한다. 호출자가 필요한 데이터를 모두 꺼내 계산한다면 책임이 새고 있는지 확인한다.</p>
+
+<h2 id="communication">Communication</h2>
+
+<ul>
+  <li>객체 연결 구조가 중요할 때 선택한다.</li>
+  <li>시간축 대신 <code class="language-plaintext highlighter-rouge">1</code>, <code class="language-plaintext highlighter-rouge">1.1</code>, <code class="language-plaintext highlighter-rouge">1.2</code>, <code class="language-plaintext highlighter-rouge">2</code>처럼 메시지 번호로 순서를 표현한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">1.1</code>은 메시지 <code class="language-plaintext highlighter-rouge">1</code> 처리 중 발생한 중첩 호출이다.</li>
+  <li>같은 시나리오의 Sequence와 메시지 수·수신자·조건이 달라지면 안 된다.</li>
+</ul>
+
+<h1 id="6-activity--제어와-병렬-흐름">6. Activity — 제어와 병렬 흐름</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>노드</th>
+      <th>외울 의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Initial</td>
+      <td>흐름 시작</td>
+    </tr>
+    <tr>
+      <td>Activity Final</td>
+      <td>전체 Activity 종료</td>
+    </tr>
+    <tr>
+      <td>Flow Final</td>
+      <td>해당 흐름만 종료</td>
+    </tr>
+    <tr>
+      <td>Decision</td>
+      <td>guard에 따라 하나를 선택</td>
+    </tr>
+    <tr>
+      <td>Merge</td>
+      <td>대안 흐름을 동기화 없이 합침</td>
+    </tr>
+    <tr>
+      <td>Fork</td>
+      <td>하나를 여러 병렬 흐름으로 나눔</td>
+    </tr>
+    <tr>
+      <td>Join</td>
+      <td>여러 병렬 흐름의 완료를 기다림</td>
+    </tr>
+    <tr>
+      <td>Swimlane</td>
+      <td>행동의 책임 주체</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>가장 많이 뒤집는 쌍:</strong> Decision/Merge는 <strong>대안</strong>, Fork/Join은 <strong>병렬</strong>이다. Join을 Merge 대신 쓰면 도착하지 않는 경로를 영원히 기다릴 수 있다.</p>
+</blockquote>
+
+<pre><code class="language-mermaid">flowchart TD
+    S((Start)) --&gt; V["재고 확인"]
+    V --&gt; D{"재고 있음?"}
+    D --&gt;|아니오| R["거절"]
+    D --&gt;|예| F["Fork"]
+    F --&gt; F1["결제 승인"]
+    F --&gt; F2["배송 슬롯 확보"]
+    F1 --&gt; J["주문 확정"]
+    F2 --&gt; J
+    R --&gt; E((End))
+    J --&gt; E
+</code></pre>
+
+<ul>
+  <li>guard는 겹치지 않고 전체 경우를 덮는 것이 좋다. 필요하면 <code class="language-plaintext highlighter-rouge">[else]</code>를 둔다.</li>
+  <li>제어 흐름과 객체 흐름을 구별한다.</li>
+  <li>Swimlane은 부서명이 아니라 실제 행동 책임을 드러내야 한다.</li>
+</ul>
+
+<h1 id="7-state--한-대상의-생명주기">7. State — 한 대상의 생명주기</h1>
+
+<p>전이 표기는 다음 순서다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>event [guard] / effect
+</code></pre></div></div>
+
+<ul>
+  <li><strong>State</strong>는 일정 시간 유지되며 허용 행동이나 규칙이 달라지는 조건이다.</li>
+  <li><strong>Event</strong>는 전이를 검토하게 만드는 사건이다.</li>
+  <li><strong>Guard</strong>는 전이를 허용하는 Boolean 조건이며 부작용이 없어야 한다.</li>
+  <li><strong>Effect</strong>는 전이가 일어날 때 한 번 수행한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">entry</code>는 진입할 때, <code class="language-plaintext highlighter-rouge">exit</code>는 나갈 때, <code class="language-plaintext highlighter-rouge">do</code>는 머무는 동안 수행한다.</li>
+</ul>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Requested
+    Requested --&gt; Confirmed: approve [stock &gt; 0] / reserveStock()
+    Requested --&gt; Rejected: reject [stock == 0]
+    Confirmed --&gt; Cancelled: cancel [beforeShipping] / releaseStock()
+    Confirmed --&gt; Shipped: ship
+    Shipped --&gt; Completed: deliver
+    Rejected --&gt; [*]
+    Cancelled --&gt; [*]
+    Completed --&gt; [*]
+</code></pre>
+
+<p><strong>판별 질문</strong></p>
+
+<ul>
+  <li>화면 이름이나 버튼 클릭은 보통 State가 아니다. 버튼 클릭은 Event 후보가 된다.</li>
+  <li>상태가 바뀌었는데 허용 행동과 규칙이 그대로라면 별도 State가 필요하지 않을 수 있다.</li>
+  <li>모든 상태에서 가능한 전이는 superstate에 올린다.</li>
+  <li>동시에 독립적으로 변하는 상태 축이 실제로 있을 때만 orthogonal region을 쓴다.</li>
+</ul>
+
+<h1 id="8-component-deployment-package--경계와-의존">8. Component, Deployment, Package — 경계와 의존</h1>
+
+<h2 id="component">Component</h2>
+
+<ul>
+  <li>Component는 응집된 책임을 계약 뒤에 숨기는 교체 가능한 구현 단위다.</li>
+  <li><strong>Provided interface</strong>는 외부에 제공하는 계약, <strong>Required interface</strong>는 동작하기 위해 필요한 계약이다.</li>
+  <li>화살표가 호출, 컴파일 의존, 데이터 발행 중 무엇인지 표시한다.</li>
+  <li>클래스 하나를 컴포넌트 하나로 그대로 확대하지 않는다.</li>
+  <li>순환 의존은 책임 경계나 추상화 방향을 다시 볼 신호다.</li>
+</ul>
+
+<h2 id="deployment">Deployment</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>요소</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">«device»</code></td>
+      <td>물리 장치</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">«executionEnvironment»</code></td>
+      <td>JVM, container, OS 같은 실행 환경</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">«artifact»</code></td>
+      <td>JAR, image, script 같은 배치 산출물</td>
+    </tr>
+    <tr>
+      <td>Communication path</td>
+      <td>노드 사이 통신 경로</td>
+    </tr>
+    <tr>
+      <td>Deployment relation</td>
+      <td>Artifact가 배치되는 Node/환경</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>Component와 Artifact를 구분한다. 하나의 Component가 여러 Artifact에 담기거나 그 반대일 수 있다.</li>
+  <li>선에는 <code class="language-plaintext highlighter-rouge">HTTPS</code>, <code class="language-plaintext highlighter-rouge">AMQP</code>, <code class="language-plaintext highlighter-rouge">JDBC/TLS</code>처럼 프로토콜을 적는다.</li>
+  <li>신뢰 경계, 네트워크 구간, 복제 수가 판단에 중요하면 함께 표시한다.</li>
+</ul>
+
+<h2 id="package">Package</h2>
+
+<ul>
+  <li>의존 화살표는 <strong>의존하는 패키지 → 공급 패키지</strong>다.</li>
+  <li>Package는 폴더 복사본이 아니라 namespace와 공개 책임의 경계다.</li>
+  <li>외부로 노출할 요소는 <code class="language-plaintext highlighter-rouge">«export»</code>, 가져오는 관계는 <code class="language-plaintext highlighter-rouge">«import»</code>로 표현할 수 있다.</li>
+  <li>순환 의존은 병합, 책임 이동, 인터페이스 추출 중 하나가 필요한 신호다.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart LR
+    P["presentation"] --&gt; A["application"]
+    A --&gt; D["domain"]
+    I["infrastructure"] --&gt; A
+    I --&gt; D
+</code></pre>
+
+<h1 id="9-다이어그램-간-교차-검증">9. 다이어그램 간 교차 검증</h1>
+
+<p>한 그림이 맞아 보여도 다른 관점과 충돌하면 모델은 틀린 것이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>출발 다이어그램</th>
+      <th>확인할 다이어그램</th>
+      <th>불일치 신호</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Use Case</td>
+      <td>Sequence</td>
+      <td>Actor의 목표를 완료하는 메시지 흐름이 없음</td>
+    </tr>
+    <tr>
+      <td>Use Case</td>
+      <td>Class</td>
+      <td>핵심 명사나 규칙을 소유할 타입이 없음</td>
+    </tr>
+    <tr>
+      <td>Sequence</td>
+      <td>Class</td>
+      <td>수신자에게 호출된 책임이 없음</td>
+    </tr>
+    <tr>
+      <td>Sequence</td>
+      <td>Component</td>
+      <td>호출 방향과 모듈 의존 방향이 충돌</td>
+    </tr>
+    <tr>
+      <td>Activity</td>
+      <td>Sequence</td>
+      <td>분기·병렬·실패 경로가 상호작용에서 사라짐</td>
+    </tr>
+    <tr>
+      <td>State</td>
+      <td>Class</td>
+      <td>상태 전이 규칙과 공개 연산이 충돌</td>
+    </tr>
+    <tr>
+      <td>Component</td>
+      <td>Package</td>
+      <td>논리 의존 방향이 서로 반대</td>
+    </tr>
+    <tr>
+      <td>Component</td>
+      <td>Deployment</td>
+      <td>실행되어야 할 Artifact 또는 Node가 없음</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+    UC["Use Case"] --&gt; SQ["Sequence"]
+    UC --&gt; CL["Class"]
+    SQ &lt;--&gt; CL
+    AC["Activity"] --&gt; SQ
+    ST["State"] --&gt; CL
+    SQ --&gt; CP["Component"]
+    CL --&gt; PK["Package"]
+    CP --&gt; DP["Deployment"]
+</code></pre>
+
+<h1 id="10-최종-암기-체크리스트">10. 최종 암기 체크리스트</h1>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />먼저 질문과 시스템 경계를 한 문장으로 적었는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />같은 요소는 모든 다이어그램에서 같은 이름과 의미를 쓰는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />삼각형은 일반 타입/계약, 마름모는 전체 쪽에 있는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" /><code class="language-plaintext highlighter-rouge">include</code>는 기본 → 포함, <code class="language-plaintext highlighter-rouge">extend</code>는 확장 → 기본 방향인가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />다중성을 반대편 인스턴스 하나를 기준으로 읽었는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Dependency와 Association을 사용 기간으로 구별했는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Aggregation과 Composition을 생명주기 소유로 구별했는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Sequence 메시지의 수신자가 해당 책임을 소유하는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Decision/Merge와 Fork/Join을 대안/병렬로 구별했는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />State 전이가 <code class="language-plaintext highlighter-rouge">event [guard] / effect</code> 순서를 지키는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Component, Artifact, Node를 서로 바꾸어 쓰지 않았는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />모든 화살표와 색에 설명 가능한 의미가 있는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />정상 흐름뿐 아니라 실패·취소·시간 초과·종료가 보이는가?</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />판단에 필요 없는 속성, 반환, 장식은 지웠는가?</li>
+</ul>
+
+<h1 id="key-takeaways">Key Takeaways</h1>
+
+<ul>
+  <li>질문이 다이어그램을 결정한다: 목표, 구조, 메시지, 흐름, 상태, 모듈, 배치 중 하나를 먼저 고른다.</li>
+  <li>화살표는 끝 모양부터 읽는다. 삼각형은 일반 타입/계약, 마름모는 전체, 일반 화살촉은 대상이다.</li>
+  <li><code class="language-plaintext highlighter-rouge">include</code>는 기본 기능이 필수 공통 기능을 가리키고, <code class="language-plaintext highlighter-rouge">extend</code>는 조건부 기능이 기본 기능을 가리킨다.</li>
+  <li>다중성은 반대편 인스턴스 하나에서 바라본 개수다.</li>
+  <li>Decision/Merge는 대안, Fork/Join은 병렬이다.</li>
+  <li>Sequence의 메시지와 Class의 책임, State의 규칙, Component의 의존 방향은 서로 일치해야 한다.</li>
+  <li>UML의 완성도는 기호의 수가 아니라, 남은 기호마다 분명한 이유가 있는지로 판단한다.</li>
+</ul>
+
+<h1 id="references">References</h1>
+
+<ul>
+  <li><a href="https://www.omg.org/spec/UML">Object Management Group — Unified Modeling Language 2.5.1</a></li>
+  <li><a href="https://mermaid.js.org/syntax/classDiagram">Mermaid — Class diagram syntax</a></li>
+  <li><a href="https://mermaid.js.org/syntax/sequenceDiagram.html">Mermaid — Sequence diagram syntax</a></li>
+  <li><a href="https://mermaid.js.org/syntax/stateDiagram">Mermaid — State diagram syntax</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#behavior-diagram" class="page__taxonomy-item p-category" rel="tag">behavior-diagram</a><span class="sep">, </span>
+    
+      <a href="/tags/#class-diagram" class="page__taxonomy-item p-category" rel="tag">class-diagram</a><span class="sep">, </span>
+    
+      <a href="/tags/#object-oriented-modeling" class="page__taxonomy-item p-category" rel="tag">object-oriented-modeling</a><span class="sep">, </span>
+    
+      <a href="/tags/#software-design" class="page__taxonomy-item p-category" rel="tag">software-design</a><span class="sep">, </span>
+    
+      <a href="/tags/#uml" class="page__taxonomy-item p-category" rel="tag">uml</a><span class="sep">, </span>
+    
+      <a href="/tags/#use-case" class="page__taxonomy-item p-category" rel="tag">use-case</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-09T20:00:00+09:00">September 9, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

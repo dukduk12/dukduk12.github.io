@@ -1,0 +1,1325 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[딥러닝] 인공신경망 기초 치트시트 - ChemDev.ai</title>
+<meta name="description" content="인공신경망의 뉴런, 활성화 함수, 순전파, 손실과 역전파를 연결해 설명하는 기초 치트시트입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[딥러닝] 인공신경망 기초 치트시트">
+<meta property="og:url" content="https://dukduk12.github.io/deep-learning/neural-network-fundamentals-ko/">
+<meta property="og:description" content="인공신경망의 뉴런, 활성화 함수, 순전파, 손실과 역전파를 연결해 설명하는 기초 치트시트입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[딥러닝] 인공신경망 기초 치트시트">
+    
+    <meta itemprop="datePublished" content="2026-08-14T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/deep-learning/neural-network-fundamentals-ko/" itemprop="url">[딥러닝] 인공신경망 기초 치트시트
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/deep-learning/neural-network-fundamentals-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/deep-learning/neural-network-fundamentals/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="deep-learning" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-인공신경망-전체-지도">Part 0. 인공신경망 전체 지도</a></li><li><a href="#part-1-입력층은닉층출력층">Part 1. 입력층·은닉층·출력층</a></li><li><a href="#part-2-뉴런-하나와-함수-합성">Part 2. 뉴런 하나와 함수 합성</a></li><li><a href="#part-3-활성화-함수">Part 3. 활성화 함수</a></li><li><a href="#part-4-정답-y-예측-hat-y와-출력층">Part 4. 정답 $y$, 예측 $\hat y$와 출력층</a></li><li><a href="#part-5-손실함수">Part 5. 손실함수</a></li><li><a href="#part-6-가중치와-초기화">Part 6. 가중치와 초기화</a></li><li><a href="#part-7-gradient와-역전파">Part 7. Gradient와 역전파</a></li><li><a href="#part-8-batch-gd-sgd와-mini-batch-sgd">Part 8. Batch GD, SGD와 Mini-batch SGD</a></li><li><a href="#part-9-optimizer의-계보">Part 9. Optimizer의 계보</a><ul><li><a href="#91-gdsgd와-momentum">9.1 GD/SGD와 momentum</a></li><li><a href="#92-adagrad와-rmsprop">9.2 AdaGrad와 RMSProp</a></li></ul></li><li><a href="#part-10-학습률epochbatch-size">Part 10. 학습률·epoch·batch size</a></li><li><a href="#part-11-dropout과-batch-normalization">Part 11. Dropout과 Batch Normalization</a></li><li><a href="#part-12-연구자가-실제로-정하는-것">Part 12. 연구자가 실제로 정하는 것</a><ul><li><a href="#121-architecture">12.1 Architecture</a></li><li><a href="#122-초기화-값의-분포-맞추기-과적합-억제하기">12.2 초기화, 값의 분포 맞추기, 과적합 억제하기</a></li><li><a href="#123-objective와-optimization">12.3 Objective와 optimization</a></li><li><a href="#124-data와-evaluation">12.4 Data와 evaluation</a></li><li><a href="#references-and-free-official-resources">References and free official resources</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“신경망은 예측 오차를 합성함수의 변경 방향으로 바꾸면서 학습한다.”</em></p>
+</blockquote>
+
+<h1 id="part-0-인공신경망-전체-지도">Part 0. 인공신경망 전체 지도</h1>
+
+<p>Feed-forward neural network는 매개변수를 가진 함수다. 순전파는 입력을 예측으로 바꾸고, 손실함수는 예측과 정답을 비교한다. 역전파는 손실을 미분하며 optimizer는 매개변수를 갱신한다. 이 네 가지는 서로 떨어진 주제가 아니라 하나의 닫힌 학습 순환이다.</p>
+
+<p><strong>반드시 기억할 것:</strong> 입력 $\mathbf x$는 각 층에서 $\mathbf z=W\mathbf a+\mathbf b$라는 pre-activation을 거친 뒤 비선형 활성화 함수로 새로운 표현 $\mathbf a$가 되고, 마지막 표현은 예측 $\hat{\mathbf y}$를 만든다. 손실함수는 정답 $\mathbf y$와 예측 $\hat{\mathbf y}$의 차이를 하나의 목적함수로 바꾼다. 역전파는 chain rule로 각 가중치의 gradient를 구하고 optimizer는 손실이 감소하는 방향으로 매개변수를 갱신한다. 모델이 학습하는 것은 $W,b$이고, 연구자가 선택하는 것은 깊이·너비·활성화 함수·초기화·손실함수·optimizer·학습률·batch size·epoch·정규화다.</p>
+
+\[\mathbf{x}
+\longrightarrow
+\mathbf{z}^{(l)}=W^{(l)}\mathbf{a}^{(l-1)}+\mathbf{b}^{(l)}
+\longrightarrow
+\mathbf{a}^{(l)}=\sigma^{(l)}\!\left(\mathbf{z}^{(l)}\right)
+\longrightarrow
+\hat{\mathbf y}
+\longrightarrow
+\mathcal L(\mathbf y,\hat{\mathbf y})
+\longrightarrow
+\nabla_\theta\mathcal L
+\longrightarrow
+\theta'\]
+
+<pre><code class="language-mermaid">flowchart LR
+    X["입력 x"] --&gt; F["순전파&lt;br/&gt;z = Wa + b&lt;br/&gt;a = σ(z)"]
+    F --&gt; YH["예측 ŷ"]
+    Y["정답 y"] --&gt; L["손실 L(y, ŷ)"]
+    YH --&gt; L
+    L --&gt; B["역전파&lt;br/&gt;∇θL"]
+    B --&gt; O["Optimizer&lt;br/&gt;θ ← θ - update"]
+    O --&gt; F
+</code></pre>
+
+<p>학습 가능한 매개변수 집합은 보통 다음과 같다.</p>
+
+\[\theta=\left\{W^{(1)},\mathbf b^{(1)},\ldots,W^{(L)},\mathbf b^{(L)}\right\}.\]
+
+<p>연구자가 $\theta$의 최종 숫자를 직접 선택하는 것은 아니다. 그 숫자가 어떻게 학습될지를 결정하는 architecture, 초기화, objective, 최적화 규칙과 학습 budget을 선택한다.</p>
+
+<h1 id="part-1-입력층은닉층출력층">Part 1. 입력층·은닉층·출력층</h1>
+
+<p><img src="/assets/images/neural-network-fundamentals/layer-shapes.svg" alt="입력층, 은닉층, 출력층과 행렬 shape" /></p>
+
+<p>$l$번째 층의 입력 수가 $n_{l-1}$, 출력 수가 $n_l$이면</p>
+
+\[\mathbf z^{(l)}=W^{(l)}\mathbf a^{(l-1)}+\mathbf b^{(l)},
+\qquad \mathbf a^{(l)}=\sigma(\mathbf z^{(l)})\]
+
+<table>
+  <thead>
+    <tr>
+      <th>기호</th>
+      <th>의미</th>
+      <th style="text-align: right">Shape</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>$l$</td>
+      <td>층 index</td>
+      <td style="text-align: right">$1,\ldots,L$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf a^{(0)}=\mathbf x$</td>
+      <td>입력 feature vector</td>
+      <td style="text-align: right">$n_0\times1$</td>
+    </tr>
+    <tr>
+      <td>$W^{(l)}$</td>
+      <td>$l-1$층에서 $l$층으로 가는 가중치</td>
+      <td style="text-align: right">$n_l\times n_{l-1}$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf b^{(l)}$</td>
+      <td>$l$층 bias</td>
+      <td style="text-align: right">$n_l\times1$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf z^{(l)}$</td>
+      <td>pre-activation</td>
+      <td style="text-align: right">$n_l\times1$</td>
+    </tr>
+    <tr>
+      <td>$\mathbf a^{(l)}$</td>
+      <td>post-activation</td>
+      <td style="text-align: right">$n_l\times1$</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Shape 검사:</strong> $(n_l!\times!n_{l-1})(n_{l-1}!\times!1)+(n_l!\times!1)=n_l!\times!1$. 매개변수 수는 $(n_{l-1}+1)n_l$이다.</p>
+
+<h1 id="part-2-뉴런-하나와-함수-합성">Part 2. 뉴런 하나와 함수 합성</h1>
+
+<p>$j$번째 뉴런은 다음을 계산한다.</p>
+
+\[z_j=\sum_{i=1}^{n}w_{ji}x_i+b_j,
+\qquad a_j=\sigma(z_j).\]
+
+<p>합은 입력 신호마다 가중치를 곱한 뒤 결합한다. Bias는 활성화 기준을 이동한다. $b$가 없다면 모든 affine decision boundary는 원점을 지나야 한다.</p>
+
+<p>전체 multilayer perceptron은 함수 합성이다.</p>
+
+\[f_\theta(\mathbf x)=f^{(L)}\circ f^{(L-1)}\circ\cdots\circ f^{(1)}(\mathbf x),\]
+
+\[f^{(l)}(\mathbf a)=\sigma^{(l)}(W^{(l)}\mathbf a+\mathbf b^{(l)}).\]
+
+<p>모든 $\sigma^{(l)}$가 identity이면 전체 합성은 하나의 affine map으로 축약된다. 깊이가 비선형 결정 경계와 표현력을 만드는 이유는 비선형 활성화 함수 때문이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>종류</th>
+      <th>형태</th>
+      <th>여러 층을 쌓은 결과</th>
+      <th>기억할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Affine(흔히 linear layer)</td>
+      <td>$Wx+b$</td>
+      <td>하나의 $W’x+b’$로 축약</td>
+      <td>깊이만으로 비선형성을 만들 수 없음</td>
+    </tr>
+    <tr>
+      <td>Nonlinear</td>
+      <td>$\sigma(Wx+b)$</td>
+      <td>곡선·piecewise 경계 구성</td>
+      <td>은닉층에는 비선형 활성화 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-3-활성화-함수">Part 3. 활성화 함수</h1>
+
+<figure>
+  <a href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTukyA1TDPwCdWnmT9dEJxEx03P5u3XUymP7iQyKVR0bw&amp;s=10">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTukyA1TDPwCdWnmT9dEJxEx03P5u3XUymP7iQyKVR0bw&amp;s=10" alt="활성화 함수 비교 그래프" loading="lazy" />
+  </a>
+  <figcaption>활성화 함수 비교.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>함수</th>
+      <th>핵심 식</th>
+      <th>역할</th>
+      <th>기억할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sigmoid</td>
+      <td>$1/(1+e^{-z})$</td>
+      <td>0–1로 압축</td>
+      <td>이진·multi-label 출력, saturation</td>
+    </tr>
+    <tr>
+      <td>Tanh</td>
+      <td>$\tanh z$</td>
+      <td>-1–1로 압축</td>
+      <td>zero-centered, saturation</td>
+    </tr>
+    <tr>
+      <td>ReLU</td>
+      <td>$\max(0,z)$</td>
+      <td>음수를 자름</td>
+      <td>은닉층 기본값, dead unit 위험</td>
+    </tr>
+    <tr>
+      <td>Leaky ReLU</td>
+      <td>$\max(\alpha z,z)$</td>
+      <td>음수 영역 기울기 유지</td>
+      <td>dead ReLU 완화</td>
+    </tr>
+    <tr>
+      <td>GELU</td>
+      <td>$z\Phi(z)$</td>
+      <td>크기 의존 smooth gate</td>
+      <td>Transformer에서 흔함</td>
+    </tr>
+    <tr>
+      <td>SiLU</td>
+      <td>$z\,\text{sigmoid}(z)$</td>
+      <td>smooth self-gate</td>
+      <td>현대 CNN·일반 deep network</td>
+    </tr>
+    <tr>
+      <td>Softmax</td>
+      <td>$e^{z_k}/\sum_j e^{z_j}$</td>
+      <td>전체 확률 합을 1로 변환</td>
+      <td>상호 배타적 multiclass 출력</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>기억할 것:</strong> 은닉층 활성화는 비선형성을 제공한다. 출력 활성화와 손실함수는 한 쌍으로 선택한다.</p>
+
+<h1 id="part-4-정답-y-예측-hat-y와-출력층">Part 4. 정답 $y$, 예측 $\hat y$와 출력층</h1>
+
+<p>$y$는 관측된 정답, $\hat y$는 예측이며 logit은 확률 변환 전의 제한 없는 점수다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>과제</th>
+      <th style="text-align: right">출력 차원</th>
+      <th>출력 활성화</th>
+      <th>흔한 손실함수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Scalar regression</td>
+      <td style="text-align: right">1</td>
+      <td>identity</td>
+      <td>MAE, MSE, Huber</td>
+    </tr>
+    <tr>
+      <td>Multi-output regression</td>
+      <td style="text-align: right">$K$</td>
+      <td>identity</td>
+      <td>MAE, MSE</td>
+    </tr>
+    <tr>
+      <td>Binary classification</td>
+      <td style="text-align: right">1</td>
+      <td>sigmoid</td>
+      <td>binary cross-entropy</td>
+    </tr>
+    <tr>
+      <td>$K$-class classification</td>
+      <td style="text-align: right">$K$</td>
+      <td>softmax</td>
+      <td>categorical cross-entropy</td>
+    </tr>
+    <tr>
+      <td>$K$개 독립 label</td>
+      <td style="text-align: right">$K$</td>
+      <td>label별 sigmoid</td>
+      <td>label별 binary cross-entropy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>실전에서는 logit을 직접 받고 활성화와 logarithm을 내부에서 결합하는 수치적으로 안정적인 loss를 사용한다.</p>
+
+<h1 id="part-5-손실함수">Part 5. 손실함수</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>손실</th>
+      <th>핵심 의미</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MAE</td>
+      <td>절대 오차</td>
+      <td>outlier 영향이 덜한 회귀</td>
+    </tr>
+    <tr>
+      <td>MSE</td>
+      <td>큰 오차를 더 강하게 벌점</td>
+      <td>일반 회귀</td>
+    </tr>
+    <tr>
+      <td>Binary cross-entropy</td>
+      <td>두 결과 또는 독립 label의 확률 오차</td>
+      <td>binary·multi-label 분류</td>
+    </tr>
+    <tr>
+      <td>Categorical cross-entropy</td>
+      <td>정답 class의 낮은 확률을 벌점</td>
+      <td>상호 배타적 multiclass 분류</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>기억할 것:</strong> loss는 미분 가능한 학습 목적함수이고 metric은 보고용이다. Logit을 받는 안정적인 loss를 우선한다. 정의는 <a href="https://keras.io/api/losses/">Keras Losses</a>에서 확인할 수 있다.</p>
+
+<h1 id="part-6-가중치와-초기화">Part 6. 가중치와 초기화</h1>
+
+<p>가중치는 입력 방향을 섞고 bias는 offset을 정한다. 모든 가중치를 0으로 초기화하면 같은 층의 뉴런들이 동일한 gradient를 받아 대칭 상태에서 벗어나지 못한다.</p>
+
+<p>초기화는 깊이를 지나는 activation과 gradient의 분산을 유지해야 한다. Xavier/Glorot 초기화는 대략</p>
+
+\[\operatorname{Var}(w)\approx\frac{2}{n_{\text{in}}+n_{\text{out}}},\]
+
+<p>이고 tanh 계열에 적합하다. He/Kaiming 초기화는</p>
+
+\[\operatorname{Var}(w)\approx\frac{2}{n_{\text{in}}},\]
+
+<p>이며 ReLU 계열에서 비활성화되는 절반을 보상한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>활성화</th>
+      <th>흔한 초기화</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sigmoid/tanh</td>
+      <td>Xavier/Glorot</td>
+      <td>fan-in과 fan-out 분산 균형</td>
+    </tr>
+    <tr>
+      <td>ReLU/Leaky ReLU</td>
+      <td>He/Kaiming</td>
+      <td>rectification 보상</td>
+    </tr>
+    <tr>
+      <td>Linear output</td>
+      <td>이전 층에 맞춘 scale</td>
+      <td>극단적인 초기 예측 방지</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>초기화 방식은 hyperparameter이고, 이후의 가중치 값은 학습되는 parameter다.</p>
+
+<h1 id="part-7-gradient와-역전파">Part 7. Gradient와 역전파</h1>
+
+<p>Gradient</p>
+
+\[\nabla_\theta\mathcal L=\left[
+\frac{\partial\mathcal L}{\partial\theta_1},\ldots,
+\frac{\partial\mathcal L}{\partial\theta_p}
+\right]^\top\]
+
+<p>는 가장 가파른 국소 증가 방향을 가리킨다. Gradient descent는 그 반대 방향으로 이동한다.</p>
+
+<p><img src="/assets/images/neural-network-fundamentals/loss-landscape.svg" alt="오차 E와 가중치 W, gradient 방향과 step size" /></p>
+
+\[W_{t+1}=W_t-\eta\frac{\partial E}{\partial W}\]
+
+<ul>
+  <li><strong>방향:</strong> $-\partial E/\partial W$는 현재 위치에서 내리막을 가리킨다.</li>
+  <li><strong>이동 크기:</strong> gradient 크기와 학습률 $\eta$의 곱이다. 너무 크면 overshoot하고 너무 작으면 느리다.</li>
+  <li><strong>한계:</strong> GD는 국소 기울기만 본다. Global minimum을 식별하지 않으며 local minimum, saddle, plateau에서 느려질 수 있다.</li>
+</ul>
+
+<p>Scalar chain $\mathcal L(a(z(w)))$에는</p>
+
+\[\frac{\partial\mathcal L}{\partial w}
+=\frac{\partial\mathcal L}{\partial a}
+\frac{\partial a}{\partial z}
+\frac{\partial z}{\partial w}\]
+
+<p>가 적용된다. 작은 미분값을 반복해서 곱하면 vanishing gradient, 큰 singular value나 미분값이 누적되면 exploding gradient가 생긴다. 활성화 함수, 초기화, normalization, residual connection, gradient clipping은 이 문제의 서로 다른 지점을 다룬다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    X["x"] --&gt; Z1["z¹"] --&gt; A1["a¹"] --&gt; Z2["z²"] --&gt; YH["ŷ"] --&gt; L["L"]
+    L -. "∂L/∂ŷ" .-&gt; YH
+    YH -. "δ²" .-&gt; Z2
+    Z2 -. "W²ᵀδ²" .-&gt; A1
+    A1 -. "δ¹" .-&gt; Z1
+</code></pre>
+
+<h1 id="part-8-batch-gd-sgd와-mini-batch-sgd">Part 8. Batch GD, SGD와 Mini-batch SGD</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Gradient 추정</th>
+      <th style="text-align: right">Update당 sample</th>
+      <th style="text-align: right">메모리</th>
+      <th style="text-align: right">Noise</th>
+      <th>대표 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Batch GD</td>
+      <td style="text-align: right">$N$</td>
+      <td style="text-align: right">높음</td>
+      <td style="text-align: right">고정 dataset에서는 없음</td>
+      <td>작은 convex 문제</td>
+    </tr>
+    <tr>
+      <td>Strict SGD</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">낮음</td>
+      <td style="text-align: right">매우 큼</td>
+      <td>online learning, 이론</td>
+    </tr>
+    <tr>
+      <td>Mini-batch SGD</td>
+      <td style="text-align: right">$m$</td>
+      <td style="text-align: right">조절 가능</td>
+      <td style="text-align: right">중간</td>
+      <td>현대 deep learning</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>기억할 것:</strong> 세 방법은 gradient를 추정하는 sample 수가 다르며 optimizer 종류를 뜻하지 않는다. Deep learning 실무에서 “SGD”는 보통 mini-batch SGD를 가리킨다.</p>
+
+<h1 id="part-9-optimizer의-계보">Part 9. Optimizer의 계보</h1>
+
+<pre><code class="language-mermaid">flowchart TD
+    G["gradient gₜ"] --&gt; D["방향 보정"]
+    G --&gt; S["parameter별 step size 보정"]
+    D --&gt; M["Momentum"] --&gt; N["Nesterov"]
+    S --&gt; AG["AdaGrad"] --&gt; R["RMSProp"]
+    M --&gt; AD["Adam: 방향 + 크기"]
+    R --&gt; AD --&gt; AW["AdamW: + decoupled weight decay"]
+</code></pre>
+
+<blockquote>
+  <p><strong>기억할 것:</strong> Momentum은 과거 gradient를 누적해 <strong>update 방향의 진동을 줄인다</strong>. AdaGrad는 누적 squared gradient로 <strong>parameter별 step size를 조절한다</strong>. Adam은 방향 이력과 parameter별 scaling을 결합한다.</p>
+</blockquote>
+
+<h2 id="91-gdsgd와-momentum">9.1 GD/SGD와 momentum</h2>
+
+\[\theta_{t+1}=\theta_t-\eta g_t.\]
+
+<p>$\eta$는 학습률이다. Momentum은 velocity를 누적한다.</p>
+
+\[v_t=\beta v_{t-1}+g_t,
+\qquad \theta_{t+1}=\theta_t-\eta v_t.\]
+
+<p>좁은 valley를 가로지르는 진동은 줄이고 일관된 방향의 진행은 누적한다. Nesterov는 look-ahead 위치 근처의 gradient를 평가한다.</p>
+
+\[g_t=\nabla J(\theta_t-\eta\beta v_{t-1}).\]
+
+<h2 id="92-adagrad와-rmsprop">9.2 AdaGrad와 RMSProp</h2>
+
+<p>AdaGrad는 squared gradient를 원소별로 누적한다.</p>
+
+\[r_t=r_{t-1}+g_t\odot g_t,
+\qquad
+\theta_{t+1}=\theta_t-\frac{\eta}{\sqrt{r_t}+\epsilon}\odot g_t.\]
+
+<p>각 parameter의 step size를 조절하지만 accumulator가 계속 커져 학습이 너무 일찍 멈출 수 있다. RMSProp은 exponential moving average를 쓴다.</p>
+
+\[r_t=\rho r_{t-1}+(1-\rho)g_t\odot g_t.\]
+
+<table>
+  <thead>
+    <tr>
+      <th>Optimizer</th>
+      <th>방향 정보</th>
+      <th>Step size</th>
+      <th>기억할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SGD</td>
+      <td>현재 gradient</td>
+      <td>전역 $\eta$</td>
+      <td>가장 단순한 baseline</td>
+    </tr>
+    <tr>
+      <td>Momentum</td>
+      <td>현재 + 과거 gradient</td>
+      <td>전역 $\eta$</td>
+      <td>valley 횡단 진동 감소</td>
+    </tr>
+    <tr>
+      <td>AdaGrad</td>
+      <td>현재 gradient</td>
+      <td>parameter별, 계속 감소</td>
+      <td>sparse feature에 유용, 조기 정지 위험</td>
+    </tr>
+    <tr>
+      <td>RMSProp</td>
+      <td>현재 gradient</td>
+      <td>최근 squared-gradient 평균</td>
+      <td>AdaGrad의 계속 줄어드는 scale 보완</td>
+    </tr>
+    <tr>
+      <td>Adam</td>
+      <td>first moment</td>
+      <td>parameter별 second-moment scaling</td>
+      <td>빠른 범용 기본값</td>
+    </tr>
+    <tr>
+      <td>AdamW</td>
+      <td>Adam과 동일</td>
+      <td>Adam + decoupled weight decay</td>
+      <td>흔한 현대적 기본값</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>보편적인 승자는 없다. 같은 validation protocol로 비교한다. <a href="https://keras.io/api/optimizers/">Keras Optimizers</a>와 <a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html">PyTorch Adam</a>을 참고한다.</p>
+
+<h1 id="part-10-학습률epochbatch-size">Part 10. 학습률·epoch·batch size</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>너무 작을 때</th>
+      <th>너무 클 때</th>
+      <th>기억할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>학습률 $\eta$</td>
+      <td>학습이 느림</td>
+      <td>overshoot, 진동, 발산</td>
+      <td>가장 먼저 확인</td>
+    </tr>
+    <tr>
+      <td>Batch size</td>
+      <td>noisy gradient, step 증가</td>
+      <td>메모리 증가, step 감소</td>
+      <td>변경하면 학습률 재조정</td>
+    </tr>
+    <tr>
+      <td>Epoch</td>
+      <td>underfitting</td>
+      <td>overfitting</td>
+      <td>validation loss로 early stopping</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Warmup은 초반을 안정화하고 decay는 후반 step size를 줄인다. Validation data로 조정하고 test set은 최종 평가에 남겨 둔다.</p>
+
+<h1 id="part-11-dropout과-batch-normalization">Part 11. Dropout과 Batch Normalization</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>주목적</th>
+      <th>학습</th>
+      <th>추론</th>
+      <th>학습되는 값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dropout</td>
+      <td>stochastic regularization</td>
+      <td>random mask와 rescale</td>
+      <td>mask 없음</td>
+      <td>없음</td>
+    </tr>
+    <tr>
+      <td>BatchNorm</td>
+      <td>activation normalization·parameterization</td>
+      <td>batch 통계</td>
+      <td>moving 통계</td>
+      <td>$\gamma,\beta$</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>기억할 것:</strong> Dropout은 학습 중에만 켠다. BatchNorm은 학습과 추론에서 서로 다른 통계를 사용한다. <a href="https://keras.io/api/layers/normalization_layers/batch_normalization/">Keras BatchNormalization</a>을 참고한다.</p>
+
+<p>여기서 두 용어를 한국어로 모두 “정규화”라고 부르면 헷갈린다. 이 글에서는 <strong>normalization을 ‘값의 크기와 분포 맞추기’</strong>, <strong>regularization을 ‘과적합 억제하기’</strong>로 구분한다. BatchNorm은 앞쪽에 가깝고 Dropout은 뒤쪽에 가깝다.</p>
+
+<h1 id="part-12-연구자가-실제로-정하는-것">Part 12. 연구자가 실제로 정하는 것</h1>
+
+<h2 id="121-architecture">12.1 Architecture</h2>
+
+<ul>
+  <li>은닉층 수: 표현 깊이, 계산량, gradient path 길이.</li>
+  <li>층별 뉴런 수: capacity와 parameter 수.</li>
+  <li>활성화 함수: 비선형성, 출력 범위, gradient 동작.</li>
+  <li>출력 head: target 의미와 호환 loss.</li>
+</ul>
+
+<h2 id="122-초기화-값의-분포-맞추기-과적합-억제하기">12.2 초기화, 값의 분포 맞추기, 과적합 억제하기</h2>
+
+<ul>
+  <li>활성화 함수와 fan-in/fan-out에 맞는 weight initializer.</li>
+  <li><strong>값의 분포 맞추기(normalization):</strong> BatchNorm 사용 여부와 axis, $\epsilon$, momentum, 배치 위치.</li>
+  <li><strong>과적합 억제하기(regularization):</strong> Dropout 위치와 확률 $p$, weight decay 계수 $\lambda$, early-stopping 정책.</li>
+</ul>
+
+<h2 id="123-objective와-optimization">12.3 Objective와 optimization</h2>
+
+<ul>
+  <li>Loss function과 reduction.</li>
+  <li>Batch GD, strict SGD 또는 mini-batch estimate.</li>
+  <li>Plain SGD, momentum, Adam, AdamW 등의 update rule.</li>
+  <li>초기 학습률, schedule, warmup과 clipping.</li>
+  <li>Batch size, epoch와 checkpoint 기준.</li>
+</ul>
+
+<h2 id="124-data와-evaluation">12.4 Data와 evaluation</h2>
+
+<ul>
+  <li>Feature 표현과 입력값의 scale 조정(input normalization).</li>
+  <li>Train/validation/test split.</li>
+  <li>Sampling, augmentation, class weight와 label 정의.</li>
+  <li>실제 의사결정 문제에 맞는 metric.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>범주</th>
+      <th>예시</th>
+      <th>얻는 방법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>학습 parameter</td>
+      <td>$W,b,\gamma,\beta$</td>
+      <td>gradient로 최적화</td>
+    </tr>
+    <tr>
+      <td>학습되지만 trainable하지 않은 state</td>
+      <td>BatchNorm moving mean/variance</td>
+      <td>batch에서 갱신</td>
+    </tr>
+    <tr>
+      <td>Hyperparameter</td>
+      <td>깊이, 너비, 활성화, $p$, loss, optimizer, $\eta$, epoch, batch size</td>
+      <td>연구자가 선택·조정</td>
+    </tr>
+    <tr>
+      <td>Data-derived constant</td>
+      <td>feature mean/std, vocabulary</td>
+      <td>training data에서만 추정</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>엄격한 실험은 한 번에 소수의 선택만 바꾸고 seed와 설정을 기록하며 validation data로 모델을 선택한다. Test set은 최종 unbiased evaluation에 한 번 사용한다.</p>
+
+<p>흔한 실패에는 호환되지 않는 activation/loss 조합, 다른 모든 선택을 압도하는 학습률, 최적화를 재검토하지 않은 batch size 변경, 추론 시 dropout 적용, 추론에서 BatchNorm batch 통계 오용, test set을 이용한 tuning이 있다.</p>
+
+<div class="notice--info">
+  <p><strong>참고: 이름이 비슷하지만 목적이 다른 두 개념</strong></p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>구분</th>
+        <th>쉬운 표현</th>
+        <th>해결하려는 문제</th>
+        <th>대표 방법</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Normalization</td>
+        <td>값의 크기·분포 맞추기</td>
+        <td>값의 scale 차이 때문에 학습이 불안정하거나 느려지는 문제</td>
+        <td>input normalization, BatchNorm, LayerNorm</td>
+      </tr>
+      <tr>
+        <td>Regularization</td>
+        <td>과적합 억제하기</td>
+        <td>training data를 너무 외워 새로운 data에서 성능이 떨어지는 문제</td>
+        <td>Dropout, weight decay, data augmentation, early stopping</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>예를 들어 키는 <code class="language-plaintext highlighter-rouge">170</code>, 몸무게는 <code class="language-plaintext highlighter-rouge">65</code>, 연봉은 <code class="language-plaintext highlighter-rouge">50000000</code>처럼 단위가 크게 다를 수 있다. <strong>Normalization</strong>은 이런 숫자의 크기를 비슷하게 맞춰 optimizer가 한 feature에 끌려가지 않게 한다. 반면 모델이 training sample의 사소한 패턴까지 외워 버렸다면 숫자 범위를 맞추는 것만으로는 부족하다. <strong>Regularization</strong>은 모델이 지나치게 복잡한 답을 선택하지 못하게 제약하거나 학습을 적절한 시점에 멈춘다.</p>
+
+  <p><strong>둘은 반대말도, 대체 관계도 아니다.</strong> 하나의 모델에서 input normalization과 weight decay를 동시에 사용할 수 있다.</p>
+
+  <p><strong>관련 설정을 조금 더 풀어 쓰면:</strong></p>
+
+  <ul>
+    <li><strong>Input normalization(입력값 scale 맞추기):</strong> feature를 평균 0·표준편차 1 또는 일정 범위로 맞춘다. 큰 숫자 단위의 feature가 gradient를 지배하는 문제를 줄인다. 평균과 표준편차는 training set에서만 계산하고 validation·test·운영 입력에는 같은 값을 적용한다.</li>
+    <li><strong>Layer Normalization(한 sample 내부의 값 분포 맞추기):</strong> sample 하나의 feature 방향으로 평균과 분산을 계산한다. Batch size에 덜 의존하므로 Transformer와 sequence model에서 널리 사용된다. BatchNorm처럼 running mean·variance를 저장하지 않는다.</li>
+    <li><strong>Regularization(과적합 억제 방법의 묶음):</strong> training data를 그대로 외우는 현상을 줄이는 여러 방법을 통칭한다. 특정한 layer 하나를 가리키는 이름이 아니다.</li>
+    <li><strong>Weight decay:</strong> update마다 가중치가 지나치게 커지지 않도록 줄이는 규칙이다. AdamW는 weight decay를 gradient 기반 Adam update와 분리해 적용한다.</li>
+    <li><strong>Early stopping:</strong> validation loss가 일정 기간 개선되지 않으면 학습을 멈추고 가장 좋았던 checkpoint를 복원한다. Test loss를 기준으로 멈추면 test set에 맞춘 tuning이 된다.</li>
+    <li><strong>Gradient clipping:</strong> gradient norm 또는 값을 제한해 exploding gradient가 한 번의 update를 망가뜨리는 일을 막는다. Vanishing gradient 자체를 해결하는 방법은 아니다.</li>
+    <li><strong>Learning-rate schedule:</strong> 학습이 진행됨에 따라 learning rate를 step, cosine, plateau 기준 등으로 바꾼다. 초기 탐색은 크게, 수렴 단계의 update는 작게 만들 수 있다.</li>
+    <li><strong>Warmup:</strong> 학습 초반 몇 step 동안 learning rate를 작은 값에서 목표값까지 서서히 높인다. 초기 gradient와 optimizer 통계가 불안정한 시기의 급격한 update를 완화한다.</li>
+    <li><strong>Checkpoint:</strong> 특정 시점의 model parameter와 필요하면 optimizer·scheduler state까지 저장한 파일이다. “가장 좋은 모델”을 의미하는 것은 아니므로 저장 기준과 metric을 함께 기록한다.</li>
+  </ul>
+
+  <p><strong>한 줄로 기억하기:</strong> normalization은 <strong>숫자의 운동장을 평평하게 만들고</strong>, regularization은 <strong>모델이 연습문제의 답을 통째로 외우지 못하게 한다</strong>. Optimization 설정은 그 운동장에서 parameter가 어느 방향으로 얼마나 움직일지를 정한다.</p>
+</div>
+
+<h2 id="references-and-free-official-resources">References and free official resources</h2>
+
+<ul>
+  <li><a href="https://keras.io/api/">Keras API</a> — layer, activation, initializer, callback과 training API.</li>
+  <li><a href="https://keras.io/api/losses/">Keras losses</a> — 회귀와 확률적 loss.</li>
+  <li><a href="https://keras.io/api/optimizers/">Keras optimizers</a> — SGD, RMSProp, Adam, AdamW와 schedule.</li>
+  <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html">PyTorch Adam</a> — 알고리즘과 구현 parameter.</li>
+  <li><a href="https://d2l.ai/">Dive into Deep Learning</a> — 무료 interactive deep-learning 교재.</li>
+  <li><a href="https://www.deeplearningbook.org/">Deep Learning</a> — Goodfellow, Bengio, Courville의 무료 온라인 교재.</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>신경망은 affine transformation과 nonlinear activation의 합성이다.</li>
+  <li>$y$는 정답, $\hat y$는 현재 예측이며 loss는 둘의 불일치를 optimization objective로 바꾼다.</li>
+  <li>역전파는 chain rule을 적용할 뿐 가중치를 직접 갱신하지 않는다.</li>
+  <li>Batch GD, strict SGD, mini-batch SGD는 gradient를 추정하는 방식이 다르다.</li>
+  <li>Momentum과 adaptive optimizer는 gradient를 변환하고 누적하는 방법이 다르다.</li>
+  <li>모델은 parameter를 학습하고 연구자는 architecture, 초기화, loss, optimizer, 학습률, training budget, 값의 분포를 맞추는 방법과 과적합을 억제하는 방법을 선택한다.</li>
+  <li>Validation data는 이러한 선택을 안내하며 test set은 최종 평가를 위해 남겨 둔다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#activation-function" class="page__taxonomy-item p-category" rel="tag">activation-function</a><span class="sep">, </span>
+    
+      <a href="/tags/#deep-learning" class="page__taxonomy-item p-category" rel="tag">deep-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#gradient-descent" class="page__taxonomy-item p-category" rel="tag">gradient-descent</a><span class="sep">, </span>
+    
+      <a href="/tags/#loss-function" class="page__taxonomy-item p-category" rel="tag">loss-function</a><span class="sep">, </span>
+    
+      <a href="/tags/#neural-network" class="page__taxonomy-item p-category" rel="tag">neural-network</a><span class="sep">, </span>
+    
+      <a href="/tags/#optimizer" class="page__taxonomy-item p-category" rel="tag">optimizer</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#deep-learning" class="page__taxonomy-item p-category" rel="tag">deep-learning</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-14T20:00:00+09:00">August 14, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

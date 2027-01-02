@@ -1,0 +1,2319 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Basic] Git: From Local History to Team Branching Strategies - ChemDev.ai</title>
+<meta name="description" content="“Git is not just a save button. It is a system for tracking history, isolating work, reviewing changes, and sharing code safely.”">
+<link rel="canonical" href="https://dukduk12.github.io/git/git/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/git/git/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/git/git-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Basic] Git: From Local History to Team Branching Strategies">
+<meta property="og:url" content="https://dukduk12.github.io/git/git/">
+<meta property="og:description" content="“Git is not just a save button. It is a system for tracking history, isolating work, reviewing changes, and sharing code safely.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Basic] Git: From Local History to Team Branching Strategies">
+    <meta itemprop="description" content="  “Git is not just a save button. It is a system for tracking history, isolating work, reviewing changes, and sharing code safely.”">
+    <meta itemprop="datePublished" content="2026-07-10T18:30:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/git/git/" itemprop="url">[Basic] Git: From Local History to Team Branching Strategies
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          23 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/git/git-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/git/git/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="git" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-the-git-mental-model">Part 0. The Git Mental Model</a><ul><li><a href="#gits-three-stage-local-storage">Git’s three-stage local storage</a></li></ul></li><li><a href="#part-1-everyday-workflows">Part 1. Everyday Workflows</a><ul><li><a href="#daily-save--push">Daily Save &amp; Push</a></li><li><a href="#pull-latest-changes">Pull Latest Changes</a></li><li><a href="#start-from-an-existing-github-repository">Start From an Existing GitHub Repository</a></li><li><a href="#create-a-new-repository-and-push-to-github">Create a New Repository and Push to GitHub</a></li><li><a href="#create-a-feature-branch">Create a Feature Branch</a></li><li><a href="#commit-on-a-feature-branch">Commit on a Feature Branch</a></li><li><a href="#merge-a-feature-branch-into-main">Merge a Feature Branch Into Main</a></li><li><a href="#pull-before-pushing-when-remote-has-new-work">Pull Before Pushing When Remote Has New Work</a></li><li><a href="#keep-a-feature-branch-updated-with-main">Keep a Feature Branch Updated With Main</a></li><li><a href="#save-work-temporarily-before-pulling">Save Work Temporarily Before Pulling</a></li><li><a href="#check-what-changed-before-commit">Check What Changed Before Commit</a></li><li><a href="#undo-a-file-before-staging">Undo a File Before Staging</a></li><li><a href="#unstage-a-file">Unstage a File</a></li><li><a href="#fix-the-last-commit-message">Fix the Last Commit Message</a></li><li><a href="#add-more-changes-to-the-last-commit">Add More Changes to the Last Commit</a></li><li><a href="#undo-the-last-local-commit-but-keep-changes">Undo the Last Local Commit but Keep Changes</a></li><li><a href="#revert-a-pushed-commit-safely">Revert a Pushed Commit Safely</a></li><li><a href="#delete-a-finished-branch">Delete a Finished Branch</a></li><li><a href="#pick-one-commit-from-another-branch">Pick One Commit From Another Branch</a></li><li><a href="#push-after-rebase-or-amend">Push After Rebase or Amend</a></li></ul></li><li><a href="#part-2-repository-and-identity-setup">Part 2. Repository and Identity Setup</a><ul><li><a href="#repository-start">Repository Start</a></li><li><a href="#user-config">User Config</a></li></ul></li><li><a href="#part-3-inspecting-status-changes-and-history">Part 3. Inspecting Status, Changes, and History</a><ul><li><a href="#short-and-full-commit-hashes">Short and Full Commit Hashes</a><ul><li><a href="#pr-number-and-commit-sha">PR Number and Commit SHA</a></li></ul></li><li><a href="#status-meaning">Status Meaning</a></li></ul></li><li><a href="#part-4-staging-and-committing">Part 4. Staging and Committing</a><ul><li><a href="#add">Add</a></li><li><a href="#commit">Commit</a></li><li><a href="#commit-message-examples">Commit Message Examples</a></li><li><a href="#commit-strategy-keep-each-commit-atomic">Commit strategy: keep each commit atomic</a></li></ul></li><li><a href="#part-5-working-with-remote-repositories">Part 5. Working With Remote Repositories</a><ul><li><a href="#push">Push</a></li><li><a href="#pull--fetch">Pull &amp; Fetch</a></li></ul></li><li><a href="#part-6-branches-and-team-strategies">Part 6. Branches and Team Strategies</a><ul><li><a href="#branch-prefixes-by-work-type">Branch prefixes by work type</a></li><li><a href="#a-branch-is-a-movable-pointer-not-a-copied-folder">A branch is a movable pointer, not a copied folder</a></li><li><a href="#branch-strategy-is-a-delivery-policy">Branch strategy is a delivery policy</a></li><li><a href="#using-develop-and-release-branches-on-github">Using develop and release branches on GitHub</a><ul><li><a href="#1-feature-develop--work-branch--pull-request-to-develop">1. Feature: develop → work branch → Pull Request to develop</a></li><li><a href="#2-release-develop--releasexyz--pull-requests-to-main-and-develop">2. Release: develop → release/x.y.z → Pull Requests to main and develop</a></li><li><a href="#3-hotfix-main--hotfixxyz---back-to-both-protected-branches">3. Hotfix: main → hotfix/x.y.z-* → back to both protected branches</a></li><li><a href="#recommended-default-short-lived-pull-request-branches">Recommended default: short-lived pull-request branches</a></li><li><a href="#when-trunk-based-development-fits">When trunk-based development fits</a></li><li><a href="#when-git-flow-is-justified">When Git Flow is justified</a></li></ul></li><li><a href="#choose-a-strategy-with-operational-questions">Choose a strategy with operational questions</a></li><li><a href="#merge-squash-or-rebase-at-the-pull-request-boundary">Merge, squash, or rebase at the pull request boundary</a></li></ul></li><li><a href="#part-7-merge-and-rebase">Part 7. Merge and Rebase</a><ul><li><a href="#abort-a-merge">Abort a Merge</a></li><li><a href="#rebase">Rebase</a></li></ul></li><li><a href="#part-8-conflict-resolution">Part 8. Conflict Resolution</a><ul><li><a href="#conflict-markers">Conflict Markers</a></li><li><a href="#merge-conflict-flow">Merge Conflict Flow</a></li><li><a href="#rebase-conflict-flow">Rebase Conflict Flow</a></li><li><a href="#cancel-conflict-process">Cancel Conflict Process</a></li></ul></li><li><a href="#part-9-undoing-and-recovering-work">Part 9. Undoing and Recovering Work</a><ul><li><a href="#restore-working-directory-changes">Restore Working Directory Changes</a></li><li><a href="#unstage-changes">Unstage Changes</a></li><li><a href="#undo-last-local-commit">Undo Last Local Commit</a></li><li><a href="#revert-pushed-commit">Revert Pushed Commit</a></li></ul></li><li><a href="#part-10-temporarily-shelving-work">Part 10. Temporarily Shelving Work</a></li><li><a href="#part-11-cleaning-and-ignoring-files">Part 11. Cleaning and Ignoring Files</a><ul><li><a href="#remove-untracked-files">Remove Untracked Files</a></li><li><a href="#ignore-files">Ignore Files</a></li></ul></li><li><a href="#release-to-production">Part 12. From Tags and Releases to Production</a><ul><li><a href="#branches-tags-artifacts-and-environments">Branches, Tags, Artifacts, and Environments</a></li><li><a href="#staging-verification-and-artifact-promotion">Staging Verification and Artifact Promotion</a></li><li><a href="#releases-in-the-github-sidebar">Releases in the GitHub Sidebar</a></li><li><a href="#rolling-blue-green-and-canary-deployments">Rolling, Blue-Green, and Canary Deployments</a></li><li><a href="#deployment-verification-and-rollback">Deployment Verification and Rollback</a></li></ul></li><li><a href="#part-13-troubleshooting">Part 13. Troubleshooting</a><ul><li><a href="#please-commit-your-changes-or-stash-them-before-you-merge">“Please commit your changes or stash them before you merge”</a></li><li><a href="#updates-were-rejected-because-the-remote-contains-work">“Updates were rejected because the remote contains work”</a></li><li><a href="#merge-conflict">“Merge conflict”</a></li><li><a href="#detached-head">“Detached HEAD”</a></li><li><a href="#fatal-the-current-branch-has-no-upstream-branch">“fatal: The current branch has no upstream branch”</a></li></ul></li><li><a href="#part-14-a-git-decision-formula">Part 14. A Git Decision Formula</a></li><li><a href="#part-15-safe-team-habits">Part 15. Safe Team Habits</a></li><li><a href="#further-reading">Further Reading</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Git is not just a save button. It is a system for tracking history, isolating work, reviewing changes, and sharing code safely.”</em></p>
+</blockquote>
+
+<blockquote>
+  <p><strong>Prerequisite:</strong> New to version control architecture? Start with <a href="/git/version-control-systems/">Version Control Systems: From Local Revisions to Distributed Repositories</a>.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="part-0-the-git-mental-model">Part 0. The Git Mental Model</h1>
+
+<h2 id="gits-three-stage-local-storage">Git’s three-stage local storage</h2>
+
+<p>Git’s essential storage flow has <strong>three local stages</strong>. The remote repository is a separate synchronization destination, not a fourth local stage.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    subgraph LOCAL["The three local stages"]
+        WD["1. Working tree&lt;br/&gt;edit files"] --&gt;|git add| SA["2. Staging area / index&lt;br/&gt;select the next snapshot"]
+        SA --&gt;|git commit| LR["3. Local repository&lt;br/&gt;store a permanent commit"]
+    end
+    LR -.-&gt;|git push: synchronize commits| RR["Remote repository&lt;br/&gt;GitHub"]
+    RR --&gt;|git pull / git fetch| LR
+    LR --&gt;|git restore / git switch| WD
+
+    %% Styling
+    classDef working fill:#FFE4F1,stroke:#333,stroke-width:2px,color:#000,font-weight:bold;
+    classDef staging fill:#E3E8FF,stroke:#333,stroke-width:2px,color:#000,font-weight:bold;
+    classDef local fill:#E6FFE6,stroke:#333,stroke-width:2px,color:#000,font-weight:bold;
+    classDef remote fill:#FFE6E6,stroke:#333,stroke-width:2px,color:#000,font-weight:bold;
+
+    class WD working
+    class SA staging
+    class LR local
+    class RR remote
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Local stage</th>
+      <th>What is stored</th>
+      <th>State</th>
+      <th>Inspect with</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Working tree</strong></td>
+      <td>The checked-out files you are editing</td>
+      <td><strong>Modified</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">git diff</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. Staging area (index)</strong></td>
+      <td>The exact snapshot proposed for the next commit</td>
+      <td><strong>Staged</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">git diff --staged</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. Local repository</strong></td>
+      <td>Commits and references stored under <code class="language-plaintext highlighter-rouge">.git</code></td>
+      <td><strong>Committed</strong></td>
+      <td><code class="language-plaintext highlighter-rouge">git log</code>, <code class="language-plaintext highlighter-rouge">git show</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">git add</code> is therefore not merely “preparing an upload.” It copies selected content into the index. <code class="language-plaintext highlighter-rouge">git commit</code> turns that staged snapshot into a local commit. Only <code class="language-plaintext highlighter-rouge">git push</code> synchronizes commits with GitHub.</p>
+
+<hr />
+
+<h1 id="part-1-everyday-workflows">Part 1. Everyday Workflows</h1>
+
+<h2 id="daily-save--push">Daily Save &amp; Push</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Update content"</span>
+git push origin main
+</code></pre></div></div>
+
+<h2 id="pull-latest-changes">Pull Latest Changes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+</code></pre></div></div>
+
+<h2 id="start-from-an-existing-github-repository">Start From an Existing GitHub Repository</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/user/repository.git
+<span class="nb">cd </span>repository
+git status
+</code></pre></div></div>
+
+<h2 id="create-a-new-repository-and-push-to-github">Create a New Repository and Push to GitHub</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git init
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Initial commit"</span>
+git branch <span class="nt">-M</span> main
+git remote add origin https://github.com/user/repository.git
+git push <span class="nt">-u</span> origin main
+</code></pre></div></div>
+
+<h2 id="create-a-feature-branch">Create a Feature Branch</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+git switch <span class="nt">-c</span> feature/login
+</code></pre></div></div>
+
+<h2 id="commit-on-a-feature-branch">Commit on a Feature Branch</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Add login form"</span>
+git push <span class="nt">-u</span> origin feature/login
+</code></pre></div></div>
+
+<h2 id="merge-a-feature-branch-into-main">Merge a Feature Branch Into Main</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+git merge feature/login
+git push origin main
+</code></pre></div></div>
+
+<h2 id="pull-before-pushing-when-remote-has-new-work">Pull Before Pushing When Remote Has New Work</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull origin main
+git push origin main
+</code></pre></div></div>
+
+<h2 id="keep-a-feature-branch-updated-with-main">Keep a Feature Branch Updated With Main</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch feature/login
+git fetch origin
+git rebase origin/main
+</code></pre></div></div>
+
+<h2 id="save-work-temporarily-before-pulling">Save Work Temporarily Before Pulling</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash <span class="nt">-u</span>
+git pull origin main
+git stash pop
+</code></pre></div></div>
+
+<h2 id="check-what-changed-before-commit">Check What Changed Before Commit</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git diff
+git diff <span class="nt">--staged</span>
+</code></pre></div></div>
+
+<h2 id="undo-a-file-before-staging">Undo a File Before Staging</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git restore file.txt
+</code></pre></div></div>
+
+<h2 id="unstage-a-file">Unstage a File</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git restore <span class="nt">--staged</span> file.txt
+</code></pre></div></div>
+
+<h2 id="fix-the-last-commit-message">Fix the Last Commit Message</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git commit <span class="nt">--amend</span> <span class="nt">-m</span> <span class="s2">"Better commit message"</span>
+</code></pre></div></div>
+
+<h2 id="add-more-changes-to-the-last-commit">Add More Changes to the Last Commit</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nb">.</span>
+git commit <span class="nt">--amend</span> <span class="nt">--no-edit</span>
+</code></pre></div></div>
+
+<h2 id="undo-the-last-local-commit-but-keep-changes">Undo the Last Local Commit but Keep Changes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git reset <span class="nt">--soft</span> HEAD~1
+</code></pre></div></div>
+
+<h2 id="revert-a-pushed-commit-safely">Revert a Pushed Commit Safely</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git revert commit_id
+git push origin main
+</code></pre></div></div>
+
+<h2 id="delete-a-finished-branch">Delete a Finished Branch</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git branch <span class="nt">-d</span> feature/login
+git push origin <span class="nt">--delete</span> feature/login
+</code></pre></div></div>
+
+<h2 id="pick-one-commit-from-another-branch">Pick One Commit From Another Branch</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git cherry-pick commit_id
+</code></pre></div></div>
+
+<h2 id="push-after-rebase-or-amend">Push After Rebase or Amend</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git push <span class="nt">--force-with-lease</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>⚠️ <strong>Caution:</strong> Use <code class="language-plaintext highlighter-rouge">--force-with-lease</code> only for branches you own or when your team agrees. It rewrites remote history.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="part-2-repository-and-identity-setup">Part 2. Repository and Identity Setup</h1>
+
+<h2 id="repository-start">Repository Start</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git init</code></td>
+      <td>Initialize the current folder as a Git repository</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git clone [URL]</code></td>
+      <td>Copy a remote repository to your computer</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git remote -v</code></td>
+      <td>Show connected remote repositories</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git remote add origin [URL]</code></td>
+      <td>Connect a local repository to a remote repository</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git remote set-url origin [URL]</code></td>
+      <td>Change the remote repository URL</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="user-config">User Config</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git config <span class="nt">--global</span> user.name <span class="s2">"Your Name"</span>
+git config <span class="nt">--global</span> user.email <span class="s2">"email@example.com"</span>
+git config <span class="nt">--list</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git config --global user.name "Name"</code></td>
+      <td>Set your Git username</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git config --global user.email "email@example.com"</code></td>
+      <td>Set your Git email</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git config --list</code></td>
+      <td>Show Git configuration</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="part-3-inspecting-status-changes-and-history">Part 3. Inspecting Status, Changes, and History</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git status</code></td>
+      <td>Show current file state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git status -s</code></td>
+      <td>Show short status</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git diff</code></td>
+      <td>Show unstaged changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git diff --staged</code></td>
+      <td>Show staged changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git log</code></td>
+      <td>Show commit history</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git log --oneline</code></td>
+      <td>Show compact commit history</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git log --oneline --graph --all</code></td>
+      <td>Show branch history as a graph</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git show commit_id</code></td>
+      <td>Show details of a commit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git blame file.txt</code></td>
+      <td>Show who last changed each line</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="short-and-full-commit-hashes">Short and Full Commit Hashes</h2>
+
+<p>A commit ID is the hash that identifies a commit. The short hash in <code class="language-plaintext highlighter-rouge">git log --oneline</code> is the beginning of that same hash.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Use</th>
+      <th>Which hash to use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Browse history or inspect a commit with <code class="language-plaintext highlighter-rouge">git show</code></td>
+      <td>A short hash is enough when the prefix uniquely identifies an object in your repository.</td>
+    </tr>
+    <tr>
+      <td>Record the source commit in a deployment log, pin an exact checkout in CI, or pass a commit to an API that requires the full ID</td>
+      <td>Use the full hash. A short prefix that is unique today can become ambiguous as the repository gains more objects.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git rev-parse <span class="nt">--short</span> HEAD  <span class="c"># Short hash of the current commit</span>
+git rev-parse HEAD          <span class="c"># Full hash of the current commit</span>
+</code></pre></div></div>
+
+<p>See the <a href="https://git-scm.com/docs/git-rev-parse">Git <code class="language-plaintext highlighter-rouge">rev-parse</code> reference</a> for how Git chooses a unique prefix.</p>
+
+<h3 id="pr-number-and-commit-sha">PR Number and Commit SHA</h3>
+
+<p>GitHub assigns PR numbers within each repository. For example, <code class="language-plaintext highlighter-rouge">acme/web#42</code> could fix a login form while <code class="language-plaintext highlighter-rouge">acme/api#42</code> adds a health check. Include <code class="language-plaintext highlighter-rouge">owner/repo</code> with the number or share the PR URL to identify the discussion.</p>
+
+<p>Suppose you review <code class="language-plaintext highlighter-rouge">acme/web#42</code> when its latest commit (the PR head) is <code class="language-plaintext highlighter-rouge">a85691ed0f9698cca6c2aa83a52a4462eed40ff0</code>. In a local clone containing that commit, you can inspect it with <code class="language-plaintext highlighter-rouge">git show a85691e</code> while the prefix is unique. If the author pushes another commit, the PR is still <code class="language-plaintext highlighter-rouge">acme/web#42</code>, but its head SHA changes.</p>
+
+<p>This distinction matters in merge automation. The GitHub merge API uses the repository and PR number to find the PR. Its optional <code class="language-plaintext highlighter-rouge">sha</code> field takes the full SHA of the head you expect, so a request that supplies the reviewed SHA is rejected if the head has moved. <a href="https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request">GitHub merge API documentation</a></p>
+
+<h2 id="status-meaning">Status Meaning</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Untracked</code></td>
+      <td>New file not tracked by Git</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Modified</code></td>
+      <td>Tracked file has changed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Staged</code></td>
+      <td>Change is ready for commit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Committed</code></td>
+      <td>Change is saved in local history</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pushed</code></td>
+      <td>Commit is uploaded to remote</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="part-4-staging-and-committing">Part 4. Staging and Committing</h1>
+
+<h2 id="add">Add</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add file.txt</code></td>
+      <td>Stage one file</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add .</code></td>
+      <td>Stage changes under the current folder</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add -A</code></td>
+      <td>Stage all changes, including deletions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git add -p</code></td>
+      <td>Stage selected chunks interactively</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="commit">Commit</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit -m "message"</code></td>
+      <td>Commit staged changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit</code></td>
+      <td>Write a longer commit message in an editor</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit --amend</code></td>
+      <td>Modify the last commit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git commit --amend --no-edit</code></td>
+      <td>Add staged changes to the last commit without changing its message</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="commit-message-examples">Commit Message Examples</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git commit <span class="nt">-m</span> <span class="s2">"Add Git workflow guide"</span>
+git commit <span class="nt">-m</span> <span class="s2">"Fix navbar link"</span>
+git commit <span class="nt">-m</span> <span class="s2">"Update SQL examples"</span>
+git commit <span class="nt">-m</span> <span class="s2">"Refactor search component"</span>
+git commit <span class="nt">-m</span> <span class="s2">"Remove unused styles"</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> A good commit message says what changed, not just that something changed.</p>
+</blockquote>
+
+<h2 id="commit-strategy-keep-each-commit-atomic">Commit strategy: keep each commit atomic</h2>
+
+<p>An atomic commit represents one logical change: one feature slice, one bug fix, or one refactoring step. It should be reviewable and, whenever practical, leave the project buildable and testable. Do not combine a dependency upgrade, formatting of unrelated files, and a behavior change in one commit.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git add <span class="nt">-p</span>
+git diff <span class="nt">--staged</span>
+git commit <span class="nt">-m</span> <span class="s2">"fix(auth): reject expired refresh tokens"</span>
+</code></pre></div></div>
+
+<p>A useful message structure is <code class="language-plaintext highlighter-rouge">&lt;type&gt;(&lt;scope&gt;): &lt;imperative summary&gt;</code>. The type communicates intent, while the branch name communicates the work stream.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Intent</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feat</code></td>
+      <td>User-visible capability</td>
+      <td><code class="language-plaintext highlighter-rouge">feat(auth): add password reset</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fix</code></td>
+      <td>Defect correction</td>
+      <td><code class="language-plaintext highlighter-rouge">fix(nav): preserve active link</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docs</code></td>
+      <td>Documentation only</td>
+      <td><code class="language-plaintext highlighter-rouge">docs(api): add authentication example</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">test</code></td>
+      <td>Test addition or correction</td>
+      <td><code class="language-plaintext highlighter-rouge">test(auth): cover expired token</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">refactor</code></td>
+      <td>Internal change without intended behavior change</td>
+      <td><code class="language-plaintext highlighter-rouge">refactor(search): extract query parser</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">chore</code></td>
+      <td>Maintenance, tooling, or dependencies</td>
+      <td><code class="language-plaintext highlighter-rouge">chore(ci): update test matrix</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Before opening a pull request, clean only your own unpublished branch with interactive rebase when needed. Do not rewrite <code class="language-plaintext highlighter-rouge">main</code>, <code class="language-plaintext highlighter-rouge">develop</code>, <code class="language-plaintext highlighter-rouge">release/*</code>, or another shared branch.</p>
+
+<hr />
+
+<h1 id="part-5-working-with-remote-repositories">Part 5. Working With Remote Repositories</h1>
+
+<h2 id="push">Push</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push origin main</code></td>
+      <td>Upload local <code class="language-plaintext highlighter-rouge">main</code> commits to remote</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push -u origin main</code></td>
+      <td>Push and set upstream tracking</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push origin branch_name</code></td>
+      <td>Push a specific branch</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git push --force-with-lease</code></td>
+      <td>Safely force-push after history rewrite</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="pull--fetch">Pull &amp; Fetch</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git fetch origin</code></td>
+      <td>Download remote updates without merging</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git pull origin main</code></td>
+      <td>Fetch and merge remote <code class="language-plaintext highlighter-rouge">main</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git pull --rebase origin main</code></td>
+      <td>Fetch and rebase local commits on top of remote <code class="language-plaintext highlighter-rouge">main</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git pull origin main
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Remember:</strong> <code class="language-plaintext highlighter-rouge">fetch</code> only downloads remote information. <code class="language-plaintext highlighter-rouge">pull</code> downloads and updates your current branch.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="part-6-branches-and-team-strategies">Part 6. Branches and Team Strategies</h1>
+
+<p>A branch separates work. Use branches for features, bug fixes, experiments, and pull requests.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git branch</code></td>
+      <td>List local branches</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git branch -a</code></td>
+      <td>List local and remote branches</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git branch branch_name</code></td>
+      <td>Create a branch</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git switch branch_name</code></td>
+      <td>Move to a branch</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git switch -c branch_name</code></td>
+      <td>Create and move to a branch</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git branch -m new_name</code></td>
+      <td>Rename the current branch</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git branch -d branch_name</code></td>
+      <td>Delete a merged branch</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git branch -D branch_name</code></td>
+      <td>Force-delete a branch</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="branch-prefixes-by-work-type">Branch prefixes by work type</h2>
+
+<p>Use the form <code class="language-plaintext highlighter-rouge">&lt;work-type&gt;/&lt;short-description&gt;</code>. If the work is linked to Jira or GitHub Issues, prefer <code class="language-plaintext highlighter-rouge">&lt;work-type&gt;/&lt;issue-number&gt;-&lt;short-description&gt;</code>, for example <code class="language-plaintext highlighter-rouge">feature/123-login-page</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Work type</th>
+      <th>Prefix</th>
+      <th>Example</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Feature development</td>
+      <td><code class="language-plaintext highlighter-rouge">feature/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">feature/user-authentication</code></td>
+      <td>Add a new capability</td>
+    </tr>
+    <tr>
+      <td>Bug fix</td>
+      <td><code class="language-plaintext highlighter-rouge">bugfix/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">bugfix/fix-navbar</code></td>
+      <td>Correct a non-urgent defect</td>
+    </tr>
+    <tr>
+      <td>Hotfix</td>
+      <td><code class="language-plaintext highlighter-rouge">hotfix/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">hotfix/security-vulnerability</code></td>
+      <td>Correct an urgent production problem</td>
+    </tr>
+    <tr>
+      <td>Enhancement</td>
+      <td><code class="language-plaintext highlighter-rouge">enhancement/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">enhancement/improve-login-performance</code></td>
+      <td>Improve existing behavior or performance</td>
+    </tr>
+    <tr>
+      <td>Documentation</td>
+      <td><code class="language-plaintext highlighter-rouge">docs/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docs/add-api-docs</code></td>
+      <td>Write or update documentation</td>
+    </tr>
+    <tr>
+      <td>Testing</td>
+      <td><code class="language-plaintext highlighter-rouge">test/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">test/login-api-tests</code></td>
+      <td>Add or revise test code</td>
+    </tr>
+    <tr>
+      <td>Maintenance</td>
+      <td><code class="language-plaintext highlighter-rouge">chore/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">chore/update-dependencies</code></td>
+      <td>Change configuration, CI/CD, or dependencies</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Keep names lowercase, separate words with hyphens, and omit personal names. The name should identify the task without becoming a sentence.</p>
+
+<h2 id="a-branch-is-a-movable-pointer-not-a-copied-folder">A branch is a movable pointer, not a copied folder</h2>
+
+<p>A Git branch is a lightweight name that points to a commit. Creating a branch does not duplicate the repository. As new commits are created, the current branch pointer advances. This mental model explains why branches are cheap and why merge and rebase change history in different ways.</p>
+
+<pre><code class="language-mermaid">gitGraph
+    commit id: "A"
+    commit id: "B"
+    branch feature/login
+    checkout feature/login
+    commit id: "C"
+    commit id: "D"
+    checkout main
+    commit id: "E"
+</code></pre>
+
+<h2 id="branch-strategy-is-a-delivery-policy">Branch strategy is a delivery policy</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    F["feature/*"] --&gt;|PR · review feature| D["develop"]
+    D --&gt;|Create release branch| R["release/1.4.0"]
+    R --&gt;|Build candidate commit| B["CI · Build one image"]
+    B --&gt;|Deploy candidate image| S["Staging · Run checks"]
+    R --&gt;|PR · merge after staging passes| M["main"]
+    S -.-&gt;|Verification result| M
+    M --&gt;|Create version tag| T["v1.4.0"]
+    T --&gt; P["Production · Deploy the tested image by digest"]
+    T --&gt; G["GitHub Releases · Publish notes and downloads"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">develop</code> is a <strong>branch</strong> for integrating code. Staging is an <strong>environment</strong> that runs a build. The CI/CD configuration decides which branch supplies staging. This example tests a release candidate and promotes the <strong>tested artifact</strong> to production. <a href="#release-to-production">Part 12 covers staging, Releases, and production rollouts</a>.</p>
+
+<p>A branch strategy defines more than branch names. It determines how long branches live, where integration happens, how releases are created, what checks protect the main branch, and who may rewrite history.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Core flow</th>
+      <th>Best fit</th>
+      <th>Main tradeoff</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GitHub Flow</td>
+      <td>Short-lived branch → pull request → checks and review → <code class="language-plaintext highlighter-rouge">main</code> → deploy</td>
+      <td>Most web services, libraries, and small-to-medium teams</td>
+      <td>Requires <code class="language-plaintext highlighter-rouge">main</code> to remain releasable and deployment to be reliable</td>
+    </tr>
+    <tr>
+      <td>Trunk-based development</td>
+      <td>Commit directly or use very short branches → integrate to trunk at least daily</td>
+      <td>Teams with strong CI, automated tests, feature flags, and frequent delivery</td>
+      <td>Weak automation or oversized changes can destabilize trunk</td>
+    </tr>
+    <tr>
+      <td>Git Flow</td>
+      <td><code class="language-plaintext highlighter-rouge">develop</code>, feature, release, and hotfix branches around <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td>Products with scheduled releases and multiple supported versions</td>
+      <td>Long-lived branches increase merge delay and process overhead</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>No strategy repairs weak integration habits. Smaller changes, automated tests, protected branches, and fast review usually matter more than adopting a branded diagram.</p>
+
+<h2 id="using-develop-and-release-branches-on-github">Using <code class="language-plaintext highlighter-rouge">develop</code> and <code class="language-plaintext highlighter-rouge">release</code> branches on GitHub</h2>
+
+<p>When a team has a distinct integration period and a scheduled release, use <code class="language-plaintext highlighter-rouge">develop</code> as the next-release integration branch and <code class="language-plaintext highlighter-rouge">main</code> as production history. GitHub Pull Requests enforce the transition between them.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    M["main&lt;br/&gt;production"] --&gt;|branch| D["develop&lt;br/&gt;next release"]
+    D --&gt;|branch| F["feature/123-login-page"]
+    F --&gt;|PR: feature → develop| D
+    D --&gt;|branch at feature freeze| R["release/1.4.0"]
+    R --&gt;|only stabilization fixes| R
+    R --&gt;|PR: release → main| M
+    M --&gt;|tag v1.4.0| T["GitHub Release"]
+    R --&gt;|PR: release → develop| D
+    M --&gt;|branch for emergency| H["hotfix/1.4.1-security"]
+    H --&gt;|PR: hotfix → main and tag| M
+    H --&gt;|back-merge PR| D
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Branch</th>
+      <th>Created from</th>
+      <th>Pull request target</th>
+      <th>Permitted work</th>
+      <th>End state</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">feature/*</code>, <code class="language-plaintext highlighter-rouge">bugfix/*</code>, <code class="language-plaintext highlighter-rouge">enhancement/*</code></td>
+      <td>latest <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td><code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>One planned change</td>
+      <td>Delete after merge</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">release/x.y.z</code></td>
+      <td><code class="language-plaintext highlighter-rouge">develop</code> at feature freeze</td>
+      <td>first <code class="language-plaintext highlighter-rouge">main</code>, then back to <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>Version, changelog, documentation, release-blocking fixes</td>
+      <td>Tag on <code class="language-plaintext highlighter-rouge">main</code>, then delete</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">hotfix/x.y.z-*</code></td>
+      <td>production <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td><code class="language-plaintext highlighter-rouge">main</code>, then <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>Urgent production correction only</td>
+      <td>Tag patch release, then delete</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>initialized from <code class="language-plaintext highlighter-rouge">main</code></td>
+      <td>—</td>
+      <td>Integrated state of the next release</td>
+      <td>Long-lived and protected</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">main</code></td>
+      <td>production lineage</td>
+      <td>—</td>
+      <td>Released code only</td>
+      <td>Long-lived, protected, and tagged</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="1-feature-develop--work-branch--pull-request-to-develop">1. Feature: <code class="language-plaintext highlighter-rouge">develop</code> → work branch → Pull Request to <code class="language-plaintext highlighter-rouge">develop</code></h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git fetch origin
+git switch develop
+git pull <span class="nt">--ff-only</span> origin develop
+git switch <span class="nt">-c</span> feature/123-login-page
+
+<span class="c"># commit and test the change</span>
+git push <span class="nt">-u</span> origin feature/123-login-page
+</code></pre></div></div>
+
+<p>On GitHub, open a Pull Request with <code class="language-plaintext highlighter-rouge">base: develop</code> and <code class="language-plaintext highlighter-rouge">compare: feature/123-login-page</code>. Require CI and review; do not push directly to <code class="language-plaintext highlighter-rouge">develop</code>.</p>
+
+<h3 id="2-release-develop--releasexyz--pull-requests-to-main-and-develop">2. Release: <code class="language-plaintext highlighter-rouge">develop</code> → <code class="language-plaintext highlighter-rouge">release/x.y.z</code> → Pull Requests to <code class="language-plaintext highlighter-rouge">main</code> and <code class="language-plaintext highlighter-rouge">develop</code></h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch develop
+git pull <span class="nt">--ff-only</span> origin develop
+git switch <span class="nt">-c</span> release/1.4.0
+git push <span class="nt">-u</span> origin release/1.4.0
+</code></pre></div></div>
+
+<p>Freeze new features on the release branch. Apply only stabilization changes, version updates, and release notes. Open a Pull Request from <code class="language-plaintext highlighter-rouge">release/1.4.0</code> to <code class="language-plaintext highlighter-rouge">main</code>. After approval and merge, tag the merge commit and publish a GitHub Release.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull <span class="nt">--ff-only</span> origin main
+git tag <span class="nt">-a</span> v1.4.0 <span class="nt">-m</span> <span class="s2">"Release 1.4.0"</span>
+git push origin v1.4.0
+</code></pre></div></div>
+
+<p>Then merge the release branch back into <code class="language-plaintext highlighter-rouge">develop</code> through a second Pull Request so release-only fixes are not lost. Delete <code class="language-plaintext highlighter-rouge">release/1.4.0</code> after both paths are synchronized.</p>
+
+<h3 id="3-hotfix-main--hotfixxyz---back-to-both-protected-branches">3. Hotfix: <code class="language-plaintext highlighter-rouge">main</code> → <code class="language-plaintext highlighter-rouge">hotfix/x.y.z-*</code> → back to both protected branches</h3>
+
+<p>Create an urgent hotfix from the currently released <code class="language-plaintext highlighter-rouge">main</code>, not from <code class="language-plaintext highlighter-rouge">develop</code>. Merge and tag it on <code class="language-plaintext highlighter-rouge">main</code>, then immediately back-merge it into <code class="language-plaintext highlighter-rouge">develop</code>. If an active release branch exists, apply the fix there too, preferably by merging or cherry-picking the reviewed hotfix commit according to team policy.</p>
+
+<p>On GitHub, protect both <code class="language-plaintext highlighter-rouge">main</code> and <code class="language-plaintext highlighter-rouge">develop</code>: require Pull Requests, passing status checks, resolved conversations, and restricted force pushes. Protect <code class="language-plaintext highlighter-rouge">release/*</code> with the same checks while a release is active.</p>
+
+<h3 id="recommended-default-short-lived-pull-request-branches">Recommended default: short-lived pull-request branches</h3>
+
+<p>For most teams, begin with a simple GitHub Flow-style policy:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    I["Issue or small task"] --&gt; B["Create short-lived branch"]
+    B --&gt; C["Commit focused changes"]
+    C --&gt; P["Open pull request"]
+    P --&gt; CI["CI, review, and discussion"]
+    CI --&gt;|changes requested| C
+    CI --&gt;|approved| M["Merge into protected main"]
+    M --&gt; D["Deploy or release"]
+    D --&gt; X["Delete branch"]
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull <span class="nt">--ff-only</span> origin main
+git switch <span class="nt">-c</span> feature/login
+
+<span class="c"># edit, test, and commit</span>
+git add src/login.py tests/test_login.py
+git commit <span class="nt">-m</span> <span class="s2">"Add login validation"</span>
+git push <span class="nt">-u</span> origin feature/login
+</code></pre></div></div>
+
+<p>Open a pull request, wait for required checks and review, merge it using the repository’s agreed method, and delete the branch. Prefer branches that live for hours or a few days rather than weeks.</p>
+
+<h3 id="when-trunk-based-development-fits">When trunk-based development fits</h3>
+
+<p>Trunk-based development minimizes divergence by integrating at least daily. Small teams may commit directly to a protected trunk through pair review; larger teams usually use branches that last less than a day. Incomplete behavior is hidden with feature flags instead of long-lived feature branches.</p>
+
+<p>Use it when the team has fast CI, reliable tests, small batch sizes, and the ability to fix trunk immediately. “Everyone pushes large unfinished changes to <code class="language-plaintext highlighter-rouge">main</code>” is not trunk-based development.</p>
+
+<h3 id="when-git-flow-is-justified">When Git Flow is justified</h3>
+
+<p>Git Flow separates ongoing development, release stabilization, and production hotfixes. That can help when releases are infrequent, several production versions require parallel maintenance, or regulatory validation creates a distinct release phase.</p>
+
+<p>Do not add <code class="language-plaintext highlighter-rouge">develop</code>, <code class="language-plaintext highlighter-rouge">release/*</code>, and <code class="language-plaintext highlighter-rouge">hotfix/*</code> automatically to a continuously deployed service. Each long-lived branch creates another integration boundary and increases the chance that a fix must be merged into several histories.</p>
+
+<h2 id="choose-a-strategy-with-operational-questions">Choose a strategy with operational questions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>If yes</th>
+      <th>Likely direction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Can every merged change be deployed safely?</td>
+      <td>Yes</td>
+      <td>GitHub Flow or trunk-based development</td>
+    </tr>
+    <tr>
+      <td>Do CI tests finish quickly and reliably?</td>
+      <td>Yes</td>
+      <td>Shorter branches and more frequent integration</td>
+    </tr>
+    <tr>
+      <td>Must incomplete work remain invisible?</td>
+      <td>Yes</td>
+      <td>Feature flags before long-lived branches</td>
+    </tr>
+    <tr>
+      <td>Are releases scheduled and stabilized separately?</td>
+      <td>Yes</td>
+      <td>Release branches may be useful</td>
+    </tr>
+    <tr>
+      <td>Are multiple production versions maintained?</td>
+      <td>Yes</td>
+      <td>Version or release branches may be justified</td>
+    </tr>
+    <tr>
+      <td>Is the team small or still building automation?</td>
+      <td>Yes</td>
+      <td>Start with simple short-lived PR branches</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Document the answer as repository policy: default branch, branch lifetime, naming convention, required checks, review count, merge method, release tags, hotfix path, and deletion rules.</p>
+
+<h2 id="merge-squash-or-rebase-at-the-pull-request-boundary">Merge, squash, or rebase at the pull request boundary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Integration method</th>
+      <th>Result</th>
+      <th>Use when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Merge commit</td>
+      <td>Preserves the branch topology and all commits</td>
+      <td>The branch history is meaningful and traceability matters</td>
+    </tr>
+    <tr>
+      <td>Squash merge</td>
+      <td>Produces one commit for the pull request</td>
+      <td>Intermediate commits are noisy and one change should be reverted as a unit</td>
+    </tr>
+    <tr>
+      <td>Rebase and merge</td>
+      <td>Replays individual commits into a linear history</td>
+      <td>Commits are already clean, ordered, and independently useful</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Choose one default to keep history predictable. Whatever the choice, avoid rebasing a shared branch unless every collaborator expects its commit IDs to change.</p>
+
+<hr />
+
+<h1 id="part-7-merge-and-rebase">Part 7. Merge and Rebase</h1>
+
+<p>Merge and rebase solve different problems. <strong>Merge integrates histories without changing existing commits. Rebase rewrites the current branch’s commits onto a new base.</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>Prefer</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bring a reviewed feature into <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>Merge commit or squash merge</td>
+      <td>GitHub records the Pull Request boundary without rewriting shared history</td>
+    </tr>
+    <tr>
+      <td>Update your private feature branch from <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>Rebase onto <code class="language-plaintext highlighter-rouge">origin/develop</code></td>
+      <td>Produces a clean local sequence before review</td>
+    </tr>
+    <tr>
+      <td>Synchronize <code class="language-plaintext highlighter-rouge">release/*</code> fixes back to <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>Merge</td>
+      <td>Preserves the release boundary and avoids duplicated or rewritten shared commits</td>
+    </tr>
+    <tr>
+      <td>Integrate a hotfix into <code class="language-plaintext highlighter-rouge">main</code> and <code class="language-plaintext highlighter-rouge">develop</code></td>
+      <td>Merge, or cherry-pick by explicit policy</td>
+      <td>Keeps the production fix traceable across protected branches</td>
+    </tr>
+    <tr>
+      <td>Clean <code class="language-plaintext highlighter-rouge">fixup</code> commits before publishing</td>
+      <td>Interactive rebase</td>
+      <td>Safe while the branch is private; improves reviewability</td>
+    </tr>
+    <tr>
+      <td>Change commits already used by teammates</td>
+      <td>Do not rebase</td>
+      <td>Commit IDs change and collaborators’ histories diverge</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">merge</code> combines another branch into the current branch.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+git pull origin main
+git merge feature/login
+git push origin main
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fast-forward</td>
+      <td>The branch pointer moves forward because there is no separate work on the target branch</td>
+    </tr>
+    <tr>
+      <td>Merge commit</td>
+      <td>Git creates a new commit that joins two histories</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="abort-a-merge">Abort a Merge</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge <span class="nt">--abort</span>
+</code></pre></div></div>
+
+<hr />
+
+<h2 id="rebase">Rebase</h2>
+
+<p><code class="language-plaintext highlighter-rouge">rebase</code> moves your commits so they appear after another branch’s latest commits.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch feature/login
+git fetch origin
+git rebase origin/main
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git rebase main</code></td>
+      <td>Reapply current branch commits on top of <code class="language-plaintext highlighter-rouge">main</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git rebase origin/main</code></td>
+      <td>Reapply current branch commits on top of remote <code class="language-plaintext highlighter-rouge">main</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git rebase --continue</code></td>
+      <td>Continue after resolving a conflict</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git rebase --abort</code></td>
+      <td>Cancel the rebase</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>⚠️ <strong>Caution:</strong> Avoid rebasing shared branches unless your team expects that workflow.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="part-8-conflict-resolution">Part 8. Conflict Resolution</h1>
+
+<p>A conflict happens when two branches changed the same part of the same file differently.</p>
+
+<h2 id="conflict-markers">Conflict Markers</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+current branch content
+=======
+incoming branch content
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; branch_name
+</code></pre></div></div>
+
+<h2 id="merge-conflict-flow">Merge Conflict Flow</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+<span class="c"># open conflicted files and choose the final content</span>
+git add <span class="nb">.</span>
+git commit
+</code></pre></div></div>
+
+<h2 id="rebase-conflict-flow">Rebase Conflict Flow</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+<span class="c"># open conflicted files and choose the final content</span>
+git add <span class="nb">.</span>
+git rebase <span class="nt">--continue</span>
+</code></pre></div></div>
+
+<h2 id="cancel-conflict-process">Cancel Conflict Process</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git merge <span class="nt">--abort</span>
+git rebase <span class="nt">--abort</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> The final file must not contain <code class="language-plaintext highlighter-rouge">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="language-plaintext highlighter-rouge">=======</code>, or <code class="language-plaintext highlighter-rouge">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="part-9-undoing-and-recovering-work">Part 9. Undoing and Recovering Work</h1>
+
+<h2 id="restore-working-directory-changes">Restore Working Directory Changes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git restore file.txt
+</code></pre></div></div>
+
+<h2 id="unstage-changes">Unstage Changes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git restore <span class="nt">--staged</span> file.txt
+</code></pre></div></div>
+
+<h2 id="undo-last-local-commit">Undo Last Local Commit</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git reset --soft HEAD~1</code></td>
+      <td>Undo the commit, keep changes staged</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git reset --mixed HEAD~1</code></td>
+      <td>Undo the commit, keep changes unstaged</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git reset --hard HEAD~1</code></td>
+      <td>Undo the commit and delete the changes</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="revert-pushed-commit">Revert Pushed Commit</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git revert commit_id
+git push origin main
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Best For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git restore</code></td>
+      <td>Undoing file changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git reset</code></td>
+      <td>Rewriting local history</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git revert</code></td>
+      <td>Safely undoing pushed commits</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="part-10-temporarily-shelving-work">Part 10. Temporarily Shelving Work</h1>
+
+<p><code class="language-plaintext highlighter-rouge">stash</code> temporarily stores unfinished work.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash</code></td>
+      <td>Stash tracked changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash -u</code></td>
+      <td>Stash tracked and untracked changes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash list</code></td>
+      <td>Show stash list</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash pop</code></td>
+      <td>Apply latest stash and remove it</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash apply</code></td>
+      <td>Apply latest stash but keep it in the list</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash drop</code></td>
+      <td>Delete latest stash</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git stash clear</code></td>
+      <td>Delete all stashes</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash <span class="nt">-u</span>
+git pull origin main
+git stash pop
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="part-11-cleaning-and-ignoring-files">Part 11. Cleaning and Ignoring Files</h1>
+
+<h2 id="remove-untracked-files">Remove Untracked Files</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clean <span class="nt">-n</span>
+git clean <span class="nt">-f</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git clean -n</code></td>
+      <td>Preview untracked files that would be removed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git clean -f</code></td>
+      <td>Remove untracked files</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">git clean -fd</code></td>
+      <td>Remove untracked files and directories</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>⚠️ <strong>Caution:</strong> <code class="language-plaintext highlighter-rouge">git clean -f</code> deletes untracked files. Preview with <code class="language-plaintext highlighter-rouge">git clean -n</code> first.</p>
+</blockquote>
+
+<h2 id="ignore-files">Ignore Files</h2>
+
+<p>Common <code class="language-plaintext highlighter-rouge">.gitignore</code> examples:</p>
+
+<pre><code class="language-gitignore">node_modules/
+_site/
+.env
+.DS_Store
+*.log
+</code></pre>
+
+<p>If a file is already tracked, adding it to <code class="language-plaintext highlighter-rouge">.gitignore</code> is not enough.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git <span class="nb">rm</span> <span class="nt">--cached</span> file.txt
+</code></pre></div></div>
+
+<hr />
+
+<p><span id="part-12-tags-and-releases"></span></p>
+
+<h1 id="release-to-production">Part 12. From Tags and Releases to Production</h1>
+
+<h2 id="branches-tags-artifacts-and-environments">Branches, Tags, Artifacts, and Environments</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Object</th>
+      <th>Example</th>
+      <th>What it tells you</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Branch</td>
+      <td><code class="language-plaintext highlighter-rouge">release/1.4.0</code></td>
+      <td>Which commits are in the release candidate?</td>
+    </tr>
+    <tr>
+      <td>Git tag</td>
+      <td><code class="language-plaintext highlighter-rouge">v1.4.0</code></td>
+      <td>Which commit identifies the version?</td>
+    </tr>
+    <tr>
+      <td>Build artifact</td>
+      <td>Image digest <code class="language-plaintext highlighter-rouge">sha256:…</code></td>
+      <td>Which exact image can we run?</td>
+    </tr>
+    <tr>
+      <td>GitHub Release</td>
+      <td><code class="language-plaintext highlighter-rouge">v1.4.0</code> in the <strong>Releases</strong> sidebar</td>
+      <td>Where are the notes and downloads?</td>
+    </tr>
+    <tr>
+      <td>Runtime environment</td>
+      <td><code class="language-plaintext highlighter-rouge">staging</code>, <code class="language-plaintext highlighter-rouge">production</code></td>
+      <td>Which version is running and where?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The staging area used by <code class="language-plaintext highlighter-rouge">git add</code> selects changes for the next commit. A <strong>staging environment</strong> runs the application so you can test it. A team might deploy recent <code class="language-plaintext highlighter-rouge">develop</code> builds to a development environment and reserve staging for the specific release candidate.</p>
+
+<h2 id="staging-verification-and-artifact-promotion">Staging Verification and Artifact Promotion</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>v1.4.0 example</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CI build</td>
+      <td>Build the candidate image and record its digest</td>
+      <td>Tests pass and the image maps to the source commit</td>
+    </tr>
+    <tr>
+      <td>Staging</td>
+      <td>Deploy that digest with staging settings</td>
+      <td>Login, critical APIs, and migration checks pass</td>
+    </tr>
+    <tr>
+      <td>Production approval</td>
+      <td>Select the tested digest as the target</td>
+      <td>Results are approved and the previous stable digest is recorded</td>
+    </tr>
+    <tr>
+      <td>Production verification</td>
+      <td>Monitor the new version as it receives traffic</td>
+      <td>Error rates and latency support continuing or stopping</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Promotion uses <strong>the same tested image digest</strong>, with environment-specific settings injected at runtime. If the merge changes the source after staging checks, build and verify the new candidate. Record both the version tag and the deployed image’s source. GitHub Actions environments support approval rules and secrets. The workflow still connects those settings to a deployment target and command. <a href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments">GitHub Docs · Deployment Environments</a></p>
+
+<h2 id="releases-in-the-github-sidebar">Releases in the GitHub Sidebar</h2>
+
+<p>The repository’s <strong>Releases</strong> section publishes versioned notes and downloads. A GitHub Release is based on a <strong>Git tag</strong> and can include a title, release notes, binaries, or checksums. The automatically provided source archives contain a snapshot of the tagged source. Uploaded executables appear as separate assets.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>What you want to know</th>
+      <th>Where to check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Which commit identifies the version</td>
+      <td><strong>Tags</strong>, or the tag linked from the release</td>
+    </tr>
+    <tr>
+      <td>What changed and what can I download</td>
+      <td>Release notes and <strong>Assets</strong></td>
+    </tr>
+    <tr>
+      <td>Whether build and deployment jobs passed</td>
+      <td>The workflow run in <strong>Actions</strong></td>
+    </tr>
+    <tr>
+      <td>What is actually running in production</td>
+      <td>Deployment history and the service’s reported version or image digest</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git tag
+git tag <span class="nt">-a</span> v1.4.0 <span class="nt">-m</span> <span class="s2">"Release v1.4.0"</span>
+git push origin v1.4.0
+</code></pre></div></div>
+
+<p>Related tag commands: <code class="language-plaintext highlighter-rouge">git tag v1.4.0</code> creates a lightweight tag, <code class="language-plaintext highlighter-rouge">git push origin --tags</code> pushes all local tags, and <code class="language-plaintext highlighter-rouge">git tag -d v1.4.0</code> deletes a local tag.</p>
+
+<p>This pushes the tag to the remote. You can then publish a GitHub Release from that tag. A tag push or Release publication triggers deployment only when CI/CD is configured to respond to that event. <a href="https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases">GitHub Docs · Releases</a> · <a href="https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0">Mole Studio v1.0.0 Release</a></p>
+
+<h2 id="rolling-blue-green-and-canary-deployments">Rolling, Blue-Green, and Canary Deployments</h2>
+
+<p>Assume v1.4.0 passed staging. Rolling controls <strong>the order of instance replacement</strong>. Blue-green controls <strong>which environment serves traffic</strong>. Canary controls <strong>the share of traffic exposed to the new version</strong>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>First step</th>
+      <th>Next step</th>
+      <th>Recovery</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rolling</td>
+      <td>Replace a subset of ten instances</td>
+      <td>Wait for readiness, then replace the next batch</td>
+      <td>Stop and restore the previous version on replaced instances</td>
+    </tr>
+    <tr>
+      <td>Blue-green</td>
+      <td>Prepare and test green alongside live blue</td>
+      <td>Switch production traffic to green</td>
+      <td>Route back to blue if it is available and data is compatible</td>
+    </tr>
+    <tr>
+      <td>Canary</td>
+      <td>Route a small production share, such as 5%, to the new version</td>
+      <td>Compare metrics, then increase to 25%, 50%, and 100%</td>
+      <td>Route 0% to the new version and investigate</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Decision</th>
+      <th>Rolling</th>
+      <th>Blue-green</th>
+      <th>Canary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Infrastructure</td>
+      <td>Multiple instances, readiness checks, and headroom</td>
+      <td>Two environments during the transition and a traffic switch</td>
+      <td>Per-version routing and metrics</td>
+    </tr>
+    <tr>
+      <td>User exposure</td>
+      <td>Old and new instances serve requests during replacement</td>
+      <td>Users switch when traffic moves to green</td>
+      <td>A small share sees the new version first</td>
+    </tr>
+    <tr>
+      <td>Main check</td>
+      <td>Both versions can share APIs and the database schema</td>
+      <td>The old environment can still use shared data</td>
+      <td>Sample size and per-version error rate and latency</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Choose the canary percentages and observation windows based on traffic volume. A rollout can use a canary first, then replace the rest of the instances in batches. <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment">Kubernetes · Rolling Update</a> · <a href="https://docs.aws.amazon.com/whitepapers/latest/introduction-devops-aws/deployment-strategies.html">AWS · Deployment Strategies</a></p>
+
+<h2 id="deployment-verification-and-rollback">Deployment Verification and Rollback</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>First action</th>
+      <th>What to verify</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Errors rise only on the new version</td>
+      <td>Pause the rollout and restore traffic to the previous version</td>
+      <td>Error rate and critical features return to normal</td>
+    </tr>
+    <tr>
+      <td>The image is faulty</td>
+      <td>Redeploy the previous known-good digest</td>
+      <td>The running instances report that digest</td>
+    </tr>
+    <tr>
+      <td>The source change also needs to be undone</td>
+      <td>Create a <code class="language-plaintext highlighter-rouge">git revert</code> commit and run CI</td>
+      <td>Its new artifact passes checks and is actually deployed</td>
+    </tr>
+    <tr>
+      <td>A schema change is already applied</td>
+      <td>Check whether the previous app can read and write the current schema</td>
+      <td>If it cannot, follow the database recovery plan before rolling back the app</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>An operational rollback restores the version that serves requests. Reverting a change in Git and restoring the running service are separate events. Verify both when the incident calls for both.</p>
+
+<h1 id="part-13-troubleshooting">Part 13. Troubleshooting</h1>
+
+<h2 id="please-commit-your-changes-or-stash-them-before-you-merge">“Please commit your changes or stash them before you merge”</h2>
+
+<p>You have local changes that would be overwritten.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Save current work"</span>
+</code></pre></div></div>
+
+<p>Or temporarily stash them:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git stash <span class="nt">-u</span>
+git pull origin main
+git stash pop
+</code></pre></div></div>
+
+<h2 id="updates-were-rejected-because-the-remote-contains-work">“Updates were rejected because the remote contains work”</h2>
+
+<p>The remote branch has commits you do not have locally.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull origin main
+git push origin main
+</code></pre></div></div>
+
+<h2 id="merge-conflict">“Merge conflict”</h2>
+
+<p>Git cannot automatically combine changes.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git status
+<span class="c"># edit conflicted files</span>
+git add <span class="nb">.</span>
+git commit
+</code></pre></div></div>
+
+<h2 id="detached-head">“Detached HEAD”</h2>
+
+<p>You are viewing a commit directly instead of being on a branch.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch main
+</code></pre></div></div>
+
+<p>To keep work from detached HEAD:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git switch <span class="nt">-c</span> new-branch-name
+</code></pre></div></div>
+
+<h2 id="fatal-the-current-branch-has-no-upstream-branch">“fatal: The current branch has no upstream branch”</h2>
+
+<p>The local branch is not connected to a remote branch yet.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git push <span class="nt">-u</span> origin branch_name
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="part-14-a-git-decision-formula">Part 14. A Git Decision Formula</h1>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Where am I?             -&gt; git branch / git status
+What changed?           -&gt; git status / git diff
+What should be saved?   -&gt; git add
+Save locally?           -&gt; git commit
+Share remotely?         -&gt; git push
+Get remote work?        -&gt; git fetch / git pull
+Separate work?          -&gt; git switch -c
+Combine work?           -&gt; git merge / git rebase
+Undo work?              -&gt; git restore / git reset / git revert
+Temporary save?         -&gt; git stash
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="part-15-safe-team-habits">Part 15. Safe Team Habits</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Habit</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Run <code class="language-plaintext highlighter-rouge">git status</code> often</td>
+      <td>Keeps you aware of the current state</td>
+    </tr>
+    <tr>
+      <td>Check <code class="language-plaintext highlighter-rouge">git diff</code> before committing</td>
+      <td>Prevents accidental changes</td>
+    </tr>
+    <tr>
+      <td>Commit small, focused changes</td>
+      <td>Makes history easier to review and revert</td>
+    </tr>
+    <tr>
+      <td>Pull before starting new work</td>
+      <td>Reduces conflicts</td>
+    </tr>
+    <tr>
+      <td>Prefer <code class="language-plaintext highlighter-rouge">git revert</code> for pushed commits</td>
+      <td>Keeps shared history safer</td>
+    </tr>
+    <tr>
+      <td>Preview before <code class="language-plaintext highlighter-rouge">git clean -f</code></td>
+      <td>Prevents deleting files by mistake</td>
+    </tr>
+    <tr>
+      <td>Be careful with <code class="language-plaintext highlighter-rouge">reset --hard</code> and <code class="language-plaintext highlighter-rouge">push --force</code></td>
+      <td>They can remove work or rewrite shared history</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="further-reading">Further Reading</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Resource</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://git-scm.com/doc">Official Git Documentation</a></td>
+      <td>Official Git documentation</td>
+    </tr>
+    <tr>
+      <td><a href="https://git-scm.com/book/en/v2">Pro Git Book</a></td>
+      <td>Free Git book for deeper learning</td>
+    </tr>
+    <tr>
+      <td><a href="https://docs.github.com/en/get-started/using-git">GitHub Docs</a></td>
+      <td>Git and GitHub workflow documentation</td>
+    </tr>
+    <tr>
+      <td><a href="https://learngitbranching.js.org/">Learn Git Branching</a></td>
+      <td>Visual practice for branching, merge, and rebase</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> When Git feels confusing, think in this order first: <strong>Working Directory -&gt; Staging Area -&gt; Local Repository -&gt; Remote Repository</strong>.</p>
+</blockquote>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#git" class="page__taxonomy-item p-category" rel="tag">git</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-10T18:30:00+09:00">July 10, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1558 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Project] Mole Studio Development Retrospective - ChemDev.ai</title>
+<meta name="description" content="This article is a study note on the functions I used to build v1.0.0.">
+<link rel="canonical" href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Project] Mole Studio Development Retrospective">
+<meta property="og:url" content="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective/">
+<meta property="og:description" content="This article is a study note on the functions I used to build v1.0.0.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Project] Mole Studio Development Retrospective">
+    <meta itemprop="description" content="This article is a study note on the functions I used to build v1.0.0.">
+    <meta itemprop="datePublished" content="2026-12-30T16:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cheminformatics/mole-studio-v1-retrospective/" itemprop="url">[Project] Mole Studio Development Retrospective
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          23 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cheminformatics/mole-studio-v1-retrospective-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cheminformatics/mole-studio-v1-retrospective/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="project" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-rdkit-molecular-structure-and-properties">1. [RDKit] Molecular Structure and Properties</a><ul><li><a href="#valence-and-implicit-hydrogens--molfromsmiles-addhs">1.1 Valence and Implicit Hydrogens : MolFromSmiles AddHs</a><ul><li><a href="#hydrogen-options--smilesparserparams">1.1.1 Hydrogen Options : SmilesParserParams</a></li></ul></li><li><a href="#aromaticity-and-π-conjugation--getisaromatic">1.2 Aromaticity and π Conjugation : GetIsAromatic</a><ul><li><a href="#lone-pairs-in-pyridine-and-pyrrole">1.2.1 Lone Pairs in Pyridine and Pyrrole</a></li><li><a href="#rdkit-aromaticity-models--setaromaticity-sanitizemol">1.2.2 RDKit Aromaticity Models : SetAromaticity SanitizeMol</a></li></ul></li><li><a href="#degree-of-unsaturation-dbe--addhs">1.3 Degree of Unsaturation (DBE) : AddHs</a><ul><li><a href="#hydrogen-count-in-saturated-hydrocarbons">1.3.1 Hydrogen Count in Saturated Hydrocarbons</a></li><li><a href="#valence-adjustments-for-nitrogen-oxygen-and-halogens">1.3.2 Valence Adjustments for Nitrogen, Oxygen, and Halogens</a></li></ul></li><li><a href="#isotopes-and-molecular-mass--molwt-exactmolwt">1.4 Isotopes and Molecular Mass : MolWt ExactMolWt</a></li><li><a href="#partition-coefficient-polar-surface-area-and-hydrogen-bonding--mollogp-calctpsa">1.5 Partition Coefficient, Polar Surface Area, and Hydrogen Bonding : MolLogP CalcTPSA</a></li></ul></li><li><a href="#2-rdkit-stereochemistry-and-rs-configuration">2. [RDKit] Stereochemistry and R/S Configuration</a><ul><li><a href="#chiral-centers-and-double-bond-stereochemistry--findmolchiralcenters">2.1 Chiral Centers and Double-Bond Stereochemistry : FindMolChiralCenters</a><ul><li><a href="#double-bond-ez--getstereo">2.1.1 Double-Bond E/Z : GetStereo</a></li></ul></li></ul></li><li><a href="#3-rdkit--xtb--pyscf-quantum-calculations-for-water">3. [RDKit · xTB · PySCF] Quantum Calculations for Water</a><ul><li><a href="#lewis-structures-and-molecular-orbitals">3.1 Lewis Structures and Molecular Orbitals</a><ul><li><a href="#311-3d-coordinates-and-calculation-files--etkdgv3-embedmolecule-3d-coordinates-and-calculation-filesetkdgv3-embedmolecule">3.1.1 3D Coordinates and Calculation Files : ETKDGv3 EmbedMolecule {#3d-coordinates-and-calculation-files–etkdgv3-embedmolecule}</a></li></ul></li><li><a href="#single-point-calculations-and-orbital-energies--xtb">3.2 Single-Point Calculations and Orbital Energies : xtb</a></li><li><a href="#orbital-coefficients-and-spatial-grids--moldenload-cubegenorbital">3.3 Orbital Coefficients and Spatial Grids : molden.load cubegen.orbital</a><ul><li><a href="#homo-and-lumo-symmetry">3.3.1 HOMO and LUMO Symmetry</a></li></ul></li><li><a href="#partial-charge-and-dipole-moment--xtb-json">3.4 Partial Charge and Dipole Moment : xtb –json</a><ul><li><a href="#fukui-indices--vfukui">3.4.1 Fukui Indices : –vfukui</a></li></ul></li><li><a href="#calculation-reproduction">3.5 Calculation Reproduction</a></li></ul></li><li><a href="#4-rdkit--gemmi-inorganic-structure-and-coordination">4. [RDKit · Gemmi] Inorganic Structure and Coordination</a><ul><li><a href="#square-planar-coordination-and-the-cis-arrangement--molfrommolblock">4.1 Square-Planar Coordination and the Cis Arrangement : MolFromMolBlock</a></li><li><a href="#the-nacl-unit-cell-and-octahedral-coordination--orthogonalize">4.2 The NaCl Unit Cell and Octahedral Coordination : orthogonalize</a></li><li><a href="#reproducing-the-coordination-analysis--analyze_structure">4.3 Reproducing the Coordination Analysis : analyze_structure</a></li></ul></li><li><a href="#5-rdkit-canonical-smiles">5. [RDKit] Canonical SMILES</a><ul><li><a href="#canonical-smiles--molfromsmiles-moltosmiles">5.1 Canonical SMILES : MolFromSmiles MolToSmiles</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <p>This article is a study note on the functions I used to build v1.0.0.</p>
+
+<h1 id="1-rdkit-molecular-structure-and-properties">1. <span class="chem-library-label">[RDKit]</span> Molecular Structure and Properties</h1>
+
+<p><img src="/assets/images/mole-studio-v1/aspirin.png" alt="Aspirin with its benzene ring, carboxylic acid and ester" /></p>
+
+<p>Follow the two branches from the ring. Both contain C=O. One carbonyl carbon carries OH, forming a carboxylic acid. In the other branch an oxygen links the carbonyl carbon to the ring, forming an ester. The structural formula tells us how the four oxygens are connected.</p>
+
+<h2 id="valence-and-implicit-hydrogens--molfromsmiles-addhs">1.1 Valence and Implicit Hydrogens <span class="chem-function-label">: <span class="chem-function-tag">MolFromSmiles</span> <span class="chem-function-tag">AddHs</span></span></h2>
+
+<p><strong>Skeletal formulas omit carbon-bound hydrogens. Count the open bond sites to recover them.</strong></p>
+
+<p>An unlabeled corner or line end in a skeletal formula is a carbon. Neutral carbon typically has a bond-order sum of four, neutral oxygen two. Count a double bond twice. Aspirin’s methyl carbon has one bond to its carbon neighbor and room for three hydrogens. Each carbonyl carbon has a double bond to oxygen and two single bonds, filling all four slots.</p>
+
+<p>Now count across the structure. The methyl group contributes three hydrogens, four unsubstituted ring carbons contribute four, and the acid OH contributes one: $3+4+1=8$. The first number below counts the atoms explicitly present after parsing. The second counts them again with the hydrogens made explicit. Their difference recovers the eight we just found.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">rdMolDescriptors</span>
+
+<span class="n">aspirin</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">aspirin</span><span class="p">.</span><span class="n">GetNumAtoms</span><span class="p">(),</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">aspirin</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>  <span class="c1"># 13 21
+</span><span class="k">print</span><span class="p">(</span><span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcMolFormula</span><span class="p">(</span><span class="n">aspirin</span><span class="p">))</span>                  <span class="c1"># C9H8O4
+</span></code></pre></div></div>
+
+<h3 id="hydrogen-options--smilesparserparams">1.1.1 Hydrogen Options <span class="chem-function-label">: <span class="chem-function-tag">SmilesParserParams</span></span></h3>
+
+<p><code class="language-plaintext highlighter-rouge">removeHs</code> controls whether input hydrogens written as <code class="language-plaintext highlighter-rouge">[H]</code> stay as separate atoms. <code class="language-plaintext highlighter-rouge">AddHs()</code> expands stored hydrogen counts into graph atoms. With <code class="language-plaintext highlighter-rouge">explicitOnly=True</code>, only counts written explicitly, such as in <code class="language-plaintext highlighter-rouge">[nH]</code>, are expanded. The default <code class="language-plaintext highlighter-rouge">explicitOnly=False</code> also expands the implicit hydrogens in <code class="language-plaintext highlighter-rouge">O</code>. Setting <code class="language-plaintext highlighter-rouge">removeHs=False</code> alone does not add H atoms to <code class="language-plaintext highlighter-rouge">O</code>.</p>
+
+<p>v1.0.0 uses default SMILES parsing for descriptors and calls <code class="language-plaintext highlighter-rouge">AddHs()</code> for DBE and quantum calculations. Its Molfile highlighting and inorganic SDF/MOL2 readers use <code class="language-plaintext highlighter-rouge">removeHs=False</code> to retain hydrogens in the input.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>RDKit default</th>
+      <th>Effect of changing it</th>
+      <th>v1.0.0</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">removeHs</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code> for SMILES</td>
+      <td><code class="language-plaintext highlighter-rouge">False</code> retains input <code class="language-plaintext highlighter-rouge">[H]</code> as separate atoms.</td>
+      <td>Default for descriptor SMILES. Selected structure readers pass <code class="language-plaintext highlighter-rouge">False</code>.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">explicitOnly</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code> leaves the implicit hydrogens in <code class="language-plaintext highlighter-rouge">O</code> unexpanded.</td>
+      <td>Default <code class="language-plaintext highlighter-rouge">AddHs()</code> for DBE and quantum preparation.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">addCoords</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Assigns coordinates to added H atoms when coordinates are already available.</td>
+      <td>Default. <code class="language-plaintext highlighter-rouge">EmbedMolecule()</code> later generates coordinates for all atoms in the quantum path.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">params</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SmilesParserParams</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">removeHs</span> <span class="o">=</span> <span class="bp">False</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"[H]O[H]"</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>          <span class="c1"># 1
+</span><span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"[H]O[H]"</span><span class="p">,</span> <span class="n">params</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>  <span class="c1"># 3
+</span><span class="n">water</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"O"</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">water</span><span class="p">.</span><span class="n">GetAtomWithIdx</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">GetNumImplicitHs</span><span class="p">())</span>           <span class="c1"># 2
+</span><span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">water</span><span class="p">,</span> <span class="n">explicitOnly</span><span class="o">=</span><span class="bp">True</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>  <span class="c1"># 1
+</span><span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">water</span><span class="p">).</span><span class="n">GetNumAtoms</span><span class="p">())</span>                     <span class="c1"># 3
+</span></code></pre></div></div>
+
+<p><a href="https://rdkit.org/docs/source/rdkit.Chem.rdmolfiles.html#rdkit.Chem.rdmolfiles.SmilesParserParams">RDKit · SmilesParserParams</a> · <a href="https://rdkit.org/docs/source/rdkit.Chem.rdmolops.html#rdkit.Chem.rdmolops.AddHs">RDKit · AddHs</a></p>
+
+<h2 id="aromaticity-and-π-conjugation--getisaromatic">1.2 Aromaticity and π Conjugation <span class="chem-function-label">: <span class="chem-function-tag">GetIsAromatic</span></span></h2>
+
+<p><strong>In an aromatic ring, π electrons can spread around the entire ring.</strong></p>
+
+<p>Both molecules in the top row have six carbons in a ring. Pick a carbon in benzene on the left. It makes σ bonds to two carbons and a hydrogen, leaving a p orbital perpendicular to the ring. Its neighbor has one too. The sideways overlap continues around all six positions, so the π electrons can spread around the entire ring. This is why benzene has two equivalent alternating-bond drawings. The actual molecule has six equivalent carbon–carbon bonds.</p>
+
+<p><img src="/assets/images/mole-studio-v1/aromatic-rings.png" alt="Benzene, 1,3-cyclohexadiene, pyridine and pyrrole. Color marks atoms assigned aromatic by the default RDKit model." /></p>
+
+<p>Now look at 1,3-cyclohexadiene at top right. Replacing one double bond with a single bond leaves two CH₂ groups. Each of those carbons makes four σ bonds and is sp³ hybridized. The remaining double bonds are conjugated with each other, but the chain of overlapping p orbitals stops at the CH₂ groups. Before counting electrons, try tracing a continuous path of p orbitals all the way around the ring.</p>
+
+<h3 id="lone-pairs-in-pyridine-and-pyrrole">1.2.1 Lone Pairs in Pyridine and Pyrrole</h3>
+
+<p>For a simple planar conjugated ring, Hückel’s rule describes aromatic stabilization at $4n+2$ π electrons. Benzene has six, one from each carbon. Both molecules in the bottom row also have six. Where those electrons come from depends on the nitrogen.</p>
+
+<ul>
+  <li><strong>Pyridine</strong> contributes one electron from nitrogen’s perpendicular p orbital. Its lone pair occupies an orbital in the plane of the ring. Five carbons and one nitrogen each contribute one electron.</li>
+  <li><strong>Pyrrole</strong> has an NH bonded to two carbons and one hydrogen. Its lone pair occupies the perpendicular p orbital. Four electrons from the carbons plus two from nitrogen complete the six. SMILES writes this nitrogen as <code class="language-plaintext highlighter-rouge">[nH]</code>.</li>
+</ul>
+
+<h3 id="rdkit-aromaticity-models--setaromaticity-sanitizemol">1.2.2 RDKit Aromaticity Models <span class="chem-function-label">: <span class="chem-function-tag">SetAromaticity</span> <span class="chem-function-tag">SanitizeMol</span></span></h3>
+
+<p>The property calculator calls <code class="language-plaintext highlighter-rouge">Chem.MolFromSmiles(smiles)</code> with no extra arguments. The default <code class="language-plaintext highlighter-rouge">sanitize=True</code> includes valence checks, ring perception and aromaticity assignment under RDKit’s default model. The application supplies neither a planarity tolerance nor a bond-length cutoff. This path consumes a graph without 3D coordinates. The atom count sums <code class="language-plaintext highlighter-rouge">GetIsAromatic()</code> across the atoms. The ring count comes from <code class="language-plaintext highlighter-rouge">CalcNumAromaticRings()</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Input</th>
+      <th style="text-align: right">Aromatic atoms, default model</th>
+      <th style="text-align: right">Aromatic rings, default model</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Benzene</td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">1</td>
+    </tr>
+    <tr>
+      <td>1,3-Cyclohexadiene</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">0</td>
+    </tr>
+    <tr>
+      <td>Pyridine</td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">1</td>
+    </tr>
+    <tr>
+      <td>Pyrrole</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">SetAromaticity()</code> accepts a model. The results below count <strong>atoms labeled aromatic</strong>. The Simple model considers simple five- and six-membered rings. It differs from the default for azulene, which has fused five- and seven-membered rings. The MDL model does not mark isolated five-membered pyrrole as aromatic.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Molecule</th>
+      <th style="text-align: right">RDKIT</th>
+      <th style="text-align: right">SIMPLE</th>
+      <th style="text-align: right">MDL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pyrrole</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">5</td>
+      <td style="text-align: right">0</td>
+    </tr>
+    <tr>
+      <td>Azulene</td>
+      <td style="text-align: right">10</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">10</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"[nH]1cccc1"</span><span class="p">,</span> <span class="s">"C1=CC=C2C=CC=C2C=C1"</span><span class="p">):</span>
+    <span class="n">parsed</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"RDKIT"</span><span class="p">,</span> <span class="s">"SIMPLE"</span><span class="p">,</span> <span class="s">"MDL"</span><span class="p">):</span>
+        <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">Mol</span><span class="p">(</span><span class="n">parsed</span><span class="p">)</span>
+        <span class="n">Chem</span><span class="p">.</span><span class="n">Kekulize</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">clearAromaticFlags</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">AromaticityModel</span><span class="p">,</span> <span class="sa">f</span><span class="s">"AROMATICITY_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+        <span class="n">Chem</span><span class="p">.</span><span class="n">SetAromaticity</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">atom</span><span class="p">.</span><span class="n">GetIsAromatic</span><span class="p">()</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">mol</span><span class="p">.</span><span class="n">GetAtoms</span><span class="p">()))</span>
+</code></pre></div></div>
+
+<p>Skipping aromaticity assignment entirely is a separate option. Parse alternating-bond benzene with <code class="language-plaintext highlighter-rouge">sanitize=False</code>, then run cleanup with only <code class="language-plaintext highlighter-rouge">SANITIZE_SETAROMATICITY</code> omitted. v1.0.0 uses the default perception for descriptors.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"C1=CC=CC=C1"</span><span class="p">,</span> <span class="n">sanitize</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="n">ops</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeFlags</span><span class="p">.</span><span class="n">SANITIZE_ALL</span> <span class="o">^</span> <span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeFlags</span><span class="p">.</span><span class="n">SANITIZE_SETAROMATICITY</span>
+<span class="n">Chem</span><span class="p">.</span><span class="n">SanitizeMol</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">sanitizeOps</span><span class="o">=</span><span class="n">ops</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">atom</span><span class="p">.</span><span class="n">GetIsAromatic</span><span class="p">()</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">mol</span><span class="p">.</span><span class="n">GetAtoms</span><span class="p">()))</span>  <span class="c1"># 0
+</span></code></pre></div></div>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/RDKit_Book.html#aromaticity">RDKit Book · aromaticity models</a> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L179-L191">v1.0.0 · counting rings and atoms</a></p>
+
+<h2 id="degree-of-unsaturation-dbe--addhs">1.3 Degree of Unsaturation (DBE) <span class="chem-function-label">: <span class="chem-function-tag">AddHs</span></span></h2>
+
+<p><strong>The degree of unsaturation (DBE) counts rings plus π bonds.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/dbe-three-carbons.png" alt="Propane compared with propene and cyclopropane. Either a double bond or a ring removes two hydrogens." /></p>
+
+<p>Join three carbons with single bonds and fill the remaining sites with H. This gives propane, $\mathrm{C_3H_8}$. Now close the chain into a ring. Each end carbon gives up one hydrogen to make room for the new bond. Alternatively, keep the chain open and turn one single bond into a double bond. Again, each carbon at the ends of that bond gives up one hydrogen.</p>
+
+<p>Both propene and cyclopropane therefore have the formula $\mathrm{C_3H_6}$ and <strong>one degree of unsaturation (DBE)</strong>. The formula alone cannot tell which structure you have. A triple bond counts twice because it uses two more bonds than a single bond.</p>
+
+<h3 id="hydrogen-count-in-saturated-hydrocarbons">1.3.1 Hydrogen Count in Saturated Hydrocarbons</h3>
+
+<p>A chain with $C$ carbons has $4C$ bonding sites. Connecting all its carbons without a ring takes $C-1$ carbon–carbon bonds, even if the chain branches. Each bond uses two sites, leaving $4C-2(C-1)=2C+2$ sites for hydrogen. Subtract the actual hydrogen count $H$ and divide by two to count the rings and π bonds together.</p>
+
+<h3 id="valence-adjustments-for-nitrogen-oxygen-and-halogens">1.3.2 Valence Adjustments for Nitrogen, Oxygen, and Halogens</h3>
+
+<p>Make one edit to a saturated structure and count what happens to the hydrogens.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Element</th>
+      <th>Edit to the saturated structure</th>
+      <th>How it affects the count</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nitrogen</td>
+      <td>Insert –NH– into a C–C bond. The third bond on N holds an extra H.</td>
+      <td>Add $N$ to the saturated reference.</td>
+    </tr>
+    <tr>
+      <td>Oxygen</td>
+      <td>Insert –O– into a C–C bond. Both bonds on O are already used.</td>
+      <td>The hydrogen count stays the same.</td>
+    </tr>
+    <tr>
+      <td>Halogen</td>
+      <td>Replace C–H with C–Cl. Chlorine takes hydrogen’s site.</td>
+      <td>Count the halogens $X$ together with $H$.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>With $C,N,H$ the respective atom counts and $X$ the total number of halogen atoms,</p>
+
+\[\mathrm{DBE}=\frac{(2C+2+N)-(H+X)}{2}\]
+
+<p><strong>In v1.0.0.</strong> <code class="language-plaintext highlighter-rouge">Chem.AddHs()</code> turns implicit hydrogens into atoms. Then <code class="language-plaintext highlighter-rouge">_dbe()</code> counts by atomic number and inserts the counts into the equation. This excerpt isolates the calculation for aspirin.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">Counter</span>
+<span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="n">molecule</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">)</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">atom</span><span class="p">.</span><span class="n">GetAtomicNum</span><span class="p">()</span> <span class="k">for</span> <span class="n">atom</span> <span class="ow">in</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">molecule</span><span class="p">).</span><span class="n">GetAtoms</span><span class="p">())</span>
+<span class="n">halogens</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">element</span><span class="p">]</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">53</span><span class="p">))</span>
+<span class="n">dbe</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">counts</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">-</span> <span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">halogens</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="k">print</span><span class="p">(</span><span class="n">dbe</span><span class="p">)</span>  <span class="c1"># 6.0
+</span></code></pre></div></div>
+
+<p><strong>Why does aspirin give six?</strong> Oxygen does not change the reference, so $\mathrm{C_9H_8O_4}$ gives $\mathrm{DBE}=(20-8)/2=6$. Go back to the structure at the top and count <strong>one ring + three π bonds in the ring + two carbonyl double bonds</strong>. Before the calculation, the full function rejects inputs outside its scope, including ions, radicals and disconnected components.</p>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://openstax.org/books/organic-chemistry/pages/7-2-calculating-the-degree-of-unsaturation">OpenStax §7.2 · calculating unsaturation</a> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L130-L141">GitHub · Mole Studio’s DBE implementation</a></p>
+
+<h2 id="isotopes-and-molecular-mass--molwt-exactmolwt">1.4 Isotopes and Molecular Mass <span class="chem-function-label">: <span class="chem-function-tag">MolWt</span> <span class="chem-function-tag">ExactMolWt</span></span></h2>
+
+<p><strong>Average molecular weight weights the natural isotope mixture. Exact mass uses a specific set of isotopes.</strong></p>
+
+<p>Atomic number counts protons. Isotopes share their proton count and differ in neutron count. The 12 and 13 in carbon-12 and carbon-13 are <strong>mass numbers</strong>, integer counts of nucleons. Isotopic masses are expressed in unified atomic mass units (u), defined so that one carbon-12 atom has a mass of exactly 12 u. Carbon’s relative atomic weight of about 12.011 reflects the natural isotope mixture.</p>
+
+<p>For aspirin, <code class="language-plaintext highlighter-rouge">MolWt()</code> returns <strong>180.159</strong>. It sums elemental averages, corresponding to a molar mass of about 180.159 g/mol. For the same unlabeled input, <code class="language-plaintext highlighter-rouge">ExactMolWt()</code> sums the isotope masses of ¹²C, ¹H and ¹⁶O to give <strong>180.042259 Da</strong>. The roughly 0.117 difference arises from isotope composition. To compare with a mass spectrum, first specify the ion, including proton addition or loss and its charge state, to obtain m/z.</p>
+
+<p>Change just the carbonyl carbon in the acid group. Carbon-12 and carbon-13 have the same proton count and can occupy the same site with the same bonds. The extra neutron shifts the mass by about 1.003355 Da. The connectivity survives this edit even though the mass changes.</p>
+
+<p><strong>Code for checking the mass shift from one ¹³C atom</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Descriptors</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"CC(=O)Oc1ccccc1C(=O)O"</span><span class="p">,</span> <span class="s">"CC(=O)Oc1ccccc1[13C](=O)O"</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">Descriptors</span><span class="p">.</span><span class="n">ExactMolWt</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)),</span> <span class="mi">6</span><span class="p">))</span>
+<span class="c1"># 180.042259
+# 181.045614
+</span></code></pre></div></div>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/source/rdkit.Chem.Descriptors.html">RDKit · average and exact mass</a></p>
+
+<h2 id="partition-coefficient-polar-surface-area-and-hydrogen-bonding--mollogp-calctpsa">1.5 Partition Coefficient, Polar Surface Area, and Hydrogen Bonding <span class="chem-function-label">: <span class="chem-function-tag">MolLogP</span> <span class="chem-function-tag">CalcTPSA</span></span></h2>
+
+<p><strong>LogP tells you how a molecule partitions between water and octanol. TPSA estimates how much polar surface the structure has.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/oxygen-environments.png" alt="Structures of benzene, phenol and anisole, with oxygen highlighted." /></p>
+
+<p>Bring a water molecule up to phenol. Oxygen draws shared electrons toward itself, leaving the H in phenol’s O–H bond partially positive. Water can point an oxygen lone pair toward that H to make an $\mathrm{O-H\cdots O}$ hydrogen bond. Phenol is the donor. Turn water around so that one of its hydrogens points toward a lone pair on phenol’s oxygen, and phenol is the acceptor.</p>
+
+<p>In anisole on the right, O–CH₃ replaces O–H. Oxygen still has lone pairs but has lost its attached hydrogen. Predict one acceptor and zero donors. These are counts of available <strong>sites</strong>. The number of hydrogen bonds actually present at an instant also depends on the arrangement of nearby molecules.</p>
+
+<p><strong>In v1.0.0.</strong> <code class="language-plaintext highlighter-rouge">NumHDonors()</code> and <code class="language-plaintext highlighter-rouge">NumHAcceptors()</code> count sites. <code class="language-plaintext highlighter-rouge">MolLogP()</code> and <code class="language-plaintext highlighter-rouge">CalcTPSA()</code> produce the two descriptors below.</p>
+
+<p>Let a neutral solute equilibrate between octanol and water. Compare the concentrations at equilibrium. A tenfold higher concentration in octanol gives a LogP of one.</p>
+
+\[\log P=\log_{10}\!\left(\frac{c_{\mathrm{octanol}}}{c_{\mathrm{water}}}\right)\]
+
+<p><code class="language-plaintext highlighter-rouge">Crippen.MolLogP()</code> estimates it by summing empirical atom-type contributions. Neutral aspirin gives 1.3101, corresponding to roughly a twentyfold concentration ratio in this model. Its acid group can dissociate in solution. LogD describes the distribution of all forms at a specified pH.</p>
+
+<p>TPSA sums area contributions assigned to polar atoms in their local bonding environments. Phenol and anisole each have one oxygen, yet their hydroxyl and ether oxygens contribute 20.23 and 9.23 Å², respectively. The four oxygen environments in aspirin give 63.60 Å².</p>
+
+<p><strong>Code for comparing LogP, TPSA and hydrogen-bond sites</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">Crippen</span><span class="p">,</span> <span class="n">Lipinski</span><span class="p">,</span> <span class="n">rdMolDescriptors</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"c1ccccc1"</span><span class="p">,</span> <span class="s">"Oc1ccccc1"</span><span class="p">,</span> <span class="s">"COc1ccccc1"</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHDonors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span> <span class="n">Lipinski</span><span class="p">.</span><span class="n">NumHAcceptors</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span>
+          <span class="nb">round</span><span class="p">(</span><span class="n">Crippen</span><span class="p">.</span><span class="n">MolLogP</span><span class="p">(</span><span class="n">mol</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span> <span class="n">rdMolDescriptors</span><span class="p">.</span><span class="n">CalcTPSA</span><span class="p">(</span><span class="n">mol</span><span class="p">))</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Molecule</th>
+      <th style="text-align: right">Donors</th>
+      <th style="text-align: right">Acceptors</th>
+      <th style="text-align: right">Predicted LogP</th>
+      <th style="text-align: right">TPSA (Å²)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Benzene</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">1.69</td>
+      <td style="text-align: right">0.00</td>
+    </tr>
+    <tr>
+      <td>Phenol</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">1.39</td>
+      <td style="text-align: right">20.23</td>
+    </tr>
+    <tr>
+      <td>Anisole</td>
+      <td style="text-align: right">0</td>
+      <td style="text-align: right">1</td>
+      <td style="text-align: right">1.70</td>
+      <td style="text-align: right">9.23</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/source/rdkit.Chem.Crippen.html">Wildman–Crippen atom contributions</a> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/RDKit_Book.html#implementation-of-the-tpsa-descriptor">TPSA implementation notes</a></p>
+
+<h1 id="2-rdkit-stereochemistry-and-rs-configuration">2. <span class="chem-library-label">[RDKit]</span> Stereochemistry and R/S Configuration</h1>
+
+<h2 id="chiral-centers-and-double-bond-stereochemistry--findmolchiralcenters">2.1 Chiral Centers and Double-Bond Stereochemistry <span class="chem-function-label">: <span class="chem-function-tag">FindMolChiralCenters</span></span></h2>
+
+<p><strong>R/S tells you how four groups around a central carbon are arranged in space.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/lactic-acid.png" alt="S and R lactic acid with opposite wedge directions at the central carbon." /></p>
+
+<p>The central carbon of lactic acid carries OH, COOH, CH₃ and H. Four distinct groups in a tetrahedral arrangement allow two mirror images that rotations cannot superimpose. SMILES encodes handedness with <code class="language-plaintext highlighter-rouge">@</code> and <code class="language-plaintext highlighter-rouge">@@</code> relative to the order in which neighbors appear in the string. R/S assigns absolute configuration using Cahn–Ingold–Prelog (CIP) priorities.</p>
+
+<p>Start with the atoms directly attached to the stereocenter. Oxygen ranks first by atomic number and hydrogen last. To break the carbon tie, compare the next layer. Counting the duplicate atom for the double bond gives [O,O,O] for the carboxyl carbon versus [H,H,H] for methyl. Thus OH &gt; COOH &gt; CH₃ &gt; H. With H pointing away, clockwise 1→2→3 is R and counterclockwise is S. Row two changes the marker alone. Row three swaps the first two neighbors and changes the marker together.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SMILES</th>
+      <th>CIP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C[C@H](O)C(=O)O</code></td>
+      <td>S</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C[C@@H](O)C(=O)O</code></td>
+      <td>R</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">O[C@@H](C)C(=O)O</code></td>
+      <td>S</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Omit the stereo marker, as in the last input below, and RDKit returns <code class="language-plaintext highlighter-rouge">?</code> for the configuration at that carbon.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Effect</th>
+      <th>v1.0.0</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">includeUnassigned</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code> omits unassigned centers. <code class="language-plaintext highlighter-rouge">True</code> includes them as <code class="language-plaintext highlighter-rouge">?</code>.</td>
+      <td><code class="language-plaintext highlighter-rouge">True</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">force</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code> reruns stereo assignment even when it has already been computed.</td>
+      <td><code class="language-plaintext highlighter-rouge">True</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Code for reading lactic acid’s R/S configuration</strong></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="k">for</span> <span class="n">smiles</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"C[C@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"C[C@@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"CC(O)C(=O)O"</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">smiles</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">FindMolChiralCenters</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">includeUnassigned</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+<span class="c1"># [(1, 'S')], [(1, 'R')], [(1, '?')]
+</span></code></pre></div></div>
+
+<h3 id="double-bond-ez--getstereo">2.1.1 Double-Bond E/Z <span class="chem-function-label">: <span class="chem-function-tag">GetStereo</span></span></h3>
+
+<p>The π bond restricts rotation, so the groups at either end can have distinct relative positions. Rank the groups at each carbon. In 2-butene, methyl outranks hydrogen at both ends. Mole Studio reads the assigned E/Z label with <code class="language-plaintext highlighter-rouge">bond.GetStereo()</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SMILES</th>
+      <th>Position of the higher-priority groups</th>
+      <th>Configuration</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C/C=C/C</code></td>
+      <td>Opposite sides</td>
+      <td>E</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">C/C=C\C</code></td>
+      <td>Same side</td>
+      <td>Z</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://openstax.org/books/organic-chemistry/pages/5-5-sequence-rules-for-specifying-configuration">OpenStax §5.5 · assigning CIP priorities</a> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L120-L129">Stereo functions in the release</a> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/RDKit_Book.html#stereochemistry">RDKit stereochemistry and CIP assignment</a></p>
+
+<p><strong>Patterns and reaction templates.</strong> Daylight SMARTS describes atom and bond environments for substructure queries. SMIRKS describes generic reaction transforms using corresponding atoms and their changes. Mole Studio uses <code class="language-plaintext highlighter-rouge">MolFromSmarts()</code> for functional groups and <code class="language-plaintext highlighter-rouge">ReactionFromSmarts()</code> to read reaction templates. RDKit calls the latter grammar Reaction SMARTS. <a href="https://www.daylight.com/dayhtml/doc/theory/theory.smarts.html">Daylight SMARTS</a> · <a href="https://www.daylight.com/dayhtml/doc/theory/theory.smirks.html">Daylight SMIRKS</a> · <a href="https://rdkit.org/docs/RDKit_Book.html#chemical-reaction-handling">RDKit</a></p>
+
+<h1 id="3-rdkit--xtb--pyscf-quantum-calculations-for-water">3. <span class="chem-library-label">[RDKit · xTB · PySCF]</span> Quantum Calculations for Water</h1>
+
+<h2 id="lewis-structures-and-molecular-orbitals">3.1 Lewis Structures and Molecular Orbitals</h2>
+
+<p><strong>A Lewis structure counts electron pairs. An orbital describes a spatial state for electrons.</strong></p>
+
+<p>I drew water on paper with two O–H bonds and two lone pairs on oxygen. Each pair of dots in that Lewis structure stands for two electrons. The HOMO plot in Mole Studio also shows two lobes, one above oxygen and one below. Do those lobes stand for the two lone pairs? To find out, I followed one water molecule through three files.</p>
+
+<p><img src="/assets/images/mole-studio-v1/water-lewis-homo-en.png" alt="Left, water with two lone pairs on oxygen. Right, a slice of the HOMO with opposite signs on either side of the molecular plane." /></p>
+
+<p>Count the four dots around oxygen on the left. Each pair denotes a lone pair, and each O–H line represents two bonding electrons. On the right, the calculated HOMO Cube is sliced near oxygen, perpendicular to the molecular plane. The dot marks the projected oxygen and the dashed line shows where the molecular plane intersects the slice. Crossing that line changes the sign of <strong>the same orbital</strong>. Counting the blue and red lobes as separate lone pairs would count the wrong thing.</p>
+
+<h3 id="311-3d-coordinates-and-calculation-files--etkdgv3-embedmolecule-3d-coordinates-and-calculation-filesetkdgv3-embedmolecule">3.1.1 3D Coordinates and Calculation Files <span class="chem-function-label">: <span class="chem-function-tag">ETKDGv3</span> <span class="chem-function-tag">EmbedMolecule</span></span> {#3d-coordinates-and-calculation-files–etkdgv3-embedmolecule}</h3>
+
+<p><img src="/assets/images/mole-studio-v1/water-file-flow.png" alt="RDKit coordinates → xTB orbitals → PySCF grid" /></p>
+
+<p>Read left to right. RDKit proposes positions for the atoms. xTB uses those positions as a starting point for the geometry and orbital calculations. PySCF takes the orbital coefficients and returns the numbers used to color the plot.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>What it contains for one water molecule</th>
+      <th>What reads it next</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">input.xyz</code></td>
+      <td>The elements O, H and H and their initial coordinates in Å</td>
+      <td>xTB optimizes bond lengths and angle</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">molden.input</code></td>
+      <td>Basis functions, orbital coefficients and occupations at the optimized geometry</td>
+      <td>PySCF reads the column for the HOMO</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">homo.cube</code></td>
+      <td>Signed HOMO amplitudes sampled at 64,000 points</td>
+      <td>The colors and contours in the slice below</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>The user supplies SMILES and the unpaired-electron count.</strong> For water these are <code class="language-plaintext highlighter-rouge">O</code> and 0. The app reads formal charge 0 from the molecule, adds two hydrogens, and generates one initial geometry with ETKDGv3. v1.0.0 sets seed <code class="language-plaintext highlighter-rouge">0xC0FFEE</code> and at most 200 embedding iterations, then retries once with random initial coordinates if embedding fails. xTB takes the XYZ and optimizes it with <code class="language-plaintext highlighter-rouge">--gfn 2 --chrg 0 --uhf 0 --opt normal</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ETKDGv3 option</th>
+      <th>RDKit default</th>
+      <th>v1.0.0</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">randomSeed</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-1</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0xC0FFEE</code></td>
+      <td>Fixes the random seed for generating the initial geometry.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">maxIterations</code></td>
+      <td><code class="language-plaintext highlighter-rouge">0</code> (RDKit chooses the default limit)</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code></td>
+      <td>Caps attempts to embed the molecule.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">useRandomCoords</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code> initially, <code class="language-plaintext highlighter-rouge">True</code> on retry</td>
+      <td>Starts embedding from random coordinates on the retry.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+<span class="kn">from</span> <span class="nn">rdkit.Chem</span> <span class="kn">import</span> <span class="n">AllChem</span>
+
+<span class="n">water</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">AddHs</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="s">"O"</span><span class="p">))</span>
+<span class="n">params</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">ETKDGv3</span><span class="p">()</span>
+<span class="n">params</span><span class="p">.</span><span class="n">randomSeed</span> <span class="o">=</span> <span class="mh">0xC0FFEE</span>
+<span class="n">params</span><span class="p">.</span><span class="n">maxIterations</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">status</span> <span class="o">=</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMolecule</span><span class="p">(</span><span class="n">water</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">params</span><span class="p">.</span><span class="n">useRandomCoords</span> <span class="o">=</span> <span class="bp">True</span>
+    <span class="k">if</span> <span class="n">AllChem</span><span class="p">.</span><span class="n">EmbedMolecule</span><span class="p">(</span><span class="n">water</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"3D embedding failed"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">Chem</span><span class="p">.</span><span class="n">MolToXYZBlock</span><span class="p">(</span><span class="n">water</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Coordinates are in Å. Translation and rotation can change the displayed coordinates, so compare the O–H lengths and bond angle to see the structural change.</p>
+
+<details>
+  <summary>Compare initial and optimized XYZ coordinates (Å)</summary>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Atom</th>
+        <th>RDKit <code class="language-plaintext highlighter-rouge">input.xyz</code> (x, y, z)</th>
+        <th>xTB <code class="language-plaintext highlighter-rouge">xtbopt.xyz</code> (x, y, z)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>O</td>
+        <td>−0.006750, 0.390482, 0.000000</td>
+        <td>−0.001992, 0.379393, 0.000000</td>
+      </tr>
+      <tr>
+        <td>H₁</td>
+        <td>−0.798626, −0.197744, 0.000000</td>
+        <td>−0.771164, −0.193758, 0.000000</td>
+      </tr>
+      <tr>
+        <td>H₂</td>
+        <td>0.805376, −0.192739, 0.000000</td>
+        <td>0.773156, −0.185635, 0.000000</td>
+      </tr>
+    </tbody>
+  </table>
+
+</details>
+
+<table>
+  <thead>
+    <tr>
+      <th>Water geometry</th>
+      <th style="text-align: right">RDKit seed</th>
+      <th style="text-align: right">After xTB optimization</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>O–H₁ (Å)</td>
+      <td style="text-align: right">0.9864</td>
+      <td style="text-align: right">0.9592</td>
+    </tr>
+    <tr>
+      <td>O–H₂ (Å)</td>
+      <td style="text-align: right">0.9998</td>
+      <td style="text-align: right">0.9592</td>
+    </tr>
+    <tr>
+      <td>H–O–H (degrees)</td>
+      <td style="text-align: right">107.83</td>
+      <td style="text-align: right">107.22</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The angle comes from the dot product of the two O-to-H vectors. The two bond lengths became nearly equal after optimization. Two bonds and two lone pairs on oxygen give a qualitative rationale for the bent structure. The numerical angle in the table is specific to this calculation.</p>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L29-L93">Geometry preparation and optimization</a> <span aria-hidden="true">·</span> <a href="https://rdkit.org/docs/source/rdkit.Chem.rdDistGeom.html">RDKit distance geometry</a> <span aria-hidden="true">·</span> <a href="https://xtb-docs.readthedocs.io/en/latest/optimization.html">xTB geometry optimization</a></p>
+
+<h2 id="single-point-calculations-and-orbital-energies--xtb">3.2 Single-Point Calculations and Orbital Energies <span class="chem-function-label">: <span class="chem-function-tag">xtb</span></span></h2>
+
+<p><strong>At a fixed geometry, xTB computes each orbital’s energy and the coefficients that determine its shape.</strong></p>
+
+<p>Run <code class="language-plaintext highlighter-rouge">--json --molden</code> on the optimized <code class="language-plaintext highlighter-rouge">xtbopt.xyz</code> to calculate electronic structure with the nuclei held fixed. Neutral water has ten electrons. GFN2-xTB reports occupations for the eight valence electrons, excluding the two oxygen core electrons.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Orbital number</th>
+      <th style="text-align: right">1</th>
+      <th style="text-align: right">2</th>
+      <th style="text-align: right">3</th>
+      <th style="text-align: right">4</th>
+      <th style="text-align: right">5</th>
+      <th style="text-align: right">6</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Occupation</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right">2</td>
+      <td style="text-align: right"><strong>2</strong></td>
+      <td style="text-align: right"><strong>0</strong></td>
+      <td style="text-align: right">0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Orbital 4 is the last occupied one, the HOMO. Orbital 5 is the first empty one, the LUMO. The release selects the last column with occupation above 0.5 and the next with occupation below 0.5. That also identifies the columns to pass to PySCF.</p>
+
+<p>The repeated calculation gave <strong>−12.1468 eV</strong> for HOMO and <strong>+2.2427 eV</strong> for LUMO. Their difference, <strong>14.3895 eV</strong>, is the gas-phase model’s orbital gap. Optical absorption involves a transition between states of the entire molecule, so converting this gap directly into an absorption wavelength would mix distinct quantities. The total energy of <strong>−5.07054445 Hartree</strong> belongs to the whole system under this method and uses a different definition and unit from the listed orbital energies.</p>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://doi.org/10.1021/acs.jctc.8b01176">Original GFN2-xTB paper</a> <span aria-hidden="true">·</span> <a href="https://xtb-docs.readthedocs.io/en/latest/sp.html">xTB single-point calculations</a></p>
+
+<h2 id="orbital-coefficients-and-spatial-grids--moldenload-cubegenorbital">3.3 Orbital Coefficients and Spatial Grids <span class="chem-function-label">: <span class="chem-function-tag">molden.load</span> <span class="chem-function-tag">cubegen.orbital</span></span></h2>
+
+<p><strong>PySCF evaluates the orbitals from xTB at points in space.</strong></p>
+
+<p>The Molden output carries basis information, orbital coefficients and occupations. At position r, evaluate each basis function χ, multiply it by the corresponding coefficient C for orbital i, and sum the contributions. The basis supplies spatial shapes. The coefficients determine their weights and relative signs.</p>
+
+\[\psi_i(\mathbf r)=\sum_\mu C_{\mu i}\chi_\mu(\mathbf r)\]
+
+<p>The project reads this information with <code class="language-plaintext highlighter-rouge">pyscf.tools.molden.load()</code> and passes one selected coefficient column to <code class="language-plaintext highlighter-rouge">cubegen.orbital()</code>. That function evaluates the orbital at 40×40×40 positions and writes a Cube file. GFN2-xTB still supplies the electronic structure. PySCF performs the real-space evaluation. Resolution depends on spacing as well as point count. Spanning a larger molecule with the same 40 points per axis makes the sampling coarser.</p>
+
+<h3 id="homo-and-lumo-symmetry">3.3.1 HOMO and LUMO Symmetry</h3>
+
+<p><strong>Water’s HOMO flips sign across the molecular plane. Its LUMO has the same sign at mirrored points.</strong></p>
+
+<p><img src="/assets/images/mole-studio-v1/water-orbitals.png" alt="Water HOMO and LUMO on the same slice. Across the dashed line the HOMO changes color while the LUMO keeps the same color." /></p>
+
+<p>The dashed line is the plane containing O and both H atoms, seen edge-on. Pick a spot just above the line near oxygen and look the same distance below it. <strong>On the left, the HOMO changes from blue to red. On the right, the LUMO keeps its color.</strong> Both panels use the same slice through the calculated Cube grids and the same color scale. Color gives the sign of the orbital amplitude $\psi$.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>HOMO · highest occupied orbital</th>
+      <th>LUMO · lowest unoccupied orbital</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Electrons in the ground state</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Main ingredients</td>
+      <td>Oxygen $p_z$, pointing out of the molecular plane</td>
+      <td>Oxygen $s$ and in-plane $p$, plus $1s$ on both hydrogens</td>
+    </tr>
+    <tr>
+      <td>Crossing the dashed line</td>
+      <td>Sign reverses. The molecular plane is a node.</td>
+      <td>Sign stays the same. A lobe can extend across the plane.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Why the different shapes?</strong> An oxygen $p_z$ function has two lobes of opposite sign above and below the atom. This HOMO is almost entirely that one function. In the LUMO, the two hydrogen $1s$ functions enter with equal-sign coefficients, mixed with oxygen $s$ and in-plane $p$ character. Each of those functions has the same value at mirror points above and below the molecular plane. Along the O–H bonds the oxygen and hydrogen contributions partly cancel, giving this LUMO <strong>antibonding character</strong>. An empty orbital still describes a spatial state available to an electron, so its shape can be plotted.</p>
+
+<p>In equations, keep $x,y$ fixed and change only $z$ to $-z$.</p>
+
+\[\begin{aligned}
+\psi_{\mathrm{HOMO}}(x,y,-z)&amp;=-\psi_{\mathrm{HOMO}}(x,y,z)\\
+\psi_{\mathrm{LUMO}}(x,y,-z)&amp;=+\psi_{\mathrm{LUMO}}(x,y,z)
+\end{aligned}\]
+
+<p>At one pair of mirror points in the plotted grids, moving from below the plane to above it gave $+0.981\to-0.981$ for the HOMO and $+0.360\to+0.360$ for the LUMO. Reversing the sign of an entire orbital would swap red and blue, while preserving the relationship between the two points.</p>
+
+<p>In the recorded coefficients the HOMO was almost entirely oxygen $p_z$. Evaluating it below, at, and above oxygen gave about $+1.214$, $0$ and $-1.214$ in atomic units. The overall orbital sign can flip between runs.</p>
+
+<p>Run this in the directory where xTB generated <code class="language-plaintext highlighter-rouge">molden.input</code> with <code class="language-plaintext highlighter-rouge">--json --molden</code> on <code class="language-plaintext highlighter-rouge">xtbopt.xyz</code>. The app performs the same conversion in a temporary directory.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">pyscf.tools</span> <span class="kn">import</span> <span class="n">cubegen</span><span class="p">,</span> <span class="n">molden</span>
+
+<span class="n">mol</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">coeff</span><span class="p">,</span> <span class="n">occ</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">molden</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="s">"molden.input"</span><span class="p">)</span>
+<span class="n">homo</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">occ</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">lumo</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">homo</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">occ</span><span class="p">))</span> <span class="k">if</span> <span class="n">occ</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">((</span><span class="s">"homo"</span><span class="p">,</span> <span class="n">homo</span><span class="p">),</span> <span class="p">(</span><span class="s">"lumo"</span><span class="p">,</span> <span class="n">lumo</span><span class="p">)):</span>
+    <span class="n">cubegen</span><span class="p">.</span><span class="n">orbital</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s">.cube"</span><span class="p">,</span> <span class="n">coeff</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">nx</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">nz</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L95-L121">Molden loading and Cube generation</a> <span aria-hidden="true">·</span> <a href="https://pyscf.org/pyscf_api_docs/pyscf.tools.html#pyscf.tools.cubegen.orbital">PySCF orbital grid API</a></p>
+
+<h2 id="partial-charge-and-dipole-moment--xtb-json">3.4 Partial Charge and Dipole Moment <span class="chem-function-label">: <span class="chem-function-tag">xtb –json</span></span></h2>
+
+<p><img src="/assets/images/mole-studio-v1/water-dipole-vectors.png" alt="Bond polarities add in bent water and cancel in linear carbon dioxide." /></p>
+
+<p>Blue arrows point toward the electron-rich end of each bond. In water, the sideways components cancel and a component toward oxygen remains. In linear carbon dioxide, equal arrows point in opposite directions and cancel. The red arrow shows the remaining direction of polarity in this drawing.</p>
+
+<p><strong>Partial charge.</strong> The formal charges in water sum to zero. Partitioning the calculated electronic population among atoms reveals an unequal distribution toward oxygen. Its reported partial charge was −0.5647 e under this model. The partitioning scheme matters. The release filters hydrogen rows from its response, so summing the displayed row cannot recover the total molecular charge.</p>
+
+<p><strong>Dipole.</strong> A vector measures the spatial separation of positive and negative charge. In bent water the two polar O–H bonds do not cancel. The code takes the norm of the three components from xTB and multiplies by 2.541746 to convert atomic units to debye. This run gave <strong>2.2172 D</strong>.</p>
+
+<h3 id="fukui-indices--vfukui">3.4.1 Fukui Indices <span class="chem-function-label">: <span class="chem-function-tag">–vfukui</span></span></h3>
+
+<p><strong>A Fukui index tracks how an atom’s assigned electron population changes when one electron is added or removed.</strong> The nuclei stay fixed in this comparison.</p>
+
+<p><img src="/assets/images/mole-studio-v1/water-fukui-states.png" alt="The water geometry is unchanged across the N−1, N and N+1 electron states." /></p>
+
+<p>The three states have 9, 10 and 11 electrons, with neutral water in the middle. Let $P_A$ be the electron population assigned to atom $A$. The left arrow compares the electron-removed state to neutral water. The right arrow compares neutral water to the electron-added state.</p>
+
+\[f_A^-\approx P_A(N)-P_A(N-1),\qquad
+f_A^+\approx P_A(N+1)-P_A(N)\]
+
+<p>In the recorded xTB run, oxygen gave <strong>$f^-=0.597$</strong> and <strong>$f^+=0.228$</strong>. The app reads these columns from <code class="language-plaintext highlighter-rouge">--vfukui</code> and omits hydrogen rows. These values describe how electron populations respond at one geometry. Calculating an electron-added comparison state does not establish a stable water anion.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">app.infrastructure.xtb_quantum</span> <span class="kn">import</span> <span class="n">XtbQuantumCalculator</span>
+
+<span class="n">water</span> <span class="o">=</span> <span class="n">XtbQuantumCalculator</span><span class="p">().</span><span class="n">calculate</span><span class="p">(</span><span class="s">"O"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">oxygen</span> <span class="o">=</span> <span class="n">water</span><span class="p">[</span><span class="s">"fukui_indices"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">oxygen</span><span class="p">[</span><span class="s">"element"</span><span class="p">],</span> <span class="n">oxygen</span><span class="p">[</span><span class="s">"f_plus"</span><span class="p">],</span> <span class="n">oxygen</span><span class="p">[</span><span class="s">"f_minus"</span><span class="p">])</span>
+<span class="c1"># O 0.228 0.597
+</span></code></pre></div></div>
+
+<p><a href="https://xtb-docs.readthedocs.io/en/latest/sp.html#fukui-index">xTB · Fukui index</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L122-L147">v1.0.0 · <code class="language-plaintext highlighter-rouge">--vfukui</code></a></p>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/xtb_quantum.py#L150-L205">Output checks, units and hydrogen filtering</a> <span aria-hidden="true">·</span> <a href="https://xtb-docs.readthedocs.io/en/latest/commandline.html">xTB command-line options</a></p>
+
+<p><strong>Check the project code.</strong> Run this in the Quantum backend and compare the two units: debye for dipole magnitude and eV for the orbital energy gap. The second argument to <code class="language-plaintext highlighter-rouge">calculate("O", 0)</code> is the unpaired-electron count.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">app.infrastructure.xtb_quantum</span> <span class="kn">import</span> <span class="n">XtbQuantumCalculator</span>
+
+<span class="n">water</span> <span class="o">=</span> <span class="n">XtbQuantumCalculator</span><span class="p">().</span><span class="n">calculate</span><span class="p">(</span><span class="s">"O"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">water</span><span class="p">[</span><span class="s">'dipole_debye'</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s"> D"</span><span class="p">)</span>      <span class="c1"># 2.2172 D
+</span><span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">water</span><span class="p">[</span><span class="s">'gap_ev'</span><span class="p">]</span><span class="si">:</span><span class="p">.</span><span class="mi">4</span><span class="n">f</span><span class="si">}</span><span class="s"> eV"</span><span class="p">)</span>          <span class="c1"># 14.3895 eV
+</span></code></pre></div></div>
+
+<h2 id="calculation-reproduction">3.5 Calculation Reproduction</h2>
+
+<p>The aspirin numbers and lactic acid assignments were checked with RDKit 2026.03.4. The water calculation ran the v1.0.0 backend source in a Quantum container using RDKit 2026.09.3, xTB 6.7.1 and PySCF 2.15.1, with the release seed <code class="language-plaintext highlighter-rouge">0xC0FFEE</code> for embedding. From a checkout of the release, these commands run the calculator directly. The Python requirements allow version ranges, so record resolved package versions when repeating the run.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> mole-quantum-review <span class="nt">-f</span> backend/Dockerfile.quantum backend
+docker run <span class="nt">--rm</span> mole-quantum-review python <span class="nt">-c</span> <span class="s2">"from app.infrastructure.xtb_quantum import XtbQuantumCalculator; r = XtbQuantumCalculator().calculate('O', 0); print(r['xtb_version'], r['gap_ev'], r['dipole_debye'])"</span>
+</code></pre></div></div>
+
+<p>The release test checks HOMO &lt; LUMO, agreement between the gap and the energy difference, the oxygen row, and the two Cube outputs. These checks establish consistency across the pipeline. Evaluating model accuracy requires a defined experimental observable and conditions, followed by a matching computational quantity.</p>
+
+<p class="small"><strong>Sources</strong> <span aria-hidden="true">·</span> <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/tests/test_quantum.py#L124-L135">Water integration test</a></p>
+
+<h1 id="4-rdkit--gemmi-inorganic-structure-and-coordination">4. <span class="chem-library-label">[RDKit · Gemmi]</span> Inorganic Structure and Coordination</h1>
+
+<p><strong>The coordination number counts the atoms directly bound to, or immediately surrounding, a center.</strong> Cisplatin is analyzed using recorded bonds. NaCl is analyzed using nearest-neighbor distances.</p>
+
+<h2 id="square-planar-coordination-and-the-cis-arrangement--molfrommolblock">4.1 Square-Planar Coordination and the Cis Arrangement <span class="chem-function-label">: <span class="chem-function-tag">MolFromMolBlock</span></span></h2>
+
+<p><img src="/assets/images/mole-studio-v1/cisplatin-coordination.png" alt="Square-planar Pt with two NH₃ and two Cl ligands. The chlorides form a 90-degree angle." /></p>
+
+<p>Two ammonia nitrogens and two chlorides attach directly to Pt. The ammonia hydrogens attach to nitrogen, giving Pt <strong>coordination number 4</strong>. The four positions lie in one plane. Adjacent chlorides form $\angle\mathrm{Cl{-}Pt{-}Cl}=90^\circ$ in this model, giving <strong>cis</strong>. Opposite chlorides give <strong>trans</strong>.</p>
+
+<p>RDKit reads the bonds and coordinates from the SDF. The application compares the angles around Pt against reference geometries such as square planar and tetrahedral. The release’s idealized file returned <code class="language-plaintext highlighter-rouge">Square planar-like</code> and <code class="language-plaintext highlighter-rouge">cis</code>.</p>
+
+<p><a href="https://openstax.org/books/chemistry/pages/19-2-coordination-chemistry-of-transition-metals">OpenStax · Coordination Chemistry</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/frontend/public/examples/idealized-cisplatin.sdf">idealized-cisplatin.sdf</a></p>
+
+<h2 id="the-nacl-unit-cell-and-octahedral-coordination--orthogonalize">4.2 The NaCl Unit Cell and Octahedral Coordination <span class="chem-function-label">: <span class="chem-function-tag">orthogonalize</span></span></h2>
+
+<p><img src="/assets/images/mole-studio-v1/nacl-coordination.png" alt="Six chloride neighbors surround a sodium ion in both directions along three axes." /></p>
+
+<p>The nearest chloride ions sit to the left and right, front and back, and above and below Na⁺. These <strong>six neighbors form an octahedron</strong>. The dashed lines mark directions of measurement.</p>
+
+<p>Fractional CIF coordinates express positions relative to the cell vectors. The bundled cell has a side of 5.64 Å. From Na⁺ at the origin to Cl⁻ at $(\tfrac12,0,0)$ is half a cell, or <strong>2.82 Å</strong>. The opposite position $(-\tfrac12,0,0)$ is equally close and lies in a neighboring cell. Gemmi reads the lattice and symmetry. Its <code class="language-plaintext highlighter-rouge">cell.orthogonalize()</code> converts fractional coordinates to Cartesian coordinates in Å.  Mole Studio compares distances in the repeated lattice. The code returned <strong>six</strong> neighbors, all at <strong>2.82 Å</strong>.</p>
+
+<p><a href="https://gemmi.readthedocs.io/en/stable/cell.html">Gemmi · Math and Unit Cell</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/frontend/public/examples/nacl-rocksalt.cif">nacl-rocksalt.cif</a></p>
+
+<h2 id="reproducing-the-coordination-analysis--analyze_structure">4.3 Reproducing the Coordination Analysis <span class="chem-function-label">: <span class="chem-function-tag">analyze_structure</span></span></h2>
+
+<p>Run from the v1.0.0 checkout root with its backend dependencies installed. The last column gives the basis for choosing neighbors: explicit bonds for SDF and distance for CIF.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+
+<span class="n">sys</span><span class="p">.</span><span class="n">path</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s">"backend"</span><span class="p">)</span>
+<span class="kn">from</span> <span class="nn">app.infrastructure.inorganic_structure</span> <span class="kn">import</span> <span class="n">analyze_structure</span>
+
+<span class="n">examples</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"frontend/public/examples"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fmt</span> <span class="ow">in</span> <span class="p">[(</span><span class="s">"idealized-cisplatin.sdf"</span><span class="p">,</span> <span class="s">"sdf"</span><span class="p">),</span> <span class="p">(</span><span class="s">"nacl-rocksalt.cif"</span><span class="p">,</span> <span class="s">"cif"</span><span class="p">)]:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">examples</span> <span class="o">/</span> <span class="n">name</span><span class="p">).</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span>
+    <span class="n">center</span> <span class="o">=</span> <span class="n">analyze_structure</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">fmt</span><span class="p">)[</span><span class="s">"centers"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">isomer</span> <span class="o">=</span> <span class="p">(</span><span class="n">center</span><span class="p">[</span><span class="s">"isomer"</span><span class="p">]</span> <span class="ow">or</span> <span class="p">{}).</span><span class="n">get</span><span class="p">(</span><span class="s">"label"</span><span class="p">,</span> <span class="s">"-"</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">center</span><span class="p">[</span><span class="s">"element"</span><span class="p">],</span> <span class="n">center</span><span class="p">[</span><span class="s">"coordination_number"</span><span class="p">],</span> <span class="n">center</span><span class="p">[</span><span class="s">"geometry"</span><span class="p">],</span>
+          <span class="n">isomer</span><span class="p">,</span> <span class="n">center</span><span class="p">[</span><span class="s">"donor_source"</span><span class="p">])</span>
+<span class="c1"># Pt 4 Square planar-like cis explicit
+# Na 6 Octahedral-like - proximity
+</span></code></pre></div></div>
+
+<p><a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/inorganic_structure.py#L154-L287">v1.0.0 · analyze_structure</a></p>
+
+<h1 id="5-rdkit-canonical-smiles">5. <span class="chem-library-label">[RDKit]</span> Canonical SMILES</h1>
+
+<h2 id="canonical-smiles--molfromsmiles-moltosmiles">5.1 Canonical SMILES <span class="chem-function-label">: <span class="chem-function-tag">MolFromSmiles</span> <span class="chem-function-tag">MolToSmiles</span></span></h2>
+
+<p><strong>RDKit can give one representative string for different ways of writing the same molecular graph.</strong> Ethanol written as <code class="language-plaintext highlighter-rouge">CCO</code> or <code class="language-plaintext highlighter-rouge">OCC</code> starts from a different atom and describes the same graph. v1.0.0 writes that graph with <code class="language-plaintext highlighter-rouge">MolToSmiles(molecule, isomericSmiles=True)</code> and returns the string in the descriptor and quantum results.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>v1.0.0</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">canonical</code></td>
+      <td>Default <code class="language-plaintext highlighter-rouge">True</code></td>
+      <td>Writes atoms in RDKit’s canonical order. <code class="language-plaintext highlighter-rouge">False</code> skips canonical ordering.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">isomericSmiles</code></td>
+      <td>Explicitly <code class="language-plaintext highlighter-rouge">True</code></td>
+      <td>Preserves specified stereochemistry and isotope labels.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">rdkit</span> <span class="kn">import</span> <span class="n">Chem</span>
+
+<span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"CCO"</span><span class="p">,</span> <span class="s">"OCC"</span><span class="p">,</span> <span class="s">"C[C@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"C[C@@H](O)C(=O)O"</span><span class="p">,</span> <span class="s">"[Na+].[Cl-]"</span><span class="p">):</span>
+    <span class="n">mol</span> <span class="o">=</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s">"-&gt;"</span><span class="p">,</span> <span class="n">Chem</span><span class="p">.</span><span class="n">MolToSmiles</span><span class="p">(</span><span class="n">mol</span><span class="p">,</span> <span class="n">canonical</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">isomericSmiles</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Both ethanol inputs give <code class="language-plaintext highlighter-rouge">CCO</code>. The two lactic acid enantiomers retain distinct stereo labels. Sodium chloride is written as <code class="language-plaintext highlighter-rouge">[Cl-].[Na+]</code> with both ions still present. Salt removal, charge adjustment and tautomer standardization are separate operations covered by RDKit’s <code class="language-plaintext highlighter-rouge">MolStandardize</code> module.</p>
+
+<p><a href="https://rdkit.org/docs/source/rdkit.Chem.rdmolfiles.html#rdkit.Chem.rdmolfiles.MolToSmiles">RDKit · MolToSmiles options</a> · <a href="https://rdkit.org/docs/source/rdkit.Chem.MolStandardize.rdMolStandardize.html">RDKit · MolStandardize</a> · <a href="https://github.com/dukduk12/mole-visualization/blob/v1.0.0/backend/app/infrastructure/rdkit_chemistry.py#L169-L173">Mole Studio v1.0.0 · canonical_smiles</a></p>
+
+<p><a href="https://github.com/dukduk12/mole-visualization/tree/v1.0.0">Mole Studio v1.0.0 source</a> · <a href="https://github.com/dukduk12/mole-visualization/releases/tag/v1.0.0">Release and demo</a></p>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#pyscf" class="page__taxonomy-item p-category" rel="tag">pyscf</a><span class="sep">, </span>
+    
+      <a href="/tags/#quantum-chemistry" class="page__taxonomy-item p-category" rel="tag">quantum-chemistry</a><span class="sep">, </span>
+    
+      <a href="/tags/#rdkit" class="page__taxonomy-item p-category" rel="tag">rdkit</a><span class="sep">, </span>
+    
+      <a href="/tags/#stereochemistry" class="page__taxonomy-item p-category" rel="tag">stereochemistry</a><span class="sep">, </span>
+    
+      <a href="/tags/#xtb" class="page__taxonomy-item p-category" rel="tag">xtb</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#project" class="page__taxonomy-item p-category" rel="tag">project</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T16:00:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

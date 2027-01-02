@@ -1,0 +1,891 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[기기분석] LC-MS 원리부터 실제 데이터 읽는 법까지 - ChemDev.ai</title>
+<meta name="description" content="LC 분리와 질량분석의 원리부터 크로마토그램과 질량 스펙트럼을 읽는 방법까지 살펴봅니다.">
+<link rel="canonical" href="https://dukduk12.github.io/instrumental-analysis/lc-ms-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/instrumental-analysis/lc-ms-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/instrumental-analysis/lc-ms-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[기기분석] LC-MS 원리부터 실제 데이터 읽는 법까지">
+<meta property="og:url" content="https://dukduk12.github.io/instrumental-analysis/lc-ms-guide-ko/">
+<meta property="og:description" content="LC 분리와 질량분석의 원리부터 크로마토그램과 질량 스펙트럼을 읽는 방법까지 살펴봅니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[기기분석] LC-MS 원리부터 실제 데이터 읽는 법까지">
+    
+    <meta itemprop="datePublished" content="2026-12-30T10:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/instrumental-analysis/lc-ms-guide-ko/" itemprop="url">[기기분석] LC-MS 원리부터 실제 데이터 읽는 법까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/instrumental-analysis/lc-ms-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/instrumental-analysis/lc-ms-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="instrumental-analysis" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-1-lc-ms란">Part 1. LC-MS란?</a></li><li><a href="#part-2-lc-hplc-uv-ms-gc-ms의-차이">Part 2. LC, HPLC, UV, MS, GC-MS의 차이</a></li><li><a href="#part-3-lc에서는-어떻게-분리할까">Part 3. LC에서는 어떻게 분리할까?</a></li><li><a href="#part-4-ms는-무엇을-측정할까">Part 4. MS는 무엇을 측정할까?</a></li><li><a href="#part-5-시료가-장비를-지나는-과정">Part 5. 시료가 장비를 지나는 과정</a></li><li><a href="#part-6-lc-ms와-lc-msms">Part 6. LC-MS와 LC-MS/MS</a></li><li><a href="#part-7-lc-ms-데이터-읽는-법">Part 7. LC-MS 데이터 읽는 법</a><ul><li><a href="#먼저-질문을-정한다-무엇을-확인하려는가">먼저 질문을 정한다: 무엇을 확인하려는가?</a></li><li><a href="#실제-숫자로-읽기-장비-상태-확인">실제 숫자로 읽기: 장비 상태 확인</a></li><li><a href="#실제-공개-자료-살펴보기">실제 공개 자료 살펴보기</a></li><li><a href="#크로마토그램과-스펙트럼-구분하기">크로마토그램과 스펙트럼 구분하기</a></li><li><a href="#실제-측정-결과-읽기-먹는-물-첨가-회수-시험">실제 측정 결과 읽기: 먹는 물 첨가 회수 시험</a></li><li><a href="#검량선-계산-가상의-숫자">검량선 계산: 가상의 숫자</a></li></ul></li><li><a href="#part-8-분석할-때-주의할-점">Part 8. 분석할 때 주의할 점</a></li><li><a href="#part-9-참고-자료">Part 9. 참고 자료</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“혼합물을 분리하고 이온을 측정한 뒤, 두 정보를 함께 해석한다.”</em></p>
+</blockquote>
+
+<p>LC-MS는 액체크로마토그래피의 분리 능력과 질량분석을 결합한 기기분석법이다. 시료가 장비를 지나는 과정을 따라가며 LC-UV 및 GC-MS와 비교하고, 실제 공개 자료와 가상 검량선으로 결과를 읽어보자.</p>
+
+<h1 id="part-1-lc-ms란">Part 1. LC-MS란?</h1>
+
+<p>LC-MS는 <strong>Liquid Chromatography–Mass Spectrometry</strong>, 즉 액체크로마토그래피–질량분석법이다. LC는 액체 이동상이 컬럼을 통과하는 동안 혼합물의 성분을 분리한다. MS는 컬럼에서 나온 성분을 이온화하고 <strong>질량 대 전하비(m/z)</strong>를 측정한다. 머무름 시간과 질량 정보는 물질을 확인하는 데 도움을 주고, 검량선을 이용하면 농도도 구할 수 있다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[Sample preparation] --&gt; B[Injection] --&gt; C[LC column: separation]
+    C --&gt; D[Ion source] --&gt; E[Mass analyzer] --&gt; F[Detector and data]
+</code></pre>
+
+<p>의약품, 대사체, 식품 오염물질, 환경 시료 등에 활용된다. 실제 적용 가능성은 물질의 성질과 이온화, 전처리 및 분석 조건에 따라 달라진다.</p>
+
+<h1 id="part-2-lc-hplc-uv-ms-gc-ms의-차이">Part 2. LC, HPLC, UV, MS, GC-MS의 차이</h1>
+
+<p>기체크로마토그래피의 원리와 결과 판독은 <a href="/instrumental-analysis/gc-ms-guide-ko/">GC-MS 원리와 실제 데이터 해석</a>에서 자세히 살펴본다.</p>
+
+<p>LC는 분리 방법의 큰 범주다. HPLC는 고성능 액체크로마토그래피이고 UHPLC는 일반적으로 더 작은 입자와 높은 압력을 활용한다. UV와 MS는 검출 방식이므로 LC-MS에서도 HPLC 또는 UHPLC를 사용할 수 있다. HPLC와 LC-MS를 서로 배타적인 장비로 비교하면 혼동하기 쉽다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>HPLC-UV</th>
+      <th>LC-MS</th>
+      <th>GC-MS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>분리</td>
+      <td>액체크로마토그래피</td>
+      <td>액체크로마토그래피</td>
+      <td>기체크로마토그래피</td>
+    </tr>
+    <tr>
+      <td>검출 신호</td>
+      <td>선택한 파장의 흡광도</td>
+      <td>이온의 m/z와 세기</td>
+      <td>이온의 m/z와 세기</td>
+    </tr>
+    <tr>
+      <td>시료 조건</td>
+      <td>해당 파장에서 빛을 흡수하는지</td>
+      <td>이온화와 이동상 호환성</td>
+      <td>기화 가능성, 열 안정성 또는 유도체화 가능성</td>
+    </tr>
+    <tr>
+      <td>얻는 정보</td>
+      <td>머무름 시간, UV 응답</td>
+      <td>머무름 시간, m/z, 경우에 따라 조각 이온</td>
+      <td>머무름 시간, m/z, 조각화 양상</td>
+    </tr>
+    <tr>
+      <td>실무 고려 사항</td>
+      <td>상대적으로 단순하고 비용이 낮은 편</td>
+      <td>매트릭스 효과, 장비 비용과 숙련도</td>
+      <td>휘발성, 온도 및 전처리</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>UV는 물질이 빛을 잘 흡수하고 충분히 분리된다면 정량에 유용하다. MS는 질량 선택성을 더하고 UV 흡수가 약한 일부 물질도 검출할 수 있다. 다만 감도는 물질과 조건에 따라 달라지며 이온화가 잘되지 않거나 매트릭스 효과가 크면 낮아질 수 있다. UV와 MS를 함께 사용하는 구성도 있다. <a href="https://www.agilent.com/en/product/liquid-chromatography-mass-spectrometry-lc-ms/lcms-fundamentals">Agilent LC/MS 기초 자료</a>를 참고하자.</p>
+
+<h1 id="part-3-lc에서는-어떻게-분리할까">Part 3. LC에서는 어떻게 분리할까?</h1>
+
+<p>펌프가 이동상을 컬럼 안의 고정상으로 보낸다. 성분마다 이동상과 고정상에 대한 상호작용이 달라 컬럼을 빠져나오는 <strong>머무름 시간(RT)</strong>이 달라진다. 역상 LC의 C18 컬럼에서는 상대적으로 소수성인 성분이 오래 머무르는 경향이 있지만, 용매 조성·pH·물질의 성질에 따라 달라진다. 이동상 조성을 시간에 따라 바꾸는 기울기 용리로 다양한 성분을 분석할 수 있다.</p>
+
+<p>MS를 사용하더라도 분리는 중요하다. 이성질체는 같은 m/z를 가질 수 있고, 함께 용출되는 물질은 이온화를 억제할 수 있다. LC-MS에는 흔히 포름산이나 아세트산암모늄 같은 휘발성 첨가제를 사용한다. 비휘발성 인산염 완충액은 이온원 오염을 일으킬 수 있어 일반적으로 MS에 직접 연결하기에 부적합하다. 실제 선택은 분석법과 장비 지침을 확인한다.</p>
+
+<h1 id="part-4-ms는-무엇을-측정할까">Part 4. MS는 무엇을 측정할까?</h1>
+
+<p>전기분무 이온화(ESI)는 LC 용출액을 전하를 띤 작은 액적으로 분무한다. 용매가 증발하면서 기체 상태의 이온이 형성되고 질량분석기로 들어간다. ESI는 비교적 부드러운 이온화 방식으로 분자 관련 이온이나 부가 이온이 관찰되는 경우가 많다. 덜 극성인 일부 물질에는 APCI 같은 다른 이온화 방식이 적합할 수 있다.</p>
+
+<p>중성 분자를 M이라고 할 때 [M+H]+, [M-H]−, [M+Na]+ 같은 이온이 나타날 수 있다. 따라서 관측된 m/z를 곧바로 중성 분자의 질량으로 읽으면 안 된다. 결합하거나 떨어진 성분과 전하를 함께 고려해야 한다. 큰 분자는 여러 전하를 가질 수 있다. 질량스펙트럼의 가로축은 m/z, 세로축은 이온 신호이며 상대 세기만으로 농도가 결정되지는 않는다. <a href="https://www.shimadzu.com/an/service-support/technical-support/analysis-basics/basics_of_lcms/interfaces_for_lcms.html">Shimadzu 이온화 설명</a>을 참고하자.</p>
+
+<h1 id="part-5-시료가-장비를-지나는-과정">Part 5. 시료가 장비를 지나는 과정</h1>
+
+<ol>
+  <li>시료를 용해·추출하거나 정제한다.</li>
+  <li>일정량을 이동상에 주입한다.</li>
+  <li>LC 컬럼에서 성분을 분리한다.</li>
+  <li>용출된 성분을 이온화해 진공 상태의 질량분석부로 전달한다.</li>
+  <li>이온을 측정하고 표준물질 및 대조시료와 함께 데이터를 해석한다.</li>
+</ol>
+
+<p><a href="https://www.youtube.com/watch?v=gYUugqU_Qn4">Shimadzu의 What is LC/MS? 영상</a>에서 전체 흐름을 볼 수 있다.</p>
+
+<h1 id="part-6-lc-ms와-lc-msms">Part 6. LC-MS와 LC-MS/MS</h1>
+
+<p>탠덤 질량분석인 MS/MS에서는 <strong>전구체 이온</strong>을 선택하고 분해한 다음 생성된 <strong>생성 이온</strong>을 측정한다. 예를 들어 삼중 사중극자 장비는 다중 반응 모니터링(MRM)으로 전구체와 생성 이온의 조합을 측정해 표적 정량에 활용할 수 있다. Q-TOF 같은 고분해능 장비는 정확한 질량과 조각 정보를 이용한 스크리닝 및 특성 분석에 활용된다. 실제 기능은 장비마다 다르다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[Precursor ion] --&gt; B[Select m/z] --&gt; C[Fragment] --&gt; D[Measure product ions]
+</code></pre>
+
+<p>조각 이온은 추가 증거이지만 스펙트럼 하나로 모든 구조가 확정되지는 않는다. 표준물질과 머무름 시간, 적절한 확인 기준을 함께 살펴야 한다.</p>
+
+<h1 id="part-7-lc-ms-데이터-읽는-법">Part 7. LC-MS 데이터 읽는 법</h1>
+
+<h2 id="먼저-질문을-정한다-무엇을-확인하려는가">먼저 질문을 정한다: 무엇을 확인하려는가?</h2>
+
+<p>LC-MS 결과를 열기 전에 분석 목적을 정해야 한다. <strong>정성</strong>은 목표 물질이 있는지 확인하는 것이고, <strong>정량</strong>은 그 물질이 얼마나 있는지 측정하는 것이다. <strong>스크리닝</strong>은 예상 후보를 넓게 찾는 작업이며, 후보가 나왔다는 것과 구조가 확정됐다는 것은 다르다. 예를 들어 혈장 속 약물 농도를 구한다면 목표 물질, 시료의 종류, 필요한 정량 범위, 내부표준과 허용 기준을 먼저 정한다. 이후 같은 조건으로 표준물질과 품질관리 시료를 분석해 시료 결과의 신뢰도를 평가한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>확인할 항목</th>
+      <th>보는 이유</th>
+      <th>이상할 때의 해석</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>블랭크</td>
+      <td>오염과 이월 확인</td>
+      <td>목표 위치에 피크가 있으면 시료 양성으로 바로 판단할 수 없다</td>
+    </tr>
+    <tr>
+      <td>표준물질의 RT와 m/z</td>
+      <td>목표의 위치와 이온 확인</td>
+      <td>시료 피크가 다르면 다른 성분이거나 조건 변화일 수 있다</td>
+    </tr>
+    <tr>
+      <td>피크 모양과 분리</td>
+      <td>적분과 간섭 평가</td>
+      <td>어깨, 겹침, 꼬리끌기는 면적과 동정의 신뢰도를 낮춘다</td>
+    </tr>
+    <tr>
+      <td>전이 및 이온비</td>
+      <td>MS/MS의 추가 선택성 확인</td>
+      <td>허용 기준을 벗어나면 간섭 가능성을 조사한다</td>
+    </tr>
+    <tr>
+      <td>검량선과 QC</td>
+      <td>농도를 믿을 수 있는지 평가</td>
+      <td>범위 밖이나 QC 실패 시 해당 결과를 유효한 정량값으로 보고하지 않는다</td>
+    </tr>
+    <tr>
+      <td>내부표준</td>
+      <td>전처리·주입·이온화 변동 감시</td>
+      <td>응답이 크게 달라지면 원인을 확인한다</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>허용 범위는 장비나 물질마다 자동으로 같은 값이 아니다. 적용 분석법에서 정한 기준으로 판단한다. 검출한계 아래는 ‘없음’과 같지 않고, 정량한계 아래 신호는 존재 가능성을 시사해도 신뢰할 수 있는 숫자로 보고하기 어려울 수 있다.</p>
+
+<p><img src="/assets/images/lc-ms/read-data.svg" alt="가상의 추출 이온 크로마토그램과 질량스펙트럼" /></p>
+
+<p><em>교육용 모식도: 위 그래프는 특정 m/z의 시간별 신호, 아래는 선택한 시간의 m/z별 신호다. 숫자와 피크는 실제 시료 측정값이 아니다.</em></p>
+
+<h2 id="실제-숫자로-읽기-장비-상태-확인">실제 숫자로 읽기: 장비 상태 확인</h2>
+
+<p><a href="https://documents.thermofisher.com/TFS-Assets/CMD/Technical-Notes/tn-74053-lc-ms-monitoring-single-quadrupole-system-tn74053-en.pdf">Thermo Fisher의 LC-MS 시스템 성능 점검 자료</a> Figure 1은 네 성분의 추출 이온 크로마토그램을 보여준다. 이 조건에서 발린은 <strong>0.65분</strong>, 카페인은 <strong>4.8분</strong>, 바닐린은 <strong>5.6분</strong>에 용출됐다. 품질관리 표준 혼합물을 이용한 장비 점검 예제다.</p>
+
+<p>예를 들어 같은 방법의 후속 점검에서 카페인 피크가 이전보다 크게 늦어졌다면 컬럼 상태, 이동상 조성 및 펌프의 기울기 전달을 살펴볼 근거가 된다. 다만 이 숫자는 해당 장비·컬럼·조건에서 얻은 값이다. 다른 방법의 카페인도 반드시 4.8분에 나온다는 뜻이 아니며, RT 하나만으로 고장이나 물질의 정체를 확정하지 않는다. 이 자료는 시스템 적합성의 예이지 미지 시료의 농도 결과가 아니다.</p>
+
+<h2 id="실제-공개-자료-살펴보기">실제 공개 자료 살펴보기</h2>
+
+<p><a href="https://www.ssi.shimadzu.com/industries/pharma-biopharma/oligonucleotide-analysis/lcms-analysis-of-nucleic-acid-related-compounds/index.html">Shimadzu의 핵산 관련 물질 분석 자료</a>를 열어보자. Figure 1에는 아데닌과 아데노신의 양이온 ESI 스펙트럼이 나온다. 자료는 산성 조건에서 양성자가 붙은 [M+H]+ 이온이 관찰된다고 설명한다. Figure 2는 <strong>15개 성분</strong>으로 된 표준 혼합물의 선택 이온 모니터링(SIM) 크로마토그램이며 각 성분의 [M+H]+ 이온을 측정했다.</p>
+
+<p>Figure 1에서는 가로축 m/z와 이온 피크를 살펴보고, Figure 2에서는 시간축과 개별 SIM 신호를 확인하자. 피크 위치는 머무름 시간이며, 피크 면적은 검량을 통해 농도로 연결할 수 있는 응답이다. 예상 m/z의 피크는 물질 확인의 증거지만 그 자체로 확정은 아니다. 표준물질과 분석법의 판정 기준을 함께 확인한다. 이 페이지에는 미지 시료의 농도를 재계산할 수 있는 수치 검량선은 제시되지 않는다. <a href="https://www.shimadzu.com/an/service-support/technical-support/analysis-basics/liquid-chromatography-mass-spectrometry/lcms-basic/data_obtained_from_lc-ms.html">Shimadzu 데이터 설명</a>도 참고하자.</p>
+
+<h2 id="크로마토그램과-스펙트럼-구분하기">크로마토그램과 스펙트럼 구분하기</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>화면</th>
+      <th>가로축</th>
+      <th>읽을 내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TIC</td>
+      <td>시간</td>
+      <td>선택된 m/z 범위에서 측정한 이온 신호의 합</td>
+    </tr>
+    <tr>
+      <td>EIC/XIC</td>
+      <td>시간</td>
+      <td>선택한 m/z 범위의 이온 신호</td>
+    </tr>
+    <tr>
+      <td>질량스펙트럼</td>
+      <td>m/z</td>
+      <td>특정 시간 또는 구간의 이온 세기</td>
+    </tr>
+    <tr>
+      <td>MRM 크로마토그램</td>
+      <td>시간</td>
+      <td>선택한 전구체→생성 이온 조합의 신호</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>머무름 시간은 피크가 나오는 시점을 뜻하고 피크 면적은 시간에 따른 응답을 적분한 값이다. 면적이 크다는 사실만으로 물질의 종류를 확정하거나 서로 다른 물질의 농도를 직접 비교할 수 없다.</p>
+
+<h2 id="실제-측정-결과-읽기-먹는-물-첨가-회수-시험">실제 측정 결과 읽기: 먹는 물 첨가 회수 시험</h2>
+
+<p><a href="https://www.shimadzu.com/an/sites/shimadzu.com.an/files/pim/pim_document_file/applications/application_note/24020/an_01-00741-en.pdf">Shimadzu의 LC-MS/MS 응용 자료</a> 2쪽의 <strong>Figure 3</strong>은 표준용액의 MRM 크로마토그램, <strong>Figure 4</strong>는 검량선, <strong>Table 2</strong>는 먹는 물 첨가 회수 시험 결과다. 연구진은 PFOA, PFHxS, PFOS를 물에 각각 1 또는 5 ng/L 첨가하고 고체상 추출과 농축 후 LC-MS/MS로 분석했다. 표의 1 ng/L 첨가 수준 결과는 다음과 같다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>물질</th>
+      <th style="text-align: right">회수율</th>
+      <th style="text-align: right">반복성 (%RSD)</th>
+      <th>읽는 법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PFOA</td>
+      <td style="text-align: right">82.4%</td>
+      <td style="text-align: right">2.5%</td>
+      <td>첨가량에 대한 회수는 100%보다 낮고 반복 측정의 변동은 2.5%</td>
+    </tr>
+    <tr>
+      <td>PFHxS</td>
+      <td style="text-align: right">98.6%</td>
+      <td style="text-align: right">3.5%</td>
+      <td>회수율이 첨가량에 가까움</td>
+    </tr>
+    <tr>
+      <td>PFOS</td>
+      <td style="text-align: right">102.9%</td>
+      <td style="text-align: right">2.3%</td>
+      <td>회수율이 100%를 조금 넘음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/assets/images/lc-ms/actual-recovery.svg" alt="실제 먹는 물 첨가 회수 시험 결과" /></p>
+
+<p><em>Shimadzu Table 2의 1 ng/L 첨가 시험 수치로 직접 작성한 그림. 각 결과는 5회 측정(n=5)을 바탕으로 한다.</em></p>
+
+<p>이 실험이 답하는 질문은 <strong>해당 물 시료에 알고 있는 양을 넣었을 때, 전처리와 측정을 거쳐 얼마나 회수되는가</strong>다. 회수율 82.4%는 이 조건의 첨가 회수 결과이며 원래 물속 PFOA 농도나 모든 시료에 적용되는 고정 보정계수가 아니다. %RSD는 반복성의 지표이고 회수율은 정확도의 한 측면이므로 둘 다 살핀다. 결과의 적합 여부는 적용할 분석법의 기준으로 판단한다.</p>
+
+<p>분석 조건에서 PFOA의 MRM 전이는 <strong>m/z 412.90 → 169.10</strong>이다. 첫 숫자는 선택한 전구체 이온, 둘째는 분해 후 측정한 생성 이온이다. Figure 3의 시간축에서 해당 전이의 피크를 보고 Figure 4의 검량선과 Table 2의 회수율을 이어 읽으면 분리·검출·정량 검증의 역할을 구분할 수 있다. 원문 Figure 3은 표준용액이며 첨가 시료의 개별 크로마토그램은 아니다. 높은 검량선 상관계수만으로 미지 시료의 동정과 정량이 입증되는 것도 아니다. 블랭크, 표준물질, 내부표준 응답과 적용 QC 기준을 별도로 확인한다.</p>
+
+<h2 id="검량선-계산-가상의-숫자">검량선 계산: 가상의 숫자</h2>
+
+<p><img src="/assets/images/lc-ms/calibration.svg" alt="가상 표준물질 검량선" /></p>
+
+<p><em>교육용 검량선: 점과 직선은 설명을 위해 만든 값이다.</em></p>
+
+<p>표준물질로 얻은 검량식이 <strong>피크 면적 = 100 × 농도 + 20</strong>, 농도 단위가 ng/mL이며 유효한 검량 범위 안에 있다고 가정하자. 시료 추출액의 피크 면적이 <strong>520</strong>이면 농도는 (520 − 20) / 100 = <strong>5 ng/mL</strong>다. 측정 전에 원래 시료를 10배 희석했다면 다른 전처리 보정이 없다는 가정 아래 원시료 농도는 <strong>50 ng/mL</strong>다. 이 수치는 학습용 가상 예시이며 위 Shimadzu 자료의 측정값이 아니다.</p>
+
+<p>실제 분석에서는 내부표준물질을 넣고 분석물질과 내부표준물질의 면적비로 검량하는 경우가 많다. 바탕시료, 검량 범위, 표준물질의 역산 농도, 품질관리 시료, 희석배수와 회수율을 확인해야 한다. 상관계수 하나만으로 분석법의 적합성을 판단할 수 없다. 검출한계와 정량한계는 분석 절차와 목적에 따라 달라진다.</p>
+
+<h1 id="part-8-분석할-때-주의할-점">Part 8. 분석할 때 주의할 점</h1>
+
+<p>함께 용출되는 매트릭스 성분은 ESI 신호를 억제하거나 증가시킬 수 있다. 전처리, 분리 조건과 적절한 내부표준물질로 영향을 평가하거나 줄인다. 이월 오염, 시료 불안정성, 검출기 포화, 부적합한 용매도 결과에 영향을 준다. 이성질체는 같은 명목 m/z를 가질 수 있으므로 추가 분리나 확인 근거가 필요하다.</p>
+
+<h1 id="part-9-참고-자료">Part 9. 참고 자료</h1>
+
+<ul>
+  <li><a href="https://www.agilent.com/en/product/liquid-chromatography-mass-spectrometry-lc-ms/lcms-fundamentals">Agilent: LC/MS 기초와 검출</a></li>
+  <li><a href="https://www.agilent.com/cs/library/primers/Public/LC-Handbook-Complete-2.pdf">Agilent: LC 및 LC/MS 기기 핸드북</a></li>
+  <li><a href="https://www.ssi.shimadzu.com/sites/ssi.shimadzu.com/files/pim/pim_document_file/ssi/others/15831/fundamental-guide-to-LCMS.pdf">Shimadzu: Fundamental Guide to LCMS</a></li>
+  <li><a href="https://www.ssi.shimadzu.com/industries/pharma-biopharma/oligonucleotide-analysis/lcms-analysis-of-nucleic-acid-related-compounds/index.html">Shimadzu: 핵산 표준 혼합물 분석 사례</a></li>
+  <li><a href="https://lsu.edu/science/chemistry/research/mass_spec/gc-ms_services.php">Louisiana State University: GC-MS와 적합한 시료</a></li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>LC는 성분을 분리하고 MS는 이온을 m/z에 따라 측정한다.</li>
+  <li>HPLC는 분리법이며 UV와 MS는 검출 방식이다.</li>
+  <li>머무름 시간, 스펙트럼, 표준물질은 서로 보완하는 확인 근거다.</li>
+  <li>MS/MS는 전구체를 선택하고 분해해 생성 이온을 측정한다.</li>
+  <li>검량선은 검증된 범위에서 신호를 농도로 변환한다.</li>
+  <li>매트릭스 효과와 시료 전처리는 결과의 신뢰도에 영향을 준다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#analytical-chemistry" class="page__taxonomy-item p-category" rel="tag">analytical-chemistry</a><span class="sep">, </span>
+    
+      <a href="/tags/#chromatography" class="page__taxonomy-item p-category" rel="tag">chromatography</a><span class="sep">, </span>
+    
+      <a href="/tags/#lc-ms" class="page__taxonomy-item p-category" rel="tag">lc-ms</a><span class="sep">, </span>
+    
+      <a href="/tags/#mass-spectrometry" class="page__taxonomy-item p-category" rel="tag">mass-spectrometry</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#instrumental-analysis" class="page__taxonomy-item p-category" rel="tag">instrumental-analysis</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T10:00:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

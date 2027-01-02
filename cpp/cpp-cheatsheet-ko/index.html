@@ -1,0 +1,2692 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[C++] C++ 핵심 문법 치트시트: 포인터, 메모리, 객체지향, 템플릿 - ChemDev.ai</title>
+<meta name="description" content="C++의 포인터와 참조, 메모리와 소유권, 객체지향, 제네릭 프로그래밍을 코드 예제로 정리합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/cpp/cpp-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cpp/cpp-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cpp/cpp-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[C++] C++ 핵심 문법 치트시트: 포인터, 메모리, 객체지향, 템플릿">
+<meta property="og:url" content="https://dukduk12.github.io/cpp/cpp-cheatsheet-ko/">
+<meta property="og:description" content="C++의 포인터와 참조, 메모리와 소유권, 객체지향, 제네릭 프로그래밍을 코드 예제로 정리합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[C++] C++ 핵심 문법 치트시트: 포인터, 메모리, 객체지향, 템플릿">
+    
+    <meta itemprop="datePublished" content="2026-08-15T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cpp/cpp-cheatsheet-ko/" itemprop="url">[C++] C++ 핵심 문법 치트시트: 포인터, 메모리, 객체지향, 템플릿
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cpp/cpp-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cpp/cpp-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="cpp" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-c는-어떤-언어인가">Part 0. C++는 어떤 언어인가</a></li><li><a href="#part-1-개발-환경과-첫-번째-프로그램">Part 1. 개발 환경과 첫 번째 프로그램</a><ul><li><a href="#11-컴파일러-종류와-기본-명령어">1.1 컴파일러 종류와 기본 명령어</a></li><li><a href="#12-컴파일-오류와-링크-오류">1.2 컴파일 오류와 링크 오류</a></li><li><a href="#13-경고-플래그와-빌드-모드">1.3 경고 플래그와 빌드 모드</a></li></ul></li><li><a href="#part-2-변수-자료형과-연산자">Part 2. 변수, 자료형과 연산자</a><ul><li><a href="#21-기본-타입-계열">2.1 기본 타입 계열</a></li><li><a href="#22-초기화-방법">2.2 초기화 방법</a></li><li><a href="#23-const-constexpr-consteval">2.3 const, constexpr, consteval</a></li><li><a href="#24-c-캐스팅-4형제">2.4 C++ 캐스팅 4형제</a></li><li><a href="#25-연산자-우선순위">2.5 연산자 우선순위</a></li></ul></li><li><a href="#part-3-문자열-배열과-표준-컨테이너">Part 3. 문자열, 배열과 표준 컨테이너</a><ul><li><a href="#31-c-배열-array-vector">3.1 C 배열, array, vector</a></li><li><a href="#32-char-string-string_view">3.2 char*, string, string_view</a></li><li><a href="#33-시퀀스-컨테이너">3.3 시퀀스 컨테이너</a></li><li><a href="#34-연관-컨테이너">3.4 연관 컨테이너</a></li><li><a href="#35-이터레이터-카테고리">3.5 이터레이터 카테고리</a></li></ul></li><li><a href="#part-4-조건문-반복문과-함수">Part 4. 조건문, 반복문과 함수</a><ul><li><a href="#41-조건문과-반복문">4.1 조건문과 반복문</a></li><li><a href="#42-매개변수-전달">4.2 매개변수 전달</a></li><li><a href="#43-오버로딩과-기본-인자">4.3 오버로딩과 기본 인자</a></li><li><a href="#44-람다-캡처">4.4 람다 캡처</a></li><li><a href="#45-함수-포인터와-stdfunction">4.5 함수 포인터와 std::function</a></li></ul></li><li><a href="#part-5-범위-네임스페이스와-파일-구성">Part 5. 범위, 네임스페이스와 파일 구성</a><ul><li><a href="#51-네임스페이스와-별칭">5.1 네임스페이스와 별칭</a></li><li><a href="#52-헤더와-소스-분리">5.2 헤더와 소스 분리</a></li><li><a href="#53-one-definition-rule">5.3 One Definition Rule</a></li><li><a href="#54-pragma-once와-인클루드-가드">5.4 #pragma once와 인클루드 가드</a></li><li><a href="#55-전처리기-매크로">5.5 전처리기 매크로</a></li></ul></li><li><a href="#part-6-참조와-포인터">Part 6. 참조와 포인터</a><ul><li><a href="#61-참조와-포인터">6.1 참조와 포인터</a></li><li><a href="#62-포인터의-const-조합">6.2 포인터의 const 조합</a></li><li><a href="#63-포인터-산술과-배열-decay">6.3 포인터 산술과 배열 decay</a></li><li><a href="#64-댕글링-포인터">6.4 댕글링 포인터</a></li><li><a href="#65-이중-포인터와-함수-포인터">6.5 이중 포인터와 함수 포인터</a></li></ul></li><li><a href="#part-7-메모리-구조와-객체-수명">Part 7. 메모리 구조와 객체 수명</a><ul><li><a href="#71-메모리-레이아웃">7.1 메모리 레이아웃</a></li><li><a href="#72-저장-기간별-수명">7.2 저장 기간별 수명</a></li><li><a href="#73-raii-원리">7.3 RAII 원리</a></li></ul></li><li><a href="#part-8-스마트-포인터와-소유권">Part 8. 스마트 포인터와 소유권</a><ul><li><a href="#81-unique_ptr-shared_ptr-weak_ptr">8.1 unique_ptr, shared_ptr, weak_ptr</a></li><li><a href="#82-커스텀-deleter">8.2 커스텀 deleter</a></li><li><a href="#83-enable_shared_from_this">8.3 enable_shared_from_this</a></li><li><a href="#84-순환-참조">8.4 순환 참조</a></li></ul></li><li><a href="#part-9-객체지향-프로그래밍">Part 9. 객체지향 프로그래밍</a><ul><li><a href="#91-클래스-기본-문법">9.1 클래스 기본 문법</a></li><li><a href="#92-상속과-가상-함수">9.2 상속과 가상 함수</a></li><li><a href="#93-다중-상속과-다이아몬드-문제">9.3 다중 상속과 다이아몬드 문제</a></li><li><a href="#94-접근-제어자">9.4 접근 제어자</a></li></ul></li><li><a href="#part-10-복사-이동과-자원-관리-규칙">Part 10. 복사, 이동과 자원 관리 규칙</a><ul><li><a href="#101-복사-생성자와-대입-연산자">10.1 복사 생성자와 대입 연산자</a></li><li><a href="#102-이동-의미론과-stdmove">10.2 이동 의미론과 std::move</a></li><li><a href="#103-완벽-전달과-stdforward">10.3 완벽 전달과 std::forward</a></li><li><a href="#104-rule-of-zero-three-five">10.4 Rule of Zero, Three, Five</a></li></ul></li><li><a href="#part-11-연산자-오버로딩과-사용자-정의-타입">Part 11. 연산자 오버로딩과 사용자 정의 타입</a><ul><li><a href="#111-오버로딩-가능-여부">11.1 오버로딩 가능 여부</a></li><li><a href="#112-멤버와-비멤버-연산자">11.2 멤버와 비멤버 연산자</a></li></ul></li><li><a href="#part-12-템플릿과-컴파일-타임-프로그래밍">Part 12. 템플릿과 컴파일 타임 프로그래밍</a><ul><li><a href="#121-함수와-클래스-템플릿">12.1 함수와 클래스 템플릿</a></li><li><a href="#122-템플릿-특수화">12.2 템플릿 특수화</a></li><li><a href="#123-가변-인자-템플릿">12.3 가변 인자 템플릿</a></li><li><a href="#124-concepts와-sfinae">12.4 Concepts와 SFINAE</a></li><li><a href="#125-constexpr와-consteval-함수">12.5 constexpr와 consteval 함수</a></li></ul></li><li><a href="#part-13-예외와-오류-처리">Part 13. 예외와 오류 처리</a><ul><li><a href="#131-throw-try-catch">13.1 throw, try, catch</a></li><li><a href="#132-스택-언와인딩">13.2 스택 언와인딩</a></li><li><a href="#133-커스텀-예외">13.3 커스텀 예외</a></li><li><a href="#134-noexcept">13.4 noexcept</a></li><li><a href="#135-오류-처리-전략">13.5 오류 처리 전략</a></li></ul></li><li><a href="#part-14-stl-알고리즘과-함수형-도구">Part 14. STL 알고리즘과 함수형 도구</a><ul><li><a href="#141-알고리즘-라이브러리">14.1 알고리즘 라이브러리</a></li><li><a href="#142-ranges와-views">14.2 Ranges와 views</a></li><li><a href="#143-이터레이터-무효화">14.3 이터레이터 무효화</a></li></ul></li><li><a href="#part-15-현대-c-핵심-기능">Part 15. 현대 C++ 핵심 기능</a><ul><li><a href="#151-구조적-바인딩">15.1 구조적 바인딩</a></li><li><a href="#152-optional-variant-span-string_view">15.2 optional, variant, span, string_view</a></li><li><a href="#153-코루틴-개요">15.3 코루틴 개요</a></li></ul></li><li><a href="#part-16-동시성과-멀티스레딩">Part 16. 동시성과 멀티스레딩</a><ul><li><a href="#161-thread와-jthread">16.1 thread와 jthread</a></li><li><a href="#162-뮤텍스와-lock-guard">16.2 뮤텍스와 lock guard</a></li><li><a href="#163-atomic">16.3 Atomic</a></li><li><a href="#164-future-promise-async">16.4 future, promise, async</a></li><li><a href="#165-조건-변수">16.5 조건 변수</a></li></ul></li><li><a href="#part-17-전처리기-빌드와-디버깅">Part 17. 전처리기, 빌드와 디버깅</a><ul><li><a href="#171-cmake-기초">17.1 CMake 기초</a></li><li><a href="#172-sanitizer">17.2 Sanitizer</a></li><li><a href="#173-gdb와-lldb">17.3 GDB와 LLDB</a></li></ul></li><li><a href="#part-18-정의되지-않은-동작과-자주-발생하는-실수">Part 18. 정의되지 않은 동작과 자주 발생하는 실수</a><ul><li><a href="#181-ub-미지정-동작-구현-정의-동작">18.1 UB, 미지정 동작, 구현 정의 동작</a></li><li><a href="#182-자주-발생하는-실수">18.2 자주 발생하는 실수</a></li></ul></li><li><a href="#part-19-입출력-스트림과-포맷">Part 19. 입출력 스트림과 포맷</a><ul><li><a href="#191-iostream-fstream-sstream">19.1 iostream, fstream, sstream</a></li><li><a href="#192-printf와-stdformat">19.2 printf와 std::format</a></li></ul></li><li><a href="#part-20-타입-트레이트와-타입-기반-분기">Part 20. 타입 트레이트와 타입 기반 분기</a></li><li><a href="#part-21-c와의-상호운용과-abi">Part 21. C와의 상호운용과 ABI</a></li><li><a href="#part-22-테스트와-진단-도구">Part 22. 테스트와 진단 도구</a></li><li><a href="#part-23-고급-설계-패턴-pimpl과-crtp">Part 23. 고급 설계 패턴: PIMPL과 CRTP</a><ul><li><a href="#231-pimpl">23.1 PIMPL</a></li><li><a href="#232-crtp">23.2 CRTP</a></li></ul></li><li><a href="#part-24-c-핵심-문법-요약표">Part 24. C++ 핵심 문법 요약표</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“C++의 핵심은 문법의 개수가 아니라 값·수명·소유권의 관계를 코드로 정확히 표현하는 데 있다.”</em></p>
+</blockquote>
+
+<h1 id="part-0-c는-어떤-언어인가">Part 0. C++는 어떤 언어인가</h1>
+
+<p>C++는 정적 타입과 네이티브 컴파일을 기반으로 하면서 저수준 메모리 제어와 고수준 추상화를 함께 제공한다. 같은 코드에서 배열의 바이트 배치를 다루다가도 템플릿과 다형성으로 재사용 가능한 API를 설계할 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>C++</th>
+      <th>Java</th>
+      <th>Python</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>타입</td>
+      <td>정적, 값·참조 의미론</td>
+      <td>정적, 객체는 주로 참조 의미론</td>
+      <td>동적</td>
+    </tr>
+    <tr>
+      <td>실행</td>
+      <td>네이티브 코드로 컴파일</td>
+      <td>바이트코드 + JVM</td>
+      <td>인터프리터/VM</td>
+    </tr>
+    <tr>
+      <td>메모리</td>
+      <td>자동 수명 + RAII + 선택적 동적 할당</td>
+      <td>GC</td>
+      <td>참조 카운팅 + GC(CPython)</td>
+    </tr>
+    <tr>
+      <td>제네릭</td>
+      <td>템플릿, 인스턴스화</td>
+      <td>제네릭, 타입 소거 중심</td>
+      <td>duck typing/type hint</td>
+    </tr>
+    <tr>
+      <td>대표 위험</td>
+      <td>UB, dangling pointer</td>
+      <td><code class="language-plaintext highlighter-rouge">NullPointerException</code></td>
+      <td>런타임 타입 오류</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span>
+<span class="kt">int</span> <span class="nf">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="kt">int</span> <span class="n">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[main.cpp] --&gt; B[전처리]
+    B --&gt; C[컴파일]
+    C --&gt; D[어셈블]
+    D --&gt; E[오브젝트 파일]
+    E --&gt; F[링크]
+    L[표준·외부 라이브러리] --&gt; F
+    F --&gt; G[실행 파일]
+</code></pre>
+
+<h1 id="part-1-개발-환경과-첫-번째-프로그램">Part 1. 개발 환경과 첫 번째 프로그램</h1>
+
+<h2 id="11-컴파일러-종류와-기본-명령어">1.1 컴파일러 종류와 기본 명령어</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>대표 플랫폼</th>
+      <th>기본 명령</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GCC</td>
+      <td>Linux, Windows/MinGW</td>
+      <td><code class="language-plaintext highlighter-rouge">g++ main.cpp -std=c++20</code></td>
+    </tr>
+    <tr>
+      <td>Clang</td>
+      <td>macOS, Linux</td>
+      <td><code class="language-plaintext highlighter-rouge">clang++ main.cpp -std=c++20</code></td>
+    </tr>
+    <tr>
+      <td>MSVC</td>
+      <td>Windows</td>
+      <td><code class="language-plaintext highlighter-rouge">cl /std:c++20 /EHsc main.cpp</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>경고를 켜고 디버그 정보를 포함하는 습관이 좋다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>g++ main.cpp <span class="nt">-std</span><span class="o">=</span>c++20 <span class="nt">-Wall</span> <span class="nt">-Wextra</span> <span class="nt">-Wpedantic</span> <span class="nt">-g</span> <span class="nt">-o</span> app
+./app
+</code></pre></div></div>
+
+<h2 id="12-컴파일-오류와-링크-오류">1.2 컴파일 오류와 링크 오류</h2>
+
+<p>컴파일 오류는 한 번역 단위 안의 문법·타입 문제이고, 링크 오류는 선언한 이름의 정의를 합치는 과정에서 발생한다. <code class="language-plaintext highlighter-rouge">undefined reference</code> 또는 <code class="language-plaintext highlighter-rouge">unresolved external symbol</code>은 함수 정의 누락이나 라이브러리 연결을 먼저 확인한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>오류</th>
+      <th>발생 단계</th>
+      <th>대표 메시지</th>
+      <th>주요 원인</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>전처리</td>
+      <td>include 확장</td>
+      <td><code class="language-plaintext highlighter-rouge">file not found</code></td>
+      <td>헤더 경로 오류</td>
+    </tr>
+    <tr>
+      <td>컴파일</td>
+      <td>소스 → 오브젝트</td>
+      <td><code class="language-plaintext highlighter-rouge">no matching function</code></td>
+      <td>문법·타입 오류</td>
+    </tr>
+    <tr>
+      <td>링크</td>
+      <td>오브젝트 → 실행 파일</td>
+      <td><code class="language-plaintext highlighter-rouge">undefined reference</code></td>
+      <td>정의·라이브러리 누락</td>
+    </tr>
+    <tr>
+      <td>실행</td>
+      <td>프로그램 동작 중</td>
+      <td>crash, 예외</td>
+      <td>수명·입력·논리 오류</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="13-경고-플래그와-빌드-모드">1.3 경고 플래그와 빌드 모드</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>GCC/Clang</th>
+      <th>MSVC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>강한 경고</td>
+      <td><code class="language-plaintext highlighter-rouge">-Wall -Wextra -Wpedantic</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/W4</code></td>
+    </tr>
+    <tr>
+      <td>경고를 오류로</td>
+      <td><code class="language-plaintext highlighter-rouge">-Werror</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/WX</code></td>
+    </tr>
+    <tr>
+      <td>디버그 정보</td>
+      <td><code class="language-plaintext highlighter-rouge">-g</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/Zi</code></td>
+    </tr>
+    <tr>
+      <td>최적화 끄기</td>
+      <td><code class="language-plaintext highlighter-rouge">-O0</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/Od</code></td>
+    </tr>
+    <tr>
+      <td>릴리스 최적화</td>
+      <td><code class="language-plaintext highlighter-rouge">-O2</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/O2</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-2-변수-자료형과-연산자">Part 2. 변수, 자료형과 연산자</h1>
+
+<h2 id="21-기본-타입-계열">2.1 기본 타입 계열</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>분류</th>
+      <th>대표 타입</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>논리</td>
+      <td><code class="language-plaintext highlighter-rouge">bool</code></td>
+      <td><code class="language-plaintext highlighter-rouge">true</code>, <code class="language-plaintext highlighter-rouge">false</code></td>
+    </tr>
+    <tr>
+      <td>문자</td>
+      <td><code class="language-plaintext highlighter-rouge">char</code>, <code class="language-plaintext highlighter-rouge">wchar_t</code>, <code class="language-plaintext highlighter-rouge">char8_t</code></td>
+      <td>텍스트 인코딩과 타입은 별개</td>
+    </tr>
+    <tr>
+      <td>정수</td>
+      <td><code class="language-plaintext highlighter-rouge">short</code>, <code class="language-plaintext highlighter-rouge">int</code>, <code class="language-plaintext highlighter-rouge">long</code>, <code class="language-plaintext highlighter-rouge">long long</code></td>
+      <td>정확한 폭은 <code class="language-plaintext highlighter-rouge">&lt;cstdint&gt;</code>의 <code class="language-plaintext highlighter-rouge">int32_t</code> 등 사용</td>
+    </tr>
+    <tr>
+      <td>실수</td>
+      <td><code class="language-plaintext highlighter-rouge">float</code>, <code class="language-plaintext highlighter-rouge">double</code>, <code class="language-plaintext highlighter-rouge">long double</code></td>
+      <td>금융 계산에는 이진 부동소수점 주의</td>
+    </tr>
+    <tr>
+      <td>없음</td>
+      <td><code class="language-plaintext highlighter-rouge">void</code></td>
+      <td>반환값 없음, 무타입 포인터</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+<span class="kt">int</span> <span class="nf">direct</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+<span class="kt">int</span> <span class="n">safe</span><span class="p">{</span><span class="mi">3</span><span class="p">};</span>             <span class="c1">// narrowing 방지</span>
+<span class="k">auto</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">10L</span><span class="p">;</span>        <span class="c1">// long</span>
+<span class="k">const</span> <span class="kt">int</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">count</span><span class="p">;</span>
+<span class="k">constexpr</span> <span class="kt">int</span> <span class="n">size</span> <span class="o">=</span> <span class="mi">16</span><span class="p">;</span> <span class="c1">// 컴파일 시간 상수</span>
+</code></pre></div></div>
+
+<h2 id="22-초기화-방법">2.2 초기화 방법</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>문법</th>
+      <th>이름</th>
+      <th>특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T x = value;</code></td>
+      <td>copy initialization</td>
+      <td><code class="language-plaintext highlighter-rouge">explicit</code> 생성자를 고려하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T x(value);</code></td>
+      <td>direct initialization</td>
+      <td>생성자를 직접 선택</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T x{value};</code></td>
+      <td>list initialization</td>
+      <td>narrowing을 거부해 기본 선택으로 적합</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="23-const-constexpr-consteval">2.3 <code class="language-plaintext highlighter-rouge">const</code>, <code class="language-plaintext highlighter-rouge">constexpr</code>, <code class="language-plaintext highlighter-rouge">consteval</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">const</span> <span class="kt">int</span> <span class="n">runtime_value</span> <span class="o">=</span> <span class="n">read_value</span><span class="p">();</span>       <span class="c1">// 실행 중 결정 가능</span>
+<span class="k">constexpr</span> <span class="kt">int</span> <span class="nf">square</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">}</span> <span class="c1">// 컴파일/실행 시 모두 호출 가능</span>
+<span class="k">consteval</span> <span class="kt">int</span> <span class="n">cube</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="p">;</span> <span class="p">}</span>   <span class="c1">// 반드시 컴파일 시간 평가</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">square</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">16</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="24-c-캐스팅-4형제">2.4 C++ 캐스팅 4형제</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>캐스트</th>
+      <th>용도</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">static_cast&lt;T&gt;</code></td>
+      <td>수치 변환, 명확한 상속 변환</td>
+      <td>런타임 타입 검사를 하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dynamic_cast&lt;T&gt;</code></td>
+      <td>다형 타입의 안전한 downcast</td>
+      <td>기반 타입에 virtual 함수 필요</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const_cast&lt;T&gt;</code></td>
+      <td>const 속성 조정</td>
+      <td>실제 const 객체 수정은 UB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">reinterpret_cast&lt;T&gt;</code></td>
+      <td>비트 수준 저수준 변환</td>
+      <td>이식성과 안전성이 낮음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="25-연산자-우선순위">2.5 연산자 우선순위</h2>
+
+<p>아래로 갈수록 우선순위가 낮다. 기억에 의존하기보다 의도를 드러내는 괄호를 사용한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right">순서</th>
+      <th>연산자</th>
+      <th>결합 방향</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">1</td>
+      <td><code class="language-plaintext highlighter-rouge">()</code>, <code class="language-plaintext highlighter-rouge">[]</code>, <code class="language-plaintext highlighter-rouge">.</code>, <code class="language-plaintext highlighter-rouge">-&gt;</code>, 후위 <code class="language-plaintext highlighter-rouge">++ --</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">2</td>
+      <td>전위 <code class="language-plaintext highlighter-rouge">++ --</code>, <code class="language-plaintext highlighter-rouge">!</code>, <code class="language-plaintext highlighter-rouge">~</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">&amp;</code>, <code class="language-plaintext highlighter-rouge">sizeof</code></td>
+      <td>오른쪽 → 왼쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">3</td>
+      <td><code class="language-plaintext highlighter-rouge">* / %</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">4</td>
+      <td><code class="language-plaintext highlighter-rouge">+ -</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">5</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;&lt; &gt;&gt;</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">6</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt; &lt;= &gt; &gt;=</code>, <code class="language-plaintext highlighter-rouge">== !=</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">7</td>
+      <td>비트 <code class="language-plaintext highlighter-rouge">&amp; ^ \|</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">8</td>
+      <td>논리 <code class="language-plaintext highlighter-rouge">&amp;&amp;</code>, <code class="language-plaintext highlighter-rouge">\|\|</code></td>
+      <td>왼쪽 → 오른쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">9</td>
+      <td><code class="language-plaintext highlighter-rouge">?:</code></td>
+      <td>오른쪽 → 왼쪽</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">10</td>
+      <td><code class="language-plaintext highlighter-rouge">= += -= *= ...</code></td>
+      <td>오른쪽 → 왼쪽</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">a + b &lt;&lt; c</code>는 <code class="language-plaintext highlighter-rouge">(a + b) &lt;&lt; c</code>이고, <code class="language-plaintext highlighter-rouge">flags &amp; mask == 0</code>은 의도와 다르게 해석될 수 있으므로 <code class="language-plaintext highlighter-rouge">(flags &amp; mask) == 0</code>처럼 쓴다.</p>
+
+<h1 id="part-3-문자열-배열과-표준-컨테이너">Part 3. 문자열, 배열과 표준 컨테이너</h1>
+
+<h2 id="31-c-배열-array-vector">3.1 C 배열, <code class="language-plaintext highlighter-rouge">array</code>, <code class="language-plaintext highlighter-rouge">vector</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;array&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;string&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;vector&gt;</span><span class="cp">
+</span>
+<span class="kt">char</span> <span class="n">c_text</span><span class="p">[]</span> <span class="o">=</span> <span class="s">"cpp"</span><span class="p">;</span>              <span class="c1">// 끝에 '\0'</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">text</span> <span class="o">=</span> <span class="s">"modern cpp"</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="mi">3</span><span class="o">&gt;</span> <span class="n">fixed</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">dynamic</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">dynamic</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>형태</th>
+      <th>크기</th>
+      <th>소유권</th>
+      <th>함수 인자로 전달 시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T[N]</code></td>
+      <td>컴파일 시간 고정</td>
+      <td>자체 저장</td>
+      <td>흔히 <code class="language-plaintext highlighter-rouge">T*</code>로 decay</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">array&lt;T,N&gt;</code></td>
+      <td>컴파일 시간 고정</td>
+      <td>자체 저장</td>
+      <td>타입에 크기 포함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector&lt;T&gt;</code></td>
+      <td>실행 중 변경</td>
+      <td>힙 버퍼 소유</td>
+      <td>객체 그대로 전달</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-char-string-string_view">3.2 <code class="language-plaintext highlighter-rouge">char*</code>, <code class="language-plaintext highlighter-rouge">string</code>, <code class="language-plaintext highlighter-rouge">string_view</code></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>타입</th>
+      <th>소유</th>
+      <th>종료 문자</th>
+      <th>수정</th>
+      <th>핵심 위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const char*</code></td>
+      <td>보통 비소유</td>
+      <td>필요</td>
+      <td>불가</td>
+      <td>길이·수명 추적 어려움</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">string</code></td>
+      <td>소유</td>
+      <td>보장</td>
+      <td>가능</td>
+      <td>복사 비용 가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">string_view</code></td>
+      <td>비소유</td>
+      <td>불필요</td>
+      <td>불가</td>
+      <td>원본보다 오래 살면 dangling</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="33-시퀀스-컨테이너">3.3 시퀀스 컨테이너</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>컨테이너</th>
+      <th>강점</th>
+      <th style="text-align: right">탐색</th>
+      <th style="text-align: right">중간 삽입</th>
+      <th>주의</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector</code></td>
+      <td>연속 메모리, 캐시 효율</td>
+      <td style="text-align: right">O(n)</td>
+      <td style="text-align: right">O(n)</td>
+      <td>재할당 시 참조 무효화</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deque</code></td>
+      <td>양끝 삽입</td>
+      <td style="text-align: right">O(n)</td>
+      <td style="text-align: right">O(n)</td>
+      <td>메모리가 완전 연속은 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">list</code></td>
+      <td>위치를 아는 삽입·삭제</td>
+      <td style="text-align: right">O(n)</td>
+      <td style="text-align: right">O(1)</td>
+      <td>캐시 효율이 낮음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">map</code></td>
+      <td>정렬된 키</td>
+      <td style="text-align: right">O(log n)</td>
+      <td style="text-align: right">O(log n)</td>
+      <td>트리 기반</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_map</code></td>
+      <td>빠른 키 조회</td>
+      <td style="text-align: right">평균 O(1)</td>
+      <td style="text-align: right">평균 O(1)</td>
+      <td>hash와 rehash 주의</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="34-연관-컨테이너">3.4 연관 컨테이너</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>컨테이너</th>
+      <th>중복 키</th>
+      <th>정렬</th>
+      <th>조회</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">set&lt;T&gt;</code></td>
+      <td>불가</td>
+      <td>있음</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">multiset&lt;T&gt;</code></td>
+      <td>가능</td>
+      <td>있음</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">map&lt;K,V&gt;</code></td>
+      <td>불가</td>
+      <td>키 기준</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">multimap&lt;K,V&gt;</code></td>
+      <td>가능</td>
+      <td>키 기준</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_set&lt;T&gt;</code></td>
+      <td>불가</td>
+      <td>없음</td>
+      <td>평균 O(1)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_map&lt;K,V&gt;</code></td>
+      <td>불가</td>
+      <td>없음</td>
+      <td>평균 O(1)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="35-이터레이터-카테고리">3.5 이터레이터 카테고리</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>카테고리</th>
+      <th>가능한 이동</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>input</td>
+      <td>한 번 전진하며 읽기</td>
+      <td>입력 스트림</td>
+    </tr>
+    <tr>
+      <td>output</td>
+      <td>한 번 전진하며 쓰기</td>
+      <td>출력 스트림</td>
+    </tr>
+    <tr>
+      <td>forward</td>
+      <td>여러 번 전진</td>
+      <td><code class="language-plaintext highlighter-rouge">forward_list</code></td>
+    </tr>
+    <tr>
+      <td>bidirectional</td>
+      <td>앞·뒤 이동</td>
+      <td><code class="language-plaintext highlighter-rouge">list</code>, <code class="language-plaintext highlighter-rouge">map</code></td>
+    </tr>
+    <tr>
+      <td>random access</td>
+      <td><code class="language-plaintext highlighter-rouge">+n</code>, 차이, 인덱싱</td>
+      <td><code class="language-plaintext highlighter-rouge">deque</code></td>
+    </tr>
+    <tr>
+      <td>contiguous</td>
+      <td>random access + 연속 메모리</td>
+      <td><code class="language-plaintext highlighter-rouge">array</code>, <code class="language-plaintext highlighter-rouge">vector</code>, <code class="language-plaintext highlighter-rouge">span</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-조건문-반복문과-함수">Part 4. 조건문, 반복문과 함수</h1>
+
+<h2 id="41-조건문과-반복문">4.1 조건문과 반복문</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="nf">square</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">}</span>       <span class="c1">// 값 전달</span>
+<span class="kt">void</span> <span class="n">grow</span><span class="p">(</span><span class="kt">int</span><span class="o">&amp;</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="o">++</span><span class="n">x</span><span class="p">;</span> <span class="p">}</span>                <span class="c1">// 반드시 존재하는 수정 대상</span>
+<span class="kt">void</span> <span class="n">reset</span><span class="p">(</span><span class="kt">int</span><span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">*</span><span class="n">x</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="p">}</span>     <span class="c1">// null 가능</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span>
+<span class="k">for</span> <span class="p">(</span><span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="n">value</span> <span class="o">:</span> <span class="n">values</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span>
+
+<span class="k">auto</span> <span class="n">twice</span> <span class="o">=</span> <span class="p">[](</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">};</span>
+</code></pre></div></div>
+
+<h2 id="42-매개변수-전달">4.2 매개변수 전달</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>전달</th>
+      <th>복사</th>
+      <th>null</th>
+      <th>원본 수정 표현</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T</code></td>
+      <td>발생 가능</td>
+      <td>불가</td>
+      <td>하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const T&amp;</code></td>
+      <td>없음</td>
+      <td>불가</td>
+      <td>읽기 전용</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T&amp;</code></td>
+      <td>없음</td>
+      <td>불가</td>
+      <td>가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T*</code></td>
+      <td>포인터만 복사</td>
+      <td>가능</td>
+      <td>가능</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="43-오버로딩과-기본-인자">4.3 오버로딩과 기본 인자</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">log</span><span class="p">(</span><span class="kt">int</span> <span class="n">value</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nf">log</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span> <span class="n">value</span><span class="p">);</span> <span class="c1">// 매개변수 목록이 달라야 함</span>
+<span class="kt">void</span> <span class="nf">connect</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span> <span class="n">host</span><span class="p">,</span> <span class="kt">int</span> <span class="n">port</span> <span class="o">=</span> <span class="mi">443</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>반환 타입만 다른 함수는 오버로딩할 수 없다. 기본 인자는 선언 한곳에만 두고, 오른쪽 매개변수부터 연속해서 지정한다.</p>
+
+<h2 id="44-람다-캡처">4.4 람다 캡처</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>캡처</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[]</code></td>
+      <td>외부 지역 변수를 캡처하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[x]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">x</code>를 값으로 복사</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[&amp;x]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">x</code>를 참조로 캡처</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[=]</code></td>
+      <td>사용하는 지역 변수를 기본적으로 값 캡처</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[&amp;]</code></td>
+      <td>사용하는 지역 변수를 기본적으로 참조 캡처</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[this]</code></td>
+      <td>현재 객체 포인터 캡처</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[p = std::move(p)]</code></td>
+      <td>init-capture로 소유권 이동</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>비동기 작업에서 <code class="language-plaintext highlighter-rouge">[&amp;]</code>는 람다 실행 전에 지역 변수가 소멸할 수 있어 특히 위험하다.</p>
+
+<h2 id="45-함수-포인터와-stdfunction">4.5 함수 포인터와 <code class="language-plaintext highlighter-rouge">std::function</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;functional&gt;</span><span class="cp">
+</span><span class="kt">int</span> <span class="nf">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span> <span class="p">}</span>
+<span class="kt">int</span> <span class="p">(</span><span class="o">*</span><span class="n">raw</span><span class="p">)(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">)</span> <span class="o">=</span> <span class="n">add</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="kt">int</span><span class="p">)</span><span class="o">&gt;</span> <span class="n">callable</span> <span class="o">=</span> <span class="p">[</span><span class="n">bias</span> <span class="o">=</span> <span class="mi">1</span><span class="p">](</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">bias</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>함수 포인터는 가볍지만 캡처 람다를 담지 못한다. <code class="language-plaintext highlighter-rouge">std::function</code>은 여러 callable을 type-erasure로 통일하지만 간접 호출과 경우에 따라 할당 비용이 있다.</p>
+
+<h1 id="part-5-범위-네임스페이스와-파일-구성">Part 5. 범위, 네임스페이스와 파일 구성</h1>
+
+<h2 id="51-네임스페이스와-별칭">5.1 네임스페이스와 별칭</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">namespace</span> <span class="n">app</span><span class="o">::</span><span class="n">math</span> <span class="p">{</span>
+<span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">namespace</span> <span class="n">math</span> <span class="o">=</span> <span class="n">app</span><span class="o">::</span><span class="n">math</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">answer</span> <span class="o">=</span> <span class="n">math</span><span class="o">::</span><span class="n">add</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">22</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>헤더에서는 <code class="language-plaintext highlighter-rouge">using namespace std;</code>를 피한다. 이를 포함한 모든 파일의 이름 탐색 범위를 오염시켜 충돌을 만들기 때문이다.</p>
+
+<h2 id="52-헤더와-소스-분리">5.2 헤더와 소스 분리</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>project/
+├── include/calculator.hpp   # 선언
+├── src/calculator.cpp       # 정의
+└── src/main.cpp             # 사용
+</code></pre></div></div>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// calculator.hpp</span>
+<span class="cp">#pragma once
+</span><span class="k">namespace</span> <span class="n">calc</span> <span class="p">{</span> <span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>ODR(One Definition Rule)은 프로그램에서 정의가 하나여야 하는 엔티티의 규칙이다. 헤더에 일반 함수 정의를 넣는다면 <code class="language-plaintext highlighter-rouge">inline</code>이 필요한 경우가 많고, 템플릿 정의는 보통 헤더에 둔다.</p>
+
+<h2 id="53-one-definition-rule">5.3 One Definition Rule</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>헤더에 둘 것</th>
+      <th>소스에 둘 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>선언, 타입 정의, 템플릿 정의</td>
+      <td>비-inline 함수 정의, 내부 구현</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">inline</code> 함수·변수</td>
+      <td>번역 단위 내부 helper</td>
+    </tr>
+    <tr>
+      <td>컴파일에 필요한 상수</td>
+      <td>ABI 뒤에 숨길 세부 구현</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="54-pragma-once와-인클루드-가드">5.4 <code class="language-plaintext highlighter-rouge">#pragma once</code>와 인클루드 가드</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#ifndef APP_CALCULATOR_HPP
+#define APP_CALCULATOR_HPP
+</span><span class="k">namespace</span> <span class="n">calc</span> <span class="p">{</span> <span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span> <span class="p">}</span>
+<span class="cp">#endif
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">#pragma once</code>는 간결하고 널리 지원된다. 인클루드 가드는 표준 전처리기만으로 동작하지만 프로젝트 전체에서 고유한 매크로 이름이 필요하다.</p>
+
+<h2 id="55-전처리기-매크로">5.5 전처리기 매크로</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#define SQUARE_BAD(x) x * x
+#define SQUARE(x) ((x) * (x)) // SQUARE(i++)는 여전히 위험
+</span><span class="k">constexpr</span> <span class="kt">int</span> <span class="nf">square</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>매크로는 타입·범위 규칙을 따르지 않는 텍스트 치환이다. 상수에는 <code class="language-plaintext highlighter-rouge">constexpr</code>, 함수에는 inline 함수나 템플릿을 우선한다.</p>
+
+<h1 id="part-6-참조와-포인터">Part 6. 참조와 포인터</h1>
+
+<h2 id="61-참조와-포인터">6.1 참조와 포인터</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">value</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+<span class="kt">int</span><span class="o">&amp;</span> <span class="n">ref</span> <span class="o">=</span> <span class="n">value</span><span class="p">;</span>
+<span class="kt">int</span><span class="o">*</span> <span class="n">ptr</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">value</span><span class="p">;</span>
+
+<span class="n">ref</span> <span class="o">=</span> <span class="mi">7</span><span class="p">;</span>       <span class="c1">// value 변경</span>
+<span class="o">*</span><span class="n">ptr</span> <span class="o">=</span> <span class="mi">9</span><span class="p">;</span>      <span class="c1">// value 변경</span>
+<span class="n">ptr</span> <span class="o">=</span> <span class="nb">nullptr</span><span class="p">;</span> <span class="c1">// 이제 역참조하면 안 됨</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    P[ptr: 주소 0x1000] --&gt; V[value: 42&lt;br/&gt;주소 0x1000]
+    R[ref: value의 별칭] --&gt; V
+</code></pre>
+
+<h2 id="62-포인터의-const-조합">6.2 포인터의 <code class="language-plaintext highlighter-rouge">const</code> 조합</h2>
+
+<p>선언을 오른쪽에서 왼쪽으로 읽는다. 변수 이름 <code class="language-plaintext highlighter-rouge">p</code>에 <code class="language-plaintext highlighter-rouge">const</code>가 바로 붙으면 포인터 자체가 고정된다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>선언</th>
+      <th>포인터 변경</th>
+      <th>대상 변경</th>
+      <th>읽는 법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const int* p</code></td>
+      <td>가능</td>
+      <td>불가</td>
+      <td>const int를 가리키는 포인터</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">int const* p</code></td>
+      <td>가능</td>
+      <td>불가</td>
+      <td>위와 동일한 문법</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">int* const p</code></td>
+      <td>불가</td>
+      <td>가능</td>
+      <td>int를 가리키는 const 포인터</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const int* const p</code></td>
+      <td>불가</td>
+      <td>불가</td>
+      <td>const int를 가리키는 const 포인터</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+<span class="k">const</span> <span class="kt">int</span><span class="o">*</span> <span class="n">read_only</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">a</span><span class="p">;</span>
+<span class="n">read_only</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">b</span><span class="p">;</span>           <span class="c1">// 가능: 포인터 변경</span>
+<span class="c1">// *read_only = 3;        // 오류: 이 포인터를 통한 대상 변경 불가</span>
+
+<span class="kt">int</span><span class="o">*</span> <span class="k">const</span> <span class="n">fixed</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">a</span><span class="p">;</span>
+<span class="o">*</span><span class="n">fixed</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>               <span class="c1">// 가능: 대상 변경</span>
+<span class="c1">// fixed = &amp;b;            // 오류: 포인터 자체가 const</span>
+</code></pre></div></div>
+
+<h2 id="63-포인터-산술과-배열-decay">6.3 포인터 산술과 배열 decay</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">values</span><span class="p">[</span><span class="mi">3</span><span class="p">]{</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">*</span> <span class="n">p</span> <span class="o">=</span> <span class="n">values</span><span class="p">;</span>          <span class="c1">// 대부분의 표현식에서 &amp;values[0]로 decay</span>
+<span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="o">*</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span>    <span class="c1">// 20; sizeof(int) 단위로 이동</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">N</span><span class="p">&gt;</span>
+<span class="k">constexpr</span> <span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">length</span><span class="p">(</span><span class="k">const</span> <span class="kt">int</span> <span class="p">(</span><span class="o">&amp;</span><span class="p">)[</span><span class="n">N</span><span class="p">])</span> <span class="p">{</span> <span class="k">return</span> <span class="n">N</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>포인터 산술은 같은 배열과 그 끝 바로 다음 위치 안에서만 정의된다. 서로 다른 배열의 포인터를 빼거나 범위 밖을 역참조하면 UB다.</p>
+
+<h2 id="64-댕글링-포인터">6.4 댕글링 포인터</h2>
+
+<p>지역 변수의 주소를 반환하면 함수 종료 시 대상 수명이 끝나 dangling pointer가 된다.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span><span class="o">*</span> <span class="nf">broken</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">local</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+    <span class="k">return</span> <span class="o">&amp;</span><span class="n">local</span><span class="p">;</span> <span class="c1">// 오류: local은 곧 소멸</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="65-이중-포인터와-함수-포인터">6.5 이중 포인터와 함수 포인터</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">allocate</span><span class="p">(</span><span class="kt">int</span><span class="o">**</span> <span class="n">out</span><span class="p">)</span> <span class="p">{</span> <span class="o">*</span><span class="n">out</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">int</span><span class="p">{</span><span class="mi">42</span><span class="p">};</span> <span class="p">}</span>
+<span class="k">using</span> <span class="n">BinaryOp</span> <span class="o">=</span> <span class="kt">int</span> <span class="p">(</span><span class="o">*</span><span class="p">)(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span>
+<span class="n">BinaryOp</span> <span class="n">op</span> <span class="o">=</span> <span class="n">add</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>새 C++ API에서는 out-parameter용 <code class="language-plaintext highlighter-rouge">T**</code>보다 반환값과 스마트 포인터를 우선한다. 이중 포인터는 C API 상호운용이나 포인터 자체를 바꿔야 할 때 주로 만난다.</p>
+
+<h1 id="part-7-메모리-구조와-객체-수명">Part 7. 메모리 구조와 객체 수명</h1>
+
+<h2 id="71-메모리-레이아웃">7.1 메모리 레이아웃</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+    A[코드 영역&lt;br/&gt;기계어]
+    B[데이터 영역&lt;br/&gt;전역·static]
+    C[힙&lt;br/&gt;동적 객체]
+    D[스택&lt;br/&gt;지역 변수·호출 프레임]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>저장 기간</th>
+      <th>대표 예</th>
+      <th>수명 종료</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>automatic</td>
+      <td>지역 변수</td>
+      <td>블록을 벗어날 때</td>
+    </tr>
+    <tr>
+      <td>static</td>
+      <td>전역·<code class="language-plaintext highlighter-rouge">static</code> 변수</td>
+      <td>프로그램 종료 시</td>
+    </tr>
+    <tr>
+      <td>dynamic</td>
+      <td><code class="language-plaintext highlighter-rouge">new</code>로 만든 객체</td>
+      <td><code class="language-plaintext highlighter-rouge">delete</code>할 때</td>
+    </tr>
+    <tr>
+      <td>thread</td>
+      <td><code class="language-plaintext highlighter-rouge">thread_local</code></td>
+      <td>해당 스레드 종료 시</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="72-저장-기간별-수명">7.2 저장 기간별 수명</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span><span class="o">*</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">int</span><span class="p">{</span><span class="mi">42</span><span class="p">};</span>
+<span class="k">delete</span> <span class="n">p</span><span class="p">;</span>
+<span class="n">p</span> <span class="o">=</span> <span class="nb">nullptr</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>직접 <code class="language-plaintext highlighter-rouge">new/delete</code>를 맞추는 것보다 자원을 객체에 묶는 RAII가 기본이다. 생성자가 자원을 획득하고 소멸자가 해제하면 정상 반환과 예외 경로 모두 같은 정리 규칙을 따른다.</p>
+
+<h2 id="73-raii-원리">7.3 RAII 원리</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[객체 생성] --&gt; B[자원 획득]
+    B --&gt; C[자원 사용]
+    C --&gt; D[범위 종료 또는 예외]
+    D --&gt; E[소멸자가 자동 해제]
+</code></pre>
+
+<h1 id="part-8-스마트-포인터와-소유권">Part 8. 스마트 포인터와 소유권</h1>
+
+<h2 id="81-unique_ptr-shared_ptr-weak_ptr">8.1 <code class="language-plaintext highlighter-rouge">unique_ptr</code>, <code class="language-plaintext highlighter-rouge">shared_ptr</code>, <code class="language-plaintext highlighter-rouge">weak_ptr</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;memory&gt;</span><span class="cp">
+</span>
+<span class="k">auto</span> <span class="n">one</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<span class="k">auto</span> <span class="n">shared</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">weak_ptr</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">observer</span> <span class="o">=</span> <span class="n">shared</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="k">auto</span> <span class="n">locked</span> <span class="o">=</span> <span class="n">observer</span><span class="p">.</span><span class="n">lock</span><span class="p">())</span> <span class="p">{</span>
+    <span class="c1">// locked가 살아 있는 동안 객체도 생존</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>의도</th>
+      <th>선택</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>단독 소유</td>
+      <td><code class="language-plaintext highlighter-rouge">unique_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>소유권 공유가 반드시 필요</td>
+      <td><code class="language-plaintext highlighter-rouge">shared_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>공유 객체를 소유하지 않고 관찰</td>
+      <td><code class="language-plaintext highlighter-rouge">weak_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>수명이 보장된 객체를 잠시 참조</td>
+      <td><code class="language-plaintext highlighter-rouge">T*</code>, <code class="language-plaintext highlighter-rouge">T&amp;</code>, <code class="language-plaintext highlighter-rouge">span</code>, <code class="language-plaintext highlighter-rouge">string_view</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+    A{소유권을 표현하는가?} --&gt;|아니요| B[T* 또는 T&amp;]
+    A --&gt;|예| C{공유가 필요한가?}
+    C --&gt;|아니요| D[unique_ptr]
+    C --&gt;|예| E[shared_ptr]
+    E --&gt; F[순환 관계는 weak_ptr로 끊기]
+</code></pre>
+
+<h2 id="82-커스텀-deleter">8.2 커스텀 deleter</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;cstdio&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;memory&gt;</span><span class="cp">
+</span><span class="k">using</span> <span class="n">File</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="kt">FILE</span><span class="p">,</span> <span class="k">decltype</span><span class="p">(</span><span class="o">&amp;</span><span class="n">std</span><span class="o">::</span><span class="n">fclose</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">File</span> <span class="n">file</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">fopen</span><span class="p">(</span><span class="s">"data.txt"</span><span class="p">,</span> <span class="s">"r"</span><span class="p">),</span> <span class="o">&amp;</span><span class="n">std</span><span class="o">::</span><span class="n">fclose</span><span class="p">};</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">file</span><span class="p">)</span> <span class="k">throw</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">{</span><span class="s">"open failed"</span><span class="p">};</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">FILE*</code>나 OS handle처럼 <code class="language-plaintext highlighter-rouge">delete</code>가 아닌 함수로 해제하는 자원도 커스텀 deleter로 RAII에 포함할 수 있다.</p>
+
+<h2 id="83-enable_shared_from_this">8.3 <code class="language-plaintext highlighter-rouge">enable_shared_from_this</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Session</span> <span class="o">:</span> <span class="k">public</span> <span class="n">std</span><span class="o">::</span><span class="n">enable_shared_from_this</span><span class="o">&lt;</span><span class="n">Session</span><span class="o">&gt;</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">Session</span><span class="o">&gt;</span> <span class="n">self</span><span class="p">()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">shared_from_this</span><span class="p">();</span> <span class="p">}</span>
+<span class="p">};</span>
+<span class="k">auto</span> <span class="n">session</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">Session</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">auto</span> <span class="n">same_owner</span> <span class="o">=</span> <span class="n">session</span><span class="o">-&gt;</span><span class="n">self</span><span class="p">();</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">std::shared_ptr&lt;Session&gt;(this)</code>를 새로 만들면 control block이 둘이 되어 이중 해제가 발생할 수 있다. <code class="language-plaintext highlighter-rouge">shared_from_this()</code>는 기존 control block을 공유한다. 객체가 처음부터 <code class="language-plaintext highlighter-rouge">shared_ptr</code>에 소유되지 않았다면 호출할 수 없다.</p>
+
+<h2 id="84-순환-참조">8.4 순환 참조</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[A 객체] --&gt;|shared_ptr| B[B 객체]
+    B --&gt;|shared_ptr이면 cycle| A
+    B -. weak_ptr로 관찰 .-&gt; A
+</code></pre>
+
+<h1 id="part-9-객체지향-프로그래밍">Part 9. 객체지향 프로그래밍</h1>
+
+<h2 id="91-클래스-기본-문법">9.1 클래스 기본 문법</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Shape</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="k">virtual</span> <span class="kt">double</span> <span class="n">area</span><span class="p">()</span> <span class="k">const</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">Shape</span><span class="p">()</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span> <span class="nc">Circle</span> <span class="k">final</span> <span class="o">:</span> <span class="k">public</span> <span class="n">Shape</span> <span class="p">{</span>
+    <span class="kt">double</span> <span class="n">radius_</span><span class="p">;</span>
+<span class="nl">public:</span>
+    <span class="k">explicit</span> <span class="n">Circle</span><span class="p">(</span><span class="kt">double</span> <span class="n">r</span><span class="p">)</span> <span class="o">:</span> <span class="n">radius_</span><span class="p">{</span><span class="n">r</span><span class="p">}</span> <span class="p">{}</span>
+    <span class="kt">double</span> <span class="n">area</span><span class="p">()</span> <span class="k">const</span> <span class="k">override</span> <span class="p">{</span> <span class="k">return</span> <span class="mf">3.14159</span> <span class="o">*</span> <span class="n">radius_</span> <span class="o">*</span> <span class="n">radius_</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>C++</th>
+      <th>Java</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>기본 메서드는 비가상</td>
+      <td>인스턴스 메서드는 기본적으로 virtual 동작</td>
+    </tr>
+    <tr>
+      <td>다중 클래스 상속 가능</td>
+      <td>클래스 단일 상속 + interface</td>
+    </tr>
+    <tr>
+      <td>결정적 소멸자</td>
+      <td>GC가 메모리를 회수</td>
+    </tr>
+    <tr>
+      <td>값 객체와 참조 객체 모두 자연스러움</td>
+      <td>사용자 객체는 참조 의미론 중심</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>기반 클래스 포인터로 파생 객체를 제거할 수 있다면 기반 소멸자는 <code class="language-plaintext highlighter-rouge">virtual</code>이어야 한다. 값을 기반 타입에 복사하면 파생 부분이 잘리는 객체 슬라이싱이 발생한다.</p>
+
+<h2 id="92-상속과-가상-함수">9.2 상속과 가상 함수</h2>
+
+<p><code class="language-plaintext highlighter-rouge">virtual</code>은 런타임 동적 디스패치를 켜고 <code class="language-plaintext highlighter-rouge">= 0</code>은 순수 가상 함수로 추상 인터페이스를 만든다. 파생 클래스에는 오타와 시그니처 불일치를 잡도록 <code class="language-plaintext highlighter-rouge">override</code>를 붙인다.</p>
+
+<h2 id="93-다중-상속과-다이아몬드-문제">9.3 다중 상속과 다이아몬드 문제</h2>
+
+<pre><code class="language-mermaid">classDiagram
+    Animal &lt;|-- FlyingAnimal
+    Animal &lt;|-- SwimmingAnimal
+    FlyingAnimal &lt;|-- Duck
+    SwimmingAnimal &lt;|-- Duck
+</code></pre>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">struct</span> <span class="nc">Animal</span> <span class="p">{</span> <span class="kt">int</span> <span class="n">age</span><span class="p">{};</span> <span class="p">};</span>
+<span class="k">struct</span> <span class="nc">FlyingAnimal</span> <span class="o">:</span> <span class="k">virtual</span> <span class="n">Animal</span> <span class="p">{};</span>
+<span class="k">struct</span> <span class="nc">SwimmingAnimal</span> <span class="o">:</span> <span class="k">virtual</span> <span class="n">Animal</span> <span class="p">{};</span>
+<span class="k">struct</span> <span class="nc">Duck</span> <span class="o">:</span> <span class="n">FlyingAnimal</span><span class="p">,</span> <span class="n">SwimmingAnimal</span> <span class="p">{};</span>
+</code></pre></div></div>
+
+<p>가상 상속은 <code class="language-plaintext highlighter-rouge">Animal</code> subobject 중복을 막지만 레이아웃과 생성 규칙을 복잡하게 한다. 상태 상속보다 작은 interface 조합을 우선한다.</p>
+
+<h2 id="94-접근-제어자">9.4 접근 제어자</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>지정자</th>
+      <th style="text-align: right">클래스 내부</th>
+      <th style="text-align: right">파생 클래스</th>
+      <th style="text-align: right">외부</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">public</code></td>
+      <td style="text-align: right">O</td>
+      <td style="text-align: right">O</td>
+      <td style="text-align: right">O</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">protected</code></td>
+      <td style="text-align: right">O</td>
+      <td style="text-align: right">O</td>
+      <td style="text-align: right">X</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">private</code></td>
+      <td style="text-align: right">O</td>
+      <td style="text-align: right">X</td>
+      <td style="text-align: right">X</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">class</code>의 기본 접근은 <code class="language-plaintext highlighter-rouge">private</code>, <code class="language-plaintext highlighter-rouge">struct</code>는 <code class="language-plaintext highlighter-rouge">public</code>이다.</p>
+
+<h1 id="part-10-복사-이동과-자원-관리-규칙">Part 10. 복사, 이동과 자원 관리 규칙</h1>
+
+<h2 id="101-복사-생성자와-대입-연산자">10.1 복사 생성자와 대입 연산자</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Buffer</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">[]</span><span class="o">&gt;</span> <span class="n">data_</span><span class="p">;</span>
+    <span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">size_</span><span class="p">{};</span>
+<span class="nl">public:</span>
+    <span class="k">explicit</span> <span class="n">Buffer</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">n</span><span class="p">)</span>
+        <span class="o">:</span> <span class="n">data_</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="n">n</span><span class="p">)},</span> <span class="n">size_</span><span class="p">{</span><span class="n">n</span><span class="p">}</span> <span class="p">{}</span>
+
+    <span class="n">Buffer</span><span class="p">(</span><span class="n">Buffer</span><span class="o">&amp;&amp;</span><span class="p">)</span> <span class="k">noexcept</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+    <span class="n">Buffer</span><span class="o">&amp;</span> <span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="n">Buffer</span><span class="o">&amp;&amp;</span><span class="p">)</span> <span class="k">noexcept</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+    <span class="n">Buffer</span><span class="p">(</span><span class="k">const</span> <span class="n">Buffer</span><span class="o">&amp;</span><span class="p">)</span> <span class="o">=</span> <span class="k">delete</span><span class="p">;</span>
+    <span class="n">Buffer</span><span class="o">&amp;</span> <span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="k">const</span> <span class="n">Buffer</span><span class="o">&amp;</span><span class="p">)</span> <span class="o">=</span> <span class="k">delete</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">std::move(x)</code>는 이동 자체가 아니라 <code class="language-plaintext highlighter-rouge">x</code>를 이동 가능한 rvalue로 캐스트한다. 실제 자원 이전 여부는 선택된 생성자나 대입 연산자가 결정한다. 이동된 객체도 여전히 소멸되므로 유효하지만 명시되지 않은 상태로 다룬다.</p>
+
+<h2 id="102-이동-의미론과-stdmove">10.2 이동 의미론과 <code class="language-plaintext highlighter-rouge">std::move</code></h2>
+
+<p>이동 생성은 임시 객체나 곧 사용을 마칠 객체의 자원을 복제하지 않고 넘겨받는다. 올바른 이동 연산에는 <code class="language-plaintext highlighter-rouge">noexcept</code>를 붙여 표준 컨테이너가 예외 안전성을 유지하면서 이동을 선택할 수 있게 한다.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">source</span><span class="p">{</span><span class="s">"large payload"</span><span class="p">};</span>
+<span class="k">auto</span> <span class="n">destination</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">source</span><span class="p">);</span>
+<span class="c1">// source는 유효하지만 내용은 명시되지 않는다. 값을 의존하기 전에 다시 대입한다.</span>
+</code></pre></div></div>
+
+<h2 id="103-완벽-전달과-stdforward">10.3 완벽 전달과 <code class="language-plaintext highlighter-rouge">std::forward</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">,</span> <span class="k">typename</span><span class="o">...</span> <span class="nc">Args</span><span class="p">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span> <span class="n">make_box</span><span class="p">(</span><span class="n">Args</span><span class="o">&amp;&amp;</span><span class="p">...</span> <span class="n">args</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">forward</span><span class="o">&lt;</span><span class="n">Args</span><span class="o">&gt;</span><span class="p">(</span><span class="n">args</span><span class="p">)...);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>템플릿 추론 문맥의 <code class="language-plaintext highlighter-rouge">T&amp;&amp;</code>는 forwarding reference다. <code class="language-plaintext highlighter-rouge">std::forward&lt;T&gt;</code>는 원래 인자가 lvalue였는지 rvalue였는지를 보존한다. 일반 코드가 아니라 전달 wrapper에서 사용한다.</p>
+
+<h2 id="104-rule-of-zero-three-five">10.4 Rule of Zero, Three, Five</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>규칙</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rule of Three</td>
+      <td>소멸자·복사 생성자·복사 대입 중 하나를 직접 관리하면 셋을 검토</td>
+    </tr>
+    <tr>
+      <td>Rule of Five</td>
+      <td>여기에 이동 생성자·이동 대입 추가</td>
+    </tr>
+    <tr>
+      <td>Rule of Zero</td>
+      <td>자원 관리를 표준 타입에 맡겨 다섯 함수를 직접 작성하지 않음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>특수 멤버 함수를 직접 선언하면 다른 특수 멤버의 암시적 생성 조건도 달라진다. 자원 소유를 <code class="language-plaintext highlighter-rouge">vector</code>, <code class="language-plaintext highlighter-rouge">string</code>, <code class="language-plaintext highlighter-rouge">unique_ptr</code>에 맡기는 Rule of Zero가 가장 단순하다.</p>
+
+<h1 id="part-11-연산자-오버로딩과-사용자-정의-타입">Part 11. 연산자 오버로딩과 사용자 정의 타입</h1>
+
+<h2 id="111-오버로딩-가능-여부">11.1 오버로딩 가능 여부</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">struct</span> <span class="nc">Point</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">x</span><span class="p">{},</span> <span class="n">y</span><span class="p">{};</span>
+    <span class="n">Point</span> <span class="k">operator</span><span class="o">+</span><span class="p">(</span><span class="k">const</span> <span class="n">Point</span><span class="o">&amp;</span> <span class="n">rhs</span><span class="p">)</span> <span class="k">const</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">x</span> <span class="o">+</span> <span class="n">rhs</span><span class="p">.</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">rhs</span><span class="p">.</span><span class="n">y</span><span class="p">};</span>
+    <span class="p">}</span>
+    <span class="kt">bool</span> <span class="k">operator</span><span class="o">==</span><span class="p">(</span><span class="k">const</span> <span class="n">Point</span><span class="o">&amp;</span><span class="p">)</span> <span class="k">const</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span> <span class="c1">// C++20</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">::</code>, <code class="language-plaintext highlighter-rouge">.</code>, <code class="language-plaintext highlighter-rouge">.*</code>, <code class="language-plaintext highlighter-rouge">?:</code>, <code class="language-plaintext highlighter-rouge">sizeof</code> 등은 오버로딩할 수 없다. 연산자의 원래 의미와 동떨어진 구현은 읽기 어려우므로 <code class="language-plaintext highlighter-rouge">+</code>는 새 값을, <code class="language-plaintext highlighter-rouge">+=</code>는 현재 값을 변경하는 식의 관례를 지킨다.</p>
+
+<h2 id="112-멤버와-비멤버-연산자">11.2 멤버와 비멤버 연산자</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Distance</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">meters_</span><span class="p">{};</span>
+<span class="nl">public:</span>
+    <span class="k">explicit</span> <span class="n">Distance</span><span class="p">(</span><span class="kt">int</span> <span class="n">m</span><span class="p">)</span> <span class="o">:</span> <span class="n">meters_</span><span class="p">{</span><span class="n">m</span><span class="p">}</span> <span class="p">{}</span>
+    <span class="n">Distance</span><span class="o">&amp;</span> <span class="k">operator</span><span class="o">+=</span><span class="p">(</span><span class="n">Distance</span> <span class="n">rhs</span><span class="p">)</span> <span class="p">{</span> <span class="n">meters_</span> <span class="o">+=</span> <span class="n">rhs</span><span class="p">.</span><span class="n">meters_</span><span class="p">;</span> <span class="k">return</span> <span class="o">*</span><span class="k">this</span><span class="p">;</span> <span class="p">}</span>
+    <span class="k">friend</span> <span class="n">Distance</span> <span class="k">operator</span><span class="o">+</span><span class="p">(</span><span class="n">Distance</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">Distance</span> <span class="n">rhs</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">lhs</span> <span class="o">+=</span> <span class="n">rhs</span><span class="p">;</span>
+        <span class="k">return</span> <span class="n">lhs</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">=</code>, <code class="language-plaintext highlighter-rouge">[]</code>, <code class="language-plaintext highlighter-rouge">()</code>, <code class="language-plaintext highlighter-rouge">-&gt;</code>는 멤버여야 한다. 대칭 이항 연산자는 양쪽 피연산자의 변환을 허용하도록 비멤버로 구현하는 경우가 많다.</p>
+
+<h1 id="part-12-템플릿과-컴파일-타임-프로그래밍">Part 12. 템플릿과 컴파일 타임 프로그래밍</h1>
+
+<h2 id="121-함수와-클래스-템플릿">12.1 함수와 클래스 템플릿</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;concepts&gt;</span><span class="cp">
+</span>
+<span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span>
+<span class="n">T</span> <span class="nf">max_of</span><span class="p">(</span><span class="n">T</span> <span class="n">a</span><span class="p">,</span> <span class="n">T</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="n">b</span> <span class="o">?</span> <span class="n">b</span> <span class="o">:</span> <span class="n">a</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span> <span class="n">T</span><span class="p">&gt;</span>
+<span class="n">T</span> <span class="n">gcd</span><span class="p">(</span><span class="n">T</span> <span class="n">a</span><span class="p">,</span> <span class="n">T</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">while</span> <span class="p">(</span><span class="n">b</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span> <span class="n">T</span> <span class="n">r</span> <span class="o">=</span> <span class="n">a</span> <span class="o">%</span> <span class="n">b</span><span class="p">;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">b</span><span class="p">;</span> <span class="n">b</span> <span class="o">=</span> <span class="n">r</span><span class="p">;</span> <span class="p">}</span>
+    <span class="k">return</span> <span class="n">a</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[함수 템플릿] --&gt; B[max_of int 호출]
+    A --&gt; C[max_of double 호출]
+    B --&gt; D[int용 함수 인스턴스]
+    C --&gt; E[double용 함수 인스턴스]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>C++ template</th>
+      <th>Java generic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>사용 타입별 인스턴스화</td>
+      <td>타입 소거 중심</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">int</code> 같은 기본 타입 직접 사용</td>
+      <td>wrapper 타입 필요</td>
+    </tr>
+    <tr>
+      <td>비타입 매개변수 가능</td>
+      <td>타입 매개변수 중심</td>
+    </tr>
+    <tr>
+      <td>Concept로 제약 표현</td>
+      <td>bound로 제약 표현</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="122-템플릿-특수화">12.2 템플릿 특수화</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span> <span class="k">struct</span> <span class="nc">TypeName</span> <span class="p">{</span> <span class="k">static</span> <span class="k">constexpr</span> <span class="k">auto</span> <span class="n">value</span> <span class="o">=</span> <span class="s">"other"</span><span class="p">;</span> <span class="p">};</span>
+<span class="k">template</span> <span class="o">&lt;</span><span class="p">&gt;</span> <span class="k">struct</span> <span class="nc">TypeName</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="p">{</span> <span class="k">static</span> <span class="k">constexpr</span> <span class="k">auto</span> <span class="n">value</span> <span class="o">=</span> <span class="s">"int"</span><span class="p">;</span> <span class="p">};</span>
+</code></pre></div></div>
+
+<p>함수 템플릿은 부분 특수화를 지원하지 않는다. overload나 helper 클래스 특수화를 사용한다.</p>
+
+<h2 id="123-가변-인자-템플릿">12.3 가변 인자 템플릿</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span><span class="o">...</span> <span class="nc">Ts</span><span class="p">&gt;</span>
+<span class="k">auto</span> <span class="nf">sum</span><span class="p">(</span><span class="n">Ts</span><span class="p">...</span> <span class="n">values</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">values</span> <span class="o">+</span> <span class="p">...);</span> <span class="c1">// fold expression</span>
+<span class="p">}</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="124-concepts와-sfinae">12.4 Concepts와 SFINAE</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">enable_if_t</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">is_integral_v</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">T</span><span class="o">&gt;</span> <span class="n">twice_old</span><span class="p">(</span><span class="n">T</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span> <span class="n">T</span><span class="p">&gt;</span>
+<span class="n">T</span> <span class="n">twice</span><span class="p">(</span><span class="n">T</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>SFINAE는 치환 실패를 후보 제거로 처리하지만 오류가 복잡하다. C++20 Concepts는 제약을 interface에 직접 표현하고 진단도 더 읽기 쉽다.</p>
+
+<h2 id="125-constexpr와-consteval-함수">12.5 <code class="language-plaintext highlighter-rouge">constexpr</code>와 <code class="language-plaintext highlighter-rouge">consteval</code> 함수</h2>
+
+<p><code class="language-plaintext highlighter-rouge">constexpr</code> 함수는 조건이 맞으면 컴파일 시간에 평가되고 일반 실행 시 호출도 가능하다. <code class="language-plaintext highlighter-rouge">consteval</code> 함수 호출은 항상 상수식이어야 한다.</p>
+
+<h1 id="part-13-예외와-오류-처리">Part 13. 예외와 오류 처리</h1>
+
+<h2 id="131-throw-try-catch">13.1 <code class="language-plaintext highlighter-rouge">throw</code>, <code class="language-plaintext highlighter-rouge">try</code>, <code class="language-plaintext highlighter-rouge">catch</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;stdexcept&gt;</span><span class="cp">
+</span>
+<span class="kt">double</span> <span class="nf">divide</span><span class="p">(</span><span class="kt">double</span> <span class="n">a</span><span class="p">,</span> <span class="kt">double</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">b</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="k">throw</span> <span class="n">std</span><span class="o">::</span><span class="n">invalid_argument</span><span class="p">{</span><span class="s">"zero divisor"</span><span class="p">};</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">/</span> <span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">try</span> <span class="p">{</span>
+    <span class="k">auto</span> <span class="n">result</span> <span class="o">=</span> <span class="n">divide</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="o">&amp;</span> <span class="n">e</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">cerr</span> <span class="o">&lt;&lt;</span> <span class="n">e</span><span class="p">.</span><span class="n">what</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>예외가 전파되면 이미 생성된 지역 객체의 소멸자가 역순으로 호출된다. 이것이 stack unwinding이며 RAII가 예외 경로에서도 자원을 정리할 수 있는 이유다.</p>
+
+<h2 id="132-스택-언와인딩">13.2 스택 언와인딩</h2>
+
+<p>소멸자에서 예외를 던지지 않는다. 이미 다른 예외가 전파되는 동안 소멸자가 다시 던지면 <code class="language-plaintext highlighter-rouge">std::terminate</code>가 호출될 수 있다.</p>
+
+<h2 id="133-커스텀-예외">13.3 커스텀 예외</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ConfigError</span> <span class="o">:</span> <span class="k">public</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="k">using</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">throw</span> <span class="n">ConfigError</span><span class="p">{</span><span class="s">"missing database.host"</span><span class="p">};</span>
+</code></pre></div></div>
+
+<p>값으로 던지고 <code class="language-plaintext highlighter-rouge">const</code> 참조로 잡아 slicing과 불필요한 복사를 피한다.</p>
+
+<h2 id="134-noexcept">13.4 <code class="language-plaintext highlighter-rouge">noexcept</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="n">close</span><span class="p">()</span> <span class="k">noexcept</span><span class="p">;</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="k">noexcept</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">declval</span><span class="o">&lt;</span><span class="n">Buffer</span><span class="o">&amp;&gt;</span><span class="p">()</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">declval</span><span class="o">&lt;</span><span class="n">Buffer</span><span class="o">&amp;&amp;&gt;</span><span class="p">()));</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">noexcept</code> 함수 밖으로 예외가 나오면 <code class="language-plaintext highlighter-rouge">std::terminate</code>가 호출된다. 컨테이너는 재할당 중 강한 예외 보장을 유지하기 위해 이동이 <code class="language-plaintext highlighter-rouge">noexcept</code>가 아니면 복사를 선택할 수 있다.</p>
+
+<h2 id="135-오류-처리-전략">13.5 오류 처리 전략</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방식</th>
+      <th>적합한 상황</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>예외</td>
+      <td>드물고 호출자가 여러 단계 위에서 처리할 실패</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">optional&lt;T&gt;</code></td>
+      <td>값이 없을 수 있으나 이유가 불필요</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expected&lt;T,E&gt;</code></td>
+      <td>값 또는 구조화된 오류(C++23)</td>
+    </tr>
+    <tr>
+      <td>오류 코드</td>
+      <td>ABI·C 호환 또는 예외를 쓰지 않는 환경</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-14-stl-알고리즘과-함수형-도구">Part 14. STL 알고리즘과 함수형 도구</h1>
+
+<h2 id="141-알고리즘-라이브러리">14.1 알고리즘 라이브러리</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;algorithm&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;ranges&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;vector&gt;</span><span class="cp">
+</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">xs</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">xs</span><span class="p">);</span>
+
+<span class="k">auto</span> <span class="n">even_squares</span> <span class="o">=</span> <span class="n">xs</span>
+    <span class="o">|</span> <span class="n">std</span><span class="o">::</span><span class="n">views</span><span class="o">::</span><span class="n">filter</span><span class="p">([](</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">;</span> <span class="p">})</span>
+    <span class="o">|</span> <span class="n">std</span><span class="o">::</span><span class="n">views</span><span class="o">::</span><span class="n">transform</span><span class="p">([](</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[container] --&gt; B[iterator/range]
+    B --&gt; C[filter]
+    C --&gt; D[transform]
+    D --&gt; E[결과를 지연 계산]
+</code></pre>
+
+<h2 id="142-ranges와-views">14.2 Ranges와 views</h2>
+
+<p>view는 보통 원소를 소유하지 않고 지연 계산한다. 기반 range의 수명이 먼저 끝나지 않도록 주의한다.</p>
+
+<h2 id="143-이터레이터-무효화">14.3 이터레이터 무효화</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>컨테이너/연산</th>
+      <th>무효화되는 대상</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector</code> 재할당</td>
+      <td>모든 iterator·포인터·참조</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector::erase</code></td>
+      <td>삭제 위치와 그 이후</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deque</code> 중간 삽입·삭제</td>
+      <td>일반적으로 모든 iterator; 참조 규칙은 연산별 차이</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">list</code>/<code class="language-plaintext highlighter-rouge">forward_list</code> 삭제</td>
+      <td>삭제된 원소만</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">map</code>/<code class="language-plaintext highlighter-rouge">set</code> 삭제</td>
+      <td>삭제된 원소만</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_*</code> rehash</td>
+      <td>iterator; 기존 원소의 참조·포인터는 유지</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="p">(</span><span class="k">auto</span> <span class="n">it</span> <span class="o">=</span> <span class="n">values</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span> <span class="n">it</span> <span class="o">!=</span> <span class="n">values</span><span class="p">.</span><span class="n">end</span><span class="p">();</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span><span class="o">*</span><span class="n">it</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="n">it</span> <span class="o">=</span> <span class="n">values</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="n">it</span><span class="p">);</span>
+    <span class="k">else</span> <span class="o">++</span><span class="n">it</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="part-15-현대-c-핵심-기능">Part 15. 현대 C++ 핵심 기능</h1>
+
+<h2 id="151-구조적-바인딩">15.1 구조적 바인딩</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">std</span><span class="o">::</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">item</span><span class="p">{</span><span class="mi">7</span><span class="p">,</span> <span class="s">"seven"</span><span class="p">};</span>
+<span class="k">auto</span> <span class="p">[</span><span class="n">id</span><span class="p">,</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="p">;</span>        <span class="c1">// 복사</span>
+<span class="k">auto</span><span class="o">&amp;</span> <span class="p">[</span><span class="n">id_ref</span><span class="p">,</span> <span class="n">name_ref</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="p">;</span> <span class="c1">// 원본 별칭</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="p">[</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">]</span> <span class="o">:</span> <span class="n">table</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">key</span> <span class="o">&lt;&lt;</span> <span class="sc">'='</span> <span class="o">&lt;&lt;</span> <span class="n">value</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="152-optional-variant-span-string_view">15.2 <code class="language-plaintext highlighter-rouge">optional</code>, <code class="language-plaintext highlighter-rouge">variant</code>, <code class="language-plaintext highlighter-rouge">span</code>, <code class="language-plaintext highlighter-rouge">string_view</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;optional&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;span&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;string_view&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;variant&gt;</span><span class="cp">
+</span>
+<span class="k">using</span> <span class="n">Id</span> <span class="o">=</span> <span class="kt">int</span><span class="p">;</span>
+<span class="k">enum</span> <span class="k">class</span> <span class="nc">Status</span> <span class="p">{</span> <span class="n">ready</span><span class="p">,</span> <span class="n">running</span><span class="p">,</span> <span class="n">done</span> <span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">variant</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">value</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+
+<span class="kt">void</span> <span class="n">print</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span> <span class="kt">int</span><span class="o">&gt;</span> <span class="n">values</span><span class="p">);</span>
+<span class="kt">bool</span> <span class="n">starts_cpp</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span> <span class="n">text</span><span class="p">);</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>표준</th>
+      <th>대표 기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>C++11</td>
+      <td><code class="language-plaintext highlighter-rouge">auto</code>, lambda, move, smart pointer, thread</td>
+    </tr>
+    <tr>
+      <td>C++14</td>
+      <td>generic lambda, <code class="language-plaintext highlighter-rouge">make_unique</code></td>
+    </tr>
+    <tr>
+      <td>C++17</td>
+      <td>structured binding, <code class="language-plaintext highlighter-rouge">optional</code>, <code class="language-plaintext highlighter-rouge">variant</code>, filesystem</td>
+    </tr>
+    <tr>
+      <td>C++20</td>
+      <td>concepts, ranges, coroutine, <code class="language-plaintext highlighter-rouge">span</code>, <code class="language-plaintext highlighter-rouge">format</code></td>
+    </tr>
+    <tr>
+      <td>C++23</td>
+      <td><code class="language-plaintext highlighter-rouge">expected</code>, <code class="language-plaintext highlighter-rouge">print</code>, ranges 확장</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">string_view</code>와 <code class="language-plaintext highlighter-rouge">span</code>은 데이터를 소유하지 않는다. 원본이 먼저 소멸하거나 재할당되면 view가 dangling 상태가 될 수 있다.</p>
+
+<h2 id="153-코루틴-개요">15.3 코루틴 개요</h2>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; 실행
+    실행 --&gt; 중단: co_await / co_yield
+    중단 --&gt; 실행: resume
+    실행 --&gt; 완료: co_return
+    완료 --&gt; [*]
+</code></pre>
+
+<p>코루틴은 호출 스택을 유지한 채 block하는 함수가 아니라 상태를 힙 또는 최적화된 프레임에 저장하는 compiler transformation이다. <code class="language-plaintext highlighter-rouge">co_await</code>, <code class="language-plaintext highlighter-rouge">co_yield</code>, <code class="language-plaintext highlighter-rouge">co_return</code>을 사용하지만 표준은 완성된 task/generator 타입보다 구성 요소를 제공하므로 라이브러리 설계가 함께 필요하다.</p>
+
+<h1 id="part-16-동시성과-멀티스레딩">Part 16. 동시성과 멀티스레딩</h1>
+
+<h2 id="161-thread와-jthread">16.1 <code class="language-plaintext highlighter-rouge">thread</code>와 <code class="language-plaintext highlighter-rouge">jthread</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;mutex&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;thread&gt;</span><span class="cp">
+</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span> <span class="n">mutex</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="kt">void</span> <span class="nf">increment</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span> <span class="n">lock</span><span class="p">{</span><span class="n">mutex</span><span class="p">};</span>
+    <span class="o">++</span><span class="n">counter</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Thread A
+    participant X as counter
+    participant B as Thread B
+    A-&gt;&gt;X: 값 0 읽기
+    B-&gt;&gt;X: 값 0 읽기
+    A-&gt;&gt;X: 1 쓰기
+    B-&gt;&gt;X: 1 쓰기
+    Note over X: 두 번 증가했지만 결과는 1
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mutex</code></td>
+      <td>여러 연산으로 이루어진 임계 영역 보호</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">atomic&lt;T&gt;</code></td>
+      <td>지원되는 단일 원자 연산</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">future</code></td>
+      <td>미래 결과 수신</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">jthread</code></td>
+      <td>자동 join과 중지 토큰(C++20)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="162-뮤텍스와-lock-guard">16.2 뮤텍스와 lock guard</h2>
+
+<p>여러 mutex가 필요하면 각각 <code class="language-plaintext highlighter-rouge">lock()</code>하지 말고 <code class="language-plaintext highlighter-rouge">std::scoped_lock lock{m1, m2};</code>로 교착 회피 알고리즘을 사용한다.</p>
+
+<h2 id="163-atomic">16.3 Atomic</h2>
+
+<p><code class="language-plaintext highlighter-rouge">std::atomic&lt;int&gt;</code>의 단순 연산은 data race 없이 수행된다. 하지만 여러 atomic 연산을 묶은 비즈니스 불변식까지 자동으로 원자적이 되지는 않는다.</p>
+
+<h2 id="164-future-promise-async">16.4 <code class="language-plaintext highlighter-rouge">future</code>, <code class="language-plaintext highlighter-rouge">promise</code>, <code class="language-plaintext highlighter-rouge">async</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;future&gt;</span><span class="cp">
+</span><span class="k">auto</span> <span class="n">future</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">async</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">launch</span><span class="o">::</span><span class="n">async</span><span class="p">,</span> <span class="p">[]</span> <span class="p">{</span> <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="mi">2</span><span class="p">;</span> <span class="p">});</span>
+<span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">future</span><span class="p">.</span><span class="n">get</span><span class="p">();</span> <span class="c1">// 결과 또는 작업의 예외를 전달</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">promise</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">promise</span><span class="p">;</span>
+<span class="k">auto</span> <span class="n">result</span> <span class="o">=</span> <span class="n">promise</span><span class="p">.</span><span class="n">get_future</span><span class="p">();</span>
+<span class="n">promise</span><span class="p">.</span><span class="n">set_value</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="165-조건-변수">16.5 조건 변수</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">std</span><span class="o">::</span><span class="n">mutex</span> <span class="n">m</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">condition_variable</span> <span class="n">cv</span><span class="p">;</span>
+<span class="kt">bool</span> <span class="n">ready</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span> <span class="n">lock</span><span class="p">{</span><span class="n">m</span><span class="p">};</span>
+<span class="n">cv</span><span class="p">.</span><span class="n">wait</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="p">[]</span> <span class="p">{</span> <span class="k">return</span> <span class="n">ready</span><span class="p">;</span> <span class="p">});</span> <span class="c1">// spurious wakeup 때문에 predicate 필요</span>
+</code></pre></div></div>
+
+<p>상태 변경자는 같은 mutex 아래에서 상태를 바꾼 뒤 <code class="language-plaintext highlighter-rouge">notify_one()</code> 또는 <code class="language-plaintext highlighter-rouge">notify_all()</code>을 호출한다.</p>
+
+<h1 id="part-17-전처리기-빌드와-디버깅">Part 17. 전처리기, 빌드와 디버깅</h1>
+
+<h2 id="171-cmake-기초">17.1 CMake 기초</h2>
+
+<div class="language-cmake highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cmake_minimum_required</span><span class="p">(</span>VERSION 3.20<span class="p">)</span>
+<span class="nb">project</span><span class="p">(</span>cpp_cheatsheet LANGUAGES CXX<span class="p">)</span>
+<span class="nb">add_executable</span><span class="p">(</span>app main.cpp<span class="p">)</span>
+<span class="nb">target_compile_features</span><span class="p">(</span>app PRIVATE cxx_std_20<span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># GCC/Clang: 메모리·UB 검사</span>
+g++ main.cpp <span class="nt">-std</span><span class="o">=</span>c++20 <span class="nt">-g</span> <span class="nt">-fsanitize</span><span class="o">=</span>address,undefined <span class="nt">-fno-omit-frame-pointer</span>
+</code></pre></div></div>
+
+<h2 id="172-sanitizer">17.2 Sanitizer</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>단계</th>
+      <th>우선 확인</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expected ';'</code></td>
+      <td>컴파일</td>
+      <td>해당 줄과 바로 이전 줄</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">undefined reference</code></td>
+      <td>링크</td>
+      <td>정의 누락, 라이브러리 순서</td>
+    </tr>
+    <tr>
+      <td>segmentation fault</td>
+      <td>실행</td>
+      <td>null/dangling, 범위 초과</td>
+    </tr>
+    <tr>
+      <td>sanitizer report</td>
+      <td>실행</td>
+      <td>최초 오류 위치와 allocation trace</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="173-gdb와-lldb">17.3 GDB와 LLDB</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>GDB</th>
+      <th>LLDB</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>실행 파일 열기</td>
+      <td><code class="language-plaintext highlighter-rouge">gdb ./app</code></td>
+      <td><code class="language-plaintext highlighter-rouge">lldb ./app</code></td>
+    </tr>
+    <tr>
+      <td>breakpoint</td>
+      <td><code class="language-plaintext highlighter-rouge">break main</code></td>
+      <td><code class="language-plaintext highlighter-rouge">breakpoint set -n main</code></td>
+    </tr>
+    <tr>
+      <td>실행</td>
+      <td><code class="language-plaintext highlighter-rouge">run</code></td>
+      <td><code class="language-plaintext highlighter-rouge">run</code></td>
+    </tr>
+    <tr>
+      <td>다음 줄</td>
+      <td><code class="language-plaintext highlighter-rouge">next</code></td>
+      <td><code class="language-plaintext highlighter-rouge">next</code></td>
+    </tr>
+    <tr>
+      <td>함수 진입</td>
+      <td><code class="language-plaintext highlighter-rouge">step</code></td>
+      <td><code class="language-plaintext highlighter-rouge">step</code></td>
+    </tr>
+    <tr>
+      <td>변수 출력</td>
+      <td><code class="language-plaintext highlighter-rouge">print x</code></td>
+      <td><code class="language-plaintext highlighter-rouge">frame variable x</code></td>
+    </tr>
+    <tr>
+      <td>호출 스택</td>
+      <td><code class="language-plaintext highlighter-rouge">backtrace</code></td>
+      <td><code class="language-plaintext highlighter-rouge">bt</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-18-정의되지-않은-동작과-자주-발생하는-실수">Part 18. 정의되지 않은 동작과 자주 발생하는 실수</h1>
+
+<h2 id="181-ub-미지정-동작-구현-정의-동작">18.1 UB, 미지정 동작, 구현 정의 동작</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>분류</th>
+      <th>의미</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>undefined behavior</td>
+      <td>표준이 어떤 결과도 요구하지 않음</td>
+      <td>signed overflow, 범위 밖 역참조</td>
+    </tr>
+    <tr>
+      <td>unspecified behavior</td>
+      <td>허용 결과 중 하나, 문서화 의무 없음</td>
+      <td>일부 식의 평가 순서</td>
+    </tr>
+    <tr>
+      <td>implementation-defined</td>
+      <td>구현이 선택하고 문서화</td>
+      <td>plain <code class="language-plaintext highlighter-rouge">char</code>의 signed 여부</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>UB는 정해진 오류 결과가 아니다. 최적화기는 UB가 발생하지 않는다고 가정할 수 있어 최적화 수준에 따라 겉으로 보이는 결과도 달라질 수 있다.</p>
+
+<h2 id="182-자주-발생하는-실수">18.2 자주 발생하는 실수</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span><span class="p">;</span>                 <span class="c1">// 읽기 전에 초기화 필요</span>
+<span class="c1">// std::cout &lt;&lt; x;     // 잘못된 읽기</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="k">auto</span> <span class="n">it</span> <span class="o">=</span> <span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span>
+<span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>        <span class="c1">// 재할당되면 it 무효화</span>
+<span class="c1">// std::cout &lt;&lt; *it;   // 사용 금지</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>실수</th>
+      <th>안전한 기본값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>스칼라 미초기화</td>
+      <td><code class="language-plaintext highlighter-rouge">int x{};</code>처럼 중괄호 초기화</td>
+    </tr>
+    <tr>
+      <td>입력 검증 없이 인덱싱</td>
+      <td>크기 검사 또는 신뢰 경계에서 <code class="language-plaintext highlighter-rouge">at()</code></td>
+    </tr>
+    <tr>
+      <td>변경 후 기존 iterator 사용</td>
+      <td>다시 얻거나 연산이 반환한 iterator 사용</td>
+    </tr>
+    <tr>
+      <td>지역 객체의 포인터·참조 반환</td>
+      <td>값 반환 또는 외부 소유 객체 사용</td>
+    </tr>
+    <tr>
+      <td>signed/unsigned 혼합</td>
+      <td>일관된 index·difference 타입 사용</td>
+    </tr>
+    <tr>
+      <td>수동 <code class="language-plaintext highlighter-rouge">new</code>/<code class="language-plaintext highlighter-rouge">delete</code></td>
+      <td>값, 컨테이너, 스마트 포인터</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>안전한 기본값은 중괄호 초기화, 범위 기반 알고리즘, RAII, 표준 컨테이너, <code class="language-plaintext highlighter-rouge">unique_ptr</code>다. 성능을 이유로 이를 버리기 전에 측정과 프로파일링이 먼저다.</p>
+
+<h1 id="part-19-입출력-스트림과-포맷">Part 19. 입출력 스트림과 포맷</h1>
+
+<h2 id="191-iostream-fstream-sstream">19.1 <code class="language-plaintext highlighter-rouge">iostream</code>, <code class="language-plaintext highlighter-rouge">fstream</code>, <code class="language-plaintext highlighter-rouge">sstream</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;fstream&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span>
+<span class="n">std</span><span class="o">::</span><span class="n">ifstream</span> <span class="n">input</span><span class="p">{</span><span class="s">"data.txt"</span><span class="p">};</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">input</span><span class="p">)</span> <span class="k">throw</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">{</span><span class="s">"cannot open data.txt"</span><span class="p">};</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">line</span><span class="p">;</span>
+<span class="k">while</span> <span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">getline</span><span class="p">(</span><span class="n">input</span><span class="p">,</span> <span class="n">line</span><span class="p">))</span> <span class="p">{</span> <span class="cm">/* 처리 */</span> <span class="p">}</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="n">parser</span><span class="p">{</span><span class="s">"42 3.14"</span><span class="p">};</span>
+<span class="kt">int</span> <span class="n">count</span><span class="p">;</span> <span class="kt">double</span> <span class="n">ratio</span><span class="p">;</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">parser</span> <span class="o">&gt;&gt;</span> <span class="n">count</span> <span class="o">&gt;&gt;</span> <span class="n">ratio</span><span class="p">))</span> <span class="p">{</span> <span class="cm">/* parse failure */</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>스트림</th>
+      <th>대상</th>
+      <th>대표 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cin</code>, <code class="language-plaintext highlighter-rouge">cout</code>, <code class="language-plaintext highlighter-rouge">cerr</code></td>
+      <td>콘솔</td>
+      <td>표준 입출력·즉시 오류 출력</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ifstream</code>, <code class="language-plaintext highlighter-rouge">ofstream</code></td>
+      <td>파일</td>
+      <td>RAII 기반 파일 처리</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">istringstream</code>, <code class="language-plaintext highlighter-rouge">ostringstream</code></td>
+      <td>문자열</td>
+      <td>파싱·조립</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="192-printf와-stdformat">19.2 <code class="language-plaintext highlighter-rouge">printf</code>와 <code class="language-plaintext highlighter-rouge">std::format</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;format&gt;</span><span class="cp">
+</span><span class="k">auto</span> <span class="n">message</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">"id={:04d}, score={:.2f}"</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mf">98.125</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">printf</code>의 format과 인자 타입 불일치는 위험하다. <code class="language-plaintext highlighter-rouge">std::format</code>은 타입 안전하고 사용자 타입 formatter 확장이 가능하지만 C++20 표준 라이브러리 지원 여부를 확인한다. C++23에서는 <code class="language-plaintext highlighter-rouge">std::print</code>가 출력까지 연결한다.</p>
+
+<h1 id="part-20-타입-트레이트와-타입-기반-분기">Part 20. 타입 트레이트와 타입 기반 분기</h1>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;type_traits&gt;</span><span class="cp">
+</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">remove_cv_t</span><span class="o">&lt;</span><span class="k">const</span> <span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span><span class="p">);</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_integral_v</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">);</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span>
+<span class="kt">void</span> <span class="nf">serialize</span><span class="p">(</span><span class="k">const</span> <span class="n">T</span><span class="o">&amp;</span> <span class="n">value</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="k">constexpr</span> <span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_integral_v</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// 정수 전용 구현</span>
+    <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+        <span class="c1">// 다른 타입 구현</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">type_traits</code>는 타입 정보를 컴파일 시간 값이나 변환 타입으로 제공한다. 예전 코드의 <code class="language-plaintext highlighter-rouge">enable_if</code>는 overload 후보를 SFINAE로 제어하며, 새 interface에서는 Concepts가 더 명확하다.</p>
+
+<h1 id="part-21-c와의-상호운용과-abi">Part 21. C와의 상호운용과 ABI</h1>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// api.h</span>
+<span class="cp">#ifdef __cplusplus
+</span><span class="k">extern</span> <span class="s">"C"</span> <span class="p">{</span>
+<span class="cp">#endif
+</span><span class="kt">int</span> <span class="n">library_add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">);</span>
+<span class="cp">#ifdef __cplusplus
+</span><span class="p">}</span>
+<span class="cp">#endif
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">extern "C"</code>는 C linkage를 지정해 C++ name mangling을 막지만, C++ 클래스·예외·overload를 C ABI로 바꾸지는 않는다. 경계에는 고정 폭 정수, 단순 구조체, 명시적 버퍼 길이와 오류 코드를 사용한다. C++ 예외가 C 경계를 넘어가지 않도록 내부에서 잡는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ABI 경계에서 피할 것</th>
+      <th>대안</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">std::string</code>, <code class="language-plaintext highlighter-rouge">vector</code> 직접 노출</td>
+      <td>포인터 + 길이, opaque handle</td>
+    </tr>
+    <tr>
+      <td>C++ 예외 전파</td>
+      <td>오류 코드와 별도 메시지 함수</td>
+    </tr>
+    <tr>
+      <td>컴파일러별 클래스 레이아웃 의존</td>
+      <td>C 호환 POD 구조체</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-22-테스트와-진단-도구">Part 22. 테스트와 진단 도구</h1>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// GoogleTest 스타일</span>
+<span class="n">TEST</span><span class="p">(</span><span class="n">Calculator</span><span class="p">,</span> <span class="n">AddsTwoValues</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">EXPECT_EQ</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">5</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Catch2 스타일</span>
+<span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"two values are added"</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">REQUIRE</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>강점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GoogleTest</td>
+      <td>풍부한 matcher, fixture, mocking 생태계</td>
+    </tr>
+    <tr>
+      <td>Catch2</td>
+      <td>간결한 단일 헤더 계열 API와 자연스러운 assertion</td>
+    </tr>
+    <tr>
+      <td>CTest</td>
+      <td>CMake와 테스트 실행 통합</td>
+    </tr>
+    <tr>
+      <td>Sanitizer</td>
+      <td>메모리·UB·data race 탐지</td>
+    </tr>
+    <tr>
+      <td>Valgrind</td>
+      <td>계측 기반 메모리 분석(Linux)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>테스트는 정상 입력뿐 아니라 빈 컨테이너, 경계값, move 후 상태, 예외와 잘못된 입력을 포함한다.</p>
+
+<h1 id="part-23-고급-설계-패턴-pimpl과-crtp">Part 23. 고급 설계 패턴: PIMPL과 CRTP</h1>
+
+<h2 id="231-pimpl">23.1 PIMPL</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// widget.hpp</span>
+<span class="k">class</span> <span class="nc">Widget</span> <span class="p">{</span>
+    <span class="k">class</span> <span class="nc">Impl</span><span class="p">;</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Impl</span><span class="o">&gt;</span> <span class="n">impl_</span><span class="p">;</span>
+<span class="nl">public:</span>
+    <span class="n">Widget</span><span class="p">();</span>
+    <span class="o">~</span><span class="n">Widget</span><span class="p">();</span> <span class="c1">// Impl이 완전한 .cpp에서 정의</span>
+    <span class="n">Widget</span><span class="p">(</span><span class="n">Widget</span><span class="o">&amp;&amp;</span><span class="p">)</span> <span class="k">noexcept</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>PIMPL은 구현 의존성을 <code class="language-plaintext highlighter-rouge">.cpp</code>로 숨겨 헤더 변경에 따른 재컴파일과 ABI 노출을 줄인다. 대신 힙 할당과 간접 접근 비용, 복사 구현 부담이 생긴다.</p>
+
+<h2 id="232-crtp">23.2 CRTP</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">Derived</span><span class="p">&gt;</span>
+<span class="k">struct</span> <span class="nc">Printable</span> <span class="p">{</span>
+    <span class="kt">void</span> <span class="n">print</span><span class="p">()</span> <span class="k">const</span> <span class="p">{</span>
+        <span class="k">static_cast</span><span class="o">&lt;</span><span class="k">const</span> <span class="n">Derived</span><span class="o">&amp;&gt;</span><span class="p">(</span><span class="o">*</span><span class="k">this</span><span class="p">).</span><span class="n">print_impl</span><span class="p">();</span>
+    <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">struct</span> <span class="nc">User</span> <span class="o">:</span> <span class="n">Printable</span><span class="o">&lt;</span><span class="n">User</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="kt">void</span> <span class="n">print_impl</span><span class="p">()</span> <span class="k">const</span> <span class="p">{</span> <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">"User"</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>CRTP는 가상 함수 없이 compile-time polymorphism과 mixin을 구현한다. 타입 결합과 오류 메시지가 복잡해질 수 있으므로 단순한 runtime 다형성이 더 적합한지 비교한다.</p>
+
+<h1 id="part-24-c-핵심-문법-요약표">Part 24. C++ 핵심 문법 요약표</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>문법·타입</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>읽기 전용 값</td>
+      <td><code class="language-plaintext highlighter-rouge">const T</code></td>
+    </tr>
+    <tr>
+      <td>컴파일 시간 상수</td>
+      <td><code class="language-plaintext highlighter-rouge">constexpr T</code></td>
+    </tr>
+    <tr>
+      <td>복사 없는 읽기</td>
+      <td><code class="language-plaintext highlighter-rouge">const T&amp;</code></td>
+    </tr>
+    <tr>
+      <td>수정 가능한 별칭</td>
+      <td><code class="language-plaintext highlighter-rouge">T&amp;</code></td>
+    </tr>
+    <tr>
+      <td>null 가능한 비소유 참조</td>
+      <td><code class="language-plaintext highlighter-rouge">T*</code></td>
+    </tr>
+    <tr>
+      <td>단독 소유</td>
+      <td><code class="language-plaintext highlighter-rouge">unique_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>동적 연속 배열</td>
+      <td><code class="language-plaintext highlighter-rouge">vector&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>고정 크기 배열</td>
+      <td><code class="language-plaintext highlighter-rouge">array&lt;T, N&gt;</code></td>
+    </tr>
+    <tr>
+      <td>값이 없을 수 있음</td>
+      <td><code class="language-plaintext highlighter-rouge">optional&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>여러 타입 중 하나</td>
+      <td><code class="language-plaintext highlighter-rouge">variant&lt;A, B&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+    A{순서 있는 원소 모음?} --&gt;|예| B{크기 고정?}
+    B --&gt;|예| C[array]
+    B --&gt;|아니요| D[vector]
+    A --&gt;|아니요| E{키로 조회?}
+    E --&gt;|정렬 필요| F[map]
+    E --&gt;|빠른 평균 조회| G[unordered_map]
+</code></pre>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>C++에서는 타입뿐 아니라 객체의 수명과 자원의 소유자를 함께 설계해야 한다.</li>
+  <li>raw pointer는 기본적으로 비소유 관찰자로 사용하고 소유권은 값이나 스마트 포인터로 표현한다.</li>
+  <li>RAII는 메모리뿐 아니라 파일, lock, socket처럼 해제가 필요한 모든 자원에 적용된다.</li>
+  <li>다형 기반 클래스에는 가상 소멸자가 필요하며 값 복사에서는 객체 슬라이싱을 경계한다.</li>
+  <li>Rule of Zero와 표준 컨테이너를 우선하면 복사·이동·예외 안전성이 단순해진다.</li>
+  <li>sanitizer와 강한 컴파일러 경고는 C++ 개발 과정의 기본 안전망이다.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines">C++ Core Guidelines</a></li>
+  <li><a href="https://isocpp.org/">ISO C++</a></li>
+  <li><a href="https://en.cppreference.com/w/cpp/language">cppreference: C++ language</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/cpp/sanitizers/asan">Microsoft C++ AddressSanitizer</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#c-interop" class="page__taxonomy-item p-category" rel="tag">c-interop</a><span class="sep">, </span>
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#cpp" class="page__taxonomy-item p-category" rel="tag">cpp</a><span class="sep">, </span>
+    
+      <a href="/tags/#design-patterns" class="page__taxonomy-item p-category" rel="tag">design-patterns</a><span class="sep">, </span>
+    
+      <a href="/tags/#memory-management" class="page__taxonomy-item p-category" rel="tag">memory-management</a><span class="sep">, </span>
+    
+      <a href="/tags/#modern-cpp" class="page__taxonomy-item p-category" rel="tag">modern-cpp</a><span class="sep">, </span>
+    
+      <a href="/tags/#oop" class="page__taxonomy-item p-category" rel="tag">oop</a><span class="sep">, </span>
+    
+      <a href="/tags/#pointers" class="page__taxonomy-item p-category" rel="tag">pointers</a><span class="sep">, </span>
+    
+      <a href="/tags/#streams" class="page__taxonomy-item p-category" rel="tag">streams</a><span class="sep">, </span>
+    
+      <a href="/tags/#templates" class="page__taxonomy-item p-category" rel="tag">templates</a><span class="sep">, </span>
+    
+      <a href="/tags/#testing" class="page__taxonomy-item p-category" rel="tag">testing</a><span class="sep">, </span>
+    
+      <a href="/tags/#type-traits" class="page__taxonomy-item p-category" rel="tag">type-traits</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#cpp" class="page__taxonomy-item p-category" rel="tag">cpp</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-15T20:00:00+09:00">August 15, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

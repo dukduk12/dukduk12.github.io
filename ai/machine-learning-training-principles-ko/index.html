@@ -1,0 +1,1473 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Machine Learning] 머신러닝 학습 원리: 순전파, 손실 함수, 최적화와 역전파 - ChemDev.ai</title>
+<meta name="description" content="가중치·편향·활성화 함수부터 손실 함수, 경사하강법, 역전파, epoch와 모델별 학습 방식까지 머신러닝의 학습 원리를 수식과 계산 예제로 설명합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/machine-learning-training-principles-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/machine-learning-training-principles/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/machine-learning-training-principles-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Machine Learning] 머신러닝 학습 원리: 순전파, 손실 함수, 최적화와 역전파">
+<meta property="og:url" content="https://dukduk12.github.io/ai/machine-learning-training-principles-ko/">
+<meta property="og:description" content="가중치·편향·활성화 함수부터 손실 함수, 경사하강법, 역전파, epoch와 모델별 학습 방식까지 머신러닝의 학습 원리를 수식과 계산 예제로 설명합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Machine Learning] 머신러닝 학습 원리: 순전파, 손실 함수, 최적화와 역전파">
+    <meta itemprop="description" content="가중치·편향·활성화 함수부터 손실 함수, 경사하강법, 역전파, epoch와 모델별 학습 방식까지 머신러닝의 학습 원리를 수식과 계산 예제로 설명합니다.">
+    <meta itemprop="datePublished" content="2026-08-24T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/machine-learning-training-principles-ko/" itemprop="url">[Machine Learning] 머신러닝 학습 원리: 순전파, 손실 함수, 최적화와 역전파
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/machine-learning-training-principles-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/machine-learning-training-principles/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-패턴을-학습한다는-것은-무엇인가">Part 0. 패턴을 학습한다는 것은 무엇인가</a></li><li><a href="#part-1-모델-가중치-편향과-활성화-함수">Part 1. 모델, 가중치, 편향과 활성화 함수</a><ul><li><a href="#11-파라미터와-모델-구조">1.1 파라미터와 모델 구조</a></li><li><a href="#12-선형-변환-가중치와-편향">1.2 선형 변환, 가중치와 편향</a></li><li><a href="#13-비선형-활성화-함수">1.3 비선형 활성화 함수</a></li><li><a href="#14-목적과-데이터에-맞는-구조-선택">1.4 목적과 데이터에 맞는 구조 선택</a></li></ul></li><li><a href="#part-2-순전파">Part 2. 순전파</a><ul><li><a href="#21-한-층의-계산">2.1 한 층의 계산</a></li><li><a href="#22-2-layer-신경망-계산-예제">2.2 2-layer 신경망 계산 예제</a></li><li><a href="#23-문제에-따른-출력층">2.3 문제에 따른 출력층</a></li></ul></li><li><a href="#part-3-손실-함수">Part 3. 손실 함수</a><ul><li><a href="#31-개별-손실에서-목적함수로">3.1 개별 손실에서 목적함수로</a></li><li><a href="#32-회귀-손실-함수">3.2 회귀 손실 함수</a></li><li><a href="#33-분류-손실-함수">3.3 분류 손실 함수</a></li><li><a href="#34-label이-없는-목적함수">3.4 label이 없는 목적함수</a></li></ul></li><li><a href="#part-4-기울기와-최적화-알고리즘">Part 4. 기울기와 최적화 알고리즘</a><ul><li><a href="#41-기울기는-국소적인-경사-벡터다">4.1 기울기는 국소적인 경사 벡터다</a></li><li><a href="#42-batch-stochastic-mini-batch-gradient-descent">4.2 Batch, Stochastic, Mini-batch Gradient Descent</a></li><li><a href="#43-momentum-rmsprop와-adam">4.3 Momentum, RMSProp와 Adam</a></li><li><a href="#44-3d-손실-표면에서-최적화-경로-보기">4.4 3D 손실 표면에서 최적화 경로 보기</a></li></ul></li><li><a href="#part-5-역전파">Part 5. 역전파</a><ul><li><a href="#51-역전파는-파라미터-update가-아니다">5.1 역전파는 파라미터 update가 아니다</a></li><li><a href="#52-단일-뉴런의-연쇄법칙">5.2 단일 뉴런의 연쇄법칙</a></li><li><a href="#53-다층-신경망의-행렬-미분">5.3 다층 신경망의 행렬 미분</a></li><li><a href="#54-숫자로-끝까지-계산하는-한-번의-update">5.4 숫자로 끝까지 계산하는 한 번의 update</a></li><li><a href="#55-numpy-구현과-gradient-check">5.5 NumPy 구현과 gradient check</a></li></ul></li><li><a href="#part-6-역전파는-모든-신경망에서-동일한가">Part 6. 역전파는 모든 신경망에서 동일한가</a></li><li><a href="#part-7-기울기-소실과-기울기-폭주">Part 7. 기울기 소실과 기울기 폭주</a></li><li><a href="#part-8-batch-iteration과-epoch">Part 8. Batch, Iteration과 Epoch</a></li><li><a href="#part-9-모든-머신러닝-모델이-역전파로-학습되지는-않는다">Part 9. 모든 머신러닝 모델이 역전파로 학습되지는 않는다</a><ul><li><a href="#91-선형-회귀">9.1 선형 회귀</a></li><li><a href="#92-decision-tree">9.2 Decision Tree</a></li><li><a href="#93-k-means">9.3 K-means</a></li><li><a href="#94-pca">9.4 PCA</a></li></ul></li><li><a href="#closing-전체-학습-루프">Closing. 전체 학습 루프</a><ul><li><a href="#참고-문헌과-무료-자료">참고 문헌과 무료 자료</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“학습은 오차를 더 나은 파라미터로 반복해서 바꾸는 과정이다.”</em></p>
+</blockquote>
+
+<p>머신러닝 모델은 측정 가능한 목적을 더 잘 달성하도록 내부 파라미터를 바꾸며 데이터의 패턴을 학습합니다. 미분 가능한 모델에서 한 번의 학습 단계는 네 가지 역할로 나뉩니다. <strong>순전파</strong>는 예측값을 만들고, <strong>손실 함수</strong>는 오차를 측정하며, <strong>역전파</strong>는 미분값을 계산하고, <strong>최적화 알고리즘</strong>은 그 미분값으로 파라미터를 갱신합니다.</p>
+
+<p>이 글에서는 <code class="language-plaintext highlighter-rouge">loss.backward()</code>를 마법처럼 사용하지 않고 이 학습 루프를 수식으로 유도합니다. 또한 중요한 경계도 분명히 합니다. 역전파는 신경망 학습의 중심이지만 모든 머신러닝 모델이 역전파로 학습되는 것은 아니며, 모든 신경망에 완전히 똑같은 계산 절차가 적용되는 것도 아닙니다.</p>
+
+<h1 id="part-0-패턴을-학습한다는-것은-무엇인가">Part 0. 패턴을 학습한다는 것은 무엇인가</h1>
+
+<p>데이터셋에 관측값 $x_i$가 있고 지도학습에서는 정답 $y_i$도 있다고 합시다. 모델은 다음과 같은 파라미터 함수입니다.</p>
+
+\[\hat y_i=f(x_i;\theta)\]
+
+<p>$\theta$는 데이터에서 학습할 모든 파라미터를 뜻합니다. 학습은 주어진 목적함수를 작게 만드는 파라미터를 찾습니다.</p>
+
+\[\theta^*=\arg\min_\theta J(\theta)\]
+
+<p>목적함수는 무엇이 “더 좋은 결과”인지를 정의합니다. 분류는 정답 클래스에 높은 확률을 주도록 만들고, 회귀는 수치 오차를 줄이며, 군집화는 같은 군집의 데이터와 중심 사이 거리를 줄이고, 차원 축소는 재구성 오차를 줄이거나 보존하는 분산을 키울 수 있습니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  D["학습 데이터"] --&gt; F["모델 f(x, θ)"]
+  F --&gt; O[예측값 또는 표현]
+  O --&gt; J["목적함수 J(θ)"]
+  D --&gt; J
+  J --&gt; G[학습 신호]
+  G --&gt; U["θ 갱신"]
+  U --&gt; F
+</code></pre>
+
+<p>따라서 “패턴을 학습한다”는 말이 하나의 보편적인 알고리즘을 뜻하지는 않습니다. 데이터가 목적함수와 학습 규칙에 따라 모델의 상태를 바꾼다는 뜻입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>모델 출력</th>
+      <th>대표적인 목적</th>
+      <th>결과 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>회귀</td>
+      <td>연속값</td>
+      <td>예측 오차 최소화</td>
+      <td>가격·농도 예측</td>
+    </tr>
+    <tr>
+      <td>분류</td>
+      <td>클래스 점수 또는 확률</td>
+      <td>로그 손실·margin 손실 최소화</td>
+      <td>스팸 여부 판별</td>
+    </tr>
+    <tr>
+      <td>군집화</td>
+      <td>군집 할당과 중심</td>
+      <td>군집 내 거리 최소화</td>
+      <td>정답 없이 집단 발견</td>
+    </tr>
+    <tr>
+      <td>차원 축소</td>
+      <td>저차원 좌표</td>
+      <td>재구성 오차 최소화 또는 분산 보존</td>
+      <td>압축된 표현</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-모델-가중치-편향과-활성화-함수">Part 1. 모델, 가중치, 편향과 활성화 함수</h1>
+
+<h2 id="11-파라미터와-모델-구조">1.1 파라미터와 모델 구조</h2>
+
+<p>$f(x;\theta)$라는 표현은 두 개념을 분리합니다.</p>
+
+<ul>
+  <li><strong>모델 구조</strong>는 선형 모델, Tree, 다층 퍼셉트론, 합성곱 신경망처럼 가능한 함수의 계열을 정합니다.</li>
+  <li><strong>파라미터</strong>는 그 계열 안에서 실제로 사용할 함수 하나를 결정합니다. 신경망에서는 주로 가중치와 편향입니다.</li>
+</ul>
+
+<p>연구자는 구조와 학습 목적을 선택하고 알고리즘은 파라미터를 추정합니다. 큰 모델은 더 복잡한 함수를 표현할 수 있지만, 구조가 데이터와 작업의 성질에 맞아야 그 능력이 의미를 가집니다.</p>
+
+<h2 id="12-선형-변환-가중치와-편향">1.2 선형 변환, 가중치와 편향</h2>
+
+<p>Dense layer는 다음 affine transformation에서 시작합니다.</p>
+
+\[\mathbf z=W\mathbf x+\mathbf b\]
+
+<p>각 가중치는 입력이 출력에 얼마나 강하게 기여하는지를 결정합니다. 편향은 입력과 무관하게 출력의 기준점을 옮기므로 결정 경계나 활성화 임계점을 원점에서 이동할 수 있게 합니다.</p>
+
+\[\mathbf x=\begin{bmatrix}2\\-1\end{bmatrix},\quad
+W=\begin{bmatrix}0.5&amp;1.0\\-1.0&amp;0.25\end{bmatrix},\quad
+\mathbf b=\begin{bmatrix}0.1\\0.5\end{bmatrix}\]
+
+<p>이면 활성화 함수에 들어가기 전 값은 다음과 같습니다.</p>
+
+\[\mathbf z=
+\begin{bmatrix}0.5(2)+1.0(-1)+0.1\\-1.0(2)+0.25(-1)+0.5\end{bmatrix}
+=\begin{bmatrix}0.1\\-1.75\end{bmatrix}\]
+
+<h2 id="13-비선형-활성화-함수">1.3 비선형 활성화 함수</h2>
+
+<p>활성화 함수는 다음 층으로 보낼 표현을 만듭니다.</p>
+
+\[\mathbf a=\phi(\mathbf z)\]
+
+<p>비선형 활성화 함수가 없으면 여러 affine layer를 쌓아도 결국 하나의 affine transformation이 됩니다.</p>
+
+\[W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2)\]
+
+<p>층이 깊어져도 표현할 수 있는 함수의 형태는 달라지지 않습니다. 비선형성은 입력 공간의 서로 다른 영역에 서로 다른 변환을 적용할 수 있게 합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>활성화 함수</th>
+      <th>수식</th>
+      <th>출력 범위</th>
+      <th>주된 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ReLU</td>
+      <td>$\max(0,z)$</td>
+      <td>$[0,\infty)$</td>
+      <td>은닉층</td>
+    </tr>
+    <tr>
+      <td>Sigmoid</td>
+      <td>$1/(1+e^{-z})$</td>
+      <td>$(0,1)$</td>
+      <td>이진 출력</td>
+    </tr>
+    <tr>
+      <td>Tanh</td>
+      <td>$(e^z-e^{-z})/(e^z+e^{-z})$</td>
+      <td>$(-1,1)$</td>
+      <td>범위가 제한된 은닉 상태</td>
+    </tr>
+    <tr>
+      <td>Softmax</td>
+      <td>$e^{z_k}/\sum_j e^{z_j}$</td>
+      <td>합이 1인 확률</td>
+      <td>다중 클래스 출력</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>앞에서 계산한 $\mathbf z$에 ReLU를 적용하면 $[0.1,0]^T$가 됩니다. 이는 단순한 크기 조절이 아닙니다. 음수 성분을 제거하고 현재 입력에서 활성화될 선형 영역을 선택합니다.</p>
+
+<h2 id="14-목적과-데이터에-맞는-구조-선택">1.4 목적과 데이터에 맞는 구조 선택</h2>
+
+<p>모델 구조는 학습 목적, 데이터 구조와 분포, 규모, 값의 범위를 함께 고려해 선택합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>데이터 또는 관계</th>
+      <th>유용한 구조적 가정</th>
+      <th>모델 계열 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>수치 특성의 대략적인 가산 효과</td>
+      <td>선형 계수</td>
+      <td>선형·로지스틱 회귀</td>
+    </tr>
+    <tr>
+      <td>표 형식 데이터의 임계값과 특성 상호작용</td>
+      <td>재귀적 공간 분할</td>
+      <td>Decision Tree, Boosted Tree</td>
+    </tr>
+    <tr>
+      <td>국소적인 공간 패턴</td>
+      <td>공유되는 local filter</td>
+      <td>CNN</td>
+    </tr>
+    <tr>
+      <td>순서가 있는 의존 관계</td>
+      <td>recurrence 또는 attention</td>
+      <td>RNN, Transformer</td>
+    </tr>
+    <tr>
+      <td>개체 사이의 관계</td>
+      <td>이웃 정보 집계</td>
+      <td>Graph Neural Network</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>입력과 target의 범위도 출력층 설계에 영향을 줍니다. 범위 제한이 없는 회귀에는 보통 선형 출력을, 확률에는 sigmoid처럼 범위가 제한된 link를, 상호 배타적인 여러 클래스에는 softmax를 사용합니다. 이는 장식이 아니라 수학적 호환성의 문제입니다.</p>
+
+<h1 id="part-2-순전파">Part 2. 순전파</h1>
+
+<h2 id="21-한-층의-계산">2.1 한 층의 계산</h2>
+
+<p>순전파는 현재 파라미터가 정의하는 함수를 실제로 계산합니다. $l$번째 층에서는</p>
+
+\[\mathbf z^{(l)}=W^{(l)}\mathbf a^{(l-1)}+\mathbf b^{(l)},\qquad
+\mathbf a^{(l)}=\phi^{(l)}(\mathbf z^{(l)})\]
+
+<p>을 계산하며 $\mathbf a^{(0)}=\mathbf x$입니다. 나중에 미분할 때 필요하므로 $\mathbf z^{(l)}$과 같은 중간값을 저장해 둡니다.</p>
+
+<h2 id="22-2-layer-신경망-계산-예제">2.2 2-layer 신경망 계산 예제</h2>
+
+<p>입력 하나, 은닉 unit 두 개, 선형 출력 하나인 모델을 생각해 봅시다.</p>
+
+\[x=2,
+\quad W^{(1)}=\begin{bmatrix}0.5\\-1.0\end{bmatrix},
+\quad \mathbf b^{(1)}=\begin{bmatrix}0\\0.5\end{bmatrix}\]
+
+\[W^{(2)}=\begin{bmatrix}1&amp;-2\end{bmatrix},\qquad b^{(2)}=0.1\]
+
+<p>은닉층에 ReLU를 사용하면</p>
+
+\[\mathbf z^{(1)}=
+\begin{bmatrix}0.5(2)\\-1(2)+0.5\end{bmatrix}
+=\begin{bmatrix}1\\-1.5\end{bmatrix},
+\quad
+\mathbf a^{(1)}=\begin{bmatrix}1\\0\end{bmatrix}\]
+
+<p>이고 예측값은</p>
+
+\[\hat y=W^{(2)}\mathbf a^{(1)}+b^{(2)}=1(1)-2(0)+0.1=1.1\]
+
+<p>입니다. 아직 아무것도 학습하지 않았습니다. 순전파는 <strong>현재 모델이 무엇을 예측하는가</strong>에만 답합니다. 학습하려면 평가 기준과 파라미터를 바꾸는 규칙이 필요합니다.</p>
+
+<h2 id="23-문제에-따른-출력층">2.3 문제에 따른 출력층</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>문제</th>
+      <th>출력</th>
+      <th>활성화 함수</th>
+      <th>대표 손실 함수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>실수값 회귀</td>
+      <td>하나 이상의 실수</td>
+      <td>Linear</td>
+      <td>MSE, MAE, Huber</td>
+    </tr>
+    <tr>
+      <td>이진 분류</td>
+      <td>logit 하나 또는 확률</td>
+      <td>Sigmoid 또는 logit 직접 입력</td>
+      <td>Binary Cross-Entropy</td>
+    </tr>
+    <tr>
+      <td>단일 label 다중 분류</td>
+      <td>$K$개 logit 또는 확률</td>
+      <td>Softmax 또는 logit 직접 입력</td>
+      <td>Categorical Cross-Entropy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>수치 안정성을 고려한 라이브러리는 보통 logit과 cross-entropy를 결합합니다. <code class="language-plaintext highlighter-rouge">with logits</code> 손실 함수 앞에서 sigmoid나 softmax를 직접 적용하면 변환을 두 번 적용하여 잘못된 목적함수가 될 수 있습니다.</p>
+
+<h1 id="part-3-손실-함수">Part 3. 손실 함수</h1>
+
+<h2 id="31-개별-손실에서-목적함수로">3.1 개별 손실에서 목적함수로</h2>
+
+<p>표본 손실 $\mathcal L(y_i,\hat y_i)$는 예측 하나의 오류를 측정합니다. 크기가 $B$인 mini-batch의 목적함수는 보통 이를 평균합니다.</p>
+
+\[J_B(\theta)=\frac{1}{B}\sum_{i=1}^{B}\mathcal L\left(y_i,f(x_i;\theta)\right)\]
+
+<p>손실 함수를 바꾸면 모델에 던지는 통계적 질문도 바뀝니다. 최적화 알고리즘은 주어진 목적함수만 개선할 수 있습니다.</p>
+
+<h2 id="32-회귀-손실-함수">3.2 회귀 손실 함수</h2>
+
+<p>잔차를 $r=y-\hat y$라고 하면 MSE는</p>
+
+\[\operatorname{MSE}=\frac1N\sum_{i=1}^{N}(y_i-\hat y_i)^2,
+\qquad
+\frac{\partial\mathcal L}{\partial\hat y}=2(\hat y-y)\]
+
+<p>입니다. 제곱 때문에 큰 오차의 영향력이 커지며 매끄러운 gradient를 얻습니다. MAE는</p>
+
+\[\operatorname{MAE}=\frac1N\sum_{i=1}^{N}|y_i-\hat y_i|\]
+
+<p>이고 0이 아닌 지점에서 subgradient는 $\operatorname{sign}(\hat y-y)$입니다. 매우 큰 잔차 하나가 목적함수를 지배하는 정도는 작지만, 오차가 0에 가까워질 때 gradient가 매끄럽게 줄어들지는 않습니다.</p>
+
+<p>Huber loss는 두 성질을 결합합니다.</p>
+
+\[L_\delta(r)=
+\begin{cases}
+\frac12r^2,&amp;|r|\le\delta,\\
+\delta\left(|r|-\frac12\delta\right),&amp;|r|&gt;\delta
+\end{cases}\]
+
+<h2 id="33-분류-손실-함수">3.3 분류 손실 함수</h2>
+
+<p>이진 target $y\in{0,1}$과 예측 확률 $p$에 대한 Binary Cross-Entropy는</p>
+
+\[\mathcal L_{\mathrm{BCE}}=-\left[y\log p+(1-y)\log(1-p)\right]\]
+
+<p>입니다. $p=\sigma(z)$이면 logit에 대한 미분이 다음처럼 단순해집니다.</p>
+
+\[\frac{\partial\mathcal L}{\partial z}=p-y\]
+
+<p>one-hot 다중 클래스 target $\mathbf y$와 softmax 확률 $\mathbf p$에 대해서는</p>
+
+\[\mathcal L_{\mathrm{CE}}=-\sum_{k=1}^{K}y_k\log p_k,
+\qquad
+\frac{\partial\mathcal L}{\partial z_k}=p_k-y_k\]
+
+<p>입니다. Cross-Entropy는 단순히 “분류용 MSE”가 아닙니다. Bernoulli 또는 categorical model에서 정답 label의 negative log-likelihood입니다.</p>
+
+<h2 id="34-label이-없는-목적함수">3.4 label이 없는 목적함수</h2>
+
+<p>K-means는 할당과 중심 갱신을 번갈아 수행하여 다음 값을 줄입니다.</p>
+
+\[J=\sum_{i=1}^{N}\left\|x_i-\mu_{c_i}\right\|_2^2\]
+
+<p>PCA는 직교 projection $W$를 찾아 재구성 오차를 최소화하는 문제로 표현할 수 있습니다.</p>
+
+\[\min_{W^TW=I}\sum_i\left\|x_i-WW^Tx_i\right\|_2^2\]
+
+<p>이는 보존하는 분산을 최대화하는 것과 동치입니다. Autoencoder도 비슷한 재구성 손실을 사용할 수 있지만 비선형 encoder와 decoder를 gradient로 학습합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업 또는 데이터 성질</th>
+      <th>선택할 수 있는 목적함수</th>
+      <th>중요한 의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>큰 수치 오차를 강하게 벌점</td>
+      <td>MSE</td>
+      <td>큰 잔차가 지배적</td>
+    </tr>
+    <tr>
+      <td>극단값의 영향 완화</td>
+      <td>MAE·Huber</td>
+      <td>큰 잔차의 영향 감소</td>
+    </tr>
+    <tr>
+      <td>이진 확률</td>
+      <td>BCE</td>
+      <td>Bernoulli 확률로 해석</td>
+    </tr>
+    <tr>
+      <td>상호 배타적인 클래스</td>
+      <td>Cross-Entropy</td>
+      <td>클래스 확률이 서로 경쟁</td>
+    </tr>
+    <tr>
+      <td>중심 기반 군집화</td>
+      <td>군집 내 제곱합</td>
+      <td>Euclidean geometry가 유사도를 정의</td>
+    </tr>
+    <tr>
+      <td>선형 압축</td>
+      <td>PCA 재구성 오차·분산</td>
+      <td>직교 선형 부분공간</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-기울기와-최적화-알고리즘">Part 4. 기울기와 최적화 알고리즘</h1>
+
+<h2 id="41-기울기는-국소적인-경사-벡터다">4.1 기울기는 국소적인 경사 벡터다</h2>
+
+<p>파라미터 $\theta=(\theta_1,\ldots,\theta_d)$에 대해</p>
+
+\[\nabla_\theta J=
+\begin{bmatrix}
+\partial J/\partial\theta_1&amp;\cdots&amp;\partial J/\partial\theta_d
+\end{bmatrix}^T\]
+
+<p>입니다. 단위 벡터 $v$ 방향의 방향미분은 $v^T\nabla J$입니다. Gradient는 함수가 국소적으로 가장 빠르게 증가하는 방향이므로 경사하강법은 반대 방향으로 이동합니다.</p>
+
+\[\theta_{t+1}=\theta_t-\eta\nabla_\theta J(\theta_t)\]
+
+<p>$J(w)=(w-3)^2$이면 $J’(w)=2(w-3)$입니다. $w_0=0$, $\eta=0.1$에서 시작하면 $w_1=0.6$, $w_2=1.08$, $w_3=1.464$가 되어 최솟값 $w=3$에 점점 가까워집니다.</p>
+
+<h2 id="42-batch-stochastic-mini-batch-gradient-descent">4.2 Batch, Stochastic, Mini-batch Gradient Descent</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>방식</th>
+      <th style="text-align: right">gradient 한 번에 사용하는 표본</th>
+      <th>성질</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Batch GD</td>
+      <td style="text-align: right">전체 $N$개</td>
+      <td>정확한 전체 gradient, 비싼 update</td>
+    </tr>
+    <tr>
+      <td>엄밀한 SGD</td>
+      <td style="text-align: right">1개</td>
+      <td>저렴하지만 noise가 큼</td>
+    </tr>
+    <tr>
+      <td>Mini-batch SGD</td>
+      <td style="text-align: right">$1&lt;B&lt;N$</td>
+      <td>vectorization이 가능한 실용적 절충안</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>라이브러리 이름의 SGD는 표본을 반드시 하나만 쓴다는 뜻이 아니라 mini-batch update를 포함하는 경우가 많습니다.</p>
+
+<h2 id="43-momentum-rmsprop와-adam">4.3 Momentum, RMSProp와 Adam</h2>
+
+<p>Momentum은 velocity를 누적합니다.</p>
+
+\[v_t=\beta v_{t-1}+g_t,\qquad
+\theta_t=\theta_{t-1}-\eta v_t\]
+
+<p>RMSProp는 gradient 제곱의 지수 이동평균으로 좌표별 update 크기를 조절합니다.</p>
+
+\[s_t=\rho s_{t-1}+(1-\rho)g_t^2,
+\qquad
+\theta_t=\theta_{t-1}-\eta\frac{g_t}{\sqrt{s_t}+\epsilon}\]
+
+<p>Adam은 1차·2차 moment를 결합하고 초기값이 0이라 생기는 bias를 보정합니다.</p>
+
+\[m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,
+\qquad
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2\]
+
+\[\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad
+\hat v_t=\frac{v_t}{1-\beta_2^t}\]
+
+\[\theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}\]
+
+<p>이 알고리즘들은 이미 계산된 gradient를 변환합니다. 역전파를 대체하는 알고리즘이 아닙니다.</p>
+
+<h2 id="44-3d-손실-표면에서-최적화-경로-보기">4.4 3D 손실 표면에서 최적화 경로 보기</h2>
+
+<p>다음 코드는 $J(w_1,w_2)=(w_1-2)^2+4(w_2+1)^2$의 3D surface와 경사하강 경로를 그립니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="k">def</span> <span class="nf">loss</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="k">def</span> <span class="nf">grad</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span><span class="p">),</span> <span class="mf">8.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)])</span>
+
+<span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">])</span>
+<span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="p">.</span><span class="n">copy</span><span class="p">()]</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">25</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">-=</span> <span class="mf">0.12</span> <span class="o">*</span> <span class="n">grad</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">copy</span><span class="p">())</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
+<span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="p">(</span><span class="n">Y</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">111</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="s">"3d"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot_surface</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Y</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.65</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">path</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">path</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">loss</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">path</span><span class="p">],</span> <span class="s">"o-r"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"w1"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"w2"</span><span class="p">,</span> <span class="n">zlabel</span><span class="o">=</span><span class="s">"loss"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>이 표면은 $w_1$보다 $w_2$ 방향으로 더 가파릅니다. 하나의 learning rate가 서로 다른 두 곡률을 모두 지나가야 하므로 좁은 골짜기에서 update가 지그재그로 움직일 수 있습니다. Momentum이나 좌표별 크기 조정이 필요한 이유입니다.</p>
+
+<h1 id="part-5-역전파">Part 5. 역전파</h1>
+
+<h2 id="51-역전파는-파라미터-update가-아니다">5.1 역전파는 파라미터 update가 아니다</h2>
+
+<p>역전파는 계산 그래프에서 수행하는 reverse-mode differentiation입니다. 그 결과로 $\nabla_\theta J$를 계산합니다. 이후 Gradient Descent, Momentum, Adam 등의 optimizer가 gradient로 $\theta$를 어떻게 바꿀지 결정합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  X[x] --&gt; Z1[z1]
+  W1[W1, b1] --&gt; Z1
+  Z1 --&gt; A1[a1]
+  A1 --&gt; Z2[z2]
+  W2[W2, b2] --&gt; Z2
+  Z2 --&gt; L[loss]
+  L -. dL/dz2 .-&gt; Z2
+  Z2 -. dL/da1 .-&gt; A1
+  A1 -. dL/dz1 .-&gt; Z1
+  Z1 -. gradients .-&gt; W1
+  Z2 -. gradients .-&gt; W2
+</code></pre>
+
+<h2 id="52-단일-뉴런의-연쇄법칙">5.2 단일 뉴런의 연쇄법칙</h2>
+
+\[z=wx+b,\qquad \hat y=\sigma(z),\qquad
+L=\frac12(\hat y-y)^2\]
+
+<p>이라고 합시다. 각 연산의 국소 미분은</p>
+
+\[\frac{\partial L}{\partial\hat y}=\hat y-y,
+\qquad
+\frac{\partial\hat y}{\partial z}=\sigma(z)(1-\sigma(z))\]
+
+\[\frac{\partial z}{\partial w}=x,
+\qquad
+\frac{\partial z}{\partial b}=1\]
+
+<p>입니다. 연쇄법칙을 적용하면</p>
+
+\[\frac{\partial L}{\partial w}
+=(\hat y-y)\sigma(z)(1-\sigma(z))x\]
+
+\[\frac{\partial L}{\partial b}
+=(\hat y-y)\sigma(z)(1-\sigma(z))\]
+
+<p>가 됩니다. 역전파는 모든 파라미터에 대해 전체 식을 따로 미분하지 않고 공통으로 사용되는 상류 gradient를 재사용합니다.</p>
+
+<h2 id="53-다층-신경망의-행렬-미분">5.3 다층 신경망의 행렬 미분</h2>
+
+<p>오차 신호를</p>
+
+\[\boldsymbol\delta^{(l)}=\frac{\partial J}{\partial\mathbf z^{(l)}}\]
+
+<p>로 정의합니다. 출력층에서는</p>
+
+\[\boldsymbol\delta^{(L)}=
+\frac{\partial J}{\partial\mathbf a^{(L)}}
+\odot \phi'^{(L)}(\mathbf z^{(L)})\]
+
+<p>이고 은닉층에서는</p>
+
+\[\boldsymbol\delta^{(l)}=
+\left(W^{(l+1)}\right)^T\boldsymbol\delta^{(l+1)}
+\odot\phi'^{(l)}(\mathbf z^{(l)})\]
+
+<p>입니다. 파라미터의 gradient는 outer product로 얻습니다.</p>
+
+\[\frac{\partial J}{\partial W^{(l)}}
+=\boldsymbol\delta^{(l)}\left(\mathbf a^{(l-1)}\right)^T,
+\qquad
+\frac{\partial J}{\partial\mathbf b^{(l)}}=\boldsymbol\delta^{(l)}\]
+
+<p>Batch에서는 각 표본이 만드는 outer product를 합하거나 평균합니다.</p>
+
+<h2 id="54-숫자로-끝까지-계산하는-한-번의-update">5.4 숫자로 끝까지 계산하는 한 번의 update</h2>
+
+<p>앞의 2-layer 예제에서 $x=2$, $\mathbf a^{(1)}=[1,0]^T$, $\hat y=1.1$이었습니다. $y=2$이고</p>
+
+\[L=\frac12(\hat y-y)^2=\frac12(-0.9)^2=0.405\]
+
+<p>라고 합시다. 출력층이 선형이므로</p>
+
+\[\delta^{(2)}=\frac{\partial L}{\partial\hat y}=\hat y-y=-0.9\]
+
+<p>입니다. 따라서</p>
+
+\[\frac{\partial L}{\partial W^{(2)}}
+=\delta^{(2)}(\mathbf a^{(1)})^T
+=\begin{bmatrix}-0.9&amp;0\end{bmatrix},
+\qquad
+\frac{\partial L}{\partial b^{(2)}}=-0.9\]
+
+<p>입니다. $W^{(2)}=[1,-2]$와 ReLU를 거꾸로 통과하면</p>
+
+\[\boldsymbol\delta^{(1)}
+=(W^{(2)})^T\delta^{(2)}\odot\operatorname{ReLU}'(\mathbf z^{(1)})
+=\begin{bmatrix}-0.9\\1.8\end{bmatrix}
+\odot\begin{bmatrix}1\\0\end{bmatrix}
+=\begin{bmatrix}-0.9\\0\end{bmatrix}\]
+
+<p>이고</p>
+
+\[\frac{\partial L}{\partial W^{(1)}}
+=\boldsymbol\delta^{(1)}x
+=\begin{bmatrix}-1.8\\0\end{bmatrix},
+\qquad
+\frac{\partial L}{\partial\mathbf b^{(1)}}
+=\begin{bmatrix}-0.9\\0\end{bmatrix}\]
+
+<p>입니다. $\eta=0.1$이면 $W^{(2)}$는 $[1.09,-2]$, $b^{(2)}$는 $0.19$, 첫 번째 은닉 가중치는 $0.68$이 됩니다. 이 입력에서 비활성 상태인 두 번째 ReLU unit의 gradient는 0입니다.</p>
+
+<h2 id="55-numpy-구현과-gradient-check">5.5 NumPy 구현과 gradient check</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">W1</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">]])</span>
+<span class="n">b1</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">]])</span>
+<span class="n">W2</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">b2</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.1</span><span class="p">]])</span>
+
+<span class="k">def</span> <span class="nf">forward</span><span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">):</span>
+    <span class="n">z1</span> <span class="o">=</span> <span class="n">W1</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">b1</span>
+    <span class="n">a1</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="p">)</span>
+    <span class="n">y_hat</span> <span class="o">=</span> <span class="n">W2</span> <span class="o">@</span> <span class="n">a1</span> <span class="o">+</span> <span class="n">b2</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="nb">sum</span><span class="p">((</span><span class="n">y_hat</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="p">(</span><span class="n">z1</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
+
+<span class="n">loss</span><span class="p">,</span> <span class="p">(</span><span class="n">z1</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span> <span class="o">=</span> <span class="n">forward</span><span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)</span>
+<span class="n">d_y_hat</span> <span class="o">=</span> <span class="n">y_hat</span> <span class="o">-</span> <span class="n">y</span>
+<span class="n">dW2</span> <span class="o">=</span> <span class="n">d_y_hat</span> <span class="o">@</span> <span class="n">a1</span><span class="p">.</span><span class="n">T</span>
+<span class="n">db2</span> <span class="o">=</span> <span class="n">d_y_hat</span>
+<span class="n">dz1</span> <span class="o">=</span> <span class="p">(</span><span class="n">W2</span><span class="p">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">d_y_hat</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">dW1</span> <span class="o">=</span> <span class="n">dz1</span> <span class="o">@</span> <span class="n">x</span><span class="p">.</span><span class="n">T</span>
+<span class="n">db1</span> <span class="o">=</span> <span class="n">dz1</span>
+
+<span class="n">eps</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="n">W1_plus</span><span class="p">,</span> <span class="n">W1_minus</span> <span class="o">=</span> <span class="n">W1</span><span class="p">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">W1</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">W1_plus</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">eps</span>
+<span class="n">W1_minus</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eps</span>
+<span class="n">numeric</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">forward</span><span class="p">(</span><span class="n">W1_plus</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="o">-</span> <span class="n">forward</span><span class="p">(</span><span class="n">W1_minus</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"analytic:"</span><span class="p">,</span> <span class="n">dW1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s">"numeric:"</span><span class="p">,</span> <span class="n">numeric</span><span class="p">)</span>
+
+<span class="n">lr</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">W1</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">dW1</span>
+<span class="n">b1</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">db1</span>
+<span class="n">W2</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">dW2</span>
+<span class="n">b2</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">db2</span>
+</code></pre></div></div>
+
+<p>중앙 유한차분은 다음 미분을 근사합니다.</p>
+
+\[\frac{\partial J}{\partial\theta_j}\approx
+\frac{J(\theta_j+\epsilon)-J(\theta_j-\epsilon)}{2\epsilon}\]
+
+<p>학습에 사용하기에는 계산 비용이 너무 크지만, 작은 예제에서 직접 유도한 gradient가 틀렸는지 확인하는 데 유용합니다.</p>
+
+<h1 id="part-6-역전파는-모든-신경망에서-동일한가">Part 6. 역전파는 모든 신경망에서 동일한가</h1>
+
+<p>그렇지 않습니다. 미분 가능한 계산 그래프를 연쇄법칙에 따라 거꾸로 미분한다는 <strong>원리</strong>는 같습니다. 그러나 계산 그래프, 국소 미분, 파라미터 공유 방식이 다르며, gradient를 구하는 방법 자체가 달라지는 경우도 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>신경망 구조</th>
+      <th>backward computation에서 달라지는 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MLP</td>
+      <td>행렬곱과 원소별 활성화 함수 미분</td>
+    </tr>
+    <tr>
+      <td>CNN</td>
+      <td>입력 gradient는 전치 합성곱과 유사한 계산, 공유 filter gradient는 모든 위치의 기여를 합산</td>
+    </tr>
+    <tr>
+      <td>RNN</td>
+      <td>시간축으로 graph를 펼치며, 공유 recurrent weight가 모든 시점의 기여를 받음</td>
+    </tr>
+    <tr>
+      <td>Transformer</td>
+      <td>projection, attention score, softmax, value 혼합, residual path, normalization을 통과</td>
+    </tr>
+    <tr>
+      <td>Residual Network</td>
+      <td>덧셈이 상류 gradient를 두 branch로 전달하며 합류점에서 기여를 더함</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>파라미터 $W$가 여러 위치에서 재사용되면 모든 경로의 미분을 합합니다.</p>
+
+\[\frac{\partial J}{\partial W}
+=\sum_{p\in\text{uses of }W}
+\frac{\partial J}{\partial W}\bigg|_p\]
+
+<p>RNN에서는 이를 <strong>BPTT(Backpropagation Through Time)</strong>라고 합니다. 동일한 recurrent matrix가 여러 시점에 나타나므로 시간 경로의 gradient가 모두 더해집니다. Truncated BPTT는 제한된 시간 구간 뒤에서 의도적으로 graph를 끊습니다.</p>
+
+<p>Token sampling이나 <code class="language-plaintext highlighter-rouge">argmax</code> 같은 이산 결정에는 보통 의미 있는 일반 미분이 없습니다. 이런 시스템은 surrogate gradient, straight-through estimator, score-function estimator, 미분 가능한 relaxation 또는 gradient-free search를 사용할 수 있습니다. Spiking Neural Network는 미분 불가능한 spike event에 surrogate derivative를 사용할 수 있습니다. Equilibrium·implicit layer는 일반적인 층별 activation을 모두 저장하는 대신 implicit differentiation으로 gradient를 계산할 수 있습니다.</p>
+
+<p>따라서 “모든 신경망은 동일한 역전파를 사용한다”는 표현은 지나치게 강합니다. 정확한 표현은 다음과 같습니다. <strong>표준적인 미분 가능 신경망은 reverse-mode 연쇄법칙을 사용하되, 실제 backward computation은 각 계산 그래프에 맞게 달라진다.</strong></p>
+
+<h1 id="part-7-기울기-소실과-기울기-폭주">Part 7. 기울기 소실과 기울기 폭주</h1>
+
+<p>깊은 합성함수에서 앞쪽 층의 gradient에는 Jacobian의 연속적인 곱이 포함됩니다.</p>
+
+\[\frac{\partial J}{\partial\mathbf a^{(l)}}
+=\frac{\partial J}{\partial\mathbf a^{(L)}}
+\prod_{k=l+1}^{L}
+\frac{\partial\mathbf a^{(k)}}{\partial\mathbf a^{(k-1)}}\]
+
+<p>Jacobian의 전형적인 singular value가 1보다 작으면 반복 곱에 의해 신호가 줄어들고, 1보다 크면 빠르게 커질 수 있습니다. Sigmoid는 다음 성질 때문에 기울기 소실을 잘 보여줍니다.</p>
+
+\[0&lt;\sigma'(z)=\sigma(z)(1-\sigma(z))\le\frac14\]
+
+<p>이 값을 여러 번 곱하면 앞쪽 층의 gradient가 거의 0이 될 수 있습니다. 큰 recurrent weight에서는 반대로 gradient가 폭주할 수 있습니다.</p>
+
+<p>Gradient 흐름을 제어하는 대표적인 원리는 다음과 같습니다.</p>
+
+<ul>
+  <li><strong>ReLU 계열 활성화 함수:</strong> 양수 영역에서는 saturation 때문에 미분값이 1 아래로 줄어들지 않습니다.</li>
+  <li><strong>Xavier initialization:</strong> tanh 계열에서 분산을 맞추며 보통 $\operatorname{Var}(W)\approx2/(n_{in}+n_{out})$를 사용합니다.</li>
+  <li><strong>He initialization:</strong> ReLU의 gating에 맞추며 보통 $\operatorname{Var}(W)\approx2/n_{in}$을 사용합니다.</li>
+  <li><strong>Residual connection:</strong> $y=F(x)+x$가 $\partial y/\partial x=\partial F/\partial x+I$라는 identity gradient path를 만듭니다.</li>
+  <li><strong>Gradient clipping:</strong> update 전에 gradient 값이나 norm의 상한을 둡니다. 폭주는 직접 제한하지만 이미 소실된 gradient를 복원하지는 못합니다.</li>
+</ul>
+
+<p>Gradient가 수치적으로 사라진 뒤에는 optimizer가 그 정보를 복구할 수 없습니다. 모델 구조, 활성화 함수와 초기화가 최적화 가능성 자체에 영향을 주는 이유입니다.</p>
+
+<h1 id="part-8-batch-iteration과-epoch">Part 8. Batch, Iteration과 Epoch</h1>
+
+<ul>
+  <li><strong>Sample</strong>은 학습 데이터 하나입니다.</li>
+  <li><strong>Batch</strong>는 gradient 한 번을 추정할 때 사용하는 데이터 묶음입니다.</li>
+  <li><strong>Iteration</strong> 또는 step은 파라미터 update 한 번입니다.</li>
+  <li><strong>Epoch</strong>는 전체 학습 데이터를 한 번 통과하는 것입니다.</li>
+</ul>
+
+<p>$N=10{,}000$, batch size $B=128$이고 마지막의 작은 batch도 사용하면 한 epoch에는 $\lceil N/B\rceil=79$회의 update가 있습니다. 10 epoch는 update 10번이 아니라 790번입니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  E[Epoch 시작] --&gt; S[표본 순서 shuffle]
+  S --&gt; B[Mini-batch 불러오기]
+  B --&gt; F[순전파]
+  F --&gt; L[손실 계산]
+  L --&gt; Z[이전 gradient 초기화]
+  Z --&gt; R[역전파]
+  R --&gt; U[Optimizer update]
+  U --&gt; Q{남은 batch?}
+  Q -- yes --&gt; B
+  Q -- no --&gt; N{남은 epoch?}
+  N -- yes --&gt; E
+  N -- no --&gt; X[학습 종료]
+</code></pre>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_epochs</span><span class="p">):</span>
+    <span class="n">rng</span><span class="p">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">),</span> <span class="n">batch_size</span><span class="p">):</span>
+        <span class="n">batch_ids</span> <span class="o">=</span> <span class="n">indices</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span>
+        <span class="n">x_batch</span><span class="p">,</span> <span class="n">y_batch</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">batch_ids</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">batch_ids</span><span class="p">]</span>
+
+        <span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">forward</span><span class="p">(</span><span class="n">x_batch</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">prediction</span><span class="p">,</span> <span class="n">y_batch</span><span class="p">)</span>
+        <span class="n">model</span><span class="p">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">loss</span><span class="p">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="p">.</span><span class="n">step</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Gradient를 기본적으로 누적하는 라이브러리에서는 이전 gradient를 반드시 초기화해야 합니다. 그렇지 않으면 의도하지 않은 여러 backward pass의 합으로 update하게 됩니다.</p>
+
+<h1 id="part-9-모든-머신러닝-모델이-역전파로-학습되지는-않는다">Part 9. 모든 머신러닝 모델이 역전파로 학습되지는 않는다</h1>
+
+<p>역전파는 미분 가능한 계산 그래프를 전제로 하며 미분값을 효율적으로 계산하는 방법입니다. 머신러닝의 범위는 이보다 넓습니다.</p>
+
+<h2 id="91-선형-회귀">9.1 선형 회귀</h2>
+
+<p>조건이 맞을 때 Ordinary Least Squares는</p>
+
+\[\hat\beta=(X^TX)^{-1}X^Ty\]
+
+<p>의 관계로 풀 수 있습니다. 실제 수치 계산에서는 역행렬을 직접 만들기보다 QR decomposition이나 SVD를 선호합니다. 데이터 규모가 큰 선형 모델은 gradient 기반 방법으로 학습할 수도 있습니다.</p>
+
+<h2 id="92-decision-tree">9.2 Decision Tree</h2>
+
+<p>Decision Tree는 후보 split을 탐색하여 다음과 같은 불순도 감소량이 가장 큰 split을 greedy하게 선택합니다.</p>
+
+\[\Delta I=I(\text{parent})-
+\frac{n_L}{n}I(L)-\frac{n_R}{n}I(R)\]
+
+<p>표본을 왼쪽 또는 오른쪽으로 보내는 hard routing decision은 일반적인 역전파로 학습하지 않습니다.</p>
+
+<h2 id="93-k-means">9.3 K-means</h2>
+
+<p>K-means는 할당과 중심 계산을 번갈아 수행합니다.</p>
+
+\[c_i\leftarrow\arg\min_k\|x_i-\mu_k\|^2,
+\qquad
+\mu_k\leftarrow\frac{1}{|C_k|}\sum_{i:c_i=k}x_i\]
+
+<p>각 단계는 목적함수를 증가시키지 않지만, 이산적인 할당 단계는 신경망 역전파가 아닙니다.</p>
+
+<h2 id="94-pca">9.4 PCA</h2>
+
+<p>PCA는 covariance matrix의 eigendecomposition 또는 중심화한 데이터 행렬의 SVD로 구합니다. 예측 손실을 여러 층에 거꾸로 전파하는 대신 선형대수 문제를 직접 풉니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>모델</th>
+      <th>학습하는 것</th>
+      <th>주된 학습 방식</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>신경망</td>
+      <td>가중치와 편향</td>
+      <td>역전파 + optimizer</td>
+    </tr>
+    <tr>
+      <td>선형 최소제곱</td>
+      <td>회귀 계수</td>
+      <td>QR·SVD·해석적 관계 또는 gradient method</td>
+    </tr>
+    <tr>
+      <td>Decision Tree</td>
+      <td>분할 특성과 임계값</td>
+      <td>greedy impurity reduction</td>
+    </tr>
+    <tr>
+      <td>K-means</td>
+      <td>할당과 중심</td>
+      <td>alternating update</td>
+    </tr>
+    <tr>
+      <td>PCA</td>
+      <td>직교 주성분</td>
+      <td>eigendecomposition·SVD</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="closing-전체-학습-루프">Closing. 전체 학습 루프</h1>
+
+<p>미분 가능한 모델의 핵심 학습 루프는 다음과 같이 정리할 수 있습니다.</p>
+
+\[x
+\xrightarrow{\text{순전파}}
+\hat y
+\xrightarrow{\text{손실 계산}}
+J
+\xrightarrow{\text{역전파}}
+\nabla_\theta J
+\xrightarrow{\text{최적화}}
+\theta'\]
+
+<p>이 국소적인 파라미터 변화를 mini-batch와 epoch에 걸쳐 반복하는 것이 신경망 학습입니다. 다른 모델은 선형 시스템을 풀거나, greedy split을 고르거나, 여러 변수를 번갈아 갱신하거나, 행렬을 분해할 수 있습니다. 그러나 더 넓은 관점에서는 표현과 목적을 정의하고, 그 목적을 개선하는 학습 규칙을 적용한다는 공통 구조를 가집니다.</p>
+
+<h2 id="참고-문헌과-무료-자료">참고 문헌과 무료 자료</h2>
+
+<ul>
+  <li>Rumelhart, Hinton, Williams, <a href="https://doi.org/10.1038/323533a0">“Learning representations by back-propagating errors”</a> — 역전파를 널리 알린 1986년 논문</li>
+  <li>Kingma, Ba, <a href="https://arxiv.org/abs/1412.6980">“Adam: A Method for Stochastic Optimization”</a> — Adam과 moment 추정</li>
+  <li>Glorot, Bengio, <a href="https://proceedings.mlr.press/v9/glorot10a.html">“Understanding the difficulty of training deep feedforward neural networks”</a> — 초기화와 gradient 흐름</li>
+  <li>He et al., <a href="https://arxiv.org/abs/1502.01852">“Delving Deep into Rectifiers”</a> — ReLU 계열과 He initialization</li>
+  <li><a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">PyTorch autograd mechanics</a> — 계산 그래프와 reverse-mode differentiation</li>
+  <li><a href="https://scikit-learn.org/stable/user_guide.html">scikit-learn user guide</a> — 전통적인 머신러닝 모델의 목적함수와 알고리즘</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>학습은 데이터, 목적함수와 학습 규칙에 따라 모델 상태를 바꾸는 과정입니다.</li>
+  <li>순전파는 현재 출력값을 계산할 뿐 모델을 갱신하지 않습니다.</li>
+  <li>손실 함수는 작업, 출력값의 의미, 오류 비용과 데이터의 geometry에 맞춰야 합니다.</li>
+  <li>역전파는 연쇄법칙으로 gradient를 계산하고 optimizer가 실제 update를 수행합니다.</li>
+  <li>Momentum, RMSProp와 Adam은 gradient를 서로 다르게 변환하지만 gradient를 생성하지는 않습니다.</li>
+  <li>미분 가능한 신경망은 연쇄법칙이라는 원리를 공유하지만 MLP, CNN, RNN, Transformer와 특수한 시스템의 backward graph는 서로 다릅니다.</li>
+  <li>Decision Tree, K-means, PCA와 일부 선형 모델은 신경망 역전파 없이 학습됩니다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#backpropagation" class="page__taxonomy-item p-category" rel="tag">backpropagation</a><span class="sep">, </span>
+    
+      <a href="/tags/#forward-pass" class="page__taxonomy-item p-category" rel="tag">forward-pass</a><span class="sep">, </span>
+    
+      <a href="/tags/#gradient-descent" class="page__taxonomy-item p-category" rel="tag">gradient-descent</a><span class="sep">, </span>
+    
+      <a href="/tags/#loss-function" class="page__taxonomy-item p-category" rel="tag">loss-function</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-24T20:00:00+09:00">August 24, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

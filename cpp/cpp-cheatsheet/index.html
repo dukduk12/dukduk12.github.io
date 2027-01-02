@@ -1,0 +1,2765 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[C++] C++ Cheat Sheet: Pointers, Memory, OOP, and Templates - ChemDev.ai</title>
+<meta name="description" content="“The heart of C++ is not its amount of syntax, but expressing the relationships among values, lifetimes, and ownership precisely.”">
+<link rel="canonical" href="https://dukduk12.github.io/cpp/cpp-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/cpp/cpp-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/cpp/cpp-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[C++] C++ Cheat Sheet: Pointers, Memory, OOP, and Templates">
+<meta property="og:url" content="https://dukduk12.github.io/cpp/cpp-cheatsheet/">
+<meta property="og:description" content="“The heart of C++ is not its amount of syntax, but expressing the relationships among values, lifetimes, and ownership precisely.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[C++] C++ Cheat Sheet: Pointers, Memory, OOP, and Templates">
+    <meta itemprop="description" content="  “The heart of C++ is not its amount of syntax, but expressing the relationships among values, lifetimes, and ownership precisely.”">
+    <meta itemprop="datePublished" content="2026-08-15T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/cpp/cpp-cheatsheet/" itemprop="url">[C++] C++ Cheat Sheet: Pointers, Memory, OOP, and Templates
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          22 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/cpp/cpp-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/cpp/cpp-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="cpp" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-what-kind-of-language-is-c">Part 0. What Kind of Language Is C++?</a></li><li><a href="#part-1-toolchain-and-the-first-program">Part 1. Toolchain and the First Program</a><ul><li><a href="#11-compilers-and-commands">1.1 Compilers and commands</a></li><li><a href="#12-compile-errors-versus-link-errors">1.2 Compile errors versus link errors</a></li><li><a href="#13-warnings-and-build-modes">1.3 Warnings and build modes</a></li></ul></li><li><a href="#part-2-variables-types-constants-and-operators">Part 2. Variables, Types, Constants, and Operators</a><ul><li><a href="#21-fundamental-type-families">2.1 Fundamental type families</a></li><li><a href="#22-initialization-forms">2.2 Initialization forms</a></li><li><a href="#23-const-constexpr-and-consteval">2.3 const, constexpr, and consteval</a></li><li><a href="#24-the-four-named-casts">2.4 The four named casts</a></li><li><a href="#25-operator-precedence">2.5 Operator precedence</a></li></ul></li><li><a href="#part-3-strings-arrays-and-standard-containers">Part 3. Strings, Arrays, and Standard Containers</a><ul><li><a href="#31-c-arrays-array-and-vector">3.1 C arrays, array, and vector</a></li><li><a href="#32-char-string-and-string_view">3.2 char*, string, and string_view</a></li><li><a href="#33-sequence-containers">3.3 Sequence containers</a></li><li><a href="#34-associative-containers">3.4 Associative containers</a></li><li><a href="#35-iterator-categories">3.5 Iterator categories</a></li></ul></li><li><a href="#part-4-control-flow-and-functions">Part 4. Control Flow and Functions</a><ul><li><a href="#41-conditions-and-loops">4.1 Conditions and loops</a></li><li><a href="#42-parameter-passing">4.2 Parameter passing</a></li><li><a href="#43-overloading-and-default-arguments">4.3 Overloading and default arguments</a></li><li><a href="#44-lambda-captures">4.4 Lambda captures</a></li><li><a href="#45-function-pointers-and-stdfunction">4.5 Function pointers and std::function</a></li></ul></li><li><a href="#part-5-scope-namespaces-and-file-structure">Part 5. Scope, Namespaces, and File Structure</a><ul><li><a href="#51-namespaces-and-aliases">5.1 Namespaces and aliases</a></li><li><a href="#52-headersource-separation">5.2 Header/source separation</a></li><li><a href="#53-the-one-definition-rule">5.3 The One Definition Rule</a></li><li><a href="#54-pragma-once-and-include-guards">5.4 #pragma once and include guards</a></li><li><a href="#55-preprocessor-macros">5.5 Preprocessor macros</a></li></ul></li><li><a href="#part-6-references-and-pointers">Part 6. References and Pointers</a><ul><li><a href="#61-reference-and-pointer-basics">6.1 Reference and pointer basics</a></li><li><a href="#62-const-pointer-forms">6.2 Const pointer forms</a></li><li><a href="#63-pointer-arithmetic-and-array-decay">6.3 Pointer arithmetic and array decay</a></li><li><a href="#64-dangling-pointers">6.4 Dangling pointers</a></li><li><a href="#65-double-and-function-pointers">6.5 Double and function pointers</a></li></ul></li><li><a href="#part-7-memory-layout-and-object-lifetime">Part 7. Memory Layout and Object Lifetime</a><ul><li><a href="#71-memory-layout">7.1 Memory layout</a></li><li><a href="#72-storage-duration">7.2 Storage duration</a></li><li><a href="#73-raii">7.3 RAII</a></li></ul></li><li><a href="#part-8-smart-pointers-and-ownership">Part 8. Smart Pointers and Ownership</a><ul><li><a href="#81-unique_ptr-shared_ptr-and-weak_ptr">8.1 unique_ptr, shared_ptr, and weak_ptr</a></li><li><a href="#82-custom-deleters">8.2 Custom deleters</a></li><li><a href="#83-enable_shared_from_this">8.3 enable_shared_from_this</a></li><li><a href="#84-reference-cycles">8.4 Reference cycles</a></li></ul></li><li><a href="#part-9-object-oriented-programming">Part 9. Object-Oriented Programming</a><ul><li><a href="#91-class-syntax">9.1 Class syntax</a></li><li><a href="#92-inheritance-and-virtual-functions">9.2 Inheritance and virtual functions</a></li><li><a href="#93-multiple-inheritance-and-the-diamond">9.3 Multiple inheritance and the diamond</a></li><li><a href="#94-access-control">9.4 Access control</a></li></ul></li><li><a href="#part-10-copying-moving-and-resource-rules">Part 10. Copying, Moving, and Resource Rules</a><ul><li><a href="#101-copy-construction-and-assignment">10.1 Copy construction and assignment</a></li><li><a href="#102-move-semantics-and-stdmove">10.2 Move semantics and std::move</a></li><li><a href="#103-perfect-forwarding-and-stdforward">10.3 Perfect forwarding and std::forward</a></li><li><a href="#104-rules-of-zero-three-and-five">10.4 Rules of Zero, Three, and Five</a></li></ul></li><li><a href="#part-11-operator-overloading">Part 11. Operator Overloading</a><ul><li><a href="#111-overloadable-operators">11.1 Overloadable operators</a></li><li><a href="#112-member-and-non-member-operators">11.2 Member and non-member operators</a></li></ul></li><li><a href="#part-12-templates-and-compile-time-programming">Part 12. Templates and Compile-Time Programming</a><ul><li><a href="#121-function-and-class-templates">12.1 Function and class templates</a></li><li><a href="#122-specialization">12.2 Specialization</a></li><li><a href="#123-variadic-templates">12.3 Variadic templates</a></li><li><a href="#124-concepts-and-sfinae">12.4 Concepts and SFINAE</a></li><li><a href="#125-constexpr-and-consteval-functions">12.5 constexpr and consteval functions</a></li></ul></li><li><a href="#part-13-exceptions-and-error-handling">Part 13. Exceptions and Error Handling</a><ul><li><a href="#131-throw-try-and-catch">13.1 throw, try, and catch</a></li><li><a href="#132-stack-unwinding">13.2 Stack unwinding</a></li><li><a href="#133-custom-exceptions">13.3 Custom exceptions</a></li><li><a href="#134-noexcept">13.4 noexcept</a></li><li><a href="#135-error-strategy-comparison">13.5 Error strategy comparison</a></li></ul></li><li><a href="#part-14-stl-algorithms-and-functional-tools">Part 14. STL Algorithms and Functional Tools</a><ul><li><a href="#141-algorithms">14.1 Algorithms</a></li><li><a href="#142-ranges-and-views">14.2 Ranges and views</a></li><li><a href="#143-iterator-invalidation">14.3 Iterator invalidation</a></li></ul></li><li><a href="#part-15-essential-modern-c">Part 15. Essential Modern C++</a><ul><li><a href="#151-structured-bindings">15.1 Structured bindings</a></li><li><a href="#152-optional-variant-span-and-string_view">15.2 optional, variant, span, and string_view</a></li><li><a href="#153-coroutine-overview">15.3 Coroutine overview</a></li></ul></li><li><a href="#part-16-concurrency">Part 16. Concurrency</a><ul><li><a href="#161-thread-and-jthread">16.1 thread and jthread</a></li><li><a href="#162-mutexes-and-lock-guards">16.2 Mutexes and lock guards</a></li><li><a href="#163-atomics">16.3 Atomics</a></li><li><a href="#164-future-promise-and-async">16.4 future, promise, and async</a></li><li><a href="#165-condition-variables">16.5 Condition variables</a></li></ul></li><li><a href="#part-17-preprocessing-builds-and-debugging">Part 17. Preprocessing, Builds, and Debugging</a><ul><li><a href="#171-cmake-basics">17.1 CMake basics</a></li><li><a href="#172-sanitizers">17.2 Sanitizers</a></li><li><a href="#173-gdb-and-lldb">17.3 GDB and LLDB</a></li></ul></li><li><a href="#part-18-undefined-behavior-and-frequent-mistakes">Part 18. Undefined Behavior and Frequent Mistakes</a><ul><li><a href="#181-ub-unspecified-and-implementation-defined-behavior">18.1 UB, unspecified, and implementation-defined behavior</a></li><li><a href="#182-frequent-mistakes">18.2 Frequent mistakes</a></li></ul></li><li><a href="#part-19-streams-and-formatting">Part 19. Streams and Formatting</a><ul><li><a href="#191-iostream-fstream-and-sstream">19.1 iostream, fstream, and sstream</a></li><li><a href="#192-printf-and-stdformat">19.2 printf and std::format</a></li></ul></li><li><a href="#part-20-type-traits-and-type-based-branching">Part 20. Type Traits and Type-Based Branching</a></li><li><a href="#part-21-c-interoperability-and-abi">Part 21. C Interoperability and ABI</a></li><li><a href="#part-22-testing-and-diagnostic-tools">Part 22. Testing and Diagnostic Tools</a></li><li><a href="#part-23-design-patterns-pimpl-and-crtp">Part 23. Design Patterns: PIMPL and CRTP</a><ul><li><a href="#231-pimpl">23.1 PIMPL</a></li><li><a href="#232-crtp">23.2 CRTP</a></li></ul></li><li><a href="#part-24-compact-c-syntax-map">Part 24. Compact C++ Syntax Map</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“The heart of C++ is not its amount of syntax, but expressing the relationships among values, lifetimes, and ownership precisely.”</em></p>
+</blockquote>
+
+<h1 id="part-0-what-kind-of-language-is-c">Part 0. What Kind of Language Is C++?</h1>
+
+<p>C++ combines static typing and native compilation with both low-level memory control and high-level abstraction. One program can reason about the byte layout of an array and use templates and polymorphism to build reusable APIs.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>C++</th>
+      <th>Java</th>
+      <th>Python</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Types</td>
+      <td>Static; value and reference semantics</td>
+      <td>Static; objects mainly use reference semantics</td>
+      <td>Dynamic</td>
+    </tr>
+    <tr>
+      <td>Execution</td>
+      <td>Compiled to native code</td>
+      <td>Bytecode on a JVM</td>
+      <td>Interpreter/VM</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>Automatic lifetime, RAII, optional dynamic allocation</td>
+      <td>Garbage collection</td>
+      <td>Reference counting + GC in CPython</td>
+    </tr>
+    <tr>
+      <td>Generics</td>
+      <td>Instantiated templates</td>
+      <td>Mostly type-erased generics</td>
+      <td>Duck typing and type hints</td>
+    </tr>
+    <tr>
+      <td>Typical hazard</td>
+      <td>UB and dangling pointers</td>
+      <td><code class="language-plaintext highlighter-rouge">NullPointerException</code></td>
+      <td>Runtime type errors</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span>
+<span class="kt">int</span> <span class="nf">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="kt">int</span> <span class="n">main</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[main.cpp] --&gt; B[Preprocess]
+    B --&gt; C[Compile]
+    C --&gt; D[Assemble]
+    D --&gt; E[Object file]
+    E --&gt; F[Link]
+    L[Standard and external libraries] --&gt; F
+    F --&gt; G[Executable]
+</code></pre>
+
+<h1 id="part-1-toolchain-and-the-first-program">Part 1. Toolchain and the First Program</h1>
+
+<h2 id="11-compilers-and-commands">1.1 Compilers and commands</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Toolchain</th>
+      <th>Common platforms</th>
+      <th>Basic command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GCC</td>
+      <td>Linux, Windows/MinGW</td>
+      <td><code class="language-plaintext highlighter-rouge">g++ main.cpp -std=c++20</code></td>
+    </tr>
+    <tr>
+      <td>Clang</td>
+      <td>macOS, Linux</td>
+      <td><code class="language-plaintext highlighter-rouge">clang++ main.cpp -std=c++20</code></td>
+    </tr>
+    <tr>
+      <td>MSVC</td>
+      <td>Windows</td>
+      <td><code class="language-plaintext highlighter-rouge">cl /std:c++20 /EHsc main.cpp</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Enable warnings and debug information during development.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>g++ main.cpp <span class="nt">-std</span><span class="o">=</span>c++20 <span class="nt">-Wall</span> <span class="nt">-Wextra</span> <span class="nt">-Wpedantic</span> <span class="nt">-g</span> <span class="nt">-o</span> app
+./app
+</code></pre></div></div>
+
+<p>A compile error is a syntax or type failure inside a translation unit. A link error occurs while combining definitions. For <code class="language-plaintext highlighter-rouge">undefined reference</code> or <code class="language-plaintext highlighter-rouge">unresolved external symbol</code>, check for a missing definition or library first.</p>
+
+<h2 id="12-compile-errors-versus-link-errors">1.2 Compile errors versus link errors</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Error</th>
+      <th>Stage</th>
+      <th>Typical message</th>
+      <th>Common cause</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Preprocess</td>
+      <td>Include expansion</td>
+      <td><code class="language-plaintext highlighter-rouge">file not found</code></td>
+      <td>Wrong header path</td>
+    </tr>
+    <tr>
+      <td>Compile</td>
+      <td>Source to object</td>
+      <td><code class="language-plaintext highlighter-rouge">no matching function</code></td>
+      <td>Syntax or type error</td>
+    </tr>
+    <tr>
+      <td>Link</td>
+      <td>Objects to executable</td>
+      <td><code class="language-plaintext highlighter-rouge">undefined reference</code></td>
+      <td>Missing definition/library</td>
+    </tr>
+    <tr>
+      <td>Runtime</td>
+      <td>During execution</td>
+      <td>Crash or exception</td>
+      <td>Lifetime, input, or logic bug</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="13-warnings-and-build-modes">1.3 Warnings and build modes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>GCC/Clang</th>
+      <th>MSVC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Strong warnings</td>
+      <td><code class="language-plaintext highlighter-rouge">-Wall -Wextra -Wpedantic</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/W4</code></td>
+    </tr>
+    <tr>
+      <td>Warnings as errors</td>
+      <td><code class="language-plaintext highlighter-rouge">-Werror</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/WX</code></td>
+    </tr>
+    <tr>
+      <td>Debug information</td>
+      <td><code class="language-plaintext highlighter-rouge">-g</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/Zi</code></td>
+    </tr>
+    <tr>
+      <td>Disable optimization</td>
+      <td><code class="language-plaintext highlighter-rouge">-O0</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/Od</code></td>
+    </tr>
+    <tr>
+      <td>Release optimization</td>
+      <td><code class="language-plaintext highlighter-rouge">-O2</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/O2</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-2-variables-types-constants-and-operators">Part 2. Variables, Types, Constants, and Operators</h1>
+
+<h2 id="21-fundamental-type-families">2.1 Fundamental type families</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Representative types</th>
+      <th>Note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Logical</td>
+      <td><code class="language-plaintext highlighter-rouge">bool</code></td>
+      <td><code class="language-plaintext highlighter-rouge">true</code>, <code class="language-plaintext highlighter-rouge">false</code></td>
+    </tr>
+    <tr>
+      <td>Character</td>
+      <td><code class="language-plaintext highlighter-rouge">char</code>, <code class="language-plaintext highlighter-rouge">wchar_t</code>, <code class="language-plaintext highlighter-rouge">char8_t</code></td>
+      <td>A character type does not by itself solve text encoding</td>
+    </tr>
+    <tr>
+      <td>Integer</td>
+      <td><code class="language-plaintext highlighter-rouge">short</code>, <code class="language-plaintext highlighter-rouge">int</code>, <code class="language-plaintext highlighter-rouge">long</code>, <code class="language-plaintext highlighter-rouge">long long</code></td>
+      <td>Use <code class="language-plaintext highlighter-rouge">&lt;cstdint&gt;</code> types such as <code class="language-plaintext highlighter-rouge">int32_t</code> for exact widths</td>
+    </tr>
+    <tr>
+      <td>Floating point</td>
+      <td><code class="language-plaintext highlighter-rouge">float</code>, <code class="language-plaintext highlighter-rouge">double</code>, <code class="language-plaintext highlighter-rouge">long double</code></td>
+      <td>Binary floating point is not exact decimal arithmetic</td>
+    </tr>
+    <tr>
+      <td>No value</td>
+      <td><code class="language-plaintext highlighter-rouge">void</code></td>
+      <td>No return value or an untyped pointer</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+<span class="kt">int</span> <span class="nf">direct</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+<span class="kt">int</span> <span class="n">safe</span><span class="p">{</span><span class="mi">3</span><span class="p">};</span>             <span class="c1">// rejects narrowing</span>
+<span class="k">auto</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">10L</span><span class="p">;</span>        <span class="c1">// long</span>
+<span class="k">const</span> <span class="kt">int</span> <span class="n">runtime</span> <span class="o">=</span> <span class="n">count</span><span class="p">;</span>
+<span class="k">constexpr</span> <span class="kt">int</span> <span class="n">size</span> <span class="o">=</span> <span class="mi">16</span><span class="p">;</span> <span class="c1">// compile-time constant</span>
+</code></pre></div></div>
+
+<h2 id="22-initialization-forms">2.2 Initialization forms</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Syntax</th>
+      <th>Name</th>
+      <th>Property</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T x = value;</code></td>
+      <td>Copy initialization</td>
+      <td>Does not consider <code class="language-plaintext highlighter-rouge">explicit</code> constructors</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T x(value);</code></td>
+      <td>Direct initialization</td>
+      <td>Selects a constructor directly</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T x{value};</code></td>
+      <td>List initialization</td>
+      <td>Rejects narrowing; a strong default</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="23-const-constexpr-and-consteval">2.3 <code class="language-plaintext highlighter-rouge">const</code>, <code class="language-plaintext highlighter-rouge">constexpr</code>, and <code class="language-plaintext highlighter-rouge">consteval</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">const</span> <span class="kt">int</span> <span class="n">runtime_value</span> <span class="o">=</span> <span class="n">read_value</span><span class="p">();</span>
+<span class="k">constexpr</span> <span class="kt">int</span> <span class="nf">square</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">consteval</span> <span class="kt">int</span> <span class="n">cube</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="p">;</span> <span class="p">}</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">square</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">16</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="24-the-four-named-casts">2.4 The four named casts</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Cast</th>
+      <th>Purpose</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">static_cast&lt;T&gt;</code></td>
+      <td>Numeric and explicit hierarchy conversions</td>
+      <td>No runtime type check</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">dynamic_cast&lt;T&gt;</code></td>
+      <td>Checked downcast of polymorphic objects</td>
+      <td>Base must be polymorphic</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const_cast&lt;T&gt;</code></td>
+      <td>Adjust cv-qualification</td>
+      <td>Modifying a truly const object is UB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">reinterpret_cast&lt;T&gt;</code></td>
+      <td>Low-level representation conversion</td>
+      <td>Low portability and safety</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="25-operator-precedence">2.5 Operator precedence</h2>
+
+<p>Precedence decreases down the table. Prefer parentheses that make intent explicit.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right">Rank</th>
+      <th>Operators</th>
+      <th>Associativity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">1</td>
+      <td><code class="language-plaintext highlighter-rouge">()</code>, <code class="language-plaintext highlighter-rouge">[]</code>, <code class="language-plaintext highlighter-rouge">.</code>, <code class="language-plaintext highlighter-rouge">-&gt;</code>, postfix <code class="language-plaintext highlighter-rouge">++ --</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">2</td>
+      <td>Prefix <code class="language-plaintext highlighter-rouge">++ --</code>, <code class="language-plaintext highlighter-rouge">!</code>, <code class="language-plaintext highlighter-rouge">~</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">&amp;</code>, <code class="language-plaintext highlighter-rouge">sizeof</code></td>
+      <td>Right to left</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">3</td>
+      <td><code class="language-plaintext highlighter-rouge">* / %</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">4</td>
+      <td><code class="language-plaintext highlighter-rouge">+ -</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">5</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt;&lt; &gt;&gt;</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">6</td>
+      <td><code class="language-plaintext highlighter-rouge">&lt; &lt;= &gt; &gt;=</code>, <code class="language-plaintext highlighter-rouge">== !=</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">7</td>
+      <td>Bitwise <code class="language-plaintext highlighter-rouge">&amp; ^ \|</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">8</td>
+      <td>Logical <code class="language-plaintext highlighter-rouge">&amp;&amp;</code>, <code class="language-plaintext highlighter-rouge">\|\|</code></td>
+      <td>Left to right</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">9</td>
+      <td><code class="language-plaintext highlighter-rouge">?:</code></td>
+      <td>Right to left</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">10</td>
+      <td><code class="language-plaintext highlighter-rouge">= += -= *= ...</code></td>
+      <td>Right to left</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-3-strings-arrays-and-standard-containers">Part 3. Strings, Arrays, and Standard Containers</h1>
+
+<h2 id="31-c-arrays-array-and-vector">3.1 C arrays, <code class="language-plaintext highlighter-rouge">array</code>, and <code class="language-plaintext highlighter-rouge">vector</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;array&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;string&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;vector&gt;</span><span class="cp">
+</span>
+<span class="kt">char</span> <span class="n">c_text</span><span class="p">[]</span> <span class="o">=</span> <span class="s">"cpp"</span><span class="p">;</span>              <span class="c1">// includes trailing '\0'</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">text</span> <span class="o">=</span> <span class="s">"modern cpp"</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="mi">3</span><span class="o">&gt;</span> <span class="n">fixed</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">dynamic</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">dynamic</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Form</th>
+      <th>Size</th>
+      <th>Ownership</th>
+      <th>Passed to function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T[N]</code></td>
+      <td>Compile-time fixed</td>
+      <td>Own storage</td>
+      <td>Usually decays to <code class="language-plaintext highlighter-rouge">T*</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">array&lt;T,N&gt;</code></td>
+      <td>Compile-time fixed</td>
+      <td>Own storage</td>
+      <td>Size remains in the type</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector&lt;T&gt;</code></td>
+      <td>Runtime variable</td>
+      <td>Own heap buffer</td>
+      <td>Passed as an object</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-char-string-and-string_view">3.2 <code class="language-plaintext highlighter-rouge">char*</code>, <code class="language-plaintext highlighter-rouge">string</code>, and <code class="language-plaintext highlighter-rouge">string_view</code></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Owns</th>
+      <th>Null terminator</th>
+      <th>Mutable</th>
+      <th>Main risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const char*</code></td>
+      <td>Usually no</td>
+      <td>Required</td>
+      <td>No</td>
+      <td>Length and lifetime are external</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">string</code></td>
+      <td>Yes</td>
+      <td>Guaranteed</td>
+      <td>Yes</td>
+      <td>Possible copy cost</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">string_view</code></td>
+      <td>No</td>
+      <td>Not required</td>
+      <td>No</td>
+      <td>Dangling after source dies</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="33-sequence-containers">3.3 Sequence containers</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Container</th>
+      <th>Strength</th>
+      <th style="text-align: right">Lookup</th>
+      <th style="text-align: right">Middle insertion</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector</code></td>
+      <td>Contiguous, cache-friendly</td>
+      <td style="text-align: right">O(n)</td>
+      <td style="text-align: right">O(n)</td>
+      <td>Reallocation invalidates references</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deque</code></td>
+      <td>Fast insertion at both ends</td>
+      <td style="text-align: right">O(n)</td>
+      <td style="text-align: right">O(n)</td>
+      <td>Not fully contiguous</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">list</code></td>
+      <td>Insert/erase at a known position</td>
+      <td style="text-align: right">O(n)</td>
+      <td style="text-align: right">O(1)</td>
+      <td>Poor cache locality</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">map</code></td>
+      <td>Ordered keys</td>
+      <td style="text-align: right">O(log n)</td>
+      <td style="text-align: right">O(log n)</td>
+      <td>Tree based</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_map</code></td>
+      <td>Fast key lookup</td>
+      <td style="text-align: right">Average O(1)</td>
+      <td style="text-align: right">Average O(1)</td>
+      <td>Hash quality and rehashing matter</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="34-associative-containers">3.4 Associative containers</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Container</th>
+      <th>Duplicate keys</th>
+      <th>Ordered</th>
+      <th>Lookup</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">set&lt;T&gt;</code></td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">multiset&lt;T&gt;</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">map&lt;K,V&gt;</code></td>
+      <td>No</td>
+      <td>By key</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">multimap&lt;K,V&gt;</code></td>
+      <td>Yes</td>
+      <td>By key</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_set&lt;T&gt;</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>Average O(1)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_map&lt;K,V&gt;</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>Average O(1)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="35-iterator-categories">3.5 Iterator categories</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Movement</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>input</td>
+      <td>Single-pass read</td>
+      <td>Input stream</td>
+    </tr>
+    <tr>
+      <td>output</td>
+      <td>Single-pass write</td>
+      <td>Output stream</td>
+    </tr>
+    <tr>
+      <td>forward</td>
+      <td>Multi-pass forward</td>
+      <td><code class="language-plaintext highlighter-rouge">forward_list</code></td>
+    </tr>
+    <tr>
+      <td>bidirectional</td>
+      <td>Forward and backward</td>
+      <td><code class="language-plaintext highlighter-rouge">list</code>, <code class="language-plaintext highlighter-rouge">map</code></td>
+    </tr>
+    <tr>
+      <td>random access</td>
+      <td>Offset, distance, indexing</td>
+      <td><code class="language-plaintext highlighter-rouge">deque</code></td>
+    </tr>
+    <tr>
+      <td>contiguous</td>
+      <td>Random access + contiguous storage</td>
+      <td><code class="language-plaintext highlighter-rouge">array</code>, <code class="language-plaintext highlighter-rouge">vector</code>, <code class="language-plaintext highlighter-rouge">span</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-control-flow-and-functions">Part 4. Control Flow and Functions</h1>
+
+<h2 id="41-conditions-and-loops">4.1 Conditions and loops</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="nf">square</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">}</span>       <span class="c1">// by value</span>
+<span class="kt">void</span> <span class="n">grow</span><span class="p">(</span><span class="kt">int</span><span class="o">&amp;</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="o">++</span><span class="n">x</span><span class="p">;</span> <span class="p">}</span>                <span class="c1">// required mutable target</span>
+<span class="kt">void</span> <span class="n">reset</span><span class="p">(</span><span class="kt">int</span><span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">if</span> <span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">*</span><span class="n">x</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="p">}</span>     <span class="c1">// nullable target</span>
+
+<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span>
+<span class="k">for</span> <span class="p">(</span><span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="n">value</span> <span class="o">:</span> <span class="n">values</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span>
+
+<span class="k">auto</span> <span class="n">twice</span> <span class="o">=</span> <span class="p">[](</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">};</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Copy</th>
+      <th>Nullable</th>
+      <th>Can mutate caller’s object</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T</code></td>
+      <td>Possibly</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const T&amp;</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T&amp;</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">T*</code></td>
+      <td>Pointer only</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="42-parameter-passing">4.2 Parameter passing</h2>
+
+<p>The table above encodes both cost and contract: use <code class="language-plaintext highlighter-rouge">const T&amp;</code> for a required read-only object and <code class="language-plaintext highlighter-rouge">T*</code> when absence is meaningful.</p>
+
+<h2 id="43-overloading-and-default-arguments">4.3 Overloading and default arguments</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">log</span><span class="p">(</span><span class="kt">int</span> <span class="n">value</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nf">log</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span> <span class="n">value</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nf">connect</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span> <span class="n">host</span><span class="p">,</span> <span class="kt">int</span> <span class="n">port</span> <span class="o">=</span> <span class="mi">443</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Return type alone cannot distinguish overloads. Put a default argument in one declaration, starting from the rightmost parameter.</p>
+
+<h2 id="44-lambda-captures">4.4 Lambda captures</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capture</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[]</code></td>
+      <td>Capture no local variables</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[x]</code></td>
+      <td>Copy <code class="language-plaintext highlighter-rouge">x</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[&amp;x]</code></td>
+      <td>Capture <code class="language-plaintext highlighter-rouge">x</code> by reference</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[=]</code></td>
+      <td>Default used locals to value capture</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[&amp;]</code></td>
+      <td>Default used locals to reference capture</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[this]</code></td>
+      <td>Capture the current object pointer</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[p = std::move(p)]</code></td>
+      <td>Move ownership with init-capture</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Reference-default capture is risky for asynchronous work because locals may die before the lambda runs.</p>
+
+<h2 id="45-function-pointers-and-stdfunction">4.5 Function pointers and <code class="language-plaintext highlighter-rouge">std::function</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;functional&gt;</span><span class="cp">
+</span><span class="kt">int</span> <span class="nf">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span> <span class="p">}</span>
+<span class="kt">int</span> <span class="p">(</span><span class="o">*</span><span class="n">raw</span><span class="p">)(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">)</span> <span class="o">=</span> <span class="n">add</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="kt">int</span><span class="p">)</span><span class="o">&gt;</span> <span class="n">callable</span> <span class="o">=</span> <span class="p">[</span><span class="n">bias</span> <span class="o">=</span> <span class="mi">1</span><span class="p">](</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">bias</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>A function pointer is lightweight but cannot hold a capturing lambda. <code class="language-plaintext highlighter-rouge">std::function</code> type-erases different callable types at the cost of indirection and sometimes allocation.</p>
+
+<h1 id="part-5-scope-namespaces-and-file-structure">Part 5. Scope, Namespaces, and File Structure</h1>
+
+<h2 id="51-namespaces-and-aliases">5.1 Namespaces and aliases</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">namespace</span> <span class="n">app</span><span class="o">::</span><span class="n">math</span> <span class="p">{</span>
+<span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">namespace</span> <span class="n">math</span> <span class="o">=</span> <span class="n">app</span><span class="o">::</span><span class="n">math</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">answer</span> <span class="o">=</span> <span class="n">math</span><span class="o">::</span><span class="n">add</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">22</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Avoid <code class="language-plaintext highlighter-rouge">using namespace std;</code> in headers: it changes name lookup in every including file and creates collision risks.</p>
+
+<h2 id="52-headersource-separation">5.2 Header/source separation</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>project/
+├── include/calculator.hpp   # declarations
+├── src/calculator.cpp       # definitions
+└── src/main.cpp             # use
+</code></pre></div></div>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// calculator.hpp</span>
+<span class="cp">#pragma once
+</span><span class="k">namespace</span> <span class="n">calc</span> <span class="p">{</span> <span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>The One Definition Rule governs entities that must have one definition in a program. Ordinary functions defined in headers often need <code class="language-plaintext highlighter-rouge">inline</code>; template definitions normally remain in headers so they are visible when instantiated.</p>
+
+<h2 id="53-the-one-definition-rule">5.3 The One Definition Rule</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Put in headers</th>
+      <th>Put in source files</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Declarations, types, template definitions</td>
+      <td>Non-inline function definitions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">inline</code> functions and variables</td>
+      <td>Translation-unit helpers</td>
+    </tr>
+    <tr>
+      <td>Constants required for compilation</td>
+      <td>ABI-hidden implementation</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="54-pragma-once-and-include-guards">5.4 <code class="language-plaintext highlighter-rouge">#pragma once</code> and include guards</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#ifndef APP_CALCULATOR_HPP
+#define APP_CALCULATOR_HPP
+</span><span class="k">namespace</span> <span class="n">calc</span> <span class="p">{</span> <span class="kt">int</span> <span class="n">add</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span> <span class="p">}</span>
+<span class="cp">#endif
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">#pragma once</code> is concise and widely supported. Include guards use standard preprocessing but require a project-wide unique macro name.</p>
+
+<h2 id="55-preprocessor-macros">5.5 Preprocessor macros</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#define SQUARE_BAD(x) x * x
+#define SQUARE(x) ((x) * (x)) // SQUARE(i++) is still dangerous
+</span><span class="k">constexpr</span> <span class="kt">int</span> <span class="nf">square</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>Macros are untyped textual substitution. Prefer <code class="language-plaintext highlighter-rouge">constexpr</code> values and inline functions or templates.</p>
+
+<h1 id="part-6-references-and-pointers">Part 6. References and Pointers</h1>
+
+<h2 id="61-reference-and-pointer-basics">6.1 Reference and pointer basics</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">value</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+<span class="kt">int</span><span class="o">&amp;</span> <span class="n">ref</span> <span class="o">=</span> <span class="n">value</span><span class="p">;</span>
+<span class="kt">int</span><span class="o">*</span> <span class="n">ptr</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">value</span><span class="p">;</span>
+
+<span class="n">ref</span> <span class="o">=</span> <span class="mi">7</span><span class="p">;</span>
+<span class="o">*</span><span class="n">ptr</span> <span class="o">=</span> <span class="mi">9</span><span class="p">;</span>
+<span class="n">ptr</span> <span class="o">=</span> <span class="nb">nullptr</span><span class="p">;</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    P[ptr: address 0x1000] --&gt; V[value: 42&lt;br/&gt;address 0x1000]
+    R[ref: alias of value] --&gt; V
+</code></pre>
+
+<h2 id="62-const-pointer-forms">6.2 Const pointer forms</h2>
+
+<p>Read a declaration from the identifier outward. If <code class="language-plaintext highlighter-rouge">const</code> directly qualifies <code class="language-plaintext highlighter-rouge">p</code>, the pointer itself cannot be reseated.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Declaration</th>
+      <th>Repoint pointer</th>
+      <th>Mutate target</th>
+      <th>Reading</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const int* p</code></td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Pointer to const int</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">int const* p</code></td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Same as <code class="language-plaintext highlighter-rouge">const int*</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">int* const p</code></td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Const pointer to int</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">const int* const p</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>Const pointer to const int</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+<span class="k">const</span> <span class="kt">int</span><span class="o">*</span> <span class="n">read_only</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">a</span><span class="p">;</span>
+<span class="n">read_only</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">b</span><span class="p">;</span>           <span class="c1">// OK: pointer changes</span>
+<span class="c1">// *read_only = 3;        // error: target is const through this pointer</span>
+
+<span class="kt">int</span><span class="o">*</span> <span class="k">const</span> <span class="n">fixed</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">a</span><span class="p">;</span>
+<span class="o">*</span><span class="n">fixed</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>               <span class="c1">// OK: target changes</span>
+<span class="c1">// fixed = &amp;b;            // error: pointer is const</span>
+</code></pre></div></div>
+
+<h2 id="63-pointer-arithmetic-and-array-decay">6.3 Pointer arithmetic and array decay</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">values</span><span class="p">[</span><span class="mi">3</span><span class="p">]{</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">};</span>
+<span class="kt">int</span><span class="o">*</span> <span class="n">p</span> <span class="o">=</span> <span class="n">values</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="o">*</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span> <span class="c1">// 20</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">N</span><span class="p">&gt;</span>
+<span class="k">constexpr</span> <span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">length</span><span class="p">(</span><span class="k">const</span> <span class="kt">int</span> <span class="p">(</span><span class="o">&amp;</span><span class="p">)[</span><span class="n">N</span><span class="p">])</span> <span class="p">{</span> <span class="k">return</span> <span class="n">N</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>Pointer arithmetic is defined only within one array and its one-past position. Dereferencing outside it is UB.</p>
+
+<h2 id="64-dangling-pointers">6.4 Dangling pointers</h2>
+
+<p>Never return the address of a local object: its lifetime ends when the function returns.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span><span class="o">*</span> <span class="nf">broken</span><span class="p">()</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">local</span> <span class="o">=</span> <span class="mi">3</span><span class="p">;</span>
+    <span class="k">return</span> <span class="o">&amp;</span><span class="n">local</span><span class="p">;</span> <span class="c1">// dangling immediately after return</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="65-double-and-function-pointers">6.5 Double and function pointers</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">allocate</span><span class="p">(</span><span class="kt">int</span><span class="o">**</span> <span class="n">out</span><span class="p">)</span> <span class="p">{</span> <span class="o">*</span><span class="n">out</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">int</span><span class="p">{</span><span class="mi">42</span><span class="p">};</span> <span class="p">}</span>
+<span class="k">using</span> <span class="n">BinaryOp</span> <span class="o">=</span> <span class="kt">int</span> <span class="p">(</span><span class="o">*</span><span class="p">)(</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="p">);</span>
+<span class="n">BinaryOp</span> <span class="n">op</span> <span class="o">=</span> <span class="n">add</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>New C++ APIs should prefer return values and smart pointers over <code class="language-plaintext highlighter-rouge">T**</code> output parameters. Double pointers remain common at C API boundaries.</p>
+
+<h1 id="part-7-memory-layout-and-object-lifetime">Part 7. Memory Layout and Object Lifetime</h1>
+
+<h2 id="71-memory-layout">7.1 Memory layout</h2>
+
+<pre><code class="language-mermaid">flowchart TB
+    A[Code&lt;br/&gt;machine instructions]
+    B[Data&lt;br/&gt;globals and statics]
+    C[Heap&lt;br/&gt;dynamic objects]
+    D[Stack&lt;br/&gt;locals and call frames]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Storage duration</th>
+      <th>Example</th>
+      <th>Lifetime ends</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>automatic</td>
+      <td>Local variable</td>
+      <td>When its block exits</td>
+    </tr>
+    <tr>
+      <td>static</td>
+      <td>Global or <code class="language-plaintext highlighter-rouge">static</code> variable</td>
+      <td>At program termination</td>
+    </tr>
+    <tr>
+      <td>dynamic</td>
+      <td>Object created with <code class="language-plaintext highlighter-rouge">new</code></td>
+      <td>When deleted</td>
+    </tr>
+    <tr>
+      <td>thread</td>
+      <td><code class="language-plaintext highlighter-rouge">thread_local</code></td>
+      <td>When the thread terminates</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="72-storage-duration">7.2 Storage duration</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span><span class="o">*</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">int</span><span class="p">{</span><span class="mi">42</span><span class="p">};</span>
+<span class="k">delete</span> <span class="n">p</span><span class="p">;</span>
+<span class="n">p</span> <span class="o">=</span> <span class="nb">nullptr</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>RAII is the default alternative to manually matching <code class="language-plaintext highlighter-rouge">new/delete</code>. A constructor acquires a resource and a destructor releases it, so normal returns and exceptions follow the same cleanup rule.</p>
+
+<h2 id="73-raii">7.3 RAII</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[Construct object] --&gt; B[Acquire resource]
+    B --&gt; C[Use resource]
+    C --&gt; D[Scope exit or exception]
+    D --&gt; E[Destructor releases resource]
+</code></pre>
+
+<h1 id="part-8-smart-pointers-and-ownership">Part 8. Smart Pointers and Ownership</h1>
+
+<h2 id="81-unique_ptr-shared_ptr-and-weak_ptr">8.1 <code class="language-plaintext highlighter-rouge">unique_ptr</code>, <code class="language-plaintext highlighter-rouge">shared_ptr</code>, and <code class="language-plaintext highlighter-rouge">weak_ptr</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;memory&gt;</span><span class="cp">
+</span>
+<span class="k">auto</span> <span class="n">one</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<span class="k">auto</span> <span class="n">shared</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">weak_ptr</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">observer</span> <span class="o">=</span> <span class="n">shared</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="k">auto</span> <span class="n">locked</span> <span class="o">=</span> <span class="n">observer</span><span class="p">.</span><span class="n">lock</span><span class="p">())</span> <span class="p">{</span>
+    <span class="c1">// the object lives while locked does</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Intent</th>
+      <th>Type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exclusive ownership</td>
+      <td><code class="language-plaintext highlighter-rouge">unique_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Necessary shared ownership</td>
+      <td><code class="language-plaintext highlighter-rouge">shared_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Non-owning observation of shared object</td>
+      <td><code class="language-plaintext highlighter-rouge">weak_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Temporary view of an object with guaranteed lifetime</td>
+      <td><code class="language-plaintext highlighter-rouge">T*</code>, <code class="language-plaintext highlighter-rouge">T&amp;</code>, <code class="language-plaintext highlighter-rouge">span</code>, <code class="language-plaintext highlighter-rouge">string_view</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+    A{Express ownership?} --&gt;|No| B[T* or T&amp;]
+    A --&gt;|Yes| C{Must ownership be shared?}
+    C --&gt;|No| D[unique_ptr]
+    C --&gt;|Yes| E[shared_ptr]
+    E --&gt; F[Break cycles with weak_ptr]
+</code></pre>
+
+<h2 id="82-custom-deleters">8.2 Custom deleters</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;cstdio&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;memory&gt;</span><span class="cp">
+</span><span class="k">using</span> <span class="n">File</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="kt">FILE</span><span class="p">,</span> <span class="k">decltype</span><span class="p">(</span><span class="o">&amp;</span><span class="n">std</span><span class="o">::</span><span class="n">fclose</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">File</span> <span class="n">file</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">fopen</span><span class="p">(</span><span class="s">"data.txt"</span><span class="p">,</span> <span class="s">"r"</span><span class="p">),</span> <span class="o">&amp;</span><span class="n">std</span><span class="o">::</span><span class="n">fclose</span><span class="p">};</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">file</span><span class="p">)</span> <span class="k">throw</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">{</span><span class="s">"open failed"</span><span class="p">};</span>
+</code></pre></div></div>
+
+<p>A custom deleter brings resources released by functions other than <code class="language-plaintext highlighter-rouge">delete</code>, such as <code class="language-plaintext highlighter-rouge">FILE*</code> and OS handles, under RAII.</p>
+
+<h2 id="83-enable_shared_from_this">8.3 <code class="language-plaintext highlighter-rouge">enable_shared_from_this</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Session</span> <span class="o">:</span> <span class="k">public</span> <span class="n">std</span><span class="o">::</span><span class="n">enable_shared_from_this</span><span class="o">&lt;</span><span class="n">Session</span><span class="o">&gt;</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">Session</span><span class="o">&gt;</span> <span class="n">self</span><span class="p">()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">shared_from_this</span><span class="p">();</span> <span class="p">}</span>
+<span class="p">};</span>
+<span class="k">auto</span> <span class="n">session</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">Session</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="k">auto</span> <span class="n">same_owner</span> <span class="o">=</span> <span class="n">session</span><span class="o">-&gt;</span><span class="n">self</span><span class="p">();</span>
+</code></pre></div></div>
+
+<p>Constructing <code class="language-plaintext highlighter-rouge">shared_ptr&lt;Session&gt;(this)</code> can create a second control block and a double delete. <code class="language-plaintext highlighter-rouge">shared_from_this()</code> shares the existing block and requires the object to be owned by a <code class="language-plaintext highlighter-rouge">shared_ptr</code> first.</p>
+
+<h2 id="84-reference-cycles">8.4 Reference cycles</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[Object A] --&gt;|shared_ptr| B[Object B]
+    B --&gt;|shared_ptr creates cycle| A
+    B -. observe with weak_ptr .-&gt; A
+</code></pre>
+
+<h1 id="part-9-object-oriented-programming">Part 9. Object-Oriented Programming</h1>
+
+<h2 id="91-class-syntax">9.1 Class syntax</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Shape</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="k">virtual</span> <span class="kt">double</span> <span class="n">area</span><span class="p">()</span> <span class="k">const</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+    <span class="k">virtual</span> <span class="o">~</span><span class="n">Shape</span><span class="p">()</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span> <span class="nc">Circle</span> <span class="k">final</span> <span class="o">:</span> <span class="k">public</span> <span class="n">Shape</span> <span class="p">{</span>
+    <span class="kt">double</span> <span class="n">radius_</span><span class="p">;</span>
+<span class="nl">public:</span>
+    <span class="k">explicit</span> <span class="n">Circle</span><span class="p">(</span><span class="kt">double</span> <span class="n">r</span><span class="p">)</span> <span class="o">:</span> <span class="n">radius_</span><span class="p">{</span><span class="n">r</span><span class="p">}</span> <span class="p">{}</span>
+    <span class="kt">double</span> <span class="n">area</span><span class="p">()</span> <span class="k">const</span> <span class="k">override</span> <span class="p">{</span> <span class="k">return</span> <span class="mf">3.14159</span> <span class="o">*</span> <span class="n">radius_</span> <span class="o">*</span> <span class="n">radius_</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>C++</th>
+      <th>Java</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Methods are non-virtual by default</td>
+      <td>Instance methods dispatch virtually by default</td>
+    </tr>
+    <tr>
+      <td>Multiple class inheritance is possible</td>
+      <td>Single class inheritance plus interfaces</td>
+    </tr>
+    <tr>
+      <td>Deterministic destructors</td>
+      <td>GC reclaims memory</td>
+    </tr>
+    <tr>
+      <td>Value and reference objects are both idiomatic</td>
+      <td>User objects primarily have reference semantics</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A polymorphic base that may be deleted through a base pointer needs a virtual destructor. Copying a derived object into a base value causes object slicing and discards the derived portion.</p>
+
+<h2 id="92-inheritance-and-virtual-functions">9.2 Inheritance and virtual functions</h2>
+
+<p><code class="language-plaintext highlighter-rouge">virtual</code> enables runtime dispatch; <code class="language-plaintext highlighter-rouge">= 0</code> makes a pure virtual interface. Use <code class="language-plaintext highlighter-rouge">override</code> in derived classes to catch spelling and signature mistakes.</p>
+
+<h2 id="93-multiple-inheritance-and-the-diamond">9.3 Multiple inheritance and the diamond</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">struct</span> <span class="nc">Animal</span> <span class="p">{</span> <span class="kt">int</span> <span class="n">age</span><span class="p">{};</span> <span class="p">};</span>
+<span class="k">struct</span> <span class="nc">FlyingAnimal</span> <span class="o">:</span> <span class="k">virtual</span> <span class="n">Animal</span> <span class="p">{};</span>
+<span class="k">struct</span> <span class="nc">SwimmingAnimal</span> <span class="o">:</span> <span class="k">virtual</span> <span class="n">Animal</span> <span class="p">{};</span>
+<span class="k">struct</span> <span class="nc">Duck</span> <span class="o">:</span> <span class="n">FlyingAnimal</span><span class="p">,</span> <span class="n">SwimmingAnimal</span> <span class="p">{};</span>
+</code></pre></div></div>
+
+<p>Virtual inheritance keeps one shared <code class="language-plaintext highlighter-rouge">Animal</code> subobject but complicates layout and construction. Prefer composing small interfaces over inheriting state.</p>
+
+<h2 id="94-access-control">9.4 Access control</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Access</th>
+      <th style="text-align: right">Same class</th>
+      <th style="text-align: right">Derived class</th>
+      <th style="text-align: right">Outside</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">public</code></td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">Yes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">protected</code></td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">private</code></td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">No</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The default is <code class="language-plaintext highlighter-rouge">private</code> for <code class="language-plaintext highlighter-rouge">class</code> and <code class="language-plaintext highlighter-rouge">public</code> for <code class="language-plaintext highlighter-rouge">struct</code>.</p>
+
+<h1 id="part-10-copying-moving-and-resource-rules">Part 10. Copying, Moving, and Resource Rules</h1>
+
+<h2 id="101-copy-construction-and-assignment">10.1 Copy construction and assignment</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Buffer</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">[]</span><span class="o">&gt;</span> <span class="n">data_</span><span class="p">;</span>
+    <span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">size_</span><span class="p">{};</span>
+<span class="nl">public:</span>
+    <span class="k">explicit</span> <span class="n">Buffer</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span> <span class="n">n</span><span class="p">)</span>
+        <span class="o">:</span> <span class="n">data_</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="n">n</span><span class="p">)},</span> <span class="n">size_</span><span class="p">{</span><span class="n">n</span><span class="p">}</span> <span class="p">{}</span>
+
+    <span class="n">Buffer</span><span class="p">(</span><span class="n">Buffer</span><span class="o">&amp;&amp;</span><span class="p">)</span> <span class="k">noexcept</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+    <span class="n">Buffer</span><span class="o">&amp;</span> <span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="n">Buffer</span><span class="o">&amp;&amp;</span><span class="p">)</span> <span class="k">noexcept</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+    <span class="n">Buffer</span><span class="p">(</span><span class="k">const</span> <span class="n">Buffer</span><span class="o">&amp;</span><span class="p">)</span> <span class="o">=</span> <span class="k">delete</span><span class="p">;</span>
+    <span class="n">Buffer</span><span class="o">&amp;</span> <span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="k">const</span> <span class="n">Buffer</span><span class="o">&amp;</span><span class="p">)</span> <span class="o">=</span> <span class="k">delete</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">std::move(x)</code> does not move anything by itself; it casts <code class="language-plaintext highlighter-rouge">x</code> to an rvalue category that can select a move operation. The selected constructor or assignment operator performs the transfer. A moved-from object still gets destroyed and must remain valid, though its value is usually unspecified.</p>
+
+<h2 id="102-move-semantics-and-stdmove">10.2 Move semantics and <code class="language-plaintext highlighter-rouge">std::move</code></h2>
+
+<p>Move construction transfers a resource from a temporary or expiring object instead of duplicating it. Mark a correct move operation <code class="language-plaintext highlighter-rouge">noexcept</code> so standard containers can prefer it while preserving exception guarantees.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">source</span><span class="p">{</span><span class="s">"large payload"</span><span class="p">};</span>
+<span class="k">auto</span> <span class="n">destination</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">source</span><span class="p">);</span>
+<span class="c1">// source is valid but its contents are unspecified; assign or clear before relying on it</span>
+</code></pre></div></div>
+
+<h2 id="103-perfect-forwarding-and-stdforward">10.3 Perfect forwarding and <code class="language-plaintext highlighter-rouge">std::forward</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">,</span> <span class="k">typename</span><span class="o">...</span> <span class="nc">Args</span><span class="p">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span> <span class="n">make_box</span><span class="p">(</span><span class="n">Args</span><span class="o">&amp;&amp;</span><span class="p">...</span> <span class="n">args</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span> <span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">forward</span><span class="o">&lt;</span><span class="n">Args</span><span class="o">&gt;</span><span class="p">(</span><span class="n">args</span><span class="p">)...);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>In a deduction context, <code class="language-plaintext highlighter-rouge">T&amp;&amp;</code> is a forwarding reference. <code class="language-plaintext highlighter-rouge">std::forward&lt;T&gt;</code> preserves whether the original argument was an lvalue or rvalue. Use it in forwarding wrappers, not as a general replacement for <code class="language-plaintext highlighter-rouge">move</code>.</p>
+
+<h2 id="104-rules-of-zero-three-and-five">10.4 Rules of Zero, Three, and Five</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rule</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rule of Three</td>
+      <td>If you manage destructor, copy constructor, or copy assignment, inspect all three</td>
+    </tr>
+    <tr>
+      <td>Rule of Five</td>
+      <td>Add move constructor and move assignment</td>
+    </tr>
+    <tr>
+      <td>Rule of Zero</td>
+      <td>Delegate ownership to standard resource types and write none of the five</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Declaring one special member can suppress or delete implicit generation of others. Prefer members such as <code class="language-plaintext highlighter-rouge">vector</code>, <code class="language-plaintext highlighter-rouge">string</code>, and <code class="language-plaintext highlighter-rouge">unique_ptr</code> so the compiler-generated operations are correct by construction.</p>
+
+<h1 id="part-11-operator-overloading">Part 11. Operator Overloading</h1>
+
+<h2 id="111-overloadable-operators">11.1 Overloadable operators</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">struct</span> <span class="nc">Point</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">x</span><span class="p">{},</span> <span class="n">y</span><span class="p">{};</span>
+    <span class="n">Point</span> <span class="k">operator</span><span class="o">+</span><span class="p">(</span><span class="k">const</span> <span class="n">Point</span><span class="o">&amp;</span> <span class="n">rhs</span><span class="p">)</span> <span class="k">const</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">x</span> <span class="o">+</span> <span class="n">rhs</span><span class="p">.</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">rhs</span><span class="p">.</span><span class="n">y</span><span class="p">};</span>
+    <span class="p">}</span>
+    <span class="kt">bool</span> <span class="k">operator</span><span class="o">==</span><span class="p">(</span><span class="k">const</span> <span class="n">Point</span><span class="o">&amp;</span><span class="p">)</span> <span class="k">const</span> <span class="o">=</span> <span class="k">default</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>Operators such as <code class="language-plaintext highlighter-rouge">::</code>, <code class="language-plaintext highlighter-rouge">.</code>, <code class="language-plaintext highlighter-rouge">.*</code>, <code class="language-plaintext highlighter-rouge">?:</code>, and <code class="language-plaintext highlighter-rouge">sizeof</code> cannot be overloaded. Preserve conventional meaning: <code class="language-plaintext highlighter-rouge">+</code> normally creates a new value, while <code class="language-plaintext highlighter-rouge">+=</code> mutates the left operand.</p>
+
+<h2 id="112-member-and-non-member-operators">11.2 Member and non-member operators</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Distance</span> <span class="p">{</span>
+    <span class="kt">int</span> <span class="n">meters_</span><span class="p">{};</span>
+<span class="nl">public:</span>
+    <span class="k">explicit</span> <span class="n">Distance</span><span class="p">(</span><span class="kt">int</span> <span class="n">m</span><span class="p">)</span> <span class="o">:</span> <span class="n">meters_</span><span class="p">{</span><span class="n">m</span><span class="p">}</span> <span class="p">{}</span>
+    <span class="n">Distance</span><span class="o">&amp;</span> <span class="k">operator</span><span class="o">+=</span><span class="p">(</span><span class="n">Distance</span> <span class="n">rhs</span><span class="p">)</span> <span class="p">{</span> <span class="n">meters_</span> <span class="o">+=</span> <span class="n">rhs</span><span class="p">.</span><span class="n">meters_</span><span class="p">;</span> <span class="k">return</span> <span class="o">*</span><span class="k">this</span><span class="p">;</span> <span class="p">}</span>
+    <span class="k">friend</span> <span class="n">Distance</span> <span class="k">operator</span><span class="o">+</span><span class="p">(</span><span class="n">Distance</span> <span class="n">lhs</span><span class="p">,</span> <span class="n">Distance</span> <span class="n">rhs</span><span class="p">)</span> <span class="p">{</span>
+        <span class="n">lhs</span> <span class="o">+=</span> <span class="n">rhs</span><span class="p">;</span> <span class="k">return</span> <span class="n">lhs</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">=</code>, <code class="language-plaintext highlighter-rouge">[]</code>, <code class="language-plaintext highlighter-rouge">()</code>, and <code class="language-plaintext highlighter-rouge">-&gt;</code> must be members. Symmetric binary operators are often non-members so conversions work on both operands.</p>
+
+<h1 id="part-12-templates-and-compile-time-programming">Part 12. Templates and Compile-Time Programming</h1>
+
+<h2 id="121-function-and-class-templates">12.1 Function and class templates</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;concepts&gt;</span><span class="cp">
+</span>
+<span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span>
+<span class="n">T</span> <span class="nf">max_of</span><span class="p">(</span><span class="n">T</span> <span class="n">a</span><span class="p">,</span> <span class="n">T</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="n">b</span> <span class="o">?</span> <span class="n">b</span> <span class="o">:</span> <span class="n">a</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span> <span class="n">T</span><span class="p">&gt;</span>
+<span class="n">T</span> <span class="n">gcd</span><span class="p">(</span><span class="n">T</span> <span class="n">a</span><span class="p">,</span> <span class="n">T</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">while</span> <span class="p">(</span><span class="n">b</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span> <span class="n">T</span> <span class="n">r</span> <span class="o">=</span> <span class="n">a</span> <span class="o">%</span> <span class="n">b</span><span class="p">;</span> <span class="n">a</span> <span class="o">=</span> <span class="n">b</span><span class="p">;</span> <span class="n">b</span> <span class="o">=</span> <span class="n">r</span><span class="p">;</span> <span class="p">}</span>
+    <span class="k">return</span> <span class="n">a</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[Function template] --&gt; B[max_of int call]
+    A --&gt; C[max_of double call]
+    B --&gt; D[int function instance]
+    C --&gt; E[double function instance]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>C++ templates</th>
+      <th>Java generics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Instantiated for used arguments</td>
+      <td>Primarily type erased</td>
+    </tr>
+    <tr>
+      <td>Directly support <code class="language-plaintext highlighter-rouge">int</code> and other fundamental types</td>
+      <td>Require wrapper types</td>
+    </tr>
+    <tr>
+      <td>Support non-type parameters</td>
+      <td>Primarily type parameters</td>
+    </tr>
+    <tr>
+      <td>Concepts express constraints</td>
+      <td>Bounds express constraints</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="122-specialization">12.2 Specialization</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span> <span class="k">struct</span> <span class="nc">TypeName</span> <span class="p">{</span> <span class="k">static</span> <span class="k">constexpr</span> <span class="k">auto</span> <span class="n">value</span> <span class="o">=</span> <span class="s">"other"</span><span class="p">;</span> <span class="p">};</span>
+<span class="k">template</span> <span class="o">&lt;</span><span class="p">&gt;</span> <span class="k">struct</span> <span class="nc">TypeName</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="p">{</span> <span class="k">static</span> <span class="k">constexpr</span> <span class="k">auto</span> <span class="n">value</span> <span class="o">=</span> <span class="s">"int"</span><span class="p">;</span> <span class="p">};</span>
+</code></pre></div></div>
+
+<p>Function templates cannot be partially specialized; use overloads or a specialized helper class.</p>
+
+<h2 id="123-variadic-templates">12.3 Variadic templates</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span><span class="o">...</span> <span class="nc">Ts</span><span class="p">&gt;</span>
+<span class="k">auto</span> <span class="nf">sum</span><span class="p">(</span><span class="n">Ts</span><span class="p">...</span> <span class="n">values</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="p">(</span><span class="n">values</span> <span class="o">+</span> <span class="p">...);</span> <span class="p">}</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="124-concepts-and-sfinae">12.4 Concepts and SFINAE</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">enable_if_t</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">is_integral_v</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">T</span><span class="o">&gt;</span> <span class="n">twice_old</span><span class="p">(</span><span class="n">T</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">}</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span> <span class="n">T</span><span class="p">&gt;</span>
+<span class="n">T</span> <span class="n">twice</span><span class="p">(</span><span class="n">T</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span><span class="p">;</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<p>SFINAE removes a candidate when substitution fails but often produces dense diagnostics. C++20 Concepts state constraints directly in the interface.</p>
+
+<h2 id="125-constexpr-and-consteval-functions">12.5 <code class="language-plaintext highlighter-rouge">constexpr</code> and <code class="language-plaintext highlighter-rouge">consteval</code> functions</h2>
+
+<p>A <code class="language-plaintext highlighter-rouge">constexpr</code> function can run at compile time when its arguments permit, or at runtime otherwise. Every <code class="language-plaintext highlighter-rouge">consteval</code> call must be a constant expression.</p>
+
+<h1 id="part-13-exceptions-and-error-handling">Part 13. Exceptions and Error Handling</h1>
+
+<h2 id="131-throw-try-and-catch">13.1 <code class="language-plaintext highlighter-rouge">throw</code>, <code class="language-plaintext highlighter-rouge">try</code>, and <code class="language-plaintext highlighter-rouge">catch</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;stdexcept&gt;</span><span class="cp">
+</span>
+<span class="kt">double</span> <span class="nf">divide</span><span class="p">(</span><span class="kt">double</span> <span class="n">a</span><span class="p">,</span> <span class="kt">double</span> <span class="n">b</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">b</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="k">throw</span> <span class="n">std</span><span class="o">::</span><span class="n">invalid_argument</span><span class="p">{</span><span class="s">"zero divisor"</span><span class="p">};</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">/</span> <span class="n">b</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">try</span> <span class="p">{</span>
+    <span class="k">auto</span> <span class="n">result</span> <span class="o">=</span> <span class="n">divide</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+<span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="o">&amp;</span> <span class="n">e</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">cerr</span> <span class="o">&lt;&lt;</span> <span class="n">e</span><span class="p">.</span><span class="n">what</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>As an exception propagates, destructors of fully constructed local objects run in reverse order. This is stack unwinding, and it lets RAII clean up on failure paths.</p>
+
+<h2 id="132-stack-unwinding">13.2 Stack unwinding</h2>
+
+<p>Do not throw from destructors. If another exception is already unwinding the stack, a second escaping exception can call <code class="language-plaintext highlighter-rouge">std::terminate</code>.</p>
+
+<h2 id="133-custom-exceptions">13.3 Custom exceptions</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ConfigError</span> <span class="o">:</span> <span class="k">public</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span> <span class="p">{</span>
+<span class="nl">public:</span>
+    <span class="k">using</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">;</span>
+<span class="p">};</span>
+<span class="k">throw</span> <span class="n">ConfigError</span><span class="p">{</span><span class="s">"missing database.host"</span><span class="p">};</span>
+</code></pre></div></div>
+
+<p>Throw by value and catch by <code class="language-plaintext highlighter-rouge">const</code> reference to avoid slicing and needless copies.</p>
+
+<h2 id="134-noexcept">13.4 <code class="language-plaintext highlighter-rouge">noexcept</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="n">close</span><span class="p">()</span> <span class="k">noexcept</span><span class="p">;</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="k">noexcept</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">declval</span><span class="o">&lt;</span><span class="n">Buffer</span><span class="o">&amp;&gt;</span><span class="p">()</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">declval</span><span class="o">&lt;</span><span class="n">Buffer</span><span class="o">&amp;&amp;&gt;</span><span class="p">()));</span>
+</code></pre></div></div>
+
+<p>An exception leaving a <code class="language-plaintext highlighter-rouge">noexcept</code> function calls <code class="language-plaintext highlighter-rouge">std::terminate</code>. Containers may copy instead of move during reallocation when moving is not <code class="language-plaintext highlighter-rouge">noexcept</code>, preserving strong exception safety.</p>
+
+<h2 id="135-error-strategy-comparison">13.5 Error strategy comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mechanism</th>
+      <th>Good fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exception</td>
+      <td>Rare failure handled several call levels away</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">optional&lt;T&gt;</code></td>
+      <td>A value may be absent and no reason is needed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expected&lt;T,E&gt;</code></td>
+      <td>A value or structured error, since C++23</td>
+    </tr>
+    <tr>
+      <td>Error code</td>
+      <td>C ABI or environments that disable exceptions</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-14-stl-algorithms-and-functional-tools">Part 14. STL Algorithms and Functional Tools</h1>
+
+<h2 id="141-algorithms">14.1 Algorithms</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;algorithm&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;ranges&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;vector&gt;</span><span class="cp">
+</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">xs</span><span class="p">{</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">xs</span><span class="p">);</span>
+
+<span class="k">auto</span> <span class="n">even_squares</span> <span class="o">=</span> <span class="n">xs</span>
+    <span class="o">|</span> <span class="n">std</span><span class="o">::</span><span class="n">views</span><span class="o">::</span><span class="n">filter</span><span class="p">([](</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">;</span> <span class="p">})</span>
+    <span class="o">|</span> <span class="n">std</span><span class="o">::</span><span class="n">views</span><span class="o">::</span><span class="n">transform</span><span class="p">([](</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="p">{</span> <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">x</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    A[container] --&gt; B[iterator or range]
+    B --&gt; C[filter]
+    C --&gt; D[transform]
+    D --&gt; E[lazy result]
+</code></pre>
+
+<h2 id="142-ranges-and-views">14.2 Ranges and views</h2>
+
+<p>Views are generally non-owning and lazy. Ensure the underlying range outlives the view.</p>
+
+<h2 id="143-iterator-invalidation">14.3 Iterator invalidation</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Container/operation</th>
+      <th>What becomes invalid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector</code> reallocation</td>
+      <td>All iterators, pointers, and references</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vector::erase</code></td>
+      <td>Erased position and everything after it</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">deque</code> middle insert/erase</td>
+      <td>Generally all iterators; reference rules vary by operation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">list</code>/<code class="language-plaintext highlighter-rouge">forward_list</code> erase</td>
+      <td>Only erased elements</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">map</code>/<code class="language-plaintext highlighter-rouge">set</code> erase</td>
+      <td>Only erased elements</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">unordered_*</code> rehash</td>
+      <td>Iterators; references and pointers remain valid</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Continue an erase loop with the returned iterator:</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="p">(</span><span class="k">auto</span> <span class="n">it</span> <span class="o">=</span> <span class="n">values</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span> <span class="n">it</span> <span class="o">!=</span> <span class="n">values</span><span class="p">.</span><span class="n">end</span><span class="p">();</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span><span class="o">*</span><span class="n">it</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="n">it</span> <span class="o">=</span> <span class="n">values</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="n">it</span><span class="p">);</span>
+    <span class="k">else</span> <span class="o">++</span><span class="n">it</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h1 id="part-15-essential-modern-c">Part 15. Essential Modern C++</h1>
+
+<h2 id="151-structured-bindings">15.1 Structured bindings</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">std</span><span class="o">::</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">item</span><span class="p">{</span><span class="mi">7</span><span class="p">,</span> <span class="s">"seven"</span><span class="p">};</span>
+<span class="k">auto</span> <span class="p">[</span><span class="n">id</span><span class="p">,</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="p">;</span>
+<span class="k">auto</span><span class="o">&amp;</span> <span class="p">[</span><span class="n">id_ref</span><span class="p">,</span> <span class="n">name_ref</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="p">;</span>
+<span class="k">for</span> <span class="p">(</span><span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="p">[</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">]</span> <span class="o">:</span> <span class="n">table</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">key</span> <span class="o">&lt;&lt;</span> <span class="sc">'='</span> <span class="o">&lt;&lt;</span> <span class="n">value</span> <span class="o">&lt;&lt;</span> <span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="152-optional-variant-span-and-string_view">15.2 <code class="language-plaintext highlighter-rouge">optional</code>, <code class="language-plaintext highlighter-rouge">variant</code>, <code class="language-plaintext highlighter-rouge">span</code>, and <code class="language-plaintext highlighter-rouge">string_view</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;optional&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;span&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;string_view&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;variant&gt;</span><span class="cp">
+</span>
+<span class="k">using</span> <span class="n">Id</span> <span class="o">=</span> <span class="kt">int</span><span class="p">;</span>
+<span class="k">enum</span> <span class="k">class</span> <span class="nc">Status</span> <span class="p">{</span> <span class="n">ready</span><span class="p">,</span> <span class="n">running</span><span class="p">,</span> <span class="n">done</span> <span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">variant</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">value</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+
+<span class="kt">void</span> <span class="n">print</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span> <span class="kt">int</span><span class="o">&gt;</span> <span class="n">values</span><span class="p">);</span>
+<span class="kt">bool</span> <span class="n">starts_cpp</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span> <span class="n">text</span><span class="p">);</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Standard</th>
+      <th>Representative features</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>C++11</td>
+      <td><code class="language-plaintext highlighter-rouge">auto</code>, lambdas, moves, smart pointers, threads</td>
+    </tr>
+    <tr>
+      <td>C++14</td>
+      <td>Generic lambdas, <code class="language-plaintext highlighter-rouge">make_unique</code></td>
+    </tr>
+    <tr>
+      <td>C++17</td>
+      <td>Structured bindings, <code class="language-plaintext highlighter-rouge">optional</code>, <code class="language-plaintext highlighter-rouge">variant</code>, filesystem</td>
+    </tr>
+    <tr>
+      <td>C++20</td>
+      <td>Concepts, ranges, coroutines, <code class="language-plaintext highlighter-rouge">span</code>, <code class="language-plaintext highlighter-rouge">format</code></td>
+    </tr>
+    <tr>
+      <td>C++23</td>
+      <td><code class="language-plaintext highlighter-rouge">expected</code>, <code class="language-plaintext highlighter-rouge">print</code>, range extensions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">string_view</code> and <code class="language-plaintext highlighter-rouge">span</code> do not own data. They dangle if their source is destroyed or reallocates first.</p>
+
+<h2 id="153-coroutine-overview">15.3 Coroutine overview</h2>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Running
+    Running --&gt; Suspended: co_await / co_yield
+    Suspended --&gt; Running: resume
+    Running --&gt; Complete: co_return
+    Complete --&gt; [*]
+</code></pre>
+
+<p>A coroutine is a compiler transformation that stores resumable state in a coroutine frame. The language supplies <code class="language-plaintext highlighter-rouge">co_await</code>, <code class="language-plaintext highlighter-rouge">co_yield</code>, and <code class="language-plaintext highlighter-rouge">co_return</code>; libraries supply usable task and generator abstractions.</p>
+
+<h1 id="part-16-concurrency">Part 16. Concurrency</h1>
+
+<h2 id="161-thread-and-jthread">16.1 <code class="language-plaintext highlighter-rouge">thread</code> and <code class="language-plaintext highlighter-rouge">jthread</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;mutex&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;thread&gt;</span><span class="cp">
+</span>
+<span class="n">std</span><span class="o">::</span><span class="n">mutex</span> <span class="n">mutex</span><span class="p">;</span>
+<span class="kt">int</span> <span class="n">counter</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+
+<span class="kt">void</span> <span class="nf">increment</span><span class="p">()</span> <span class="p">{</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">lock_guard</span> <span class="n">lock</span><span class="p">{</span><span class="n">mutex</span><span class="p">};</span>
+    <span class="o">++</span><span class="n">counter</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Thread A
+    participant X as counter
+    participant B as Thread B
+    A-&gt;&gt;X: read 0
+    B-&gt;&gt;X: read 0
+    A-&gt;&gt;X: write 1
+    B-&gt;&gt;X: write 1
+    Note over X: Two increments, result 1
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">mutex</code></td>
+      <td>Protect a multi-operation critical section</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">atomic&lt;T&gt;</code></td>
+      <td>Supported indivisible operations</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">future</code></td>
+      <td>Receive a future result</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">jthread</code></td>
+      <td>Automatic join and stop token since C++20</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="162-mutexes-and-lock-guards">16.2 Mutexes and lock guards</h2>
+
+<p>For multiple mutexes, prefer <code class="language-plaintext highlighter-rouge">std::scoped_lock lock{m1, m2};</code> over separately calling <code class="language-plaintext highlighter-rouge">lock()</code>, so the library can avoid deadlock.</p>
+
+<h2 id="163-atomics">16.3 Atomics</h2>
+
+<p>Simple operations on <code class="language-plaintext highlighter-rouge">std::atomic&lt;int&gt;</code> are data-race-free. Several atomic operations do not automatically make a multi-step business invariant atomic.</p>
+
+<h2 id="164-future-promise-and-async">16.4 <code class="language-plaintext highlighter-rouge">future</code>, <code class="language-plaintext highlighter-rouge">promise</code>, and <code class="language-plaintext highlighter-rouge">async</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;future&gt;</span><span class="cp">
+</span><span class="k">auto</span> <span class="n">future</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">async</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">launch</span><span class="o">::</span><span class="n">async</span><span class="p">,</span> <span class="p">[]</span> <span class="p">{</span> <span class="k">return</span> <span class="mi">40</span> <span class="o">+</span> <span class="mi">2</span><span class="p">;</span> <span class="p">});</span>
+<span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">future</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">promise</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">promise</span><span class="p">;</span>
+<span class="k">auto</span> <span class="n">result</span> <span class="o">=</span> <span class="n">promise</span><span class="p">.</span><span class="n">get_future</span><span class="p">();</span>
+<span class="n">promise</span><span class="p">.</span><span class="n">set_value</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="165-condition-variables">16.5 Condition variables</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">std</span><span class="o">::</span><span class="n">mutex</span> <span class="n">m</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">condition_variable</span> <span class="n">cv</span><span class="p">;</span>
+<span class="kt">bool</span> <span class="n">ready</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">unique_lock</span> <span class="n">lock</span><span class="p">{</span><span class="n">m</span><span class="p">};</span>
+<span class="n">cv</span><span class="p">.</span><span class="n">wait</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="p">[]</span> <span class="p">{</span> <span class="k">return</span> <span class="n">ready</span><span class="p">;</span> <span class="p">});</span> <span class="c1">// predicate handles spurious wakeups</span>
+</code></pre></div></div>
+
+<p>The producer changes shared state under the same mutex, then calls <code class="language-plaintext highlighter-rouge">notify_one()</code> or <code class="language-plaintext highlighter-rouge">notify_all()</code>.</p>
+
+<h1 id="part-17-preprocessing-builds-and-debugging">Part 17. Preprocessing, Builds, and Debugging</h1>
+
+<h2 id="171-cmake-basics">17.1 CMake basics</h2>
+
+<div class="language-cmake highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cmake_minimum_required</span><span class="p">(</span>VERSION 3.20<span class="p">)</span>
+<span class="nb">project</span><span class="p">(</span>cpp_cheatsheet LANGUAGES CXX<span class="p">)</span>
+<span class="nb">add_executable</span><span class="p">(</span>app main.cpp<span class="p">)</span>
+<span class="nb">target_compile_features</span><span class="p">(</span>app PRIVATE cxx_std_20<span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>g++ main.cpp <span class="nt">-std</span><span class="o">=</span>c++20 <span class="nt">-g</span> <span class="nt">-fsanitize</span><span class="o">=</span>address,undefined <span class="nt">-fno-omit-frame-pointer</span>
+</code></pre></div></div>
+
+<h2 id="172-sanitizers">17.2 Sanitizers</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Stage</th>
+      <th>First check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expected ';'</code></td>
+      <td>Compile</td>
+      <td>This and the preceding line</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">undefined reference</code></td>
+      <td>Link</td>
+      <td>Missing definition and library order</td>
+    </tr>
+    <tr>
+      <td>Segmentation fault</td>
+      <td>Runtime</td>
+      <td>Null/dangling pointer or out-of-bounds access</td>
+    </tr>
+    <tr>
+      <td>Sanitizer report</td>
+      <td>Runtime</td>
+      <td>First reported error and allocation trace</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="173-gdb-and-lldb">17.3 GDB and LLDB</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>GDB</th>
+      <th>LLDB</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open executable</td>
+      <td><code class="language-plaintext highlighter-rouge">gdb ./app</code></td>
+      <td><code class="language-plaintext highlighter-rouge">lldb ./app</code></td>
+    </tr>
+    <tr>
+      <td>Breakpoint</td>
+      <td><code class="language-plaintext highlighter-rouge">break main</code></td>
+      <td><code class="language-plaintext highlighter-rouge">breakpoint set -n main</code></td>
+    </tr>
+    <tr>
+      <td>Run</td>
+      <td><code class="language-plaintext highlighter-rouge">run</code></td>
+      <td><code class="language-plaintext highlighter-rouge">run</code></td>
+    </tr>
+    <tr>
+      <td>Next line</td>
+      <td><code class="language-plaintext highlighter-rouge">next</code></td>
+      <td><code class="language-plaintext highlighter-rouge">next</code></td>
+    </tr>
+    <tr>
+      <td>Step in</td>
+      <td><code class="language-plaintext highlighter-rouge">step</code></td>
+      <td><code class="language-plaintext highlighter-rouge">step</code></td>
+    </tr>
+    <tr>
+      <td>Inspect variable</td>
+      <td><code class="language-plaintext highlighter-rouge">print x</code></td>
+      <td><code class="language-plaintext highlighter-rouge">frame variable x</code></td>
+    </tr>
+    <tr>
+      <td>Stack trace</td>
+      <td><code class="language-plaintext highlighter-rouge">backtrace</code></td>
+      <td><code class="language-plaintext highlighter-rouge">bt</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-18-undefined-behavior-and-frequent-mistakes">Part 18. Undefined Behavior and Frequent Mistakes</h1>
+
+<h2 id="181-ub-unspecified-and-implementation-defined-behavior">18.1 UB, unspecified, and implementation-defined behavior</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Meaning</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>undefined behavior</td>
+      <td>The standard imposes no requirements</td>
+      <td>Signed overflow, out-of-bounds dereference</td>
+    </tr>
+    <tr>
+      <td>unspecified behavior</td>
+      <td>One permitted result is chosen; documentation not required</td>
+      <td>Evaluation order in specified cases</td>
+    </tr>
+    <tr>
+      <td>implementation-defined</td>
+      <td>The implementation chooses and documents it</td>
+      <td>Whether plain <code class="language-plaintext highlighter-rouge">char</code> is signed</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>UB is not a portable error result. The optimizer may assume it never occurs, so code containing UB can change behavior when optimization is enabled.</p>
+
+<h2 id="182-frequent-mistakes">18.2 Frequent mistakes</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span><span class="p">;</span>                 <span class="c1">// initialize before reading</span>
+<span class="c1">// std::cout &lt;&lt; x;     // invalid read</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">v</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span>
+<span class="k">auto</span> <span class="n">it</span> <span class="o">=</span> <span class="n">v</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span>
+<span class="n">v</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span>        <span class="c1">// may reallocate and invalidate it</span>
+<span class="c1">// std::cout &lt;&lt; *it;   // do not use it</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mistake</th>
+      <th>Safer default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Uninitialized scalar</td>
+      <td>Brace-initialize: <code class="language-plaintext highlighter-rouge">int x{};</code></td>
+    </tr>
+    <tr>
+      <td>Index without checking input</td>
+      <td>Validate size or use <code class="language-plaintext highlighter-rouge">at()</code> at trust boundaries</td>
+    </tr>
+    <tr>
+      <td>Keep iterator across mutation</td>
+      <td>Reacquire it or use the operation’s returned iterator</td>
+    </tr>
+    <tr>
+      <td>Return local pointer/reference</td>
+      <td>Return by value or own the object elsewhere</td>
+    </tr>
+    <tr>
+      <td>Mix signed and unsigned sizes</td>
+      <td>Use a consistent index/difference type</td>
+    </tr>
+    <tr>
+      <td>Manual <code class="language-plaintext highlighter-rouge">new</code>/<code class="language-plaintext highlighter-rouge">delete</code></td>
+      <td>Value, container, or smart pointer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Safe defaults include brace initialization, range-based algorithms, RAII, standard containers, and <code class="language-plaintext highlighter-rouge">unique_ptr</code>. Measure before abandoning them for assumed performance.</p>
+
+<h1 id="part-19-streams-and-formatting">Part 19. Streams and Formatting</h1>
+
+<h2 id="191-iostream-fstream-and-sstream">19.1 <code class="language-plaintext highlighter-rouge">iostream</code>, <code class="language-plaintext highlighter-rouge">fstream</code>, and <code class="language-plaintext highlighter-rouge">sstream</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;fstream&gt;</span><span class="cp">
+#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span>
+<span class="n">std</span><span class="o">::</span><span class="n">ifstream</span> <span class="n">input</span><span class="p">{</span><span class="s">"data.txt"</span><span class="p">};</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">input</span><span class="p">)</span> <span class="k">throw</span> <span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">{</span><span class="s">"cannot open data.txt"</span><span class="p">};</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">line</span><span class="p">;</span>
+<span class="k">while</span> <span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">getline</span><span class="p">(</span><span class="n">input</span><span class="p">,</span> <span class="n">line</span><span class="p">))</span> <span class="p">{</span> <span class="cm">/* process */</span> <span class="p">}</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="n">parser</span><span class="p">{</span><span class="s">"42 3.14"</span><span class="p">};</span>
+<span class="kt">int</span> <span class="n">count</span><span class="p">;</span> <span class="kt">double</span> <span class="n">ratio</span><span class="p">;</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">parser</span> <span class="o">&gt;&gt;</span> <span class="n">count</span> <span class="o">&gt;&gt;</span> <span class="n">ratio</span><span class="p">))</span> <span class="p">{</span> <span class="cm">/* parse failure */</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stream</th>
+      <th>Target</th>
+      <th>Typical use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cin</code>, <code class="language-plaintext highlighter-rouge">cout</code>, <code class="language-plaintext highlighter-rouge">cerr</code></td>
+      <td>Console</td>
+      <td>Standard I/O and immediate errors</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ifstream</code>, <code class="language-plaintext highlighter-rouge">ofstream</code></td>
+      <td>Files</td>
+      <td>RAII file processing</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">istringstream</code>, <code class="language-plaintext highlighter-rouge">ostringstream</code></td>
+      <td>Strings</td>
+      <td>Parsing and assembly</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="192-printf-and-stdformat">19.2 <code class="language-plaintext highlighter-rouge">printf</code> and <code class="language-plaintext highlighter-rouge">std::format</code></h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;format&gt;</span><span class="cp">
+</span><span class="k">auto</span> <span class="n">message</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">format</span><span class="p">(</span><span class="s">"id={:04d}, score={:.2f}"</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mf">98.125</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">printf</code> is unsafe when format and argument types disagree. <code class="language-plaintext highlighter-rouge">std::format</code> is type-safe and extensible; verify C++20 library support. C++23 adds <code class="language-plaintext highlighter-rouge">std::print</code> for direct output.</p>
+
+<h1 id="part-20-type-traits-and-type-based-branching">Part 20. Type Traits and Type-Based Branching</h1>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;type_traits&gt;</span><span class="cp">
+</span><span class="k">static_assert</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">remove_cv_t</span><span class="o">&lt;</span><span class="k">const</span> <span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span><span class="p">);</span>
+<span class="k">static_assert</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_integral_v</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">);</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">T</span><span class="p">&gt;</span>
+<span class="kt">void</span> <span class="nf">serialize</span><span class="p">(</span><span class="k">const</span> <span class="n">T</span><span class="o">&amp;</span> <span class="n">value</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="k">constexpr</span> <span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_integral_v</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">)</span> <span class="p">{</span> <span class="cm">/* integers */</span> <span class="p">}</span>
+    <span class="k">else</span> <span class="p">{</span> <span class="cm">/* other types */</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">type_traits</code> exposes compile-time predicates and type transformations. Legacy <code class="language-plaintext highlighter-rouge">enable_if</code> controls overload candidates through SFINAE; Concepts are clearer for new interfaces.</p>
+
+<h1 id="part-21-c-interoperability-and-abi">Part 21. C Interoperability and ABI</h1>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#ifdef __cplusplus
+</span><span class="k">extern</span> <span class="s">"C"</span> <span class="p">{</span>
+<span class="cp">#endif
+</span><span class="kt">int</span> <span class="n">library_add</span><span class="p">(</span><span class="kt">int</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">b</span><span class="p">);</span>
+<span class="cp">#ifdef __cplusplus
+</span><span class="p">}</span>
+<span class="cp">#endif
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">extern "C"</code> requests C linkage and disables C++ name mangling; it does not make classes, exceptions, or overloads C-compatible. Use fixed-width integers, plain structs, explicit buffer lengths, opaque handles, and error codes. Catch all C++ exceptions before crossing a C boundary.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Avoid at an ABI boundary</th>
+      <th>Prefer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exposing <code class="language-plaintext highlighter-rouge">std::string</code> or <code class="language-plaintext highlighter-rouge">vector</code></td>
+      <td>Pointer + length, opaque handle</td>
+    </tr>
+    <tr>
+      <td>Propagating C++ exceptions</td>
+      <td>Error code plus message function</td>
+    </tr>
+    <tr>
+      <td>Compiler-specific class layout</td>
+      <td>C-compatible plain struct</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-22-testing-and-diagnostic-tools">Part 22. Testing and Diagnostic Tools</h1>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// GoogleTest style</span>
+<span class="n">TEST</span><span class="p">(</span><span class="n">Calculator</span><span class="p">,</span> <span class="n">AddsTwoValues</span><span class="p">)</span> <span class="p">{</span> <span class="n">EXPECT_EQ</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">5</span><span class="p">);</span> <span class="p">}</span>
+
+<span class="c1">// Catch2 style</span>
+<span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"two values are added"</span><span class="p">)</span> <span class="p">{</span> <span class="n">REQUIRE</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span><span class="p">);</span> <span class="p">}</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Strength</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GoogleTest</td>
+      <td>Matchers, fixtures, and mocking ecosystem</td>
+    </tr>
+    <tr>
+      <td>Catch2</td>
+      <td>Concise API and natural assertions</td>
+    </tr>
+    <tr>
+      <td>CTest</td>
+      <td>Integration with CMake test execution</td>
+    </tr>
+    <tr>
+      <td>Sanitizers</td>
+      <td>Memory, UB, and data-race detection</td>
+    </tr>
+    <tr>
+      <td>Valgrind</td>
+      <td>Instrumented memory analysis on Linux</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-23-design-patterns-pimpl-and-crtp">Part 23. Design Patterns: PIMPL and CRTP</h1>
+
+<h2 id="231-pimpl">23.1 PIMPL</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Widget</span> <span class="p">{</span>
+    <span class="k">class</span> <span class="nc">Impl</span><span class="p">;</span>
+    <span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Impl</span><span class="o">&gt;</span> <span class="n">impl_</span><span class="p">;</span>
+<span class="nl">public:</span>
+    <span class="n">Widget</span><span class="p">();</span>
+    <span class="o">~</span><span class="n">Widget</span><span class="p">();</span> <span class="c1">// define where Impl is complete</span>
+    <span class="n">Widget</span><span class="p">(</span><span class="n">Widget</span><span class="o">&amp;&amp;</span><span class="p">)</span> <span class="k">noexcept</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>PIMPL hides implementation dependencies in a source file, reducing recompilation and ABI exposure. It adds indirection, often allocation, and explicit copy semantics.</p>
+
+<h2 id="232-crtp">23.2 CRTP</h2>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">Derived</span><span class="p">&gt;</span>
+<span class="k">struct</span> <span class="nc">Printable</span> <span class="p">{</span>
+    <span class="kt">void</span> <span class="n">print</span><span class="p">()</span> <span class="k">const</span> <span class="p">{</span> <span class="k">static_cast</span><span class="o">&lt;</span><span class="k">const</span> <span class="n">Derived</span><span class="o">&amp;&gt;</span><span class="p">(</span><span class="o">*</span><span class="k">this</span><span class="p">).</span><span class="n">print_impl</span><span class="p">();</span> <span class="p">}</span>
+<span class="p">};</span>
+<span class="k">struct</span> <span class="nc">User</span> <span class="o">:</span> <span class="n">Printable</span><span class="o">&lt;</span><span class="n">User</span><span class="o">&gt;</span> <span class="p">{</span>
+    <span class="kt">void</span> <span class="n">print_impl</span><span class="p">()</span> <span class="k">const</span> <span class="p">{</span> <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">"User"</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div></div>
+
+<p>CRTP implements compile-time polymorphism and mixins without virtual dispatch. Compare its tighter coupling and harder diagnostics against simpler runtime polymorphism.</p>
+
+<h1 id="part-24-compact-c-syntax-map">Part 24. Compact C++ Syntax Map</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Intent</th>
+      <th>Syntax or type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Read-only value</td>
+      <td><code class="language-plaintext highlighter-rouge">const T</code></td>
+    </tr>
+    <tr>
+      <td>Compile-time constant</td>
+      <td><code class="language-plaintext highlighter-rouge">constexpr T</code></td>
+    </tr>
+    <tr>
+      <td>Read without copying</td>
+      <td><code class="language-plaintext highlighter-rouge">const T&amp;</code></td>
+    </tr>
+    <tr>
+      <td>Mutable alias</td>
+      <td><code class="language-plaintext highlighter-rouge">T&amp;</code></td>
+    </tr>
+    <tr>
+      <td>Nullable non-owning reference</td>
+      <td><code class="language-plaintext highlighter-rouge">T*</code></td>
+    </tr>
+    <tr>
+      <td>Exclusive ownership</td>
+      <td><code class="language-plaintext highlighter-rouge">unique_ptr&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Dynamic contiguous sequence</td>
+      <td><code class="language-plaintext highlighter-rouge">vector&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Fixed-size sequence</td>
+      <td><code class="language-plaintext highlighter-rouge">array&lt;T, N&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Possibly absent value</td>
+      <td><code class="language-plaintext highlighter-rouge">optional&lt;T&gt;</code></td>
+    </tr>
+    <tr>
+      <td>One of several types</td>
+      <td><code class="language-plaintext highlighter-rouge">variant&lt;A, B&gt;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart TD
+    A{Ordered sequence?} --&gt;|Yes| B{Fixed size?}
+    B --&gt;|Yes| C[array]
+    B --&gt;|No| D[vector]
+    A --&gt;|No| E{Lookup by key?}
+    E --&gt;|Need ordering| F[map]
+    E --&gt;|Fast average lookup| G[unordered_map]
+</code></pre>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>C++ design includes not only types but also object lifetime and resource ownership.</li>
+  <li>Use raw pointers primarily as non-owning observers; express ownership with values or smart pointers.</li>
+  <li>RAII applies to every resource requiring release, including memory, files, locks, and sockets.</li>
+  <li>Polymorphic base classes need virtual destructors, and value copies can cause object slicing.</li>
+  <li>The Rule of Zero and standard containers simplify copy, move, and exception safety.</li>
+  <li>Sanitizers and strong compiler warnings are basic parts of a C++ development workflow.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines">C++ Core Guidelines</a></li>
+  <li><a href="https://isocpp.org/">ISO C++</a></li>
+  <li><a href="https://en.cppreference.com/w/cpp/language">cppreference: C++ language</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/cpp/sanitizers/asan">Microsoft C++ AddressSanitizer</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#c-interop" class="page__taxonomy-item p-category" rel="tag">c-interop</a><span class="sep">, </span>
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#cpp" class="page__taxonomy-item p-category" rel="tag">cpp</a><span class="sep">, </span>
+    
+      <a href="/tags/#design-patterns" class="page__taxonomy-item p-category" rel="tag">design-patterns</a><span class="sep">, </span>
+    
+      <a href="/tags/#memory-management" class="page__taxonomy-item p-category" rel="tag">memory-management</a><span class="sep">, </span>
+    
+      <a href="/tags/#modern-cpp" class="page__taxonomy-item p-category" rel="tag">modern-cpp</a><span class="sep">, </span>
+    
+      <a href="/tags/#oop" class="page__taxonomy-item p-category" rel="tag">oop</a><span class="sep">, </span>
+    
+      <a href="/tags/#pointers" class="page__taxonomy-item p-category" rel="tag">pointers</a><span class="sep">, </span>
+    
+      <a href="/tags/#streams" class="page__taxonomy-item p-category" rel="tag">streams</a><span class="sep">, </span>
+    
+      <a href="/tags/#templates" class="page__taxonomy-item p-category" rel="tag">templates</a><span class="sep">, </span>
+    
+      <a href="/tags/#testing" class="page__taxonomy-item p-category" rel="tag">testing</a><span class="sep">, </span>
+    
+      <a href="/tags/#type-traits" class="page__taxonomy-item p-category" rel="tag">type-traits</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#cpp" class="page__taxonomy-item p-category" rel="tag">cpp</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-15T20:00:00+09:00">August 15, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

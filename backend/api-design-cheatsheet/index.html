@@ -1,0 +1,2227 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Backend Basic] API Design : REST, HTTP, Errors, Pagination, and Operations - ChemDev.ai</title>
+<meta name="description" content="A good API is not merely a collection of pretty URLs. It is a long-lived contract for behavior, data, and failure between clients and servers.">
+<link rel="canonical" href="https://dukduk12.github.io/backend/api-design-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/backend/api-design-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/backend/api-design-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Backend Basic] API Design : REST, HTTP, Errors, Pagination, and Operations">
+<meta property="og:url" content="https://dukduk12.github.io/backend/api-design-cheatsheet/">
+<meta property="og:description" content="A good API is not merely a collection of pretty URLs. It is a long-lived contract for behavior, data, and failure between clients and servers.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Backend Basic] API Design : REST, HTTP, Errors, Pagination, and Operations">
+    <meta itemprop="description" content="  A good API is not merely a collection of pretty URLs. It is a long-lived contract for behavior, data, and failure between clients and servers.">
+    <meta itemprop="datePublished" content="2026-07-28T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/backend/api-design-cheatsheet/" itemprop="url">[Backend Basic] API Design : REST, HTTP, Errors, Pagination, and Operations
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          22 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/backend/api-design-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/backend/api-design-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="backend" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#api-design-cheat-sheet">API Design Cheat Sheet</a></li><li><a href="#part-0-web-and-api-fundamentals">Part 0. Web and API Fundamentals</a><ul><li><a href="#a-the-internet-is-not-the-world-wide-web">A. The Internet is not the World Wide Web</a></li><li><a href="#b-clients-and-servers">B. Clients and servers</a></li><li><a href="#c-anatomy-of-a-url">C. Anatomy of a URL</a></li><li><a href="#d-dns-ip-addresses-and-ports">D. DNS, IP addresses, and ports</a></li><li><a href="#e-http-and-https">E. HTTP and HTTPS</a></li><li><a href="#f-http-request-and-response-structure">F. HTTP request and response structure</a></li><li><a href="#g-apis-and-web-apis">G. APIs and Web APIs</a></li><li><a href="#h-json-fundamentals">H. JSON fundamentals</a></li><li><a href="#i-the-complete-journey-of-an-api-request">I. The complete journey of an API request</a></li></ul></li><li><a href="#part-1-the-api-and-rest-mental-model">Part 1. The API and REST Mental Model</a><ul><li><a href="#0-design-workflow-at-a-glance">0. Design workflow at a glance</a></li><li><a href="#1-api-paradigms-rpc-soap-rest-graphql-and-grpc">1. API paradigms: RPC, SOAP, REST, GraphQL, and gRPC</a></li><li><a href="#2-the-six-rest-constraints">2. The six REST constraints</a><ul><li><a href="#richardson-maturity-model">Richardson Maturity Model</a></li></ul></li></ul></li><li><a href="#part-2-resources-and-the-http-interface">Part 2. Resources and the HTTP Interface</a><ul><li><a href="#3-resource-and-uri-design">3. Resource and URI design</a><ul><li><a href="#nest-only-to-express-a-useful-relationship">Nest only to express a useful relationship</a></li><li><a href="#when-action-like-endpoints-are-reasonable">When action-like endpoints are reasonable</a></li></ul></li><li><a href="#4-path-variables-vs-query-parameters">4. Path variables vs query parameters</a></li><li><a href="#5-choosing-http-methods">5. Choosing HTTP methods</a><ul><li><a href="#post-put-or-patch">POST, PUT, or PATCH?</a></li></ul></li><li><a href="#6-using-http-status-codes-correctly">6. Using HTTP status codes correctly</a><ul><li><a href="#success">Success</a></li><li><a href="#client-errors">Client errors</a></li><li><a href="#server-errors">Server errors</a></li></ul></li></ul></li><li><a href="#part-3-data-contracts-and-collections">Part 3. Data Contracts and Collections</a><ul><li><a href="#7-request-response-and-naming-conventions">7. Request, response, and naming conventions</a></li><li><a href="#8-standardizing-error-responses">8. Standardizing error responses</a></li><li><a href="#9-pagination-sorting-filtering-and-search">9. Pagination, sorting, filtering, and search</a><ul><li><a href="#offset-pagination">Offset pagination</a></li><li><a href="#cursor-pagination">Cursor pagination</a></li><li><a href="#consistent-query-rules">Consistent query rules</a></li></ul></li></ul></li><li><a href="#part-4-reliability-and-api-evolution">Part 4. Reliability and API Evolution</a><ul><li><a href="#10-idempotency-retries-and-duplicate-requests">10. Idempotency, retries, and duplicate requests</a></li><li><a href="#11-concurrency-and-conditional-requests">11. Concurrency and conditional requests</a></li><li><a href="#12-versioning-and-compatibility">12. Versioning and compatibility</a></li></ul></li><li><a href="#part-5-security-traffic-and-distributed-work">Part 5. Security, Traffic, and Distributed Work</a><ul><li><a href="#13-authentication-authorization-and-security-boundaries">13. Authentication, authorization, and security boundaries</a></li><li><a href="#14-rate-limits-and-overload-protection">14. Rate limits and overload protection</a></li><li><a href="#15-caching-headers">15. Caching headers</a></li><li><a href="#16-asynchronous-jobs-webhooks-and-events">16. Asynchronous jobs, webhooks, and events</a></li></ul></li><li><a href="#part-6-documentation-and-operations">Part 6. Documentation and Operations</a><ul><li><a href="#17-openapi-style-guides-and-contract-tests">17. OpenAPI, style guides, and contract tests</a></li><li><a href="#18-observability-and-the-operational-contract">18. Observability and the operational contract</a></li></ul></li><li><a href="#part-7-practical-application-and-final-review">Part 7. Practical Application and Final Review</a><ul><li><a href="#19-common-anti-patterns">19. Common anti-patterns</a></li><li><a href="#20-example-an-order-api">20. Example: an order API</a></li><li><a href="#21-final-checklist">21. Final checklist</a><ul><li><a href="#resources-and-http">Resources and HTTP</a></li><li><a href="#data-contract">Data contract</a></li><li><a href="#reliability-and-security">Reliability and security</a></li><li><a href="#evolution-and-operation">Evolution and operation</a></li></ul></li><li><a href="#core-principles">Core principles</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p>A good API is not merely a collection of pretty URLs. It is a long-lived contract for behavior, data, and failure between clients and servers.</p>
+</blockquote>
+
+<h1 id="api-design-cheat-sheet">API Design Cheat Sheet</h1>
+
+<p>API design begins before naming endpoints.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Design outcome</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>What is exposed?</td>
+      <td>Resources and domain boundaries</td>
+    </tr>
+    <tr>
+      <td>What may clients do?</td>
+      <td>Methods and authorization</td>
+    </tr>
+    <tr>
+      <td>How are success and failure distinguished?</td>
+      <td>Status codes and response schemas</td>
+    </tr>
+    <tr>
+      <td>What happens when a request is repeated?</td>
+      <td>Idempotency, concurrency, and retries</td>
+    </tr>
+    <tr>
+      <td>How does the contract evolve?</td>
+      <td>Versioning, OpenAPI, observability, and deprecation</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>This guide focuses on JSON-based HTTP APIs, especially REST-style APIs. GraphQL, gRPC, and event APIs solve different problems and have different constraints.</p>
+
+<h1 id="part-0-web-and-api-fundamentals">Part 0. Web and API Fundamentals</h1>
+
+<p>Before memorizing endpoints and methods, understand where an API request starts, where it travels, and how it returns.</p>
+
+<h2 id="a-the-internet-is-not-the-world-wide-web">A. The Internet is not the World Wide Web</h2>
+
+<p>The <strong>Internet</strong> is the infrastructure connecting computer networks. The <strong>World Wide Web</strong> is an information system built on it, using URIs to identify resources and HTTP to exchange representations.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    I["Internet&lt;br/&gt;network infrastructure"]
+    I --&gt; W["World Wide Web&lt;br/&gt;HTTP, URI, HTML"]
+    I --&gt; E["Email&lt;br/&gt;SMTP, IMAP"]
+    I --&gt; F["File transfer&lt;br/&gt;FTP, SFTP"]
+    W --&gt; WS["Website"]
+    W --&gt; WA["Web application"]
+    W --&gt; API["Web API"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Meaning</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Internet</td>
+      <td>Infrastructure connecting networks</td>
+      <td>Home networks, ISPs, undersea cables</td>
+    </tr>
+    <tr>
+      <td>WWW</td>
+      <td>The web information system</td>
+      <td>Browsers, web servers, HTTP</td>
+    </tr>
+    <tr>
+      <td>Website</td>
+      <td>A collection of linked web pages</td>
+      <td>A blog or company site</td>
+    </tr>
+    <tr>
+      <td>Web application</td>
+      <td>A dynamic web system driven by input</td>
+      <td>A shop or email client</td>
+    </tr>
+    <tr>
+      <td>Web API</td>
+      <td>An HTTP interface for programs</td>
+      <td>Order or map API</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Basic connectivity can work while an API fails because of DNS, TLS, the web server, or the application.</p>
+
+<h2 id="b-clients-and-servers">B. Clients and servers</h2>
+
+<p>A <strong>client</strong> initiates a request; a <strong>server</strong> receives it and responds. These are roles, not hardware categories. A backend becomes a client when it calls a payment service.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    U["User"] --&gt; B["Browser / Mobile App&lt;br/&gt;client"]
+    B --&gt;|HTTP Request| A["Backend API&lt;br/&gt;server"]
+    A --&gt;|SQL / Driver| D[("Database")]
+    A --&gt;|HTTP Request| P["Payment API&lt;br/&gt;upstream server"]
+    D --&gt; A
+    P --&gt; A
+    A --&gt;|HTTP Response| B
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Primary responsibility</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Frontend</td>
+      <td>Presentation, input, and interaction</td>
+    </tr>
+    <tr>
+      <td>Backend/API</td>
+      <td>Authentication, authorization, business rules, composition</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>Persistent data, constraints, and queries</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Client input is untrusted. Instead of connecting a browser directly to a database, the API enforces authentication, authorization, validation, and business rules.</p>
+
+<h2 id="c-anatomy-of-a-url">C. Anatomy of a URL</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://api.example.com:443/v1/orders/42?expand=items#summary
+└─scheme └──────host─────┘port└─────path────┘└──query──┘fragment
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Example</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>scheme</td>
+      <td><code class="language-plaintext highlighter-rouge">https</code></td>
+      <td>Protocol</td>
+    </tr>
+    <tr>
+      <td>host</td>
+      <td><code class="language-plaintext highlighter-rouge">api.example.com</code></td>
+      <td>Server name</td>
+    </tr>
+    <tr>
+      <td>port</td>
+      <td><code class="language-plaintext highlighter-rouge">443</code></td>
+      <td>Network endpoint inside the host</td>
+    </tr>
+    <tr>
+      <td>path</td>
+      <td><code class="language-plaintext highlighter-rouge">/v1/orders/42</code></td>
+      <td>Resource path</td>
+    </tr>
+    <tr>
+      <td>query</td>
+      <td><code class="language-plaintext highlighter-rouge">expand=items</code></td>
+      <td>Filters or additional options</td>
+    </tr>
+    <tr>
+      <td>fragment</td>
+      <td><code class="language-plaintext highlighter-rouge">summary</code></td>
+      <td>Client-side location; not sent in the HTTP request</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A <strong>URI</strong> is the broader concept for identifying a resource. A <strong>URL</strong> is a URI that also describes location and access. “The full URL” and “the path” should not be used as synonyms.</p>
+
+<h2 id="d-dns-ip-addresses-and-ports">D. DNS, IP addresses, and ports</h2>
+
+<p>DNS resolves a human-readable domain name to an IP address used for communication.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant R as DNS Resolver
+    participant S as API Server
+    C-&gt;&gt;R: IP for api.example.com?
+    R--&gt;&gt;C: 203.0.113.10
+    C-&gt;&gt;S: Connect to 203.0.113.10:443
+    C-&gt;&gt;S: Host: api.example.com
+    S--&gt;&gt;C: HTTP Response
+</code></pre>
+
+<ul>
+  <li>An <strong>IP address</strong> locates a host or interface on a network.</li>
+  <li>A <strong>port</strong> is a logical endpoint used to reach a process on that host.</li>
+  <li>HTTP defaults to <code class="language-plaintext highlighter-rouge">80</code>; HTTPS defaults to <code class="language-plaintext highlighter-rouge">443</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">localhost</code> means the current machine and commonly resolves to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> or <code class="language-plaintext highlighter-rouge">::1</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">localhost:8080</code> means the server listening on port 8080 of this machine.</li>
+</ul>
+
+<p>DNS may return load-balancer or CDN addresses rather than permanently binding a name to one server. Results are cached for a bounded time.</p>
+
+<h2 id="e-http-and-https">E. HTTP and HTTPS</h2>
+
+<p>HTTP is an application-layer protocol for request and response messages. It is not limited to HTML; it can transfer JSON, images, video, and files. HTTPS is <strong>HTTP protected by TLS</strong>, not a separate API style.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>TLS property</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Confidentiality</td>
+      <td>Encrypts data in transit</td>
+    </tr>
+    <tr>
+      <td>Integrity</td>
+      <td>Detects modification in transit</td>
+    </tr>
+    <tr>
+      <td>Server authentication</td>
+      <td>Uses certificates to verify the destination</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>HTTPS does not decide business permissions. Authentication, authorization, and validation remain necessary over an encrypted connection.</p>
+
+<h2 id="f-http-request-and-response-structure">F. HTTP request and response structure</h2>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">GET</span> <span class="nn">/v1/orders/42?expand=items</span> <span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="p">:</span> <span class="s">api.example.com</span>
+<span class="na">Accept</span><span class="p">:</span> <span class="s">application/json</span>
+<span class="na">Authorization</span><span class="p">:</span> <span class="s">Bearer eyJ...</span>
+<span class="na">X-Request-Id</span><span class="p">:</span> <span class="s">req_01J...</span>
+</code></pre></div></div>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">200</span> <span class="ne">OK</span>
+<span class="na">Content-Type</span><span class="p">:</span> <span class="s">application/json</span>
+<span class="na">Cache-Control</span><span class="p">:</span> <span class="s">private, max-age=60</span>
+<span class="na">ETag</span><span class="p">:</span> <span class="s">"order-42-v7"</span>
+
+<span class="p">{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"42"</span><span class="p">,</span><span class="nl">"status"</span><span class="p">:</span><span class="s2">"PAID"</span><span class="p">,</span><span class="nl">"items"</span><span class="p">:[]}</span><span class="w">
+</span></code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart TB
+    REQ["HTTP Request"] --&gt; RL["Request line&lt;br/&gt;method + target + version"]
+    REQ --&gt; RH["Headers&lt;br/&gt;metadata and conditions"]
+    REQ --&gt; RB["Optional body&lt;br/&gt;data to process"]
+    RES["HTTP Response"] --&gt; SL["Status line&lt;br/&gt;version + status code"]
+    RES --&gt; SH["Headers&lt;br/&gt;metadata and cache policy"]
+    RES --&gt; SB["Optional body&lt;br/&gt;result or error"]
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">Content-Type</code> describes the body being sent. <code class="language-plaintext highlighter-rouge">Accept</code> describes the preferred response formats. JSON is a representation carried inside HTTP, not HTTP itself.</p>
+
+<h2 id="g-apis-and-web-apis">G. APIs and Web APIs</h2>
+
+<p>An <strong>Application Programming Interface</strong> is a published interface and rule set through which one piece of software uses another. Java’s <code class="language-plaintext highlighter-rouge">List</code> methods and operating-system file functions are APIs; an API invoked through HTTP is generally called a Web API or HTTP API.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    API["Order API Contract"]
+    API --&gt; E["Endpoints&lt;br/&gt;where"]
+    API --&gt; M["Methods&lt;br/&gt;what"]
+    API --&gt; S["Schemas&lt;br/&gt;which data"]
+    API --&gt; R["Responses&lt;br/&gt;which outcome"]
+    API --&gt; P["Policies&lt;br/&gt;auth, limits, evolution"]
+</code></pre>
+
+<p>A UI is primarily for people; an API is primarily for programs. Browsers, mobile apps, other backends, CLIs, automation, and external partners can all consume Web APIs.</p>
+
+<h2 id="h-json-fundamentals">H. JSON fundamentals</h2>
+
+<p>JSON represents data with strings, numbers, booleans, <code class="language-plaintext highlighter-rouge">null</code>, objects, and arrays.</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ord_42"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"paid"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"coupon"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nl">"productId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"prd_10"</span><span class="p">,</span><span class="w"> </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Keyboard"</span><span class="w"> </span><span class="p">}]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>JSON keys and strings use double quotes. Standard JSON has no comments, <code class="language-plaintext highlighter-rouge">undefined</code>, functions, or trailing commas. It also has no dedicated date or money types, so an API contract must define those representations.</p>
+
+<h2 id="i-the-complete-journey-of-an-api-request">I. The complete journey of an API request</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    participant U as User/App
+    participant D as DNS
+    participant G as Gateway/CDN
+    participant A as API
+    participant DB as Database
+    U-&gt;&gt;D: Resolve domain name
+    D--&gt;&gt;U: IP address
+    U-&gt;&gt;G: TCP connection and TLS handshake
+    U-&gt;&gt;G: HTTP request
+    G-&gt;&gt;A: Routing, auth, and limits
+    A-&gt;&gt;DB: Query or transaction
+    DB--&gt;&gt;A: Result
+    A--&gt;&gt;G: HTTP response
+    G--&gt;&gt;U: Status, headers, and body
+</code></pre>
+
+<p>Details vary with HTTP versions, connection reuse, proxies, and caches. At an introductory level, remember:</p>
+
+<blockquote>
+  <p>Resolve a name to an address → establish a protected connection → send an HTTP request → process the business operation → return an HTTP response.</p>
+</blockquote>
+
+<p>With that foundation, the next question is how to model resources and choose methods, status codes, and contracts.</p>
+
+<h1 id="part-1-the-api-and-rest-mental-model">Part 1. The API and REST Mental Model</h1>
+
+<h2 id="0-design-workflow-at-a-glance">0. Design workflow at a glance</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["Use cases&lt;br/&gt;and consumers"] --&gt; B["Domain&lt;br/&gt;and resources"]
+    B --&gt; C["URIs&lt;br/&gt;and methods"]
+    C --&gt; D["Request and&lt;br/&gt;response schemas"]
+    D --&gt; E["Status codes&lt;br/&gt;and errors"]
+    E --&gt; F["Authentication&lt;br/&gt;and authorization"]
+    F --&gt; G["Idempotency&lt;br/&gt;concurrency and cache"]
+    G --&gt; H["OpenAPI&lt;br/&gt;and tests"]
+    H --&gt; I["Observe&lt;br/&gt;evolve and retire"]
+</code></pre>
+
+<p>The minimum practical rule set is:</p>
+
+<ul>
+  <li>Use plural nouns in URIs: <code class="language-plaintext highlighter-rouge">/orders/{orderId}</code>.</li>
+  <li>Express actions through HTTP methods.</li>
+  <li>Use query parameters for filtering, sorting, searching, and pagination.</li>
+  <li>Express success or failure with HTTP status codes, not a body-level <code class="language-plaintext highlighter-rouge">success</code> flag.</li>
+  <li>Standardize errors, preferably with <code class="language-plaintext highlighter-rouge">application/problem+json</code>.</li>
+  <li>Paginate collections from the beginning.</li>
+  <li>Give retryable writes an idempotency strategy.</li>
+  <li>Enforce authorization on every request at the server.</li>
+  <li>Review the contract in OpenAPI and automate compatibility checks.</li>
+</ul>
+
+<h2 id="1-api-paradigms-rpc-soap-rest-graphql-and-grpc">1. API paradigms: RPC, SOAP, REST, GraphQL, and gRPC</h2>
+
+<p>Evolution does not mean replacement. Each style optimizes for different constraints.</p>
+
+<pre><code class="language-mermaid">timeline
+    title Expansion of API styles
+    1980s : RPC
+    1990s : SOAP and WSDL
+    2000 : REST dissertation
+    2015 : GraphQL released
+    2016 : gRPC 1.0
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Style</th>
+      <th>Core model</th>
+      <th>Strength</th>
+      <th>Main trade-off</th>
+      <th>Good fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>RPC</td>
+      <td>Function call</td>
+      <td>Direct expression of commands</td>
+      <td>Easy to ignore HTTP semantics</td>
+      <td>Internal command APIs</td>
+    </tr>
+    <tr>
+      <td>SOAP</td>
+      <td>XML messages and contracts</td>
+      <td>Strict WSDL and extension standards</td>
+      <td>Heavy and complex</td>
+      <td>Legacy enterprise integration</td>
+    </tr>
+    <tr>
+      <td>REST</td>
+      <td>Resources, representations, HTTP</td>
+      <td>Web infrastructure and loose coupling</td>
+      <td>Requires consistent conventions</td>
+      <td>Public and general HTTP APIs</td>
+    </tr>
+    <tr>
+      <td>GraphQL</td>
+      <td>Typed graph and queries</td>
+      <td>Clients select the fields they need</td>
+      <td>Resolver N+1, query cost, caching, and authorization</td>
+      <td>UI-oriented data composition</td>
+    </tr>
+    <tr>
+      <td>gRPC</td>
+      <td>Services, methods, Protobuf</td>
+      <td>Performance, streaming, code generation</td>
+      <td>Browser and inspection constraints</td>
+      <td>Service-to-service communication</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>GraphQL’s N+1 problem can be mitigated with request-scoped batching and caching such as the DataLoader pattern. Arbitrary POST queries are awkward for ordinary HTTP caches; persisted queries give operations stable identifiers that make CDN caching, allowlisting, and analytics easier. These techniques do not remove the need for field-level authorization, depth and complexity limits, and resolver performance controls.</p>
+
+<p>Choose based on consumers, network constraints, data shape, caching, streaming, and tooling. A system may expose REST publicly, use gRPC internally, and use GraphQL for screen composition.</p>
+
+<h2 id="2-the-six-rest-constraints">2. The six REST constraints</h2>
+
+<p>REST is an architectural style, not simply “HTTP with JSON.”</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Constraint</th>
+      <th>Meaning</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Client–Server</td>
+      <td>Separate UI and data responsibilities</td>
+      <td>Independent evolution</td>
+    </tr>
+    <tr>
+      <td>Stateless</td>
+      <td>Each request carries enough processing context</td>
+      <td>Horizontal scaling and recovery</td>
+    </tr>
+    <tr>
+      <td>Cacheable</td>
+      <td>Responses state whether they may be cached</td>
+      <td>Lower latency and load</td>
+    </tr>
+    <tr>
+      <td>Uniform Interface</td>
+      <td>Resources are manipulated consistently</td>
+      <td>Reduced coupling</td>
+    </tr>
+    <tr>
+      <td>Layered System</td>
+      <td>Intermediary layers are allowed</td>
+      <td>Proxies, gateways, and CDNs</td>
+    </tr>
+    <tr>
+      <td>Code on Demand</td>
+      <td>Executable code may be transferred</td>
+      <td>The only optional constraint</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The uniform interface adds four ideas:</p>
+
+<ol>
+  <li>Identify resources with URIs.</li>
+  <li>Manipulate resources through representations such as JSON.</li>
+  <li>Make messages self-descriptive.</li>
+  <li>Let hypermedia guide available state transitions (HATEOAS).</li>
+</ol>
+
+<p>Stateless does not mean “store no state.” Order state belongs in a database. It means the server should not depend on connection-specific conversational state; each request must include the authentication and context required to process it.</p>
+
+<h3 id="richardson-maturity-model">Richardson Maturity Model</h3>
+
+<pre><code class="language-mermaid">flowchart BT
+    L0["Level 0&lt;br/&gt;one URI and method"] --&gt; L1["Level 1&lt;br/&gt;resource URIs"]
+    L1 --&gt; L2["Level 2&lt;br/&gt;HTTP methods and status"]
+    L2 --&gt; L3["Level 3&lt;br/&gt;hypermedia controls"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td><code class="language-plaintext highlighter-rouge">POST /api</code> with <code class="language-plaintext highlighter-rouge">action: "getOrder"</code></td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td><code class="language-plaintext highlighter-rouge">POST /orders/42/get</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code class="language-plaintext highlighter-rouge">GET /orders/42</code> and <code class="language-plaintext highlighter-rouge">404 Not Found</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>The response links to available <code class="language-plaintext highlighter-rouge">pay</code> or <code class="language-plaintext highlighter-rouge">cancel</code> transitions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Many production “REST APIs” stop at Level 2. Level 3 is not universally required, but it can help complex workflows and independently evolving clients.</p>
+
+<h1 id="part-2-resources-and-the-http-interface">Part 2. Resources and the HTTP Interface</h1>
+
+<h2 id="3-resource-and-uri-design">3. Resource and URI design</h2>
+
+<p>A URI identifies a consumer-facing resource, not necessarily a database table.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">GET /customers/7/orders/42
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Prefer</th>
+      <th>Avoid</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/orders</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/getOrders</code></td>
+      <td>The method expresses the action</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/orders/42</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/order?id=42</code></td>
+      <td>Identity belongs in the path</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/orders/42/items</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/orders/42/order-items-list</code></td>
+      <td>Short and relational</td>
+    </tr>
+    <tr>
+      <td>Lowercase <code class="language-plaintext highlighter-rouge">kebab-case</code> paths</td>
+      <td>Mixed-case paths</td>
+      <td>Paths are generally case-sensitive</td>
+    </tr>
+    <tr>
+      <td>Stable opaque IDs</td>
+      <td>Email or national ID</td>
+      <td>Mutation, exposure, and encoding risks</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>RFC 3986 defines scheme and host as case-insensitive, while other generic URI components—including path—are assumed case-sensitive unless a scheme says otherwise. Standardize API paths in lowercase so <code class="language-plaintext highlighter-rouge">/Orders/42</code> and <code class="language-plaintext highlighter-rouge">/orders/42</code> cannot be confused.</p>
+
+<h3 id="nest-only-to-express-a-useful-relationship">Nest only to express a useful relationship</h3>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/users/7/orders
+/orders/42/items
+/orders/42/items/3
+</code></pre></div></div>
+
+<p>Deep paths such as <code class="language-plaintext highlighter-rouge">/users/7/orders/42/items/3/options/9</code> hurt reuse and complicate authorization. If a nested object has an independent identity, a flatter <code class="language-plaintext highlighter-rouge">/order-items/3</code> URI may also be appropriate. Two or three levels are usually enough.</p>
+
+<h3 id="when-action-like-endpoints-are-reasonable">When action-like endpoints are reasonable</h3>
+
+<p>Do not hide domain commands behind fake CRUD.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">POST /orders/42/cancellation
+POST /reports/monthly-generation
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">POST /orders/42/cancel</code> is understandable, but modeling a cancellation request as a resource makes status, auditing, and retries easier to manage. Pick a convention and use it consistently.</p>
+
+<h2 id="4-path-variables-vs-query-parameters">4. Path variables vs query parameters</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /orders/{orderId}?status=PAID&amp;sort=-createdAt&amp;limit=20
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Path variable</th>
+      <th>Query parameter</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Meaning</td>
+      <td>Resource identity or hierarchy</td>
+      <td>Filter, sort, search, representation option</td>
+    </tr>
+    <tr>
+      <td>Required</td>
+      <td>Usually</td>
+      <td>Often optional</td>
+    </tr>
+    <tr>
+      <td>Example</td>
+      <td><code class="language-plaintext highlighter-rouge">/orders/42</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/orders?status=PAID</code></td>
+    </tr>
+    <tr>
+      <td>No result</td>
+      <td>Usually <code class="language-plaintext highlighter-rouge">404</code> for a specific ID</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code> with an empty collection</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Ask:</p>
+
+<blockquote>
+  <p>Without this value, is it a different resource or a different view of the same collection?</p>
+</blockquote>
+
+<p>Use a path for a different resource and a query for a narrowed view. Do not put secrets in a query string; URLs can be retained in history, proxies, analytics, server logs, and <code class="language-plaintext highlighter-rouge">Referer</code> data.</p>
+
+<h2 id="5-choosing-http-methods">5. Choosing HTTP methods</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Meaning</th>
+      <th style="text-align: center">Safe</th>
+      <th style="text-align: center">Idempotent</th>
+      <th>Typical response</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GET</td>
+      <td>Retrieve a representation</td>
+      <td style="text-align: center">Yes</td>
+      <td style="text-align: center">Yes</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code>, <code class="language-plaintext highlighter-rouge">304</code>, <code class="language-plaintext highlighter-rouge">404</code></td>
+    </tr>
+    <tr>
+      <td>HEAD</td>
+      <td>Retrieve GET metadata without a body</td>
+      <td style="text-align: center">Yes</td>
+      <td style="text-align: center">Yes</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code>, <code class="language-plaintext highlighter-rouge">304</code></td>
+    </tr>
+    <tr>
+      <td>POST</td>
+      <td>Create, command, or process</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: center">No by default</td>
+      <td><code class="language-plaintext highlighter-rouge">201</code>, <code class="language-plaintext highlighter-rouge">202</code>, <code class="language-plaintext highlighter-rouge">200</code></td>
+    </tr>
+    <tr>
+      <td>PUT</td>
+      <td>Create or fully replace the target</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: center">Yes</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code>, <code class="language-plaintext highlighter-rouge">201</code>, <code class="language-plaintext highlighter-rouge">204</code></td>
+    </tr>
+    <tr>
+      <td>PATCH</td>
+      <td>Partially modify</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: center">Not guaranteed</td>
+      <td><code class="language-plaintext highlighter-rouge">200</code>, <code class="language-plaintext highlighter-rouge">204</code></td>
+    </tr>
+    <tr>
+      <td>DELETE</td>
+      <td>Remove the target</td>
+      <td style="text-align: center">No</td>
+      <td style="text-align: center">Yes</td>
+      <td><code class="language-plaintext highlighter-rouge">204</code>, <code class="language-plaintext highlighter-rouge">202</code>, <code class="language-plaintext highlighter-rouge">404</code></td>
+    </tr>
+    <tr>
+      <td>OPTIONS</td>
+      <td>Retrieve communication options</td>
+      <td style="text-align: center">Yes</td>
+      <td style="text-align: center">Yes</td>
+      <td><code class="language-plaintext highlighter-rouge">204</code>, <code class="language-plaintext highlighter-rouge">200</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Safe means the client does not request a state change; incidental logging is still possible. Never make <code class="language-plaintext highlighter-rouge">GET /orders/42/cancel</code> mutate state—crawlers, prefetchers, and caches may invoke safe methods automatically.</p>
+
+<p>Idempotent means repeated applications have the same intended effect on server state as one application. It does not promise identical responses.</p>
+
+<h3 id="post-put-or-patch">POST, PUT, or PATCH?</h3>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err"># The server chooses the new identifier
+POST /orders
+
+# The client knows the URI and sends a complete replacement
+PUT /profiles/7
+
+# The client changes selected fields
+PATCH /profiles/7
+Content-Type: application/merge-patch+json
+</span></code></pre></div></div>
+
+<p>Name the PATCH format. JSON Merge Patch is simple for object merging; JSON Patch provides operations such as <code class="language-plaintext highlighter-rouge">add</code>, <code class="language-plaintext highlighter-rouge">remove</code>, <code class="language-plaintext highlighter-rouge">replace</code>, and <code class="language-plaintext highlighter-rouge">test</code>. If the API accepts an ad hoc partial JSON object, document the distinct meanings of omission, <code class="language-plaintext highlighter-rouge">null</code>, and deletion.</p>
+
+<h2 id="6-using-http-status-codes-correctly">6. Using HTTP status codes correctly</h2>
+
+<p>Status codes are a shared language understood by clients, caches, and proxies. Do not return every failure as <code class="language-plaintext highlighter-rouge">200 OK</code>.</p>
+
+<h3 id="success">Success</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">200 OK</code></td>
+      <td>Successful request with a response body</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">201 Created</code></td>
+      <td>Resource created; preferably include <code class="language-plaintext highlighter-rouge">Location</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">202 Accepted</code></td>
+      <td>Accepted for asynchronous processing</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">204 No Content</code></td>
+      <td>Successful request with no body</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">201</span> <span class="ne">Created</span>
+<span class="na">Location</span><span class="p">:</span> <span class="s">/orders/42</span>
+<span class="na">Content-Type</span><span class="p">:</span> <span class="s">application/json</span>
+
+<span class="p">{</span><span class="nl">"id"</span><span class="p">:</span><span class="s2">"42"</span><span class="p">,</span><span class="nl">"status"</span><span class="p">:</span><span class="s2">"PENDING"</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>A <code class="language-plaintext highlighter-rouge">204</code> response has no body. For asynchronous work, return a job resource rather than pretending the work is finished.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">202</span> <span class="ne">Accepted</span>
+<span class="na">Location</span><span class="p">:</span> <span class="s">/jobs/job_123</span>
+<span class="na">Retry-After</span><span class="p">:</span> <span class="s">5</span>
+</code></pre></div></div>
+
+<h3 id="client-errors">Client errors</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">400 Bad Request</code></td>
+      <td>Malformed or generally invalid request</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">401 Unauthorized</code></td>
+      <td>Missing or invalid authentication</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">403 Forbidden</code></td>
+      <td>Known identity without permission</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">404 Not Found</code></td>
+      <td>Resource missing, or existence intentionally hidden</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">405 Method Not Allowed</code></td>
+      <td>Method unavailable; include <code class="language-plaintext highlighter-rouge">Allow</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">409 Conflict</code></td>
+      <td>Conflict with current resource state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">412 Precondition Failed</code></td>
+      <td><code class="language-plaintext highlighter-rouge">If-Match</code> or another supplied precondition failed</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">415 Unsupported Media Type</code></td>
+      <td>Unsupported request <code class="language-plaintext highlighter-rouge">Content-Type</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">422 Unprocessable Content</code></td>
+      <td>Syntax is valid, semantics or validation are not</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">429 Too Many Requests</code></td>
+      <td>Rate limit exceeded</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="server-errors">Server errors</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">500 Internal Server Error</code></td>
+      <td>Unexpected server failure</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">502 Bad Gateway</code></td>
+      <td>Invalid upstream response</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">503 Service Unavailable</code></td>
+      <td>Temporary overload or maintenance</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">504 Gateway Timeout</code></td>
+      <td>Upstream timeout</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not disguise a server failure as <code class="language-plaintext highlighter-rouge">400</code>; it misdirects client behavior and corrupts operational metrics. Document retry policy and use <code class="language-plaintext highlighter-rouge">Retry-After</code> where appropriate.</p>
+
+<h1 id="part-3-data-contracts-and-collections">Part 3. Data Contracts and Collections</h1>
+
+<h2 id="7-request-response-and-naming-conventions">7. Request, response, and naming conventions</h2>
+
+<p>Choose one convention and keep it stable.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Data</th>
+      <th>Recommended representation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>JSON field</td>
+      <td><code class="language-plaintext highlighter-rouge">camelCase</code></td>
+    </tr>
+    <tr>
+      <td>Enum</td>
+      <td><code class="language-plaintext highlighter-rouge">PENDING</code>, <code class="language-plaintext highlighter-rouge">PAID</code></td>
+    </tr>
+    <tr>
+      <td>Timestamp</td>
+      <td>RFC 3339: <code class="language-plaintext highlighter-rouge">2026-07-28T11:30:00Z</code></td>
+    </tr>
+    <tr>
+      <td>Date</td>
+      <td><code class="language-plaintext highlighter-rouge">2026-07-28</code></td>
+    </tr>
+    <tr>
+      <td>Money</td>
+      <td>Exact amount plus currency</td>
+    </tr>
+    <tr>
+      <td>Identifier</td>
+      <td>Often a string to preserve format and precision</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ord_42"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAID"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"total"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"amount"</span><span class="p">:</span><span class="w"> </span><span class="s2">"12500.00"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"currency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"KRW"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-28T11:30:00Z"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<ul>
+  <li>Never make clients guess whether a number is seconds or milliseconds.</li>
+  <li>Do not represent money with an imprecise binary floating-point value.</li>
+  <li>Define the difference between <code class="language-plaintext highlighter-rouge">null</code>, omission, empty strings, and empty arrays.</li>
+  <li>Do not expose ORM objects or database columns directly.</li>
+  <li>Bind only allowed write fields to prevent mass assignment.</li>
+</ul>
+
+<p>Wrap public collection responses when future metadata is likely:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nl">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ord_42"</span><span class="p">,</span><span class="w"> </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PAID"</span><span class="w"> </span><span class="p">}],</span><span class="w">
+  </span><span class="nl">"page"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"nextCursor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eyJpZCI6Im9yZF80MiJ9"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"hasNext"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+  </span><span class="p">}</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="8-standardizing-error-responses">8. Standardizing error responses</h2>
+
+<p>RFC 9457 Problem Details avoids inventing another HTTP error envelope.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">422</span> <span class="ne">Unprocessable Content</span>
+<span class="na">Content-Type</span><span class="p">:</span> <span class="s">application/problem+json</span>
+<span class="na">X-Request-Id</span><span class="p">:</span> <span class="s">req_01J...</span>
+</code></pre></div></div>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://api.example.com/problems/validation-error"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The request is invalid."</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"status"</span><span class="p">:</span><span class="w"> </span><span class="mi">422</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Review the two invalid fields."</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"instance"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/problems/req_01J..."</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"VALIDATION_ERROR"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"email"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"INVALID_FORMAT"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The value is not a valid email address."</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">type</code></td>
+      <td>Stable problem-type URI</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">title</code></td>
+      <td>Short summary of the type</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">status</code></td>
+      <td>Same value as the actual HTTP status</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">detail</code></td>
+      <td>Human-readable detail for this occurrence</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">instance</code></td>
+      <td>Identifier for this occurrence</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">code</code></td>
+      <td>Stable application-level branch key</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Clients should not parse human-readable <code class="language-plaintext highlighter-rouge">message</code> text. Keep stack traces, SQL, internal hosts, tokens, and personal information out of responses. Connect users to protected server logs with request or trace IDs.</p>
+
+<h2 id="9-pagination-sorting-filtering-and-search">9. Pagination, sorting, filtering, and search</h2>
+
+<h3 id="offset-pagination">Offset pagination</h3>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">GET /orders?offset=40&amp;limit=20
+</span></code></pre></div></div>
+
+<p>Offset pagination is simple and supports arbitrary page jumps. Large offsets may be expensive, and concurrent inserts or deletes can cause duplicates or gaps.</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">totalPages = ceil(totalItems / pageSize)</code></p>
+</blockquote>
+
+<p>Exact counts can be expensive at scale. If the product does not need them, <code class="language-plaintext highlighter-rouge">hasNext</code> may be enough.</p>
+
+<h3 id="cursor-pagination">Cursor pagination</h3>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">GET /orders?limit=20&amp;after=eyJjcmVhdGVkQXQiOi...
+</span></code></pre></div></div>
+
+<p>Cursor pagination reads the next range from a stable ordering key.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="p">(</span><span class="n">created_at</span><span class="p">,</span> <span class="n">id</span><span class="p">)</span> <span class="o">&lt;</span> <span class="p">(:</span><span class="n">created_at</span><span class="p">,</span> <span class="p">:</span><span class="n">id</span><span class="p">)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">created_at</span> <span class="k">DESC</span><span class="p">,</span> <span class="n">id</span> <span class="k">DESC</span>
+<span class="k">LIMIT</span> <span class="mi">20</span>
+</code></pre></div></div>
+
+<p>Include an <code class="language-plaintext highlighter-rouge">id</code> tie-breaker when sort values can repeat. Treat the cursor as an opaque server-issued token, not a client-constructed page number.</p>
+
+<h3 id="consistent-query-rules">Consistent query rules</h3>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">GET /orders?status=PAID&amp;createdFrom=2026-07-01&amp;sort=-createdAt,id&amp;limit=20
+</span></code></pre></div></div>
+
+<ul>
+  <li>Document whether <code class="language-plaintext highlighter-rouge">-createdAt</code> means descending.</li>
+  <li>Choose one multi-value convention.</li>
+  <li>Allowlist filterable fields and operators.</li>
+  <li>Never concatenate user search text into SQL.</li>
+  <li>Limit page size, date range, nesting, and query complexity.</li>
+</ul>
+
+<h1 id="part-4-reliability-and-api-evolution">Part 4. Reliability and API Evolution</h1>
+
+<h2 id="10-idempotency-retries-and-duplicate-requests">10. Idempotency, retries, and duplicate requests</h2>
+
+<p>A payment may complete even when its response is lost. Retries are a normal execution path.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as Client
+    participant A as API
+    participant D as DB
+    C-&gt;&gt;A: POST /payments&lt;br/&gt;Idempotency-Key: k-123
+    A-&gt;&gt;D: Look up key and save payment
+    D--&gt;&gt;A: Success
+    A--xC: Response lost
+    C-&gt;&gt;A: Retry same key and payload
+    A-&gt;&gt;D: Read stored result
+    A--&gt;&gt;C: Replay original success
+</code></pre>
+
+<p>If a POST accepts <code class="language-plaintext highlighter-rouge">Idempotency-Key</code>, define:</p>
+
+<ul>
+  <li>key scope, such as user and endpoint;</li>
+  <li>rejection of the same key with a different payload;</li>
+  <li>behavior for overlapping in-flight requests;</li>
+  <li>which results are stored and for how long;</li>
+  <li>atomic deduplication backed by a unique constraint.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">Idempotency-Key</code> is a widely deployed convention, but it is not a final RFC as of this article. It is being standardized as the IETF HTTPAPI working-group document <code class="language-plaintext highlighter-rouge">draft-ietf-httpapi-idempotency-key-header</code>. Document the draft version and the service’s exact key semantics and expiry policy.</p>
+
+<p>Retry transient network failures, <code class="language-plaintext highlighter-rouge">429</code>, and selected <code class="language-plaintext highlighter-rouge">5xx</code> responses with exponential backoff and jitter:</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">delay(n) = min(cap, base × 2ⁿ) + jitter</code></p>
+</blockquote>
+
+<p>Blindly retrying authentication and validation failures only increases load.</p>
+
+<h2 id="11-concurrency-and-conditional-requests">11. Concurrency and conditional requests</h2>
+
+<p>Two clients can read the same order and accidentally overwrite one another.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    Client-&gt;&gt;API: GET /orders/42
+    API--&gt;&gt;Client: 200 OK, ETag: "v7"
+    Client-&gt;&gt;API: PATCH /orders/42&lt;br/&gt;If-Match: "v7"
+    API--&gt;&gt;Client: 204 No Content, ETag: "v8"
+    Note over Client,API: Another client creates v8
+    Client-&gt;&gt;API: PATCH /orders/42&lt;br/&gt;If-Match: "v7"
+    API--&gt;&gt;Client: 412 Precondition Failed
+</code></pre>
+
+<p>Use <code class="language-plaintext highlighter-rouge">ETag</code> and <code class="language-plaintext highlighter-rouge">If-Match</code> for optimistic concurrency control. Return <code class="language-plaintext highlighter-rouge">412 Precondition Failed</code> when a supplied precondition does not match the current representation. Return RFC 6585’s <code class="language-plaintext highlighter-rouge">428 Precondition Required</code> when the server requires a conditional request but the precondition header is absent. For cache validation, combine <code class="language-plaintext highlighter-rouge">If-None-Match</code> with <code class="language-plaintext highlighter-rouge">304 Not Modified</code>.</p>
+
+<h2 id="12-versioning-and-compatibility">12. Versioning and compatibility</h2>
+
+<p>The best versioning strategy is to avoid unnecessary breaking changes.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Example</th>
+      <th>Strength</th>
+      <th>Cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>URI</td>
+      <td><code class="language-plaintext highlighter-rouge">/v1/orders</code></td>
+      <td>Visible and tool-friendly</td>
+      <td>Version enters resource paths</td>
+    </tr>
+    <tr>
+      <td>Header</td>
+      <td><code class="language-plaintext highlighter-rouge">Api-Version: 2026-07-28</code></td>
+      <td>Clean URI</td>
+      <td>Harder discovery and testing</td>
+    </tr>
+    <tr>
+      <td>Media type</td>
+      <td><code class="language-plaintext highlighter-rouge">Accept: application/vnd.example.v2+json</code></td>
+      <td>Fits representation versions</td>
+      <td>More complexity and uneven tooling</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Often compatible:</p>
+
+<ul>
+  <li>adding optional response or request fields;</li>
+  <li>adding endpoints;</li>
+  <li>adding enum values only when clients handle unknown values.</li>
+</ul>
+
+<p>Usually breaking:</p>
+
+<ul>
+  <li>deleting, renaming, or changing the type or meaning of a field;</li>
+  <li>adding a required field;</li>
+  <li>changing status codes, nullability, or pagination order;</li>
+  <li>removing enum values.</li>
+</ul>
+
+<p>An API version is a boundary between incompatible contract families, not a deployment counter. A retirement plan needs announcement and shutdown dates, a replacement guide, usage monitoring, and migration time.</p>
+
+<p>RFC 9745 standardizes the <code class="language-plaintext highlighter-rouge">Deprecation</code> response header. RFC 8594 defines <code class="language-plaintext highlighter-rouge">Sunset</code> for the expected time at which a resource becomes unavailable.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">Deprecation: @1798675200
+Sunset: Thu, 01 Jul 2027 00:00:00 GMT
+Link: &lt;https://api.example.com/migrations/v2&gt;; rel="deprecation"
+</span></code></pre></div></div>
+
+<p>Deprecation does not immediately change resource behavior, and Sunset is not a guarantee of availability until that instant. Pair the headers with migration documentation and direct communication.</p>
+
+<h1 id="part-5-security-traffic-and-distributed-work">Part 5. Security, Traffic, and Distributed Work</h1>
+
+<h2 id="13-authentication-authorization-and-security-boundaries">13. Authentication, authorization, and security boundaries</h2>
+
+<p>Authentication establishes identity. Authorization decides what that identity may do.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["Request"] --&gt; T["Validate token&lt;br/&gt;signature issuer audience expiry"]
+    T --&gt; P["Identify principal"]
+    P --&gt; Z["Authorize resource action"]
+    Z --&gt; V["Validate input&lt;br/&gt;and business rules"]
+    V --&gt; A["Process and audit"]
+</code></pre>
+
+<ul>
+  <li>Use HTTPS for all traffic.</li>
+  <li>Never put passwords or long-lived secrets in URLs.</li>
+  <li>A JWT is not encrypted by default; do not place secrets in it.</li>
+  <li>Validate signature, <code class="language-plaintext highlighter-rouge">iss</code>, <code class="language-plaintext highlighter-rouge">aud</code>, <code class="language-plaintext highlighter-rouge">exp</code>, and allowed algorithms.</li>
+  <li>Enforce object-level authorization even on <code class="language-plaintext highlighter-rouge">GET /orders/{id}</code>.</li>
+  <li>CORS is a browser read policy, not authentication.</li>
+  <li>Cookie authentication needs CSRF defenses such as <code class="language-plaintext highlighter-rouge">SameSite</code> and CSRF tokens.</li>
+  <li>Limit input length, file size and type, nesting depth, and request rate.</li>
+  <li>Mask Authorization, cookies, API keys, and personal data in logs.</li>
+</ul>
+
+<p>RBAC may be insufficient. A rule such as “agents may view only customers assigned to them” depends on the principal, resource, relationship, and state.</p>
+
+<h2 id="14-rate-limits-and-overload-protection">14. Rate limits and overload protection</h2>
+
+<p>Rate limiting supports security, fairness, and availability. Define whether the key is a user, API key, tenant, IP, or cost unit.</p>
+
+<p>For a simplified token bucket:</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">tokens(t) = min(capacity, initialTokens + refillRate × Δt)</code></p>
+</blockquote>
+
+<p>Return <code class="language-plaintext highlighter-rouge">429 Too Many Requests</code> when the request cost exceeds the available tokens.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">429</span> <span class="ne">Too Many Requests</span>
+<span class="na">Retry-After</span><span class="p">:</span> <span class="s">30</span>
+<span class="na">RateLimit-Limit</span><span class="p">:</span> <span class="s">100</span>
+<span class="na">RateLimit-Remaining</span><span class="p">:</span> <span class="s">0</span>
+<span class="na">RateLimit-Reset</span><span class="p">:</span> <span class="s">30</span>
+</code></pre></div></div>
+
+<p>Document limit values and header meanings. When both a gateway and application enforce limits, make the responding layer observable.</p>
+
+<h2 id="15-caching-headers">15. Caching headers</h2>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    Client-&gt;&gt;API: GET /products/42
+    API--&gt;&gt;Client: 200, ETag: "abc", Cache-Control: max-age=60
+    Note over Client: Reuse for 60 seconds
+    Client-&gt;&gt;API: GET /products/42&lt;br/&gt;If-None-Match: "abc"
+    API--&gt;&gt;Client: 304 Not Modified
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Header or directive</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Cache-Control: max-age=60</code></td>
+      <td>Fresh for a bounded time</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">private</code></td>
+      <td>Do not store in a shared cache</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">no-store</code></td>
+      <td>Do not store</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">no-cache</code></td>
+      <td>Store, but revalidate before reuse</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ETag</code></td>
+      <td>Representation validator</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Last-Modified</code></td>
+      <td>Time-based validator</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Vary</code></td>
+      <td>Request headers that affect the cache key</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">no-cache</code> is not <code class="language-plaintext highlighter-rouge">no-store</code>. Ensure authenticated personal responses cannot be mixed in shared caches; review the whole policy rather than adding <code class="language-plaintext highlighter-rouge">Vary: Authorization</code> mechanically.</p>
+
+<h2 id="16-asynchronous-jobs-webhooks-and-events">16. Asynchronous jobs, webhooks, and events</h2>
+
+<p>Do not keep a connection open for a report that takes minutes.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">POST /report-jobs
+→ 202 Accepted
+Location: /report-jobs/job_123
+
+GET /report-jobs/job_123
+→ {"status":"RUNNING","progress":60}
+</span></code></pre></div></div>
+
+<p>Define states such as <code class="language-plaintext highlighter-rouge">QUEUED → RUNNING → SUCCEEDED | FAILED | CANCELLED</code>, plus result URI, failure details, retention, and cancellation behavior.</p>
+
+<p>Webhooks need:</p>
+
+<ul>
+  <li>event ID and type;</li>
+  <li>signature and timestamp verification with replay protection;</li>
+  <li>idempotent consumers under at-least-once delivery;</li>
+  <li>exponential backoff, maximum attempts, and dead-letter handling;</li>
+  <li>a documented ordering scope;</li>
+  <li>a link for refetching the authoritative resource.</li>
+</ul>
+
+<h1 id="part-6-documentation-and-operations">Part 6. Documentation and Operations</h1>
+
+<h2 id="17-openapi-style-guides-and-contract-tests">17. OpenAPI, style guides, and contract tests</h2>
+
+<p>OpenAPI is both human-readable documentation and a machine-readable contract.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">openapi</span><span class="pi">:</span> <span class="s">3.1.1</span>
+<span class="na">info</span><span class="pi">:</span>
+  <span class="na">title</span><span class="pi">:</span> <span class="s">Order API</span>
+  <span class="na">version</span><span class="pi">:</span> <span class="s">1.0.0</span>
+<span class="na">paths</span><span class="pi">:</span>
+  <span class="s">/orders/{orderId}</span><span class="err">:</span>
+    <span class="na">get</span><span class="pi">:</span>
+      <span class="na">operationId</span><span class="pi">:</span> <span class="s">getOrder</span>
+      <span class="na">parameters</span><span class="pi">:</span>
+        <span class="pi">-</span> <span class="na">name</span><span class="pi">:</span> <span class="s">orderId</span>
+          <span class="na">in</span><span class="pi">:</span> <span class="s">path</span>
+          <span class="na">required</span><span class="pi">:</span> <span class="no">true</span>
+          <span class="na">schema</span><span class="pi">:</span>
+            <span class="na">type</span><span class="pi">:</span> <span class="s">string</span>
+      <span class="na">responses</span><span class="pi">:</span>
+        <span class="s2">"</span><span class="s">200"</span><span class="err">:</span>
+          <span class="na">description</span><span class="pi">:</span> <span class="s">Order returned</span>
+          <span class="na">content</span><span class="pi">:</span>
+            <span class="na">application/json</span><span class="pi">:</span>
+              <span class="na">schema</span><span class="pi">:</span>
+                <span class="na">$ref</span><span class="pi">:</span> <span class="s2">"</span><span class="s">#/components/schemas/Order"</span>
+      <span class="err">  </span><span class="s2">"</span><span class="s">404"</span><span class="err">:</span>
+          <span class="na">description</span><span class="pi">:</span> <span class="s">Order not found</span>
+</code></pre></div></div>
+
+<p>Document more than the happy path:</p>
+
+<ul>
+  <li>authentication and required scopes;</li>
+  <li>every status code and error example;</li>
+  <li>nullability, formats, lengths, and ranges;</li>
+  <li>pagination, sorting, and filtering;</li>
+  <li>idempotency, retries, and timeouts;</li>
+  <li>rate limits and quotas;</li>
+  <li>version and deprecation policy;</li>
+  <li>webhook signing and redelivery.</li>
+</ul>
+
+<p>Run OpenAPI linting, breaking-change diffs, schema validation, and consumer contract tests in CI. Decide whether code or the specification is the source of truth and keep generation and validation flowing in one direction.</p>
+
+<h2 id="18-observability-and-the-operational-contract">18. Observability and the operational contract</h2>
+
+<p>APIs reveal their real behavior in production. A single log line is not enough; requests must be traceable end to end.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    C["Client"] --&gt;|traceparent| G["API Gateway"]
+    G --&gt; A["Order API"]
+    A --&gt; D["Database"]
+    A --&gt; P["Payment API"]
+    G -. "request ID" .-&gt; L["Structured logs"]
+    A -. "trace and span" .-&gt; T["Distributed tracing"]
+    A -. "latency and errors" .-&gt; M["Metrics and alerts"]
+</code></pre>
+
+<p>Capture at least:</p>
+
+<ul>
+  <li>request or trace ID;</li>
+  <li>route template, method, and status;</li>
+  <li>latency and upstream time where possible;</li>
+  <li>request and response sizes;</li>
+  <li>non-sensitive principal and tenant identifiers;</li>
+  <li>rate-limit, retry, timeout, and circuit-breaker outcomes.</li>
+</ul>
+
+<p>Metric labels should use <code class="language-plaintext highlighter-rouge">/orders/{id}</code>, not raw <code class="language-plaintext highlighter-rouge">/orders/123</code>, to avoid cardinality explosion. Passwords, tokens, card numbers, and complete bodies are not default log material.</p>
+
+<p>Prefer percentile-based objectives to averages. An SLO might say: “Over 28 days, 99.9% of successful reads finish within 300 ms.”</p>
+
+<h1 id="part-7-practical-application-and-final-review">Part 7. Practical Application and Final Review</h1>
+
+<h2 id="19-common-anti-patterns">19. Common anti-patterns</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Anti-pattern</th>
+      <th>Problem</th>
+      <th>Better design</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GET /deleteUser?id=7</code></td>
+      <td>A safe method mutates state</td>
+      <td><code class="language-plaintext highlighter-rouge">DELETE /users/7</code></td>
+    </tr>
+    <tr>
+      <td>Every response is <code class="language-plaintext highlighter-rouge">200</code></td>
+      <td>Clients and intermediaries cannot classify failure</td>
+      <td>Semantic status codes</td>
+    </tr>
+    <tr>
+      <td>Unlimited retries of <code class="language-plaintext highlighter-rouge">POST /orders</code></td>
+      <td>Duplicate orders or payments</td>
+      <td>Idempotency key</td>
+    </tr>
+    <tr>
+      <td>Return database objects directly</td>
+      <td>Internal coupling and overexposure</td>
+      <td>Explicit API schema</td>
+    </tr>
+    <tr>
+      <td>Return every collection item</td>
+      <td>Latency and resource exhaustion</td>
+      <td>Limits and pagination</td>
+    </tr>
+    <tr>
+      <td>Different error JSON everywhere</td>
+      <td>Exploding client branches</td>
+      <td>Problem Details</td>
+    </tr>
+    <tr>
+      <td>Validate only a JWT</td>
+      <td>Missing object authorization</td>
+      <td>Authorize every resource</td>
+    </tr>
+    <tr>
+      <td>Version in URI and body</td>
+      <td>Conflicting version semantics</td>
+      <td>One coherent strategy</td>
+    </tr>
+    <tr>
+      <td>Copy documentation manually</td>
+      <td>Contract drift</td>
+      <td>OpenAPI generation and validation</td>
+    </tr>
+    <tr>
+      <td>Log entire failed requests</td>
+      <td>Secret and privacy leaks</td>
+      <td>Allowlisting and redaction</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="20-example-an-order-api">20. Example: an order API</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>POST   /orders                         Create an order
+GET    /orders/{orderId}               Read one order
+GET    /orders?status=PAID&amp;after=...   List orders
+PATCH  /orders/{orderId}               Modify allowed order fields
+POST   /orders/{orderId}/cancellation  Create a cancellation request
+GET    /orders/{orderId}/cancellation  Read cancellation status
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; PENDING
+    PENDING --&gt; PAID: payment approved
+    PENDING --&gt; CANCELLED: cancel
+    PAID --&gt; SHIPPED: dispatch
+    PAID --&gt; CANCELLATION_REQUESTED: request cancellation
+    CANCELLATION_REQUESTED --&gt; CANCELLED: approve
+    CANCELLATION_REQUESTED --&gt; PAID: reject
+    SHIPPED --&gt; DELIVERED: deliver
+</code></pre>
+
+<p>For permission-sensitive state transitions, prefer domain commands or subresources over allowing a client to set <code class="language-plaintext highlighter-rouge">{"status":"SHIPPED"}</code> arbitrarily.</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">POST</span> <span class="nn">/orders</span> <span class="k">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Content-Type</span><span class="p">:</span> <span class="s">application/json</span>
+<span class="na">Idempotency-Key</span><span class="p">:</span> <span class="s">01J...</span>
+</code></pre></div></div>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nl">"productId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"prd_10"</span><span class="p">,</span><span class="w"> </span><span class="nl">"quantity"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}],</span><span class="w">
+  </span><span class="nl">"shippingAddressId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"addr_7"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>The server calculates product prices and discounts rather than trusting client-supplied prices. Inventory checks, deduction, order storage, and compensation also need an atomicity strategy behind the API contract.</p>
+
+<h2 id="21-final-checklist">21. Final checklist</h2>
+
+<h3 id="resources-and-http">Resources and HTTP</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Consumers and primary use cases are defined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />URIs identify stable resources and use nouns.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Path and query roles are consistent.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Safe and idempotent method semantics are preserved.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Success, client errors, and server errors are distinguishable.</li>
+</ul>
+
+<h3 id="data-contract">Data contract</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Naming, time, money, enum, and null rules are explicit.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Body size and collection limits exist.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Pagination has a stable order.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Errors share one envelope and stable machine codes.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Examples are validated against schemas.</li>
+</ul>
+
+<h3 id="reliability-and-security">Reliability and security</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Duplicate POST requests and retries have a policy.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Concurrent updates are detected.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Object-level authorization is enforced.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Secrets and personal data stay out of URLs, responses, and logs.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Rate, timeout, and input-size limits exist.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Caches cannot mix user data.</li>
+</ul>
+
+<h3 id="evolution-and-operation">Evolution and operation</h3>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />OpenAPI is version-controlled with code.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />CI detects breaking changes.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Deprecation has an announcement and shutdown process.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Request IDs, metrics, and traces support incident diagnosis.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />SLOs and alerts reflect user experience.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Async jobs and webhooks handle failure, duplication, and redelivery.</li>
+</ul>
+
+<h2 id="core-principles">Core principles</h2>
+
+<ol>
+  <li>An API is a long-lived consumer contract, not a projection of server internals.</li>
+  <li>Let URIs identify resources, methods express actions, and status codes communicate outcomes.</li>
+  <li>Design failure, duplication, concurrency, and retries alongside the happy path.</li>
+  <li>Provide schemas and stable codes so clients do not parse prose.</li>
+  <li>Authentication and authorization differ; authorize every object access.</li>
+  <li>Compatibility and retirement procedures matter more than version numbers.</li>
+  <li>API design includes OpenAPI, contract tests, and observability.</li>
+</ol>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 — HTTP Semantics</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc9111.html">RFC 9111 — HTTP Caching</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc9457.html">RFC 9457 — Problem Details for HTTP APIs</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc9205.html">RFC 9205 — Building Protocols with HTTP</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc3986.html">RFC 3986 — Uniform Resource Identifier: Generic Syntax</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc6585.html">RFC 6585 — Additional HTTP Status Codes</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc8594.html">RFC 8594 — The Sunset HTTP Header Field</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc9745.html">RFC 9745 — The Deprecation HTTP Response Header Field</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc6902.html">RFC 6902 — JSON Patch</a></li>
+  <li><a href="https://www.rfc-editor.org/rfc/rfc7386.html">RFC 7386 — JSON Merge Patch</a></li>
+  <li><a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">IETF Internet-Draft — The Idempotency-Key HTTP Header Field</a></li>
+  <li><a href="https://spec.openapis.org/oas/latest.html">OpenAPI Specification</a></li>
+  <li><a href="https://graphql.org/learn/">GraphQL documentation</a></li>
+  <li><a href="https://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm">Roy Fielding — Architectural Styles and the Design of Network-based Software Architectures</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#api" class="page__taxonomy-item p-category" rel="tag">api</a><span class="sep">, </span>
+    
+      <a href="/tags/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a><span class="sep">, </span>
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a><span class="sep">, </span>
+    
+      <a href="/tags/#http" class="page__taxonomy-item p-category" rel="tag">http</a><span class="sep">, </span>
+    
+      <a href="/tags/#openapi" class="page__taxonomy-item p-category" rel="tag">openapi</a><span class="sep">, </span>
+    
+      <a href="/tags/#rest" class="page__taxonomy-item p-category" rel="tag">rest</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#backend" class="page__taxonomy-item p-category" rel="tag">backend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-28T20:00:00+09:00">July 28, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

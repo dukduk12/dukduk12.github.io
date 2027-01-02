@@ -1,0 +1,1265 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[AI 신약개발] 단백질–약물 결합에서 CADD, Virtual Screening, 규제까지 - ChemDev.ai</title>
+<meta name="description" content="단백질과 약물의 결합에서 출발해 구조 기반·리간드 기반 설계, 가상 스크리닝과 AI 신약개발의 평가를 설명합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/drug-discovery/ai-accelerated-drug-discovery-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/drug-discovery/ai-accelerated-drug-discovery/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/drug-discovery/ai-accelerated-drug-discovery-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[AI 신약개발] 단백질–약물 결합에서 CADD, Virtual Screening, 규제까지">
+<meta property="og:url" content="https://dukduk12.github.io/drug-discovery/ai-accelerated-drug-discovery-ko/">
+<meta property="og:description" content="단백질과 약물의 결합에서 출발해 구조 기반·리간드 기반 설계, 가상 스크리닝과 AI 신약개발의 평가를 설명합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[AI 신약개발] 단백질–약물 결합에서 CADD, Virtual Screening, 규제까지">
+    
+    <meta itemprop="datePublished" content="2026-07-20T06:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/drug-discovery/ai-accelerated-drug-discovery-ko/" itemprop="url">[AI 신약개발] 단백질–약물 결합에서 CADD, Virtual Screening, 규제까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/drug-discovery/ai-accelerated-drug-discovery-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/drug-discovery/ai-accelerated-drug-discovery/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="drug-discovery" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#단백질과-약물은-어떻게-만나는가">단백질과 약물은 어떻게 만나는가?</a></li><li><a href="#1-약물-작용-분자-결합에서-치료-효과까지">1. 약물 작용: 분자 결합에서 치료 효과까지</a><ul><li><a href="#약물은-단백질에-결합한-뒤-무엇을-하는가">약물은 단백질에 결합한 뒤 무엇을 하는가?</a></li><li><a href="#affinity-potency-efficacy는-다르다">Affinity, potency, efficacy는 다르다</a></li></ul></li><li><a href="#2-proteinligand-interaction">2. Protein–ligand interaction</a></li><li><a href="#3-binding-pose와-molecular-docking">3. Binding pose와 molecular docking</a><ul><li><a href="#실제-구조-사례-abl-kinase와-imatinib">실제 구조 사례: Abl kinase와 imatinib</a></li></ul></li><li><a href="#4-신약은-어떤-단계를-거쳐-개발되는가">4. 신약은 어떤 단계를 거쳐 개발되는가?</a></li><li><a href="#5-cadd-sbdd와-lbdd는-어디에서-갈라지는가">5. CADD: SBDD와 LBDD는 어디에서 갈라지는가?</a></li><li><a href="#6-virtual-screening은-거대한-깔때기다">6. Virtual screening은 거대한 깔때기다</a></li><li><a href="#7-ai는-무엇을-가속하는가">7. AI는 무엇을 가속하는가?</a><ul><li><a href="#가속을-주장할-때-확인할-질문">“가속”을 주장할 때 확인할 질문</a></li></ul></li><li><a href="#8-계산-결과는-어떻게-실험으로-확인하는가">8. 계산 결과는 어떻게 실험으로 확인하는가?</a></li><li><a href="#9-규제기관은-ai-모델을-어떻게-확인하는가">9. 규제기관은 AI 모델을 어떻게 확인하는가?</a><ul><li><a href="#fda의-risk-based-credibility-framework">FDA의 risk-based credibility framework</a></li><li><a href="#무엇을-준비해야-하는가">무엇을 준비해야 하는가?</a></li><li><a href="#실제-제출을-준비하는-순서">실제 제출을 준비하는 순서</a></li></ul></li><li><a href="#10-ai-신약개발을-읽는-가장-중요한-기준">10. AI 신약개발을 읽는 가장 중요한 기준</a></li><li><a href="#마무리">마무리</a></li><li><a href="#참고-자료">참고 자료</a><ul><li><a href="#proteinligand-interaction-docking과-cadd">Protein–ligand interaction, docking과 CADD</a></li><li><a href="#ai와-검증">AI와 검증</a></li><li><a href="#규제와-공신력-있는-지침">규제와 공신력 있는 지침</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“AI는 실험을 없애는 기계가 아니라, 어떤 가설과 분자를 먼저 실험할지 더 잘 결정하도록 돕는 도구다.”</em></p>
+</blockquote>
+
+<h1 id="단백질과-약물은-어떻게-만나는가">단백질과 약물은 어떻게 만나는가?</h1>
+
+<p>AI가 신약개발을 가속한다는 말은 자주 들리지만, 무엇을 가속하는지 이해하려면 먼저 약물이 표적 단백질과 어떻게 상호작용하고 후보물질이 어떻게 선별되는지 알아야 합니다. 이 글은 <strong>protein–ligand interaction → binding pose → CADD → virtual screening → AI → 실험 검증 → 규제 판단</strong>을 하나의 흐름으로 연결합니다.</p>
+
+<p>여기서 다루는 중심 사례는 작은 유기분자가 단백질에 결합하는 <strong>small-molecule drug discovery</strong>입니다. 항체, 세포·유전자 치료제와 백신은 개발 방식과 규제 고려사항이 다릅니다.</p>
+
+<h1 id="1-약물-작용-분자-결합에서-치료-효과까지">1. 약물 작용: 분자 결합에서 치료 효과까지</h1>
+
+<p>단백질은 촉매, 신호 전달, 물질 수송과 구조 유지 등 생명 현상의 많은 일을 수행합니다. 질병과 관련된 단백질의 활성을 조절할 수 있다면 치료 효과를 만들 가능성이 생깁니다. 이런 생물학적 대상을 <strong>drug target</strong>이라고 부릅니다.</p>
+
+<p>대표적인 표적은 다음과 같습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>표적 종류</th>
+      <th>정상 기능</th>
+      <th>약물이 할 수 있는 일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Receptor</td>
+      <td>세포 밖 신호를 세포 안으로 전달</td>
+      <td>활성화(agonist) 또는 차단(antagonist)</td>
+    </tr>
+    <tr>
+      <td>Enzyme</td>
+      <td>화학 반응을 촉진</td>
+      <td>촉매 활성을 억제하거나 조절</td>
+    </tr>
+    <tr>
+      <td>Ion channel</td>
+      <td>이온의 막 통과를 조절</td>
+      <td>통로를 열거나 차단</td>
+    </tr>
+    <tr>
+      <td>Transporter</td>
+      <td>분자와 이온을 운반</td>
+      <td>수송을 억제하거나 변화</td>
+    </tr>
+    <tr>
+      <td>Structural/regulatory protein</td>
+      <td>세포 구조·분열·전사를 조절</td>
+      <td>단백질 간 상호작용이나 상태를 변화</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>약물 분자인 <strong>ligand</strong>가 표적 단백질에 결합하면 단백질의 형태, 운동 또는 다른 분자와의 상호작용이 바뀔 수 있습니다.</p>
+
+<h2 id="약물은-단백질에-결합한-뒤-무엇을-하는가">약물은 단백질에 결합한 뒤 무엇을 하는가?</h2>
+
+<p>질병 단백질을 무조건 억제하는 것만이 약물 작용은 아닙니다. 질병의 원인과 단백질 상태에 따라 다음과 같은 전략을 사용할 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>작용 전략</th>
+      <th>무엇을 바꾸는가?</th>
+      <th>해석할 때 주의할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>과활성 단백질 억제</td>
+      <td>효소 활성, 수용체 신호 또는 단백질–단백질 상호작용을 낮춤</td>
+      <td>정상 조직에 필요한 기능까지 지나치게 막으면 부작용이 생길 수 있음</td>
+    </tr>
+    <tr>
+      <td>부족한 기능 활성화</td>
+      <td>agonist나 positive allosteric modulator로 신호 또는 활성을 높임</td>
+      <td>결합 자체가 아니라 원하는 세포 반응이 실제로 증가하는지 확인해야 함</td>
+    </tr>
+    <tr>
+      <td>특정 단백질 상태 안정화</td>
+      <td>활성형 또는 비활성형 conformation에 선택적으로 결합해 그 상태의 비율을 높임</td>
+      <td>imatinib처럼 비활성 상태를 안정화하는 억제제도 있음</td>
+    </tr>
+    <tr>
+      <td>잘못 접힌 단백질 안정화</td>
+      <td><strong>pharmacological chaperone</strong>이 비교적 정상에 가까운 구조를 안정화해 분해를 줄이거나 세포 내 이동을 회복시킴</td>
+      <td>모든 misfolded protein을 ‘다시 접는’ 것은 아니며, 변이와 단백질마다 효과가 다름</td>
+    </tr>
+    <tr>
+      <td>단백질 분해 유도</td>
+      <td>PROTAC이나 molecular glue 등이 표적을 세포의 분해 기계로 유도함</td>
+      <td>단순한 점유 억제와 달리 표적 단백질 양 자체를 줄임</td>
+    </tr>
+    <tr>
+      <td>결함 경로 우회·보상</td>
+      <td>다른 표적을 조절해 질병 경로의 균형을 회복함</td>
+      <td>직접적인 원인 단백질 교정과 구별해야 함</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>따라서 <strong>“correcting protein folding”</strong>은 넓은 표현입니다. 더 정확하게는 특정 약물이 변이 단백질의 native-like conformation을 안정화하거나, 품질 관리 과정에서의 분해를 줄이거나, 올바른 세포 위치로의 trafficking을 회복할 수 있다고 표현해야 합니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["약물 투여"] --&gt; B["흡수·분포·대사"]
+  B --&gt; C["표적 부위의 유효 농도"]
+  C --&gt; D["단백질–리간드 결합"]
+  D --&gt; E["단백질 활성·신호 변화"]
+  E --&gt; F["세포·조직 반응"]
+  F --&gt; G["치료 효과와 부작용"]
+</code></pre>
+
+<p>이 흐름 때문에 <strong>잘 결합한다</strong>와 <strong>좋은 약이다</strong>는 같은 말이 아닙니다. 결합력이 강해도 표적이 질병의 원인과 무관하거나, 몸 안에서 충분한 농도에 도달하지 못하거나, 다른 단백질에도 결합해 독성을 만들 수 있습니다.</p>
+
+<h2 id="affinity-potency-efficacy는-다르다">Affinity, potency, efficacy는 다르다</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>용어</th>
+      <th>질문</th>
+      <th>대표적인 값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Binding affinity</td>
+      <td>표적과 얼마나 안정적으로 결합하는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Kd</code>, <code class="language-plaintext highlighter-rouge">Ki</code></td>
+    </tr>
+    <tr>
+      <td>Potency</td>
+      <td>특정 실험에서 어느 농도로 효과를 내는가?</td>
+      <td><code class="language-plaintext highlighter-rouge">IC50</code>, <code class="language-plaintext highlighter-rouge">EC50</code></td>
+    </tr>
+    <tr>
+      <td>Efficacy</td>
+      <td>가능한 최대 반응의 크기는 어느 정도인가?</td>
+      <td><code class="language-plaintext highlighter-rouge">Emax</code> 등</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Kd</code>가 작을수록 평형상 더 높은 affinity를 뜻하지만, <code class="language-plaintext highlighter-rouge">IC50</code>은 실험 조건, 기질 농도, 반응 시간과 작용 기전에 따라 달라집니다. 서로 변환 가능한 보편적인 숫자가 아닙니다. 또한 결합 속도와 해리 속도, 즉 <strong>binding kinetics</strong>도 약효 지속성에 영향을 줄 수 있습니다.</p>
+
+<h1 id="2-proteinligand-interaction">2. Protein–ligand interaction</h1>
+
+<p>단백질의 결합 포켓과 리간드는 모양만 맞는 것이 아닙니다. 여러 비공유 상호작용과 용매 효과가 함께 자유에너지 차이를 만듭니다.</p>
+
+<p><img src="/assets/images/drug-discovery/protein-ligand-interactions.svg" alt="단백질 결합 포켓 안 리간드의 수소 결합, 이온성 상호작용, 소수성 접촉과 파이 스태킹 개념도" width="100%" style="max-width:100%; height:auto;" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>상호작용</th>
+      <th>기본 개념</th>
+      <th>모델링에서 주의할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hydrogen bond</td>
+      <td>donor와 acceptor 사이의 방향성 있는 상호작용</td>
+      <td>거리뿐 아니라 각도와 protonation이 중요</td>
+    </tr>
+    <tr>
+      <td>Ionic interaction / salt bridge</td>
+      <td>반대 전하 사이의 인력</td>
+      <td>pH에 따른 전하 상태와 용매 차폐가 중요</td>
+    </tr>
+    <tr>
+      <td>van der Waals interaction</td>
+      <td>가까운 원자 사이의 약한 인력과 짧은 거리의 반발</td>
+      <td>원자 배치가 조금만 달라도 크게 변함</td>
+    </tr>
+    <tr>
+      <td>Hydrophobic effect</td>
+      <td>비극성 표면이 물에서 함께 묻히며 생기는 자유에너지 효과</td>
+      <td>단순한 ‘기름끼리의 결합’이 아님</td>
+    </tr>
+    <tr>
+      <td>π interaction</td>
+      <td>방향족 고리 또는 양이온과 π 전자계의 상호작용</td>
+      <td>거리와 상대 방향이 중요</td>
+    </tr>
+    <tr>
+      <td>Covalent bond</td>
+      <td>리간드가 표적 잔기와 공유결합 형성</td>
+      <td>반응성, 선택성, 비가역성 평가가 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>교과서에서 사용하는 lock-and-key 비유는 출발점으로 유용하지만 실제 분자는 움직입니다. 단백질과 리간드는 여러 conformation을 오가고, 결합 과정에서 물 분자가 이동하며, 결합 엔탈피와 엔트로피가 함께 작용합니다. <strong>Induced fit</strong>과 <strong>conformational selection</strong>은 서로 배타적인 단일 답이라기보다 관찰되는 결합 현상을 설명하는 보완적 틀입니다.</p>
+
+<h1 id="3-binding-pose와-molecular-docking">3. Binding pose와 molecular docking</h1>
+
+<p><strong>Binding pose</strong>는 결합 포켓 안에서 리간드가 취하는:</p>
+
+<ol>
+  <li>위치(position),</li>
+  <li>방향(orientation),</li>
+  <li>내부 3차원 형태(conformation)</li>
+</ol>
+
+<p>를 합친 것입니다.</p>
+
+<p>X-ray crystallography, cryo-EM 또는 NMR로 얻은 복합체 구조에서 관찰된 pose와 계산이 제안한 <strong>predicted pose</strong>를 구별해야 합니다. 실험 구조도 해상도, 전자밀도, 점유율과 구조 정제의 한계를 가지므로 PDB validation 자료와 원 논문을 함께 봐야 합니다.</p>
+
+<p><strong>Molecular docking</strong>은 보통 두 문제를 풉니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pose generation: 포켓 안에 가능한 결합 자세를 만든다
+scoring/ranking: 그중 더 그럴듯한 자세와 분자를 우선순위화한다
+</code></pre></div></div>
+
+<p>Docking score는 제한된 물리 모델과 경험적 항을 사용한 <strong>순위화용 근사치</strong>입니다. 물, 단백질 유연성, protonation, tautomer, 금속, 엔트로피를 완전하게 다루기 어렵습니다. 따라서 좋은 score가 실제 <code class="language-plaintext highlighter-rouge">Kd</code>, 세포 활성 또는 임상 효능을 보장하지 않습니다.</p>
+
+<h2 id="실제-구조-사례-abl-kinase와-imatinib">실제 구조 사례: Abl kinase와 imatinib</h2>
+
+<p><a href="https://www.rcsb.org/structure/1IEP">RCSB PDB 1IEP</a>는 Abl kinase domain과 imatinib(STI-571)의 X-ray 복합체 구조입니다. 2.10 Å 해상도로 결정되었으며, imatinib이 Abl의 특정한 비활성 conformation을 안정화하는 결합 양식을 보여줍니다. 이 사례는 리간드가 단순히 빈 포켓을 채우는 것이 아니라 <strong>특정 단백질 상태를 선택하고 안정화할 수 있음</strong>을 보여줍니다.</p>
+
+<blockquote>
+  <p>PDB에서 단백질 리본, 리간드 stick, 주변 잔기와 ligand interaction을 차례로 확인하세요. 구조 그림을 사용할 때에는 <code class="language-plaintext highlighter-rouge">PDB ID</code>, 구조 결정법, 해상도, 원 논문을 함께 기록하는 것이 좋습니다.</p>
+</blockquote>
+
+<h1 id="4-신약은-어떤-단계를-거쳐-개발되는가">4. 신약은 어떤 단계를 거쳐 개발되는가?</h1>
+
+<p>신약 개발은 한 방향으로만 진행되는 직선이 아니라, 각 단계의 결과에 따라 이전 단계로 돌아가 후보와 가설을 고치는 반복 과정입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>핵심 질문</th>
+      <th>주로 하는 일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>질병 이해·target identification</td>
+      <td>어떤 생물학적 원인을 조절할 것인가?</td>
+      <td>질병 기전 연구, omics·문헌 분석, 표적의 인과성과 druggability 평가</td>
+    </tr>
+    <tr>
+      <td>Target validation</td>
+      <td>이 표적을 바꾸면 질병 표현형이 개선되는가?</td>
+      <td>유전학적 조절, tool compound, 세포·동물 모델과 biomarker 검증</td>
+    </tr>
+    <tr>
+      <td>Hit discovery</td>
+      <td>표적에 원하는 작용을 보이는 출발 화합물이 있는가?</td>
+      <td>HTS, fragment screening, phenotypic screening, CADD와 virtual screening</td>
+    </tr>
+    <tr>
+      <td>Hit-to-lead</td>
+      <td>hit가 재현 가능하며 발전시킬 만한가?</td>
+      <td>orthogonal assay, 구조 확인, 초기 SAR, 선택성·용해도·대사 안정성 개선</td>
+    </tr>
+    <tr>
+      <td>Lead optimization</td>
+      <td>효능과 개발 가능성을 함께 만족하는가?</td>
+      <td>potency, selectivity, ADME/PK, 독성, 제형·합성 가능성의 다목적 최적화</td>
+    </tr>
+    <tr>
+      <td>Candidate selection·전임상</td>
+      <td>사람에게 시험할 근거와 제조 품질이 충분한가?</td>
+      <td>약리, PK/PD, 독성시험, 안전성 약리, CMC와 임상시험용 물질 생산</td>
+    </tr>
+    <tr>
+      <td>임상 1상</td>
+      <td>사람에서 안전성과 노출은 어떠한가?</td>
+      <td>안전성·내약성, PK, 용량 범위 평가; 일부 영역은 환자 대상</td>
+    </tr>
+    <tr>
+      <td>임상 2상</td>
+      <td>환자에서 효과 신호와 적정 용량이 보이는가?</td>
+      <td>초기 유효성, 용량–반응, 대상 환자군과 endpoint 탐색</td>
+    </tr>
+    <tr>
+      <td>임상 3상</td>
+      <td>표준 치료와 비교해 benefit–risk를 확증할 수 있는가?</td>
+      <td>더 큰 환자군에서 유효성·안전성 확증, 제조 일관성 자료 축적</td>
+    </tr>
+    <tr>
+      <td>허가 심사</td>
+      <td>전체 근거로 품질·안전성·유효성이 충분한가?</td>
+      <td>신청 자료의 규제 심사, 표시사항·위험관리·제조소 평가</td>
+    </tr>
+    <tr>
+      <td>시판 후</td>
+      <td>실제 사용에서 새 위험이나 장기 효과가 나타나는가?</td>
+      <td>pharmacovigilance, real-world data, 추가 연구와 변경 관리</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["질병 이해·표적 발굴"] --&gt; B["표적 검증"]
+  B --&gt; C["Hit discovery"]
+  C --&gt; D["Hit-to-lead"]
+  D --&gt; E["Lead optimization"]
+  E --&gt; F["Candidate·전임상"]
+  F --&gt; G["임상 1상"] --&gt; H["임상 2상"] --&gt; I["임상 3상"]
+  I --&gt; J["허가 심사"] --&gt; K["시판 후 감시"]
+  E -. "실패 원인 학습" .-&gt; C
+</code></pre>
+
+<p>CADD는 주로 <strong>hit discovery부터 lead optimization까지</strong> 후보를 제안하고 우선순위를 정하는 데 쓰이지만, 물성·독성 예측이나 임상·제조 모델링은 더 뒤 단계도 지원할 수 있습니다.</p>
+
+<h1 id="5-cadd-sbdd와-lbdd는-어디에서-갈라지는가">5. CADD: SBDD와 LBDD는 어디에서 갈라지는가?</h1>
+
+<p><strong>Computer-Aided Drug Design(CADD)</strong>은 하나의 알고리즘이 아니라 계산 방법의 묶음입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>접근</th>
+      <th>출발 정보</th>
+      <th>대표 방법</th>
+      <th>적합한 질문</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Structure-Based Drug Design(SBDD)</td>
+      <td>표적의 3D 구조와 결합 부위</td>
+      <td>docking, structure-based pharmacophore, molecular dynamics, free-energy calculation</td>
+      <td>이 포켓에 어떤 분자가 어떤 pose로 결합할까?</td>
+    </tr>
+    <tr>
+      <td>Ligand-Based Drug Design(LBDD)</td>
+      <td>알려진 활성·비활성 분자</td>
+      <td>similarity search, QSAR, ligand-based pharmacophore</td>
+      <td>알려진 활성 분자와 어떤 특징이 활성을 설명할까?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>실무에서는 둘을 섞습니다. 구조 기반 screening으로 hit를 찾은 뒤 ligand-based QSAR로 유사체를 비교하고, molecular dynamics나 더 정교한 free-energy method로 일부 후보를 재평가할 수 있습니다. 모든 계산의 끝에는 합성·구매와 실험 검증이 있습니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  A["CADD"] --&gt; Q{"사용 가능한 출발 정보"}
+  Q --&gt;|"표적 3D 구조·결합 포켓"| S["SBDD"]
+  Q --&gt;|"알려진 활성·비활성 리간드"| L["LBDD"]
+  S --&gt; S1["Structure-based virtual screening\nDocking·structure-based pharmacophore"]
+  S --&gt; S2["Pose 분석·MD·free-energy 계산\n구조 기반 최적화·de novo design"]
+  L --&gt; L1["Ligand-based virtual screening\nSimilarity·shape·ligand pharmacophore"]
+  L --&gt; L2["QSAR·activity/property prediction\n유사체 설계"]
+  S1 --&gt; H["우선순위 후보"]
+  S2 --&gt; H
+  L1 --&gt; H
+  L2 --&gt; H
+  H --&gt; X["구매·합성 → 실험 검증"]
+  S -. "두 정보가 모두 있으면 결합" .-&gt; L
+</code></pre>
+
+<p>핵심은 <strong>virtual screening이 CADD와 별개의 세 번째 갈래가 아니라는 점</strong>입니다. 단백질 구조를 기준으로 라이브러리를 거르면 <strong>structure-based virtual screening(SBVS)</strong>, 알려진 리간드의 유사성·형태·pharmacophore를 기준으로 거르면 <strong>ligand-based virtual screening(LBVS)</strong>입니다. 반대로 SBDD와 LBDD의 모든 작업이 screening인 것도 아닙니다. MD, free-energy calculation, QSAR, de novo design과 lead optimization도 각 접근에 포함됩니다.</p>
+
+<h1 id="6-virtual-screening은-거대한-깔때기다">6. Virtual screening은 거대한 깔때기다</h1>
+
+<p>Virtual screening은 많은 화합물을 컴퓨터로 평가하여 실제 시험할 작은 후보군으로 좁히는 과정입니다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["화합물 라이브러리"] --&gt; B["구조 표준화·3D 준비"]
+  B --&gt; C["물성·반응성 필터"]
+  C --&gt; D["Docking 또는 ligand-based screening"]
+  D --&gt; E["Scoring·consensus·재평가"]
+  E --&gt; F["Pose와 화학적 타당성 검토"]
+  F --&gt; G["구매·합성"]
+  G --&gt; H["Biochemical assay"]
+  H --&gt; I["Cell assay·hit confirmation"]
+</code></pre>
+
+<p>구조 기반 workflow에서는 단백질 구조 선택과 준비도 매우 중요합니다. 결합 부위를 정하고, 누락된 원자와 residue, 금속, 물 분자, protonation을 검토합니다. 리간드도 salt, stereochemistry, tautomer와 ionization state를 정의해야 합니다.</p>
+
+<p>Virtual screening의 목표는 모든 분자의 활성을 완벽히 예측하는 것이 아니라, 무작위 선택보다 활성 hit가 많이 포함된 후보군을 만드는 <strong>enrichment</strong>입니다. 따라서 retrospective benchmark만으로 충분하지 않고, 상위 후보를 실제 assay로 검증하는 prospective validation이 중요합니다.</p>
+
+<h1 id="7-ai는-무엇을-가속하는가">7. AI는 무엇을 가속하는가?</h1>
+
+<p>AI/ML은 기존 신약개발 workflow 위에 추가되는 예측과 우선순위화 계층입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>AI가 돕는 일</th>
+      <th>확인해야 할 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Target identification</td>
+      <td>문헌·omics·knowledge graph에서 질병–표적 관계 제안</td>
+      <td>인과성, 독립 데이터와 생물학적 검증</td>
+    </tr>
+    <tr>
+      <td>Structure prediction</td>
+      <td>단백질 구조·복합체·결합 부위 가설 생성</td>
+      <td>confidence, template 편향, 실험 구조 비교</td>
+    </tr>
+    <tr>
+      <td>Virtual screening</td>
+      <td>pose 생성, scoring, hit ranking</td>
+      <td>decoy 설계, 새로운 표적에서의 성능, prospective assay</td>
+    </tr>
+    <tr>
+      <td>Property prediction</td>
+      <td>활성, ADME, 독성, 물성 예측</td>
+      <td>assay 정의, applicability domain, uncertainty</td>
+    </tr>
+    <tr>
+      <td>Molecular generation</td>
+      <td>목적 조건을 만족하는 새 구조 제안</td>
+      <td>novelty뿐 아니라 validity, synthesizability, selectivity</td>
+    </tr>
+    <tr>
+      <td>Synthesis planning</td>
+      <td>retrosynthesis와 반응 조건 후보 제안</td>
+      <td>실제 성공률, 시약 가용성, 안전성과 scale</td>
+    </tr>
+    <tr>
+      <td>Clinical development</td>
+      <td>환자 선별, outcome·진행 예측, 데이터 처리</td>
+      <td>대표성, 편향, protocol 고정, 외부 검증</td>
+    </tr>
+    <tr>
+      <td>Manufacturing</td>
+      <td>공정 모니터링과 품질 예측</td>
+      <td>변경 관리, drift 감시, 품질 시스템</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>AI의 장점은 큰 탐색 공간에서 비선형 패턴을 찾고 여러 데이터 형태를 통합하며 반복적인 평가를 빠르게 수행하는 데 있습니다. 그러나 모델은 학습 데이터와 평가 설계가 허용하는 만큼만 신뢰할 수 있습니다.</p>
+
+<h2 id="가속을-주장할-때-확인할-질문">“가속”을 주장할 때 확인할 질문</h2>
+
+<ul>
+  <li>비교 대상이 숙련된 기존 방법과 단순 baseline 중 무엇인가?</li>
+  <li>random split 때문에 비슷한 scaffold가 train과 test에 동시에 들어가지 않았는가?</li>
+  <li>시간 분할 또는 scaffold 분할에서도 성능이 유지되는가?</li>
+  <li>외부 데이터와 prospective wet-lab experiment로 확인했는가?</li>
+  <li>hit rate뿐 아니라 selectivity, ADME, 독성과 합성 가능성을 평가했는가?</li>
+  <li>실패 사례와 uncertainty를 공개했는가?</li>
+  <li>후보 발견 속도가 빨라졌는가, 아니면 전체 개발 성공 가능성도 높아졌는가?</li>
+</ul>
+
+<h1 id="8-계산-결과는-어떻게-실험으로-확인하는가">8. 계산 결과는 어떻게 실험으로 확인하는가?</h1>
+
+<p>계산 결과는 실험 가설입니다. 일반적인 확인 단계는 다음과 같습니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  A["AI/CADD 후보"] --&gt; B["화합물 신원·순도 확인"]
+  B --&gt; C["직접 결합 또는 biochemical assay"]
+  C --&gt; D["농도–반응·반복 측정"]
+  D --&gt; E["orthogonal assay"]
+  E --&gt; F["세포 활성과 target engagement"]
+  F --&gt; G["선택성·ADME·안전성"]
+  G --&gt; H["동물 모델·PK/PD"]
+</code></pre>
+
+<ul>
+  <li><strong>Primary assay:</strong> 효소 억제나 reporter 등 원하는 활성을 측정합니다.</li>
+  <li><strong>Dose–response:</strong> 한 농도의 hit가 아니라 여러 농도와 반복 실험으로 potency를 추정합니다.</li>
+  <li><strong>Orthogonal assay:</strong> 다른 측정 원리를 사용해 fluorescence interference, aggregation 같은 artifact를 배제합니다.</li>
+  <li><strong>Direct binding / biophysics:</strong> SPR, ITC, MST, DSF 등으로 결합이나 열역학·속도론을 확인할 수 있습니다.</li>
+  <li><strong>Target engagement:</strong> 세포 안에서 실제 표적과 작용하는지 확인합니다.</li>
+  <li><strong>Selectivity and counterscreen:</strong> 관련 단백질과 원치 않는 표적에 대한 활성을 검사합니다.</li>
+  <li><strong>ADME/PK and safety:</strong> 용해도, 투과성, 대사 안정성, 노출, 독성 위험을 평가합니다.</li>
+</ul>
+
+<p>모든 후보에 같은 실험이 필요한 것은 아닙니다. 표적, 작용 기전과 개발 단계에 맞춰 <strong>서로 다른 실패 원인을 구분할 수 있는 evidence package</strong>를 설계해야 합니다.</p>
+
+<h1 id="9-규제기관은-ai-모델을-어떻게-확인하는가">9. 규제기관은 AI 모델을 어떻게 확인하는가?</h1>
+
+<p>먼저 오해를 풀어야 합니다.</p>
+
+<blockquote>
+  <p>일반적으로 “AI 신약개발 모델” 하나를 별도로 승인받으면 이후 결과가 모두 인정되는 방식은 아닙니다. 모델 출력이 특정 의약품의 안전성·유효성·품질에 관한 규제 판단에서 어떤 역할을 하는지에 따라 증거 수준이 달라집니다.</p>
+</blockquote>
+
+<p>발견 초기의 내부 우선순위화 도구와, 임상시험의 환자 포함 여부를 결정하거나 허가 자료의 핵심 endpoint를 산출하는 모델은 위험이 다릅니다.</p>
+
+<h2 id="fda의-risk-based-credibility-framework">FDA의 risk-based credibility framework</h2>
+
+<p>FDA의 2025년 문서는 현재 <strong>draft guidance이며 비구속적 권고안</strong>입니다. 이 문서는 규제 판단을 지원하는 AI 모델에 대해 다음과 같은 흐름을 제안합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+  A["1. Question of Interest 정의"] --&gt; B["2. Context of Use 정의"]
+  B --&gt; C["3. Model risk 평가"]
+  C --&gt; D["4. Credibility plan 수립"]
+  D --&gt; E["5. 계획 실행·결과 문서화"]
+  E --&gt; F["6. Context of Use에 충분한 credibility 판단"]
+  F --&gt; G["7. 규제기관과 조기·반복적 협의"]
+</code></pre>
+
+<p><strong>Context of Use(COU)</strong>는 모델이 어떤 질문에, 어떤 데이터로, 어떤 역할과 범위에서 사용되는지를 구체화합니다. 예를 들어 “AI로 독성을 예측한다”보다 다음처럼 써야 평가가 가능합니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>이 모델은 특정 화학 영역의 후보에 대해
+표준 in vitro assay 전에 간독성 위험을 우선순위화하는
+보조 근거로 사용하며, 단독으로 후보 중단을 결정하지 않는다.
+</code></pre></div></div>
+
+<p>Model risk는 대체로 두 축을 봅니다.</p>
+
+<ul>
+  <li><strong>model influence:</strong> 모델 출력이 의사결정에 미치는 영향</li>
+  <li><strong>decision consequence:</strong> 잘못된 결정이 환자·제품 품질·개발 판단에 미치는 결과</li>
+</ul>
+
+<p>위험이 높을수록 더 강한 데이터 적합성, 검증, 불확실성 분석, 독립 평가와 문서가 필요합니다.</p>
+
+<h2 id="무엇을-준비해야-하는가">무엇을 준비해야 하는가?</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>근거 영역</th>
+      <th>확인 내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data governance</td>
+      <td>출처, 동의·개인정보, 대표성, 품질, 라벨 정의, 결측과 편향</td>
+    </tr>
+    <tr>
+      <td>Traceability</td>
+      <td>데이터 버전, 코드·모델 버전, parameter, seed, audit trail</td>
+    </tr>
+    <tr>
+      <td>Performance</td>
+      <td>COU에 맞는 metric, confidence interval, subgroup와 실패 사례</td>
+    </tr>
+    <tr>
+      <td>Validation</td>
+      <td>독립·외부·시간적 검증, leakage 통제, 적절한 comparator</td>
+    </tr>
+    <tr>
+      <td>Robustness</td>
+      <td>입력 변화, site·instrument 차이, out-of-distribution과 missing data</td>
+    </tr>
+    <tr>
+      <td>Explainability</td>
+      <td>사용자가 결과와 한계를 이해하고 오류를 감지할 수 있는 수준</td>
+    </tr>
+    <tr>
+      <td>Human oversight</td>
+      <td>누가 결과를 검토하고 override하며 책임지는가</td>
+    </tr>
+    <tr>
+      <td>Lifecycle management</td>
+      <td>배포 후 drift 감시, 변경 영향 평가, 재검증과 version control</td>
+    </tr>
+    <tr>
+      <td>Security/privacy</td>
+      <td>접근 통제, 개인정보 보호, integrity와 cyber risk</td>
+    </tr>
+    <tr>
+      <td>Documentation</td>
+      <td>intended use, 한계, training/validation provenance, 변경 기록</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>FDA와 EMA가 2026년에 발표한 <strong>Good AI Practice</strong> 공동 원칙도 human-centric design, risk-based approach, 명확한 COU, multidisciplinary expertise, data governance, performance assessment와 lifecycle management를 강조합니다. EMA의 2024년 reflection paper는 의약품 전 생애주기에서 데이터 보호, 기술적 성능, 투명성, 위험 관리와 규제기관과의 조기 상호작용을 다룹니다.</p>
+
+<p>ICH M15는 AI 전용 지침은 아니지만 2026년 Step 4에 도달한 <strong>Model-Informed Drug Development</strong> 일반 원칙으로, 모델의 목적·위험·평가·문서화라는 더 넓은 규제 과학 맥락을 제공합니다.</p>
+
+<h2 id="실제-제출을-준비하는-순서">실제 제출을 준비하는 순서</h2>
+
+<ol>
+  <li>AI 모델의 COU와 규제 의사결정에서의 역할을 명확히 씁니다.</li>
+  <li>잘못된 출력의 영향을 분석해 model risk를 정합니다.</li>
+  <li>데이터 적합성·성능·불확실성·검증 계획을 protocol처럼 사전에 작성합니다.</li>
+  <li>모델 버전과 데이터 lineage를 고정하고 재현 가능한 분석을 수행합니다.</li>
+  <li>결과가 바뀌거나 모델을 업데이트할 때의 change-control plan을 만듭니다.</li>
+  <li>개발 초기부터 해당 관할 규제기관의 공식 상담 경로로 논의합니다.</li>
+  <li>AI 출력만 제출하지 말고, 사용 목적에 맞는 실험·임상·품질 근거와 함께 전체 evidence package로 제시합니다.</li>
+</ol>
+
+<p>국가, 제품 유형과 개발 단계에 따라 구체적인 상담·제출 경로가 다르므로 실제 개발에서는 최신 관할 지침과 규제 전문가의 검토가 필요합니다.</p>
+
+<h1 id="10-ai-신약개발을-읽는-가장-중요한-기준">10. AI 신약개발을 읽는 가장 중요한 기준</h1>
+
+<p>좋은 AI 신약개발 연구는 모델 정확도만 자랑하지 않습니다.</p>
+
+<ul>
+  <li>문제와 assay가 명확하다.</li>
+  <li>데이터 출처와 정제 과정이 추적 가능하다.</li>
+  <li>새로운 화학 구조와 시간적으로 미래인 데이터에서 검증한다.</li>
+  <li>불확실성과 적용 범위를 밝힌다.</li>
+  <li>계산 후보를 독립적 실험으로 확인한다.</li>
+  <li>음성 결과와 실패 원인을 학습 과정에 되돌린다.</li>
+  <li>모델 변경을 관리하고 사람이 책임 있는 최종 판단을 한다.</li>
+</ul>
+
+<h1 id="마무리">마무리</h1>
+
+<p>신약개발은 하나의 정답을 맞히는 문제가 아니라 여러 불확실성을 단계적으로 줄이는 과정입니다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>질병 생물학
+→ 표적 가설
+→ 단백질–리간드 결합 가설
+→ CADD·AI 우선순위화
+→ 실험적 hit 확인
+→ lead optimization
+→ 전임상·임상 검증
+→ 규제기관의 benefit–risk·품질 판단
+</code></pre></div></div>
+
+<p>AI는 분자 공간을 더 빠르게 탐색하고 실패 가능성이 높은 후보를 일찍 걸러낼 수 있습니다. 하지만 <strong>binding pose는 증거의 시작이지 결론이 아니고, prediction은 validation이 아니며, 빠른 hit 발견은 승인된 약과 같지 않습니다.</strong> 좋은 AI 신약개발은 계산, 화학, 생물학, 임상, 품질과 규제를 하나의 검증 가능한 과정으로 연결합니다.</p>
+
+<h1 id="참고-자료">참고 자료</h1>
+
+<h2 id="proteinligand-interaction-docking과-cadd">Protein–ligand interaction, docking과 CADD</h2>
+
+<ul>
+  <li>Alberts, B. et al. <em>Molecular Biology of the Cell</em>, 7th ed. Garland Science, 2022.</li>
+  <li>Patrick, G. L. <em>An Introduction to Medicinal Chemistry</em>, 7th ed. Oxford University Press, 2023.</li>
+  <li>Leach, A. R. <em>Molecular Modelling: Principles and Applications</em>, 2nd ed. Pearson, 2001.</li>
+  <li>Shoichet, B. K. “Virtual screening of chemical libraries.” <em>Nature</em> 432, 862–865 (2004). <a href="https://doi.org/10.1038/nature03197">DOI</a></li>
+  <li>Sadybekov, A. V. &amp; Katritch, V. “Computational approaches streamlining drug discovery.” <em>Nature</em> 616, 673–685 (2023). <a href="https://doi.org/10.1038/s41586-023-05905-z">DOI</a></li>
+  <li>Pinzi, L. &amp; Rastelli, G. “Molecular Docking: Shifting Paradigms in Drug Discovery.” <em>International Journal of Molecular Sciences</em> 20, 4331 (2019). <a href="https://doi.org/10.3390/ijms20184331">DOI</a></li>
+  <li>Nagar, B. et al. “Crystal structures of the kinase domain of c-Abl in complex with the small molecule inhibitors PD173955 and imatinib.” <em>Cancer Research</em> 62, 4236–4243 (2002). <a href="https://www.rcsb.org/structure/1IEP">PDB 1IEP</a></li>
+  <li>U.S. FDA. “The Drug Development Process.” <a href="https://www.fda.gov/patients/learn-about-drug-and-device-approvals/drug-development-process">공식 개요</a></li>
+  <li>Wilson, G. L. &amp; Lill, M. A. “Integrating structure-based and ligand-based approaches for computational drug design.” <em>Future Medicinal Chemistry</em> 3, 735–750 (2011). <a href="https://doi.org/10.4155/fmc.11.18">DOI</a></li>
+</ul>
+
+<h2 id="ai와-검증">AI와 검증</h2>
+
+<ul>
+  <li>Vamathevan, J. et al. “Applications of machine learning in drug discovery and development.” <em>Nature Reviews Drug Discovery</em> 18, 463–477 (2019). <a href="https://doi.org/10.1038/s41573-019-0024-5">DOI</a></li>
+  <li>Tropsha, A. et al. “Integrating QSAR modelling and deep learning in drug discovery: the emergence of deep QSAR.” <em>Nature Reviews Drug Discovery</em> 23, 141–155 (2024). <a href="https://doi.org/10.1038/s41573-023-00832-0">DOI</a></li>
+  <li>Zhang, K. et al. “Artificial intelligence in drug development.” <em>Nature Medicine</em> 31, 45–59 (2025). <a href="https://doi.org/10.1038/s41591-024-03434-4">DOI</a></li>
+</ul>
+
+<h2 id="규제와-공신력-있는-지침">규제와 공신력 있는 지침</h2>
+
+<ul>
+  <li>U.S. FDA. “Considerations for the Use of Artificial Intelligence to Support Regulatory Decision-Making for Drug and Biological Products.” Draft Guidance, January 2025. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-use-artificial-intelligence-support-regulatory-decision-making-drug-and-biological">공식 문서</a></li>
+  <li>FDA &amp; EMA. “Guiding Principles of Good AI Practice in Drug Development.” January 2026. <a href="https://www.fda.gov/about-fda/artificial-intelligence-drug-development/guiding-principles-good-ai-practice-drug-development">공식 원칙</a></li>
+  <li>European Medicines Agency. “Reflection paper on the use of Artificial Intelligence in the medicinal product lifecycle.” Adopted September 2024. <a href="https://www.ema.europa.eu/en/use-artificial-intelligence-ai-medicinal-product-lifecycle-scientific-guideline">공식 문서</a></li>
+  <li>International Council for Harmonisation. “ICH M15: General Principles for Model-Informed Drug Development.” Step 4, January 2026. <a href="https://database.ich.org/sites/default/files/ICH_M15_Step4_Final_Guideline_2026_0129.pdf">공식 지침</a></li>
+</ul>
+
+<blockquote>
+  <p>이 글은 교육용 개요이며 특정 의약품 개발이나 규제 제출에 대한 법률·규제 자문이 아닙니다. 지침의 상태와 최신 버전은 해당 기관에서 다시 확인해야 합니다.</p>
+</blockquote>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#ai-drug-discovery" class="page__taxonomy-item p-category" rel="tag">ai-drug-discovery</a><span class="sep">, </span>
+    
+      <a href="/tags/#binding-pose" class="page__taxonomy-item p-category" rel="tag">binding-pose</a><span class="sep">, </span>
+    
+      <a href="/tags/#cadd" class="page__taxonomy-item p-category" rel="tag">cadd</a><span class="sep">, </span>
+    
+      <a href="/tags/#molecular-docking" class="page__taxonomy-item p-category" rel="tag">molecular-docking</a><span class="sep">, </span>
+    
+      <a href="/tags/#protein-ligand-interaction" class="page__taxonomy-item p-category" rel="tag">protein-ligand-interaction</a><span class="sep">, </span>
+    
+      <a href="/tags/#regulatory-science" class="page__taxonomy-item p-category" rel="tag">regulatory-science</a><span class="sep">, </span>
+    
+      <a href="/tags/#virtual-screening" class="page__taxonomy-item p-category" rel="tag">virtual-screening</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#drug-discovery" class="page__taxonomy-item p-category" rel="tag">drug-discovery</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-20T06:00:00+09:00">July 20, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

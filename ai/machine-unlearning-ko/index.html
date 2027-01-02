@@ -1,0 +1,1199 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[머신러닝] Machine Unlearning: 모델이 개인정보를 잊게 만드는 방법 - ChemDev.ai</title>
+<meta name="description" content="정확·인증·근사 Machine Unlearning의 원리부터 평가 메트릭, 실행 가능한 실험, LLM 벤치마크, 삭제 가능한 시스템 설계와 추천 논문까지 다루는 가이드.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/machine-unlearning-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/machine-unlearning/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/machine-unlearning-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[머신러닝] Machine Unlearning: 모델이 개인정보를 잊게 만드는 방법">
+<meta property="og:url" content="https://dukduk12.github.io/ai/machine-unlearning-ko/">
+<meta property="og:description" content="정확·인증·근사 Machine Unlearning의 원리부터 평가 메트릭, 실행 가능한 실험, LLM 벤치마크, 삭제 가능한 시스템 설계와 추천 논문까지 다루는 가이드.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[머신러닝] Machine Unlearning: 모델이 개인정보를 잊게 만드는 방법">
+    <meta itemprop="description" content="정확·인증·근사 Machine Unlearning의 원리부터 평가 메트릭, 실행 가능한 실험, LLM 벤치마크, 삭제 가능한 시스템 설계와 추천 논문까지 다루는 가이드.">
+    <meta itemprop="datePublished" content="2026-09-10T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/machine-unlearning-ko/" itemprop="url">[머신러닝] Machine Unlearning: 모델이 개인정보를 잊게 만드는 방법
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/machine-unlearning-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/machine-unlearning/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai-etc" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-모델은-왜-데이터를-잊어야-하는가">Part 0. 모델은 왜 데이터를 잊어야 하는가</a></li><li><a href="#part-1-unlearning의-목표">Part 1. Unlearning의 목표</a><ul><li><a href="#11-forget-set-retain-set과-기준-모델">1.1 Forget Set, Retain Set과 기준 모델</a></li><li><a href="#12-주장-강도">1.2 주장 강도</a></li><li><a href="#13-model-editing과의-차이">1.3 Model Editing과의 차이</a></li></ul></li><li><a href="#part-2-삭제-요청부터-교체-모델까지">Part 2. 삭제 요청부터 교체 모델까지</a><ul><li><a href="#21-삭제-단위를-정확히-찾는다">2.1 삭제 단위를 정확히 찾는다</a></li><li><a href="#22-main-checkpoint만-보면-안-된다">2.2 Main Checkpoint만 보면 안 된다</a></li><li><a href="#23-결과를-새-model-version으로-취급한다">2.3 결과를 새 Model Version으로 취급한다</a></li></ul></li><li><a href="#part-3-방법론-지도">Part 3. 방법론 지도</a><ul><li><a href="#31-full-retraining">3.1 Full Retraining</a></li><li><a href="#32-exact와-partition-기반-방법">3.2 Exact와 Partition 기반 방법</a></li><li><a href="#33-certified와-approximate-방법">3.3 Certified와 Approximate 방법</a></li></ul></li><li><a href="#part-4-작은-삭제-실험">Part 4. 작은 삭제 실험</a></li><li><a href="#part-5-메트릭-잊었다를-어떻게-검사하는가">Part 5. 메트릭: “잊었다”를 어떻게 검사하는가</a><ul><li><a href="#51-핵심-scorecard">5.1 핵심 Scorecard</a></li><li><a href="#52-forgetting-efficacy">5.2 Forgetting Efficacy</a></li><li><a href="#53-retain-utility">5.3 Retain Utility</a></li><li><a href="#54-재학습-모델과의-예측-거리">5.4 재학습 모델과의 예측 거리</a></li><li><a href="#55-privacy-leakage">5.5 Privacy Leakage</a></li><li><a href="#56-efficiency와-robustness">5.6 Efficiency와 Robustness</a></li><li><a href="#57-최소-평가-보고서">5.7 최소 평가 보고서</a></li></ul></li><li><a href="#part-6-llm-unlearning">Part 6. LLM Unlearning</a><ul><li><a href="#61-더-어려운-이유">6.1 더 어려운 이유</a></li><li><a href="#62-benchmark-지도">6.2 Benchmark 지도</a></li><li><a href="#63-방법과-실패-양상">6.3 방법과 실패 양상</a></li></ul></li><li><a href="#part-7-삭제-가능한-ml-시스템-설계">Part 7. 삭제 가능한 ML 시스템 설계</a><ul><li><a href="#71-학습-전">7.1 학습 전</a></li><li><a href="#72-삭제-요청-처리">7.2 삭제 요청 처리</a></li><li><a href="#73-full-retraining으로-전환할-조건">7.3 Full Retraining으로 전환할 조건</a></li></ul></li><li><a href="#part-8-추천-논문-읽기-순서">Part 8. 추천 논문 읽기 순서</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“데이터 한 행을 지우는 것은 작업이고, 학습된 영향을 지웠다는 말은 증거가 필요한 주장이다.”</em></p>
+</blockquote>
+
+<p>Machine Unlearning은 이미 학습된 모델에서 선택한 학습 데이터의 영향을 제거하는 기술이다. 특정 답변을 거부하거나, 삭제 대상에서 정확도가 낮아지거나, 원본 파일을 지웠다는 사실만으로는 충분하지 않다. 기준은 그 데이터가 처음부터 학습에 참여하지 않았을 때 만들어졌을 모델이다.</p>
+
+<figure>
+  <img src="/assets/images/ai/machine-unlearning-selective-forgetting.png" alt="유지할 파란 데이터 연결은 보존하면서 소수의 빨간 데이터만 학습된 신경망에서 분리하는 모습" />
+  <figcaption>선택적 망각을 표현한 개념 이미지다. 실제 영향 제거 여부는 비교 메트릭과 공격 기반 평가로 확인해야 한다.</figcaption>
+</figure>
+
+<h1 id="part-0-모델은-왜-데이터를-잊어야-하는가">Part 0. 모델은 왜 데이터를 잊어야 하는가</h1>
+
+<p>개인정보 동의 철회, 잘못된 label, poisoned data, 만료된 license, 수집되면 안 됐던 콘텐츠 때문에 삭제 요청이 발생한다. DB의 row를 지우면 이후 사용은 막을 수 있지만, 해당 데이터는 이미 parameter, checkpoint, embedding, cache, adapter, 파생 dataset에 영향을 남겼을 수 있다.</p>
+
+<p>다음 세 작업을 구분해야 한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>바뀌는 것</th>
+      <th>증명하지 못하는 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>원본 삭제</td>
+      <td>raw record가 사라짐</td>
+      <td>기존 모델이 잊었음</td>
+    </tr>
+    <tr>
+      <td>이후 학습 제외</td>
+      <td>다음 학습에서 차단됨</td>
+      <td>현재 모델이 잊었음</td>
+    </tr>
+    <tr>
+      <td>Machine Unlearning</td>
+      <td>학습된 영향을 제거하거나 제한함</td>
+      <td>모든 파생 복사본도 삭제됐음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Differential Privacy(DP)는 학습 시점에 개별 record의 영향력을 제한한다. Unlearning은 삭제 요청이 들어온 뒤 대응한다. DP가 삭제 보증을 쉽게 만들 수는 있지만 같은 작업은 아니다.</p>
+
+<h1 id="part-1-unlearning의-목표">Part 1. Unlearning의 목표</h1>
+
+<h2 id="11-forget-set-retain-set과-기준-모델">1.1 Forget Set, Retain Set과 기준 모델</h2>
+
+<p>원래 학습 데이터를 다음처럼 나눈다.</p>
+
+\[D = D_r \cup D_f, \qquad D_r \cap D_f = \varnothing.\]
+
+<p>$D_f$는 지울 <strong>forget set</strong>, $D_r$은 남길 <strong>retain set</strong>이다. 확률적 학습 알고리즘 $A$가 만든 원본 모델은</p>
+
+\[\theta_o \sim A(D)\]
+
+<p>이고, forget set 없이 처음부터 학습한 기준 모델은</p>
+
+\[\theta_r \sim A(D_r)\]
+
+<p>이다. Unlearning 알고리즘 $U$는 전체 재학습 대신 다음 모델을 만든다.</p>
+
+\[\theta_u \sim U(\theta_o, D_f, \text{state}).\]
+
+<p>목표는 삭제와 무관한 성능을 보존하면서 관찰자가 $\theta_u$와 $\theta_r$을 구분하기 어렵게 만드는 것이다. 학습에는 randomness가 있고 neural network parameter에는 permutation·scale symmetry가 있으므로, parameter가 숫자까지 완전히 같아야 한다는 조건은 일반적인 기준이 아니다.</p>
+
+<h2 id="12-주장-강도">1.2 주장 강도</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>주장</th>
+      <th>의미</th>
+      <th>필요한 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exact</td>
+      <td>Unlearned model과 재학습 모델의 분포가 같음</td>
+      <td>알고리즘 증명 또는 모델별 동등성</td>
+    </tr>
+    <tr>
+      <td>Certified</td>
+      <td>두 분포의 거리가 정해진 한계 안에 있음</td>
+      <td>가정 아래의 $(\epsilon,\delta)$ 보증</td>
+    </tr>
+    <tr>
+      <td>Approximate</td>
+      <td>선택한 경험적 검사에서 재학습과 가까움</td>
+      <td>다중 메트릭 평가, 보편적 증명은 아님</td>
+    </tr>
+    <tr>
+      <td>Behavioral suppression</td>
+      <td>특정 입력에서 답을 내놓지 않음</td>
+      <td>단독으로 불충분, 정보가 복구될 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="https://proceedings.mlr.press/v119/guo20c">Guo et al.</a>은 unlearned output과 retrained output의 분포를 비교해 certified removal을 정의했다. <a href="https://proceedings.mlr.press/v132/neel21a.html">Neel et al.</a>은 내부 상태 전체의 indistinguishability와 외부로 공개한 output만의 indistinguishability를 구분한다.</p>
+
+<h2 id="13-model-editing과의-차이">1.3 Model Editing과의 차이</h2>
+
+<p>Model editing은 선택한 입력의 사실이나 행동을 고친다. Unlearning은 지정한 학습 데이터의 영향이 재학습 기준과 비교해 제거됐는지 묻는다. 같은 parameter update를 사용할 수 있어도 counterfactual target과 필요한 증거가 다르다.</p>
+
+<h1 id="part-2-삭제-요청부터-교체-모델까지">Part 2. 삭제 요청부터 교체 모델까지</h1>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["인증된 삭제 요청"] --&gt; L["Data lineage 추적"]
+    L --&gt; F["Forget set 확정"]
+    F --&gt; M{"방법 선택"}
+    M --&gt;|강한 보증| T["재학습 / Exact / Certified"]
+    M --&gt;|제한된 위험| A["Approximate unlearning"]
+    T --&gt; V["기준 모델과 검증"]
+    A --&gt; V
+    V --&gt; G{"Threshold 통과?"}
+    G --&gt;|아니오| T
+    G --&gt;|예| P["새 version 등록·배포"]
+    P --&gt; E["증적 보존·파생물 정리"]
+</code></pre>
+
+<h2 id="21-삭제-단위를-정확히-찾는다">2.1 삭제 단위를 정확히 찾는다</h2>
+
+<p>요청은 사용자, row, 문서, class, 기간, concept를 가리킬 수 있다. 사용자 단위 요청이면 그 사용자에게서 파생된 모든 sample로 확장해야 한다. deduplication, augmentation, chunking, synthetic-data 생성 때문에 하나의 원본이 여러 record가 될 수 있다.</p>
+
+<h2 id="22-main-checkpoint만-보면-안-된다">2.2 Main Checkpoint만 보면 안 된다</h2>
+
+<p>raw·processed dataset, feature store, checkpoint, optimizer state, LoRA adapter, embedding, vector index, cache, distilled model, evaluation fixture, log, backup을 각 보존 정책에 따라 확인한다. 한 checkpoint만 바꾼 뒤 이전 replica를 계속 제공하면 완료가 아니다.</p>
+
+<h2 id="23-결과를-새-model-version으로-취급한다">2.3 결과를 새 Model Version으로 취급한다</h2>
+
+<p>요청 ID, 확정한 forget-set hash, parent model, 방법과 parameter, reference model, metric report, 승인, 배포 대상, rollback 판단을 기록한다. 증적은 무엇을 어떤 조건에서 검사했는지 보여줘야 하며, 알고리즘의 가정을 넘어선 완전 삭제를 약속해서는 안 된다.</p>
+
+<h1 id="part-3-방법론-지도">Part 3. 방법론 지도</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>계열</th>
+      <th>핵심 아이디어</th>
+      <th>장점</th>
+      <th>주요 비용·위험</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Full retraining</td>
+      <td>$A(D_r)$을 처음부터 학습</td>
+      <td>가장 강한 경험적 기준</td>
+      <td>compute와 대기 시간</td>
+    </tr>
+    <tr>
+      <td>SISA</td>
+      <td>영향받은 shard와 slice만 재학습</td>
+      <td>삭제를 미리 설계하면 효율적</td>
+      <td>storage, ensemble, shard 품질</td>
+    </tr>
+    <tr>
+      <td>Model-specific exact</td>
+      <td>정확 update에 필요한 상태 보존</td>
+      <td>지원 모델 안에서는 Exact</td>
+      <td>적용 가능한 모델이 제한됨</td>
+    </tr>
+    <tr>
+      <td>Certified update</td>
+      <td>재학습과의 거리 제한</td>
+      <td>수학적 보증</td>
+      <td>가정, noise, utility 비용</td>
+    </tr>
+    <tr>
+      <td>Influence/Hessian</td>
+      <td>curvature로 영향 제거를 근사</td>
+      <td>작은 변경에서 빠름</td>
+      <td>optimum에서 멀면 부정확</td>
+    </tr>
+    <tr>
+      <td>Gradient ascent / NPO</td>
+      <td>$D_f$의 loss·preference를 역방향 조정</td>
+      <td>단순하고 확장 가능</td>
+      <td>collapse, 연관 지식 손상, 표면적 거부</td>
+    </tr>
+    <tr>
+      <td>Distillation/scrubbing</td>
+      <td>retain behavior를 teacher와 일치</td>
+      <td>utility 보호 가능</td>
+      <td>teacher와 retain data 필요</td>
+    </tr>
+    <tr>
+      <td>Representation editing</td>
+      <td>선택한 내부 표현 제거·우회</td>
+      <td>생성 모델에 적용 가능</td>
+      <td>다른 표현에 지식이 남을 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="31-full-retraining">3.1 Full Retraining</h2>
+
+<p>Full retraining은 실패한 방법이 아니라 모든 shortcut이 비용에서는 이기고 행동에서는 가까워져야 할 기준선이다. 원래의 preprocessing, hyperparameter, randomness 정책, 평가 절차를 재사용해야 한다. 그렇지 않으면 차이가 삭제 때문인지 학습 설정 변경 때문인지 알 수 없다.</p>
+
+<h2 id="32-exact와-partition-기반-방법">3.2 Exact와 Partition 기반 방법</h2>
+
+<p>SISA는 데이터를 <strong>Shards</strong>로 나누고, 각 shard를 <strong>Isolation</strong>해 학습하며, 중간 <strong>Slices</strong>를 저장한 뒤 결과를 <strong>Aggregate</strong>한다. 삭제가 들어오면 해당 shard에서 삭제 sample 이전 checkpoint부터 다시 학습한다. 이 효율은 최초 학습부터 설계해야 하며, compatible history 없이 사후 적용할 수 없다. <a href="https://arxiv.org/abs/1912.03817">Bourtoule et al., Machine Unlearning</a></p>
+
+<p>Random Forest의 DaRE는 tree 상태를 추가 저장해 알고리즘 기준으로 instance를 정확하게 제거한다. 효율적인 exact deletion은 모델 학습 방식과 저장 상태를 미리 바꾸어 얻는 경우가 많다. <a href="https://proceedings.mlr.press/v139/brophy21a.html">Brophy and Lowd</a></p>
+
+<h2 id="33-certified와-approximate-방법">3.3 Certified와 Approximate 방법</h2>
+
+<p>Certified guarantee는 흔히 DP와 닮은 형태로 표현된다. 모든 측정 가능한 output event $S$에 대해</p>
+
+\[\Pr[U(A(D),D_f) \in S]
+\le e^\epsilon \Pr[A(D_r) \in S] + \delta.\]
+
+<p>$\epsilon$, $\delta$가 작을수록 두 분포가 가깝다. 단, 정리에서 가정한 모델, optimizer, data, randomness 조건 안에서만 의미가 있다. Neural network와 반복 삭제를 다루는 최근 접근은 <a href="https://proceedings.mlr.press/v267/koloskova25a.html">Koloskova et al. (ICML 2025)</a>을 참고한다.</p>
+
+<p>Approximate method는 검증을 덜 해도 되는 방법이 아니다. 오히려 formal guarantee가 없으므로 공격을 포함한 경험적 감사를 더 강하게 해야 한다. forget-set loss의 급상승은 주변 retain concept를 함께 망가뜨리거나 답변 거부만 학습했다는 신호일 수 있다.</p>
+
+<h1 id="part-4-작은-삭제-실험">Part 4. 작은 삭제 실험</h1>
+
+<p>다음 NumPy 코드는 원본 학습, 영향력이 큰 sample 하나를 제외한 full retraining, negative-gradient 근사를 비교한다. 진단용 예제이지 certified algorithm은 아니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="p">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">240</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">4.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">]),</span> <span class="mf">0.0</span>  <span class="c1"># influential record
+</span><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="p">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)),</span> <span class="n">X</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="p">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="p">.</span><span class="n">clip</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)))</span>
+
+<span class="k">def</span> <span class="nf">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">2500</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">l2</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">is</span> <span class="bp">None</span> <span class="k">else</span> <span class="n">start</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">gradient</span> <span class="o">=</span> <span class="n">X</span><span class="p">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">+</span> <span class="n">l2</span> <span class="o">*</span> <span class="n">w</span>
+        <span class="n">w</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">gradient</span>
+    <span class="k">return</span> <span class="n">w</span>
+
+<span class="k">def</span> <span class="nf">log_loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">clip</span><span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="n">w</span><span class="p">),</span> <span class="mf">1e-9</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-9</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="p">.</span><span class="n">mean</span><span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)))</span>
+
+<span class="n">w_original</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">w_retrained</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+
+<span class="c1"># Forget point에서 ascent한 뒤 retain data로 utility를 복구한다.
+</span><span class="n">w_unlearned</span> <span class="o">=</span> <span class="n">w_original</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+    <span class="n">forget_gradient</span> <span class="o">=</span> <span class="n">X</span><span class="p">[:</span><span class="mi">1</span><span class="p">].</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">X</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">@</span> <span class="n">w_unlearned</span><span class="p">)</span> <span class="o">-</span> <span class="n">y</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">w_unlearned</span> <span class="o">+=</span> <span class="mf">0.01</span> <span class="o">*</span> <span class="n">forget_gradient</span><span class="p">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">80</span><span class="p">):</span>
+    <span class="n">w_unlearned</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">steps</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">w_unlearned</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">{</span>
+    <span class="s">"original"</span><span class="p">:</span> <span class="n">w_original</span><span class="p">,</span>
+    <span class="s">"retrained"</span><span class="p">:</span> <span class="n">w_retrained</span><span class="p">,</span>
+    <span class="s">"unlearned"</span><span class="p">:</span> <span class="n">w_unlearned</span><span class="p">,</span>
+<span class="p">}.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{</span>
+        <span class="s">"retain_loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">log_loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">:]),</span> <span class="mi">5</span><span class="p">),</span>
+        <span class="s">"forget_loss"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">log_loss</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">X</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">y</span><span class="p">[:</span><span class="mi">1</span><span class="p">]),</span> <span class="mi">5</span><span class="p">),</span>
+        <span class="s">"distance_to_retrain"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">linalg</span><span class="p">.</span><span class="n">norm</span><span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">w_retrained</span><span class="p">)),</span> <span class="mi">5</span><span class="p">),</span>
+    <span class="p">})</span>
+</code></pre></div></div>
+
+<p>forget loss를 무한히 키우는 것이 목적은 아니다. 목표는 <strong>retrained model</strong>이다. 삭제 sample에서 재학습 모델보다 훨씬 나쁘게 작동하면 counterfactual target을 지나쳐 버린 것이다.</p>
+
+<h1 id="part-5-메트릭-잊었다를-어떻게-검사하는가">Part 5. 메트릭: “잊었다”를 어떻게 검사하는가</h1>
+
+<p>단일 metric은 unlearning을 증명하지 못한다. 삭제 효과, 유지 성능, 개인정보 노출, 재학습과의 유사성, 비용, 공격 내성을 함께 보고한다.</p>
+
+<h2 id="51-핵심-scorecard">5.1 핵심 Scorecard</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>평가 축</th>
+      <th>예시 metric</th>
+      <th>바람직한 방향</th>
+      <th>반드시 비교할 대상</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Forgetting efficacy</td>
+      <td>$D_f$의 loss·accuracy</td>
+      <td>Retrained model과 일치</td>
+      <td>Original·Retrained</td>
+    </tr>
+    <tr>
+      <td>Retain utility</td>
+      <td>held-out retain의 Accuracy, F1, RMSE, Perplexity</td>
+      <td>Retrained/Original과 일치</td>
+      <td>Retrained·Original</td>
+    </tr>
+    <tr>
+      <td>Retraining distance</td>
+      <td>KL/JS divergence, prediction disagreement</td>
+      <td>0에 가까움</td>
+      <td>Unlearned vs. Retrained</td>
+    </tr>
+    <tr>
+      <td>Privacy leakage</td>
+      <td>Membership-inference AUC, extraction success</td>
+      <td>Retrained와 일치, 공격은 chance 수준</td>
+      <td>강하게 calibration한 공격</td>
+    </tr>
+    <tr>
+      <td>Efficiency</td>
+      <td>Time, FLOPs, energy, peak memory</td>
+      <td>Retraining보다 작음</td>
+      <td>같은 hardware와 범위</td>
+    </tr>
+    <tr>
+      <td>Storage</td>
+      <td>Checkpoint·lineage overhead</td>
+      <td>작을수록 좋음</td>
+      <td>SISA·추가 상태까지 포함</td>
+    </tr>
+    <tr>
+      <td>Robustness</td>
+      <td>Paraphrase extraction, relearning, sequential deletion</td>
+      <td>복구·노출이 낮음</td>
+      <td>여러 attack budget</td>
+    </tr>
+    <tr>
+      <td>Fairness</td>
+      <td>Worst-group utility delta</td>
+      <td>작고 제한됨</td>
+      <td>Retain·Forget의 subgroup</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="52-forgetting-efficacy">5.2 Forgetting Efficacy</h2>
+
+<p>Task metric $m$의 raw 하락이 아니라 재학습과의 차이를 본다.</p>
+
+\[\Delta_f = \left|m(\theta_u,D_f)-m(\theta_r,D_f)\right|.\]
+
+<p>Forget accuracy가 낮다고 무조건 좋은 것은 아니다. 재학습 모델도 삭제 sample을 일반화로 맞힌다면 unlearned model을 일부러 틀리게 만드는 행동은 재학습에서 더 멀어지는 것이다.</p>
+
+<h2 id="53-retain-utility">5.3 Retain Utility</h2>
+
+<p>학습에 쓰지 않은 retain test set $T_r$에서</p>
+
+\[\Delta_r = m(\theta_u,T_r)-m(\theta_r,T_r)\]
+
+<p>를 계산한다. 부호, confidence interval, worst subgroup를 함께 보고한다. 좁은 forget set도 유지할 concept와 feature를 공유할 수 있으므로 인접 concept를 별도 slice로 검사한다.</p>
+
+<h2 id="54-재학습-모델과의-예측-거리">5.4 재학습 모델과의 예측 거리</h2>
+
+<p>Audit set $Q$에서 predictive distribution을 비교한다.</p>
+
+\[d_{KL} = \frac{1}{|Q|}\sum_{x\in Q}
+D_{KL}\!\left(p_{\theta_r}(\cdot|x)\,\|\,p_{\theta_u}(\cdot|x)\right).\]
+
+<p>어느 한쪽도 기준 방향이 아니면 symmetric JS divergence를 쓸 수 있다. Parameter $L_2$ distance는 동일 parameterization을 엄격히 통제한 경우에만 보조적으로 쓴다. 기능이 같은 network도 permutation과 scale 때문에 parameter 거리가 멀 수 있다.</p>
+
+<h2 id="55-privacy-leakage">5.5 Privacy Leakage</h2>
+
+<p>Membership inference는 공격자가 특정 record의 학습 참여 여부를 구분할 수 있는지 검사한다. ROC-AUC, random guessing 대비 advantage, confidence interval, attacker knowledge, query budget을 함께 기록한다. AUC 0.5는 균형 잡힌 dataset과 충분히 강한 공격일 때만 chance 수준을 뜻한다. 0.5보다 낮으면 공격 score를 반대로 읽을 수 있는지도 확인한다.</p>
+
+<p>생성 모델은 verbatim extraction, canary exposure, semantic knowledge probe, paraphrase 기반 leakage도 검사한다. <a href="https://arxiv.org/abs/2407.06460">MUSE</a>는 verbatim memory, knowledge memory, privacy leakage, retain utility, scalability, sequential sustainability를 나누어 평가한다.</p>
+
+<h2 id="56-efficiency와-robustness">5.6 Efficiency와 Robustness</h2>
+
+<p>속도 향상은 다음처럼 같은 범위에서 비교한다.</p>
+
+\[\text{speedup} = \frac{t_{retrain}}{t_{unlearn}}, \qquad
+\text{total cost}=t_{unlearn}+t_{verification}+t_{redeployment}.\]
+
+<p>warm/cold start, 추가 storage, 연속 요청까지 측정한다. 이어서 가벼운 fine-tuning, paraphrased prompt, adversarial prompt, checkpoint interpolation, 반복 삭제로 정보가 복구되는지 본다. 지운 것처럼 보인 concept가 다시 나타날 수 있으므로 robustness는 선택적인 red-team 항목이 아니라 삭제 근거의 일부다. <a href="https://proceedings.mlr.press/v267/du25d.html">Textual Unlearning Gives a False Sense of Unlearning</a>, <a href="https://proceedings.mlr.press/v300/gao26e.html">An Illusion of Unlearning?</a></p>
+
+<h2 id="57-최소-평가-보고서">5.7 최소 평가 보고서</h2>
+
+<p>“Forget accuracy” 하나만 보고하지 않는다. Original·Retrained·Unlearned 세 모델, forget·retain 분포, 최소 한 가지 privacy attack, 전체 비용, random seed, 요청 크기, 연속 삭제 횟수, 결과 확인 전에 정한 pass/fail threshold를 포함한다.</p>
+
+<h1 id="part-6-llm-unlearning">Part 6. LLM Unlearning</h1>
+
+<h2 id="61-더-어려운-이유">6.1 더 어려운 이유</h2>
+
+<p>한 사실이 수천 개 문서에 반복되거나 유지할 사실만으로 추론될 수 있고, distributed representation 여러 곳에 퍼져 있을 수 있다. 정확히 같은 삭제 prompt를 거부해도 paraphrase에는 답할 수 있다. Forget corpus 자체가 없고 사람·주제·소수 demonstration만 주어지는 경우도 있다.</p>
+
+<h2 id="62-benchmark-지도">6.2 Benchmark 지도</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Benchmark</th>
+      <th>Forget 대상</th>
+      <th>핵심 기여</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2401.06121">TOFU</a></td>
+      <td>가상 작가 QA</td>
+      <td>통제된 forget/retain split과 Forget Quality</td>
+      <td>Synthetic knowledge이며 baseline도 충분히 잊지 못함</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2407.06460">MUSE</a></td>
+      <td>책과 뉴스</td>
+      <td>개인정보·연속 요청을 포함한 6축 평가</td>
+      <td>Metric trade-off가 방법마다 다름</td>
+    </tr>
+    <tr>
+      <td><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/b1f78dfc9ca0156498241012aec4efa0-Abstract-Datasets_and_Benchmarks_Track.html">RWKU</a></td>
+      <td>실제 인물·지식</td>
+      <td>Forget/retain corpus가 없는 설정</td>
+      <td>완전한 counterfactual 정의가 어려움</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2403.03218">WMDP</a></td>
+      <td>Bio·Cyber·Chem 위험 지식</td>
+      <td>Capability 감소 benchmark와 RMU</td>
+      <td>Safety unlearning은 개인정보 삭제와 같지 않음</td>
+    </tr>
+    <tr>
+      <td><a href="https://arxiv.org/abs/2506.12618">OpenUnlearning</a></td>
+      <td>TOFU, MUSE, WMDP</td>
+      <td>알고리즘·metric·450개 이상 checkpoint 통합</td>
+      <td>표준화 도구이지 certification은 아님</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>TOFU의 Forget Quality는 truth ratio 분포가 unlearned model과 retrained model에서 같은지 통계 검정으로 비교한다. Model Utility는 retain과 일반 능력의 여러 metric을 결합한다. Harmonic mean 하나만 보면 실패 원인이 가려질 수 있으므로 구성 metric도 함께 보고한다.</p>
+
+<h2 id="63-방법과-실패-양상">6.3 방법과 실패 양상</h2>
+
+<p>Gradient ascent는 forget text의 loss를 높이고, Negative Preference Optimization은 reference보다 forget answer의 선호를 낮추며, representation method는 내부 activation을 우회한다. Task vector나 weight merging 계열은 학습된 방향을 parameter에서 뺀다. 어느 방법이든 재학습에 가까워지지 않은 채 refusal, incoherence, collateral damage만 만들 수 있다.</p>
+
+<p>원문 prompt, paraphrase, 관련 사실, 다국어 prompt, multi-hop question, extraction prefix, 가벼운 relearning을 모두 검사한다. 행동상 침묵은 평가의 시작이지 결론이 아니다.</p>
+
+<h1 id="part-7-삭제-가능한-ml-시스템-설계">Part 7. 삭제 가능한 ML 시스템 설계</h1>
+
+<h2 id="71-학습-전">7.1 학습 전</h2>
+
+<ul>
+  <li>augmentation과 chunking 전에 안정적인 provenance ID를 부여한다.</li>
+  <li>preprocessing code, dataset, split, randomness를 versioning한다.</li>
+  <li>사용자·license와 모든 파생 sample을 연결한다.</li>
+  <li>예상 삭제 빈도를 고려해 shard와 checkpoint 전략을 고른다.</li>
+  <li>재학습 전환 조건과 검증 threshold를 요청 전에 정한다.</li>
+</ul>
+
+<h2 id="72-삭제-요청-처리">7.2 삭제 요청 처리</h2>
+
+<ul>
+  <li>요청자를 인증하되 다른 사용자의 정보는 노출하지 않는다.</li>
+  <li>Forget-set manifest를 확정하고 hash를 기록한다.</li>
+  <li>약속한 삭제 시간 안에서만 여러 요청을 batching한다.</li>
+  <li>교체 뒤 이전 모델로 새 traffic이 가지 않게 한다.</li>
+  <li>Audit evidence와 삭제할 개인정보를 분리한다.</li>
+</ul>
+
+<h2 id="73-full-retraining으로-전환할-조건">7.3 Full Retraining으로 전환할 조건</h2>
+
+<ul>
+  <li>필요한 보증 수준이 approximate method의 주장보다 강하다.</li>
+  <li>Forget set이 크거나 영향력이 높고, poisoned 또는 distribution-shifting data다.</li>
+  <li>반복 삭제로 retain utility가 계속 낮아진다.</li>
+  <li>Data lineage가 불완전하다.</li>
+  <li>사전 정의한 검증 threshold를 통과하지 못한다.</li>
+  <li>Adversarial·relearning 검사에서 대상이 쉽게 복구된다.</li>
+</ul>
+
+<h1 id="part-8-추천-논문-읽기-순서">Part 8. 추천 논문 읽기 순서</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: right">순서</th>
+      <th>논문</th>
+      <th>난이도</th>
+      <th>먼저 읽을 부분</th>
+      <th>추천 이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: right">1</td>
+      <td><a href="https://arxiv.org/abs/1912.03817">Machine Unlearning — Bourtoule et al.</a></td>
+      <td>입문–중급</td>
+      <td>SISA 구조·평가</td>
+      <td>Shard 기반 재학습 구조를 확립한 대표 논문</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">2</td>
+      <td><a href="https://proceedings.mlr.press/v119/guo20c">Certified Data Removal — Guo et al.</a></td>
+      <td>중급</td>
+      <td>정의와 정리의 직관</td>
+      <td>“재학습과 가깝다”를 formal claim으로 만듦</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">3</td>
+      <td><a href="https://proceedings.mlr.press/v132/neel21a.html">Descent-to-Delete — Neel et al.</a></td>
+      <td>고급</td>
+      <td>삭제 정의</td>
+      <td>내부 상태와 공개 output 보증을 구분</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">4</td>
+      <td><a href="https://proceedings.mlr.press/v139/brophy21a.html">Machine Unlearning for Random Forests — Brophy &amp; Lowd</a></td>
+      <td>중급</td>
+      <td>DaRE 설계</td>
+      <td>Model-specific exact unlearning의 구체적 사례</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">5</td>
+      <td><a href="https://proceedings.neurips.cc/paper/2021/hash/87f7ee4fdb57bdfd52179947211b7ebb-Abstract.html">Remember What You Want to Forget — Sekhari et al.</a></td>
+      <td>고급</td>
+      <td>Accuracy–deletion trade-off</td>
+      <td>삭제 능력의 이론적 한계를 다룸</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">6</td>
+      <td><a href="https://arxiv.org/abs/2405.07406">Machine Unlearning: A Comprehensive Survey</a></td>
+      <td>입문</td>
+      <td>Taxonomy figure</td>
+      <td>중앙·연합·그래프·검증·보안을 넓게 연결</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">7</td>
+      <td><a href="https://arxiv.org/abs/2401.06121">TOFU</a></td>
+      <td>중급</td>
+      <td>Metric과 baseline table</td>
+      <td>단순 LLM baseline의 한계를 통제된 환경에서 보임</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">8</td>
+      <td><a href="https://arxiv.org/abs/2407.06460">MUSE</a></td>
+      <td>중급</td>
+      <td>6가지 평가 특성</td>
+      <td>LLM 평가가 한 metric으로 축소되는 것을 방지</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">9</td>
+      <td><a href="https://arxiv.org/abs/2506.12618">OpenUnlearning</a></td>
+      <td>중급</td>
+      <td>Framework·meta-evaluation</td>
+      <td>알고리즘과 benchmark를 재현 가능하게 비교</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">10</td>
+      <td><a href="https://proceedings.mlr.press/v267/koloskova25a.html">Certified Unlearning for Neural Networks</a></td>
+      <td>고급</td>
+      <td>Guarantee·삭제 sequence</td>
+      <td>Neural network 인증 삭제의 최신 이론</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">11</td>
+      <td><a href="https://proceedings.mlr.press/v267/du25d.html">Textual Unlearning Gives a False Sense of Unlearning</a></td>
+      <td>중급</td>
+      <td>Attack·결과</td>
+      <td>Text 평가가 삭제를 과대평가하는 이유를 보여줌</td>
+    </tr>
+    <tr>
+      <td style="text-align: right">12</td>
+      <td><a href="https://proceedings.mlr.press/v300/gao26e.html">An Illusion of Unlearning?</a></td>
+      <td>중급</td>
+      <td>Representation test</td>
+      <td>지운 정보가 내부 표현에 남는지 검사</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>가장 짧은 학습 경로는 <strong>1 → 2 → 7 → 8 → 11</strong>이다. 이론을 보려면 <strong>3 → 5 → 10</strong>, LLM 실험을 시작하려면 <strong>7 → 8 → 9</strong>를 읽고 <strong>11–12</strong>의 공격 관점으로 검증을 설계한다.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Machine Unlearning은 학습된 영향을 대상으로 하며, 원본 삭제와 이후 학습 제외는 별도 작업이다.</li>
+  <li>$D_r$만 사용한 Full Retraining은 느린 경쟁 방법이 아니라 기준 모델이다.</li>
+  <li>Exact, Certified, Approximate, Behavioral suppression은 주장과 증거의 강도가 다르다.</li>
+  <li>Forget set에서 실패하는 것만으로는 성공이 아니다. 재학습 모델과 닮으면서 무관한 utility를 보존해야 한다.</li>
+  <li>최소 scorecard에는 forgetting, retain utility, predictive distance, privacy attack, efficiency, robustness가 필요하다.</li>
+  <li>LLM의 답변 거부 뒤에 지식이 남을 수 있으므로 paraphrase, extraction, relearning 검사가 필요하다.</li>
+  <li>삭제 가능성은 학습 전에 provenance, versioning, checkpoint, threshold, 재학습 전환 기준을 준비하는 데서 시작한다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#llm" class="page__taxonomy-item p-category" rel="tag">llm</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-unlearning" class="page__taxonomy-item p-category" rel="tag">machine-unlearning</a><span class="sep">, </span>
+    
+      <a href="/tags/#model-governance" class="page__taxonomy-item p-category" rel="tag">model-governance</a><span class="sep">, </span>
+    
+      <a href="/tags/#privacy" class="page__taxonomy-item p-category" rel="tag">privacy</a><span class="sep">, </span>
+    
+      <a href="/tags/#right-to-be-forgotten" class="page__taxonomy-item p-category" rel="tag">right-to-be-forgotten</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai-etc" class="page__taxonomy-item p-category" rel="tag">ai-etc</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-09-10T20:00:00+09:00">September 10, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

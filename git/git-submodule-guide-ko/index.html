@@ -1,0 +1,917 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Git] Git Submodule 입문: 개념부터 추가·업데이트·삭제까지 - ChemDev.ai</title>
+<meta name="description" content="Git Submodule이 참조하는 커밋을 이해하고, 서브모듈을 추가·복제·업데이트·삭제하는 방법을 살펴봅니다.">
+<link rel="canonical" href="https://dukduk12.github.io/git/git-submodule-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/git/git-submodule-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/git/git-submodule-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Git] Git Submodule 입문: 개념부터 추가·업데이트·삭제까지">
+<meta property="og:url" content="https://dukduk12.github.io/git/git-submodule-guide-ko/">
+<meta property="og:description" content="Git Submodule이 참조하는 커밋을 이해하고, 서브모듈을 추가·복제·업데이트·삭제하는 방법을 살펴봅니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Git] Git Submodule 입문: 개념부터 추가·업데이트·삭제까지">
+    
+    <meta itemprop="datePublished" content="2026-12-21T21:40:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/git/git-submodule-guide-ko/" itemprop="url">[Git] Git Submodule 입문: 개념부터 추가·업데이트·삭제까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/git/git-submodule-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/git/git-submodule-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="git" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-git-submodule이란">1. Git Submodule이란?</a><ul><li><a href="#11-어떤-문제를-해결하나">1.1 어떤 문제를 해결하나</a></li><li><a href="#12-부모-저장소에-실제로-기록되는-것">1.2 부모 저장소에 실제로 기록되는 것</a></li></ul></li><li><a href="#2-submodule-추가하기">2. Submodule 추가하기</a></li><li><a href="#3-submodule이-있는-저장소-내려받기">3. Submodule이 있는 저장소 내려받기</a></li><li><a href="#4-현재-상태-확인하기">4. 현재 상태 확인하기</a></li><li><a href="#5-submodule-업데이트하기">5. Submodule 업데이트하기</a><ul><li><a href="#51-팀원이-바꾼-부모-참조-받아오기">5.1 팀원이 바꾼 부모 참조 받아오기</a></li><li><a href="#52-자식-저장소의-새-커밋-선택하기">5.2 자식 저장소의 새 커밋 선택하기</a></li><li><a href="#53-자식-저장소를-직접-수정하기">5.3 자식 저장소를 직접 수정하기</a></li></ul></li><li><a href="#6-submodule-삭제와-복구">6. Submodule 삭제와 복구</a></li><li><a href="#7-언제-submodule을-쓰는-게-적절할까">7. 언제 Submodule을 쓰는 게 적절할까?</a></li><li><a href="#8-자주-쓰는-명령어-모음">8. 자주 쓰는 명령어 모음</a><ul><li><a href="#핵심-정리">핵심 정리</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“서브모듈은 부모 저장소가 소유한 폴더가 아니라, 다른 저장소의 특정 커밋을 가리키는 참조다.”</em></p>
+</blockquote>
+
+<p>브랜치와 커밋이 아직 익숙하지 않다면 <a href="/git/git-ko/">Git 기초 글</a>을 먼저 읽어도 좋다. 이 글에서는 <code class="language-plaintext highlighter-rouge">main-project</code>라는 부모 프로젝트가 독립적으로 관리되는 <code class="language-plaintext highlighter-rouge">DbConnector</code> 저장소를 <code class="language-plaintext highlighter-rouge">vendor/DbConnector</code> 경로에 넣는 예시를 끝까지 사용한다. 명령어를 자신의 프로젝트에 적용할 때는 URL과 경로를 바꾸면 된다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[부모 저장소&lt;br/&gt;main-project] --&gt;|gitlink에 커밋 abc123 기록| B[서브모듈&lt;br/&gt;vendor/DbConnector]
+  A --&gt;|URL과 경로 기록| C[.gitmodules]
+  B --&gt;|별도 이력과 원격 저장소| D[DbConnector 저장소]
+</code></pre>
+
+<h1 id="1-git-submodule이란">1. Git Submodule이란?</h1>
+
+<h2 id="11-어떤-문제를-해결하나">1.1 어떤 문제를 해결하나</h2>
+
+<p>두 애플리케이션이 같은 커넥터를 쓰지만 커넥터의 관리자와 변경 이력은 별도라고 하자. 코드를 매번 복사하면 독립된 이력과 버전 관리가 흐려진다. 서브모듈을 사용하면 다른 Git 저장소를 부모의 특정 경로에 두면서, 사용할 <strong>정확한 커밋</strong>을 고정할 수 있다. 별도로 유지하는 소스 코드나 테마에 잘 맞는다. 이미 패키지 관리자로 배포되는 라이브러리라면 패키지 의존성이 더 간단할 수 있다.</p>
+
+<h2 id="12-부모-저장소에-실제로-기록되는-것">1.2 부모 저장소에 실제로 기록되는 것</h2>
+
+<p>부모 저장소는 <code class="language-plaintext highlighter-rouge">160000</code> 모드의 특수한 <code class="language-plaintext highlighter-rouge">gitlink</code> 항목에 자식 저장소의 커밋을 기록한다. <code class="language-plaintext highlighter-rouge">.gitmodules</code> 파일에는 서브모듈의 이름·경로·URL, 필요하면 추적할 브랜치를 적는다. 부모 커밋에 자식의 전체 파일 이력이 들어가는 것은 아니다. 따라서 팀원은 자식 저장소에 접근할 수 있어야 하고, 부모가 가리키는 자식 커밋도 가져올 수 있어야 한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>위치</th>
+      <th>들어 있는 정보</th>
+      <th>부모 커밋에 공유되는가?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.gitmodules</code></td>
+      <td>서브모듈 경로, URL, 선택적 브랜치</td>
+      <td>예</td>
+    </tr>
+    <tr>
+      <td>부모의 Git 트리</td>
+      <td><code class="language-plaintext highlighter-rouge">160000</code> gitlink와 자식 커밋 ID</td>
+      <td>예</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.git/config</code></td>
+      <td>로컬 서브모듈 설정</td>
+      <td>아니요</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.git/modules/</code></td>
+      <td>초기화된 서브모듈의 로컬 Git 데이터</td>
+      <td>아니요</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vendor/DbConnector/</code></td>
+      <td>자식의 작업 파일</td>
+      <td>파일 자체는 아니요, 커밋 참조만 기록</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>부모가 고정하는 것은 최신 브랜치가 아니라 <strong>특정 커밋</strong>이다. URL은 그 커밋을 가져올 위치를 알려줄 뿐, 부모에서 <code class="language-plaintext highlighter-rouge">git pull</code>할 때마다 자식의 최신 버전을 가져오라는 뜻이 아니다. 기록된 커밋을 checkout하면 자식은 보통 <strong>detached HEAD</strong>가 된다. 읽고 빌드할 때는 정상적인 상태지만, 자식 코드를 수정하려면 먼저 브랜치로 이동하거나 새 브랜치를 만들어야 한다.</p>
+
+<h1 id="2-submodule-추가하기">2. Submodule 추가하기</h1>
+
+<p>부모 저장소에서 다음처럼 추가하고, 무엇이 스테이징됐는지 확인한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule add https://github.com/chaconinc/DbConnector.git vendor/DbConnector
+git status
+git diff <span class="nt">--cached</span> <span class="nt">--submodule</span>
+git commit <span class="nt">-m</span> <span class="s2">"Add DbConnector submodule"</span>
+</code></pre></div></div>
+
+<p>URL은 <a href="https://git-scm.com/book/en/v2/Git-Tools-Submodules">Pro Git의 서브모듈 설명</a>에 등장하는 공개 예시다. <code class="language-plaintext highlighter-rouge">add</code>는 자식을 checkout하고 <code class="language-plaintext highlighter-rouge">.gitmodules</code>와 gitlink를 스테이징한다. 부모 저장소에서 <strong>두 변경 사항을 함께 커밋</strong>한다. 비공개 자식 저장소라면 팀원과 CI도 그 저장소를 clone할 권한이 있어야 한다. 부모 저장소 권한만으로는 부족하다.</p>
+
+<h1 id="3-submodule이-있는-저장소-내려받기">3. Submodule이 있는 저장소 내려받기</h1>
+
+<p>처음부터 자식 저장소까지 받으려면 다음 명령을 쓴다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone <span class="nt">--recurse-submodules</span> &lt;parent-repository-url&gt;
+</code></pre></div></div>
+
+<p>이미 부모를 clone했는데 서브모듈 폴더가 비어 보인다면 부모 폴더에서 실행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule update <span class="nt">--init</span> <span class="nt">--recursive</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--init</code>은 자식 URL을 로컬 설정에 등록하고, <code class="language-plaintext highlighter-rouge">update</code>는 부모가 기록한 커밋을 받아 checkout한다. <code class="language-plaintext highlighter-rouge">--recursive</code>는 자식 안에 또 서브모듈이 있을 때까지 처리한다. 부모의 일반 <code class="language-plaintext highlighter-rouge">git pull</code>만으로 초기화가 끝났다고 가정하지 말자. 부모 브랜치를 바꾸거나 gitlink가 변경된 커밋을 받은 뒤에도 <code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code>로 맞추면 된다.</p>
+
+<h1 id="4-현재-상태-확인하기">4. 현재 상태 확인하기</h1>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule status <span class="nt">--recursive</span>
+git diff <span class="nt">--submodule</span>
+git ls-tree HEAD vendor/DbConnector
+git <span class="nt">-C</span> vendor/DbConnector status
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">git ls-tree</code>는 부모 커밋에 기록된 gitlink를 보여준다. <code class="language-plaintext highlighter-rouge">git submodule status</code>는 자식의 현재 커밋을 보여주며, 앞의 <code class="language-plaintext highlighter-rouge">-</code>는 초기화 전, <code class="language-plaintext highlighter-rouge">+</code>는 부모가 기록한 커밋과 현재 커밋의 불일치, <code class="language-plaintext highlighter-rouge">U</code>는 병합 충돌을 뜻한다. <code class="language-plaintext highlighter-rouge">+</code>가 곧 오류는 아니다. 새 자식 커밋을 부모에 반영할지, 부모가 고정한 커밋으로 돌아갈지 결정해야 한다. <code class="language-plaintext highlighter-rouge">git -C ... status</code>로 자식 저장소의 파일 변경과 HEAD 상태를 따로 확인한다.</p>
+
+<h1 id="5-submodule-업데이트하기">5. Submodule 업데이트하기</h1>
+
+<p>이름은 비슷하지만 목적이 다른 두 작업을 구분해야 한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>부모 저장소에서 실행할 명령</th>
+      <th>결과</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>부모가 기록한 커밋으로 맞추기</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code></td>
+      <td>이미 부모에 기록된 자식 커밋을 checkout</td>
+    </tr>
+    <tr>
+      <td>자식의 새 버전 선택하기</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --remote vendor/DbConnector</code></td>
+      <td>추적하는 원격 브랜치의 커밋으로 이동. 이후 부모 참조를 커밋해야 함</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="51-팀원이-바꾼-부모-참조-받아오기">5.1 팀원이 바꾼 부모 참조 받아오기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git pull
+git submodule update <span class="nt">--init</span> <span class="nt">--recursive</span>
+</code></pre></div></div>
+
+<p>첫 명령은 부모의 gitlink를 받고, 두 번째는 자식 작업 폴더를 그 커밋에 맞춘다. 자식 checkout이 달라질 수 있으니, 자식 안에 로컬 수정이 있다면 먼저 확인하자.</p>
+
+<h2 id="52-자식-저장소의-새-커밋-선택하기">5.2 자식 저장소의 새 커밋 선택하기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git submodule update <span class="nt">--remote</span> vendor/DbConnector
+git diff <span class="nt">--submodule</span>
+git add vendor/DbConnector
+git commit <span class="nt">-m</span> <span class="s2">"Update DbConnector submodule"</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--remote</code>는 부모에 고정된 커밋 대신 자식의 원격 추적 브랜치를 사용한다. 별도 설정이 없다면 원격의 <code class="language-plaintext highlighter-rouge">HEAD</code>를 따른다. 특정 브랜치를 정책으로 삼으려면 <code class="language-plaintext highlighter-rouge">git submodule set-branch --branch main vendor/DbConnector</code>로 정하고, 이때 바뀌는 <code class="language-plaintext highlighter-rouge">.gitmodules</code>도 커밋해야 한다. <strong>자식 작업 폴더만 새 버전으로 옮겨서는 팀원에게 변경이 전달되지 않는다.</strong> 호환성을 확인한 뒤 부모의 gitlink 변경을 커밋한다.</p>
+
+<h2 id="53-자식-저장소를-직접-수정하기">5.3 자식 저장소를 직접 수정하기</h2>
+
+<p>자식이 detached HEAD라면 작업할 브랜치로 먼저 이동한다. 그다음 <strong>자식에서 커밋·push</strong>, <strong>부모에서 새 참조를 커밋·push</strong> 순서로 진행한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git <span class="nt">-C</span> vendor/DbConnector switch main
+<span class="c"># vendor/DbConnector의 파일을 수정한 뒤:</span>
+git <span class="nt">-C</span> vendor/DbConnector add <span class="nb">.</span>
+git <span class="nt">-C</span> vendor/DbConnector commit <span class="nt">-m</span> <span class="s2">"Improve connector"</span>
+git <span class="nt">-C</span> vendor/DbConnector push origin main
+git add vendor/DbConnector
+git commit <span class="nt">-m</span> <span class="s2">"Use updated DbConnector"</span>
+git push
+</code></pre></div></div>
+
+<p>자식의 실제 브랜치 이름을 쓰고, 수정 전에는 로컬 브랜치가 최신인지 확인하자. 부모만 먼저 push하면 팀원이나 CI가 부모가 가리키는 자식 커밋을 찾지 못할 수 있다. <code class="language-plaintext highlighter-rouge">git push --recurse-submodules=check</code>로 자식 커밋이 원격에서 접근 가능한지 검사할 수 있지만, 자식 저장소의 검토와 push를 대신하지는 않는다.</p>
+
+<h1 id="6-submodule-삭제와-복구">6. Submodule 삭제와 복구</h1>
+
+<p>최신 Git에서 부모의 서브모듈 추적을 끝내려면 <code class="language-plaintext highlighter-rouge">git rm</code>을 실행하고 <code class="language-plaintext highlighter-rouge">.gitmodules</code> 변경을 확인한 뒤 커밋한다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git <span class="nb">rm </span>vendor/DbConnector
+git diff <span class="nt">--cached</span>
+git commit <span class="nt">-m</span> <span class="s2">"Remove DbConnector submodule"</span>
+</code></pre></div></div>
+
+<p>그러면 gitlink가 제거되고 <code class="language-plaintext highlighter-rouge">.gitmodules</code>도 갱신된다. 복구를 위해 로컬 <code class="language-plaintext highlighter-rouge">.git/modules/</code>에 자식 Git 데이터가 남을 수 있다. 자식에 push하지 않은 작업이 있다면 그 디렉터리를 함부로 지우지 말자. <code class="language-plaintext highlighter-rouge">git submodule deinit vendor/DbConnector</code>는 다르다. <strong>로컬 checkout과 설정만 제거</strong>하고 부모의 서브모듈 기록은 유지한다. 다시 받으려면 <code class="language-plaintext highlighter-rouge">git submodule update --init vendor/DbConnector</code>를 사용한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>확인하거나 복구할 방법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>clone 뒤 폴더가 비어 있음</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code></td>
+    </tr>
+    <tr>
+      <td>자식이 예상과 다른 커밋에 있음</td>
+      <td><code class="language-plaintext highlighter-rouge">git diff --submodule</code> 확인 후 부모가 고정한 커밋이 목적이면 <code class="language-plaintext highlighter-rouge">git submodule update</code></td>
+    </tr>
+    <tr>
+      <td>참조된 커밋을 찾을 수 없음</td>
+      <td>자식 커밋을 push했는지, 원격 URL과 접근 권한이 맞는지 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.gitmodules</code>의 URL을 바꿈</td>
+      <td>변경을 커밋하고 로컬에서 <code class="language-plaintext highlighter-rouge">git submodule sync --recursive</code></td>
+    </tr>
+    <tr>
+      <td>detached HEAD에서 작업을 커밋함</td>
+      <td><code class="language-plaintext highlighter-rouge">git -C vendor/DbConnector reflog</code>로 커밋을 찾아 브랜치를 만든 후 push</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>로컬 변경을 보존해야 할지 모를 때 <code class="language-plaintext highlighter-rouge">--force</code>로 복구를 시도하지 말자. <code class="language-plaintext highlighter-rouge">deinit</code>, <code class="language-plaintext highlighter-rouge">update</code>, <code class="language-plaintext highlighter-rouge">sync</code>와 상태 기호의 정확한 동작은 <a href="https://git-scm.com/docs/git-submodule">Git 공식 명령어 문서</a>에서도 확인할 수 있다.</p>
+
+<h1 id="7-언제-submodule을-쓰는-게-적절할까">7. 언제 Submodule을 쓰는 게 적절할까?</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>방법</th>
+      <th>부모가 기록하는 것</th>
+      <th>적합한 경우</th>
+      <th>관리 비용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Submodule</td>
+      <td>자식 저장소의 특정 커밋</td>
+      <td>별도 이력을 유지하면서 버전을 고정할 때</td>
+      <td>저장소 두 개를 clone·업데이트·배포해야 함</td>
+    </tr>
+    <tr>
+      <td>Git subtree</td>
+      <td>부모 이력에 들어온 파일</td>
+      <td>한 번의 clone으로 외부 코드를 함께 받고 싶을 때</td>
+      <td>부모 이력이 커지고 상위 저장소와 동기화가 복잡함</td>
+    </tr>
+    <tr>
+      <td>패키지 의존성</td>
+      <td>패키지 이름과 버전 또는 잠금 파일</td>
+      <td>레지스트리에 배포된 라이브러리를 쓸 때</td>
+      <td>패키징과 레지스트리에 의존</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>독립된 Git 이력과 특정 커밋 고정이 요구되면 서브모듈이 어울린다. 배포된 라이브러리를 소비하는 것이 목적이면 해당 언어의 패키지 관리자가 보통 더 자연스럽다. 부모와 항상 함께 움직일 소량의 코드라면 일반 폴더가 더 단순할 수도 있다. 명령어 길이보다 유지보수·배포 방식을 기준으로 고르자.</p>
+
+<h1 id="8-자주-쓰는-명령어-모음">8. 자주 쓰는 명령어 모음</h1>
+
+<p>별도 표시가 없다면 <strong>부모 저장소에서 실행</strong>한다. <code class="language-plaintext highlighter-rouge">vendor/DbConnector</code>와 브랜치 이름은 자신의 프로젝트에 맞게 바꾸자.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>추가</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule add &lt;url&gt; vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>자식까지 clone</td>
+      <td><code class="language-plaintext highlighter-rouge">git clone --recurse-submodules &lt;parent-url&gt;</code></td>
+    </tr>
+    <tr>
+      <td>기존 clone 초기화</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code></td>
+    </tr>
+    <tr>
+      <td>현재 상태</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule status --recursive</code></td>
+    </tr>
+    <tr>
+      <td>참조 변경 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">git diff --submodule</code></td>
+    </tr>
+    <tr>
+      <td>부모가 고정한 커밋으로 맞추기</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --init vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>원격 추적 브랜치의 새 커밋 선택</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule update --remote vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>추적 브랜치 지정</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule set-branch --branch main vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>변경된 URL을 로컬 설정에 반영</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule sync --recursive</code></td>
+    </tr>
+    <tr>
+      <td>로컬 checkout 해제</td>
+      <td><code class="language-plaintext highlighter-rouge">git submodule deinit vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>부모에서 서브모듈 제거</td>
+      <td><code class="language-plaintext highlighter-rouge">git rm vendor/DbConnector</code></td>
+    </tr>
+    <tr>
+      <td>자식 커밋의 공개 여부 확인 후 push</td>
+      <td><code class="language-plaintext highlighter-rouge">git push --recurse-submodules=check</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>부모는 자식 저장소의 <strong>커밋</strong>을 기록한다. 자식 파일 전체나 브랜치의 최신 위치를 기록하지 않는다.</li>
+  <li><code class="language-plaintext highlighter-rouge">.gitmodules</code>는 공유되고, <code class="language-plaintext highlighter-rouge">.git/config</code>와 <code class="language-plaintext highlighter-rouge">.git/modules/</code>는 로컬 상태다.</li>
+  <li>처음 받을 때는 <code class="language-plaintext highlighter-rouge">--recurse-submodules</code>, 기존 clone에는 <code class="language-plaintext highlighter-rouge">update --init --recursive</code>를 사용한다.</li>
+  <li>일반 <code class="language-plaintext highlighter-rouge">update</code>는 부모가 고정한 커밋, <code class="language-plaintext highlighter-rouge">update --remote</code>는 자식의 원격 추적 브랜치를 따른다.</li>
+  <li>자식 코드를 수정했다면 자식 커밋을 먼저 push한 후 부모의 새 참조를 push한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">deinit</code>은 로컬 checkout을 해제하고, <code class="language-plaintext highlighter-rouge">git rm</code>은 부모 프로젝트에서 서브모듈을 제거한다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#git" class="page__taxonomy-item p-category" rel="tag">git</a><span class="sep">, </span>
+    
+      <a href="/tags/#submodule" class="page__taxonomy-item p-category" rel="tag">submodule</a><span class="sep">, </span>
+    
+      <a href="/tags/#version-control" class="page__taxonomy-item p-category" rel="tag">version-control</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#git" class="page__taxonomy-item p-category" rel="tag">git</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-21T21:40:00+09:00">December 21, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1178 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Data Understanding] Data Analysis Fundamentals: From Descriptive Statistics to Statistical Modeling - ChemDev.ai</title>
+<meta name="description" content="A practical guide to descriptive and inferential statistics, statistical modeling, the six-stage analysis lifecycle, and an end-to-end Iris classification ex...">
+<link rel="canonical" href="https://dukduk12.github.io/ai/data-analysis-fundamentals/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/data-analysis-fundamentals/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/data-analysis-fundamentals-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Data Understanding] Data Analysis Fundamentals: From Descriptive Statistics to Statistical Modeling">
+<meta property="og:url" content="https://dukduk12.github.io/ai/data-analysis-fundamentals/">
+<meta property="og:description" content="A practical guide to descriptive and inferential statistics, statistical modeling, the six-stage analysis lifecycle, and an end-to-end Iris classification ex...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Data Understanding] Data Analysis Fundamentals: From Descriptive Statistics to Statistical Modeling">
+    <meta itemprop="description" content="A practical guide to descriptive and inferential statistics, statistical modeling, the six-stage analysis lifecycle, and an end-to-end Iris classification example.">
+    <meta itemprop="datePublished" content="2026-08-19T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/data-analysis-fundamentals/" itemprop="url">[Data Understanding] Data Analysis Fundamentals: From Descriptive Statistics to Statistical Modeling
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          14 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/data-analysis-fundamentals-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/data-analysis-fundamentals/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-1-two-statistical-perspectives-in-data-analysis">Part 1. Two Statistical Perspectives in Data Analysis</a><ul><li><a href="#11-descriptive-statistics-what-does-the-observed-data-look-like">1.1 Descriptive statistics: what does the observed data look like?</a></li><li><a href="#12-inferential-statistics-what-can-the-sample-support">1.2 Inferential statistics: what can the sample support?</a></li><li><a href="#13-why-descriptive-and-inferential-statistics-need-each-other">1.3 Why descriptive and inferential statistics need each other</a></li></ul></li><li><a href="#part-2-statistical-modeling">Part 2. Statistical Modeling</a><ul><li><a href="#21-a-mathematical-representation-of-structural-relationships">2.1 A mathematical representation of structural relationships</a></li><li><a href="#22-regression-classification-clustering-and-time-series-analysis">2.2 Regression, classification, clustering, and time-series analysis</a></li><li><a href="#23-how-statistics-becomes-the-foundation-of-modeling">2.3 How statistics becomes the foundation of modeling</a></li></ul></li><li><a href="#part-3-the-six-stages-of-data-analysis">Part 3. The Six Stages of Data Analysis</a><ul><li><a href="#31-data-collection">3.1 Data collection</a></li><li><a href="#32-data-storage">3.2 Data storage</a></li><li><a href="#33-data-processing">3.3 Data processing</a></li><li><a href="#34-data-modeling">3.4 Data modeling</a></li><li><a href="#35-data-analysis">3.5 Data analysis</a></li><li><a href="#36-interpretation-and-use">3.6 Interpretation and use</a></li></ul></li><li><a href="#part-4-an-end-to-end-iris-analysis">Part 4. An End-to-End Iris Analysis</a><ul><li><a href="#41-define-the-question-and-collect-the-data">4.1 Define the question and collect the data</a></li><li><a href="#42-store-and-inspect-the-variables">4.2 Store and inspect the variables</a></li><li><a href="#43-process-and-audit-the-data">4.3 Process and audit the data</a></li><li><a href="#44-understand-structure-and-distribution-descriptively">4.4 Understand structure and distribution descriptively</a></li><li><a href="#45-test-a-species-difference-with-inference">4.5 Test a species difference with inference</a></li><li><a href="#46-build-and-evaluate-a-classification-model">4.6 Build and evaluate a classification model</a></li><li><a href="#47-interpret-and-use-the-result">4.7 Interpret and use the result</a></li></ul></li><li><a href="#part-5-common-analytical-failures">Part 5. Common Analytical Failures</a><ul><li><a href="#51-fitting-before-understanding">5.1 Fitting before understanding</a></li><li><a href="#52-treating-a-sample-result-as-a-population-fact">5.2 Treating a sample result as a population fact</a></li><li><a href="#53-treating-the-p-value-as-effect-magnitude">5.3 Treating the p-value as effect magnitude</a></li><li><a href="#54-leakage-and-invalid-evaluation">5.4 Leakage and invalid evaluation</a></li><li><a href="#55-confusing-association-with-causation">5.5 Confusing association with causation</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Data analysis becomes useful when description, uncertainty, and decisions are connected in one reproducible chain.”</em></p>
+</blockquote>
+
+<p>Data analysis is not a race to fit the most sophisticated model. It is a disciplined process of understanding what was observed, separating stable signals from sampling variation, representing relationships mathematically, and translating the result into a defensible decision.</p>
+
+<nav class="series-path" aria-label="Data Understanding series">
+  <div class="series-path__header">
+    <span class="series-path__eyebrow">Related posts · recommended path</span>
+    <strong class="series-path__title">Data Understanding series</strong>
+    <p>Define the language of data, learn analysis and visualization, then integrate the evidence through EDA.</p>
+  </div>
+  <ol class="series-path__steps">
+    <li><a href="/ai/data-types-cheatsheet/"><span class="series-path__number" aria-hidden="true">01</span><span class="series-path__copy"><strong>Data types and definitions</strong><small>Scales and data types</small></span></a></li>
+    <li class="is-current" aria-current="step"><a href="/ai/data-analysis-fundamentals/"><span class="series-path__number" aria-hidden="true">02</span><span class="series-path__copy"><strong>Data analysis fundamentals</strong><small>Questions, metrics, inference · current post</small></span></a></li>
+    <li><a href="/ai/data-visualization-guide/"><span class="series-path__number" aria-hidden="true">03</span><span class="series-path__copy"><strong>Data visualization</strong><small>Represent patterns faithfully</small></span></a></li>
+    <li><a href="/ai/exploratory-data-analysis/"><span class="series-path__number" aria-hidden="true">04</span><span class="series-path__copy"><strong>Exploratory data analysis</strong><small>Evidence to decision</small></span></a></li>
+  </ol>
+</nav>
+
+<p>Descriptive statistics, inferential statistics, and statistical modeling play different roles in that process. Descriptive statistics reveal the structure and distribution of observed data. Inferential statistics quantify what the sample can support about a population. Statistical models turn structural relationships into tools for explanation, prediction, and inference.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    D["Observed data"] --&gt; DS["Descriptive statistics&lt;br/&gt;structure and distribution"]
+    DS --&gt; Q["Questions and hypotheses"]
+    Q --&gt; IS["Inferential statistics&lt;br/&gt;uncertainty and generalization"]
+    DS --&gt; M["Statistical modeling"]
+    IS --&gt; M
+    M --&gt; E["Explanation"]
+    M --&gt; P["Prediction"]
+    M --&gt; I["Inference"]
+    E --&gt; A["Interpretation and action"]
+    P --&gt; A
+    I --&gt; A
+</code></pre>
+
+<h1 id="part-1-two-statistical-perspectives-in-data-analysis">Part 1. Two Statistical Perspectives in Data Analysis</h1>
+
+<h2 id="11-descriptive-statistics-what-does-the-observed-data-look-like">1.1 Descriptive statistics: what does the observed data look like?</h2>
+
+<p>Descriptive statistics summarize the data actually observed. They do not, by themselves, establish what is true for an unobserved population.</p>
+
+<p>Three families of summaries answer different questions:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Typical measures</th>
+      <th>Question answered</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Center</td>
+      <td>Mean, median, mode</td>
+      <td>Where is a typical value?</td>
+    </tr>
+    <tr>
+      <td>Spread</td>
+      <td>Range, variance, standard deviation, IQR</td>
+      <td>How much do values differ?</td>
+    </tr>
+    <tr>
+      <td>Distribution</td>
+      <td>Quantiles, skewness, histogram, box plot</td>
+      <td>What shape, tails, gaps, or outliers appear?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For observations (x_1, \ldots, x_n), the sample mean is</p>
+
+<p>[
+\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i,
+]</p>
+
+<p>and the sample variance is</p>
+
+<p>[
+s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2.
+]</p>
+
+<p>The denominator (n-1) corrects the systematic downward bias that appears when the sample mean is used in place of the unknown population mean.</p>
+
+<p>A single summary is rarely enough. The mean is sensitive to extreme values, while the median is resistant. Standard deviation is easiest to interpret for roughly symmetric distributions; the interquartile range is often safer for skewed data. A dataset can even share the same means, variances, and correlations with another dataset while having a radically different shape. This is why numerical summaries and visualizations should be used together.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">summary</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"species"</span><span class="p">)[</span><span class="s">"petal length (cm)"</span><span class="p">]</span>
+      <span class="p">.</span><span class="n">agg</span><span class="p">([</span><span class="s">"count"</span><span class="p">,</span> <span class="s">"mean"</span><span class="p">,</span> <span class="s">"median"</span><span class="p">,</span> <span class="s">"std"</span><span class="p">,</span> <span class="s">"min"</span><span class="p">,</span> <span class="s">"max"</span><span class="p">])</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Descriptive work also includes structural inspection: row and column counts, variable meanings and units, data types, missingness, duplicates, category frequencies, impossible ranges, and relationships between variables. These checks often expose a broken collection process before a model turns the defect into a confident answer.</p>
+
+<h2 id="12-inferential-statistics-what-can-the-sample-support">1.2 Inferential statistics: what can the sample support?</h2>
+
+<p>Inferential statistics uses a sample to reason about an underlying population or data-generating process. Its central problem is uncertainty: another sample would not produce exactly the same mean, coefficient, or difference.</p>
+
+<p>The main tools are:</p>
+
+<ul>
+  <li>Point estimation: one best estimate, such as a sample mean or regression coefficient.</li>
+  <li>Interval estimation: a range of estimates compatible with the data and assumptions.</li>
+  <li>Hypothesis testing: a structured comparison between a null model and the observed evidence.</li>
+  <li>Effect estimation: the direction and magnitude of a difference or relationship.</li>
+</ul>
+
+<p>A 95% confidence interval is not a statement that a fixed parameter has a 95% probability of being inside one realized interval. Under the frequentist procedure, 95% of intervals generated across repeated samples would contain the true parameter, assuming the model and sampling conditions hold.</p>
+
+<p>In a significance test, the p-value is the probability—assuming the null hypothesis and the model assumptions—of obtaining a test statistic at least as incompatible with the null as the observed statistic. It is not the probability that the null hypothesis is true. A tiny effect can become statistically significant with a huge sample, while an important effect may remain uncertain with a small sample. Report effect size and uncertainty, not only a threshold such as (p&lt;0.05).</p>
+
+<h2 id="13-why-descriptive-and-inferential-statistics-need-each-other">1.3 Why descriptive and inferential statistics need each other</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Descriptive statistics</th>
+      <th>Inferential statistics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Primary goal</td>
+      <td>Summarize observed data</td>
+      <td>Generalize and quantify uncertainty</td>
+    </tr>
+    <tr>
+      <td>Typical question</td>
+      <td>What pattern is present here?</td>
+      <td>Could the pattern reflect more than sampling variation?</td>
+    </tr>
+    <tr>
+      <td>Output</td>
+      <td>Tables, plots, summary measures</td>
+      <td>Estimates, intervals, test statistics, p-values</td>
+    </tr>
+    <tr>
+      <td>Dependence</td>
+      <td>Measurement and representation</td>
+      <td>Sampling design and model assumptions</td>
+    </tr>
+    <tr>
+      <td>Main failure</td>
+      <td>Hiding structure with an oversimplified summary</td>
+      <td>Making unsupported population claims</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The two approaches form a feedback loop. Description reveals skew, outliers, group imbalance, and nonlinearity. Those features determine whether an inferential procedure is appropriate. Inference then tells us how much uncertainty surrounds the descriptive difference. If the assumptions look implausible, we return to visualization, transformation, robust methods, or a better study design.</p>
+
+<h1 id="part-2-statistical-modeling">Part 2. Statistical Modeling</h1>
+
+<h2 id="21-a-mathematical-representation-of-structural-relationships">2.1 A mathematical representation of structural relationships</h2>
+
+<p>A statistical model expresses a relationship among observed variables while allowing unexplained variation. A simple regression model writes</p>
+
+<p>[
+Y_i=\beta_0+\beta_1X_i+\varepsilon_i,
+]</p>
+
+<p>where (\beta_0+\beta_1X_i) represents systematic structure and (\varepsilon_i) represents variation not explained by the model.</p>
+
+<p>This separation enables three distinct goals:</p>
+
+<ul>
+  <li>Explanation asks how the model organizes observed patterns.</li>
+  <li>Prediction asks how accurately it estimates outcomes for new cases.</li>
+  <li>Inference asks what the estimated relationships support about a population under stated assumptions.</li>
+</ul>
+
+<p>These goals overlap but are not interchangeable. A highly predictive black-box model may not identify a causal mechanism. A coefficient can be interpretable but predict poorly. A statistically significant association can disappear after measuring a confounder. The intended use should determine the study design, model, metric, and interpretation.</p>
+
+<p>Every model is a simplification. Its value comes not from being literally true, but from preserving the structure needed for a particular decision. Residual checks, validation data, sensitivity analysis, and explicit assumptions are therefore part of the model—not optional decoration after fitting.</p>
+
+<h2 id="22-regression-classification-clustering-and-time-series-analysis">2.2 Regression, classification, clustering, and time-series analysis</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Target or structure</th>
+      <th>Example question</th>
+      <th>Common methods</th>
+      <th>Typical evaluation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Regression</td>
+      <td>Continuous target</td>
+      <td>What will the concentration be?</td>
+      <td>Linear regression, random forest regressor</td>
+      <td>MAE, RMSE, (R^2)</td>
+    </tr>
+    <tr>
+      <td>Classification</td>
+      <td>Categorical target</td>
+      <td>Which species is this flower?</td>
+      <td>Logistic regression, tree, SVM</td>
+      <td>Precision, recall, F1, log loss</td>
+    </tr>
+    <tr>
+      <td>Clustering</td>
+      <td>Unlabeled similarity structure</td>
+      <td>Which samples form natural groups?</td>
+      <td>k-means, hierarchical clustering, DBSCAN</td>
+      <td>Silhouette, stability, domain utility</td>
+    </tr>
+    <tr>
+      <td>Time series</td>
+      <td>Ordered observations with temporal dependence</td>
+      <td>What will demand be next month?</td>
+      <td>ARIMA, state-space models, boosting</td>
+      <td>Rolling-window MAE or RMSE</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Regression and classification are usually supervised: the target is known during training. Clustering is unsupervised: a useful grouping must be justified through stability and domain meaning, not merely because an algorithm returned labels. Time-series analysis must preserve temporal order; random splitting can leak future information into the past.</p>
+
+<h2 id="23-how-statistics-becomes-the-foundation-of-modeling">2.3 How statistics becomes the foundation of modeling</h2>
+
+<pre><code class="language-mermaid">flowchart TD
+    O["Inspect measurements and sampling"] --&gt; D["Describe distributions and relationships"]
+    D --&gt; H["Form a question or hypothesis"]
+    H --&gt; S["Choose model and assumptions"]
+    S --&gt; F["Fit on training data"]
+    F --&gt; V["Validate performance and residuals"]
+    V --&gt; U["Quantify uncertainty"]
+    U --&gt; R["Interpret within scope"]
+    R --&gt;|new data or failed assumptions| O
+</code></pre>
+
+<p>Descriptive statistics shapes the feature representation and exposes violations. Inferential thinking distinguishes an observed estimate from an unknown population quantity. Together they prevent modeling from becoming an exercise in optimizing a score without knowing what the score means.</p>
+
+<h1 id="part-3-the-six-stages-of-data-analysis">Part 3. The Six Stages of Data Analysis</h1>
+
+<p>Data analysis is presented below as six stages, but real work is iterative. An implausible result can send the analyst back to processing; a missing variable can require new collection; deployment can reveal a population shift.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["1. Collect"] --&gt; B["2. Store"]
+    B --&gt; C["3. Process"]
+    C --&gt; D["4. Model"]
+    D --&gt; E["5. Analyze"]
+    E --&gt; F["6. Interpret and use"]
+    F --&gt;|monitor and refine| A
+</code></pre>
+
+<h2 id="31-data-collection">3.1 Data collection</h2>
+
+<p>Collection begins with a question and an observational unit. Define what one row represents, how variables are measured, when the measurement occurs, and which population the sample is intended to represent. Convenience samples, nonresponse, changing instruments, and label errors can create bias that no later algorithm can repair.</p>
+
+<p>Record provenance with the values: source, timestamp, unit, inclusion criteria, consent or license, and collection version. A CSV without this context may be numerically readable but scientifically ambiguous.</p>
+
+<h2 id="32-data-storage">3.2 Data storage</h2>
+
+<p>Storage preserves values and meaning. Choose a representation that supports scale, concurrency, governance, and reproducibility: a versioned file for a small immutable dataset, a relational database for transactional structure, or an object store and table format for large analytical data.</p>
+
+<p>A schema should capture column names, physical types, units, allowed categories, missing-value conventions, keys, and constraints. Keep raw data immutable when possible and derive cleaned tables through reproducible code.</p>
+
+<h2 id="33-data-processing">3.3 Data processing</h2>
+
+<p>Processing converts collected records into analysis-ready observations. Typical operations include parsing types, standardizing units, resolving duplicates, treating missing values, validating ranges, encoding categories, and constructing features.</p>
+
+<p>The order matters. Split supervised-learning data before learning imputation, scaling, encoding, or feature-selection parameters. Otherwise information from the test set leaks into training and produces an optimistic estimate.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="34-data-modeling">3.4 Data modeling</h2>
+
+<p>Modeling selects a mathematical representation, fits its parameters, and defines how it will behave on new observations. The choice should follow the target, data-generating process, sample size, error cost, interpretability needs, and deployment constraints.</p>
+
+<p>A baseline is essential. A complex classifier that barely beats the majority class or a naive seasonal forecast has not earned its complexity.</p>
+
+<h2 id="35-data-analysis">3.5 Data analysis</h2>
+
+<p>Analysis combines summaries, visualization, inferential procedures, validation metrics, and error analysis. It asks not only “How high is accuracy?” but also “Which cases fail?”, “Are errors asymmetric?”, “Does performance hold across groups?”, and “How sensitive is the conclusion to assumptions?”</p>
+
+<p>For predictive models, evaluate on data that did not determine fitted parameters. For explanatory or inferential models, inspect residuals, dependence, functional form, influential observations, and uncertainty.</p>
+
+<h2 id="36-interpretation-and-use">3.6 Interpretation and use</h2>
+
+<p>Interpretation maps a numerical result back to the original question. State what population, time range, units, and decision context the conclusion covers. Separate observation from causal claim and prediction from explanation.</p>
+
+<p>Use can mean a report, experiment, policy decision, dashboard, or deployed model. Each requires monitoring. Data distributions, instruments, behavior, and objectives change; a model that was valid at training time is not permanently valid.</p>
+
+<h1 id="part-4-an-end-to-end-iris-analysis">Part 4. An End-to-End Iris Analysis</h1>
+
+<p>The Iris dataset is small enough to inspect completely: 150 flowers, three species with 50 observations each, and four positive real-valued measurements. The <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_iris.html">scikit-learn dataset documentation</a> describes it as a classic multiclass classification dataset. Its simplicity makes it educational, not representative of production-scale evidence.</p>
+
+<h2 id="41-define-the-question-and-collect-the-data">4.1 Define the question and collect the data</h2>
+
+<p>Our operational question is:</p>
+
+<blockquote>
+  <p>Given sepal length, sepal width, petal length, and petal width, how accurately can we classify an Iris flower as setosa, versicolor, or virginica?</p>
+</blockquote>
+
+<p>The target is species, so this is classification. We load the packaged dataset with labels and metadata rather than copying values manually.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.datasets</span> <span class="kn">import</span> <span class="n">load_iris</span>
+
+<span class="n">iris</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">(</span><span class="n">as_frame</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">iris</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">iris</span><span class="p">.</span><span class="n">target</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">X</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>           <span class="c1"># (150, 4)
+</span><span class="k">print</span><span class="p">(</span><span class="n">iris</span><span class="p">.</span><span class="n">target_names</span><span class="p">)</span> <span class="c1"># ['setosa' 'versicolor' 'virginica']
+</span></code></pre></div></div>
+
+<h2 id="42-store-and-inspect-the-variables">4.2 Store and inspect the variables</h2>
+
+<p>For analysis, combine features and human-readable labels in a DataFrame. A production project would also preserve the untouched source and a data dictionary.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="n">pd</span>
+
+<span class="n">df</span> <span class="o">=</span> <span class="n">iris</span><span class="p">.</span><span class="n">frame</span><span class="p">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s">"target"</span><span class="p">:</span> <span class="s">"species"</span><span class="p">}).</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">label_map</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">iris</span><span class="p">.</span><span class="n">target_names</span><span class="p">))</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"species"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"species"</span><span class="p">].</span><span class="nb">map</span><span class="p">(</span><span class="n">label_map</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">dtypes</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"species"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>Each row is one flower. The four feature columns are lengths in centimeters. The species column is a nominal class, even though scikit-learn internally stores it as integer codes.</p>
+
+<h2 id="43-process-and-audit-the-data">4.3 Process and audit the data</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">audit</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s">"missing_cells"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="nb">sum</span><span class="p">().</span><span class="nb">sum</span><span class="p">()),</span>
+    <span class="s">"duplicate_rows"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">duplicated</span><span class="p">().</span><span class="nb">sum</span><span class="p">()),</span>
+    <span class="s">"nonpositive_measurements"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">X</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">).</span><span class="nb">sum</span><span class="p">().</span><span class="nb">sum</span><span class="p">()),</span>
+<span class="p">}</span>
+<span class="k">print</span><span class="p">(</span><span class="n">audit</span><span class="p">)</span>
+<span class="c1"># {'missing_cells': 0, 'duplicate_rows': 1,
+#  'nonpositive_measurements': 0}
+</span></code></pre></div></div>
+
+<p>The duplicate is not automatically an error. Two flowers can share the same four rounded measurements and species. Dropping duplicates without provenance could discard a legitimate observation. We keep it and record the decision.</p>
+
+<p>Now create a stratified split so every species contributes proportionally to train and test data.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span>
+    <span class="n">y</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.20</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">stratify</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">X_train</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">X_test</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (120, 4) (30, 4)
+</span></code></pre></div></div>
+
+<h2 id="44-understand-structure-and-distribution-descriptively">4.4 Understand structure and distribution descriptively</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">petal_summary</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">groupby</span><span class="p">(</span><span class="s">"species"</span><span class="p">)[</span><span class="s">"petal length (cm)"</span><span class="p">]</span>
+      <span class="p">.</span><span class="n">agg</span><span class="p">([</span><span class="s">"mean"</span><span class="p">,</span> <span class="s">"std"</span><span class="p">,</span> <span class="s">"median"</span><span class="p">])</span>
+      <span class="p">.</span><span class="nb">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">petal_summary</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Species</th>
+      <th style="text-align: right">Mean petal length</th>
+      <th style="text-align: right">SD</th>
+      <th style="text-align: right">Median</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>setosa</td>
+      <td style="text-align: right">1.462</td>
+      <td style="text-align: right">0.174</td>
+      <td style="text-align: right">1.50</td>
+    </tr>
+    <tr>
+      <td>versicolor</td>
+      <td style="text-align: right">4.260</td>
+      <td style="text-align: right">0.470</td>
+      <td style="text-align: right">4.35</td>
+    </tr>
+    <tr>
+      <td>virginica</td>
+      <td style="text-align: right">5.552</td>
+      <td style="text-align: right">0.552</td>
+      <td style="text-align: right">5.55</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The separation in petal length is much larger than the within-species spread, especially for setosa. A scatter plot reveals the joint structure that a one-variable table cannot show.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="n">sns</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="n">sns</span><span class="p">.</span><span class="n">scatterplot</span><span class="p">(</span>
+    <span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s">"petal length (cm)"</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s">"petal width (cm)"</span><span class="p">,</span>
+    <span class="n">hue</span><span class="o">=</span><span class="s">"species"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Setosa forms a clearly separated region. Versicolor and virginica overlap. That overlap predicts where classification errors are likely to occur.</p>
+
+<h2 id="45-test-a-species-difference-with-inference">4.5 Test a species difference with inference</h2>
+
+<p>Let (\mu_s), (\mu_{ve}), and (\mu_{vi}) denote population mean petal lengths. One-way ANOVA evaluates</p>
+
+<p>[
+H_0:\mu_s=\mu_{ve}=\mu_{vi}
+]</p>
+
+<p>against the alternative that not all means are equal.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">scipy.stats</span> <span class="kn">import</span> <span class="n">f_oneway</span>
+
+<span class="n">groups</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">df</span><span class="p">.</span><span class="n">loc</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s">"species"</span><span class="p">]</span> <span class="o">==</span> <span class="n">species</span><span class="p">,</span> <span class="s">"petal length (cm)"</span><span class="p">].</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">species</span> <span class="ow">in</span> <span class="n">iris</span><span class="p">.</span><span class="n">target_names</span>
+<span class="p">]</span>
+
+<span class="n">f_stat</span><span class="p">,</span> <span class="n">p_value</span> <span class="o">=</span> <span class="n">f_oneway</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">)</span>
+
+<span class="n">grand_mean</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"petal length (cm)"</span><span class="p">].</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">ss_between</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">g</span><span class="p">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">)</span>
+<span class="n">ss_total</span> <span class="o">=</span> <span class="p">((</span><span class="n">df</span><span class="p">[</span><span class="s">"petal length (cm)"</span><span class="p">]</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">).</span><span class="nb">sum</span><span class="p">()</span>
+<span class="n">eta_squared</span> <span class="o">=</span> <span class="n">ss_between</span> <span class="o">/</span> <span class="n">ss_total</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"F=</span><span class="si">{</span><span class="n">f_stat</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s">, p=</span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">e</span><span class="si">}</span><span class="s">, eta²=</span><span class="si">{</span><span class="n">eta_squared</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="c1"># F=1180.161, p=2.857e-91, eta²=0.941
+</span></code></pre></div></div>
+
+<p>The data are strongly incompatible with the equal-means null under the ANOVA model, and species accounts for about 94.1% of the observed petal-length variation in this sample. The effect size is crucial: the result is not merely “significant.”</p>
+
+<p>ANOVA assumes independent observations, normal populations within groups, and equal population variances. These assumptions—and alternatives when they fail—are documented by <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html"><code class="language-plaintext highlighter-rouge">scipy.stats.f_oneway</code></a>. The test says at least one mean differs; a planned contrast or multiplicity-adjusted post-hoc procedure is needed to identify specific pairwise differences. It does not show that species causally changes petal length.</p>
+
+<h2 id="46-build-and-evaluate-a-classification-model">4.6 Build and evaluate a classification model</h2>
+
+<p>Standardization and logistic regression belong in one Pipeline. This ensures the scaler learns only from training data during fitting. The <a href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html">Pipeline documentation</a> explicitly describes chaining transformers with a final predictor and cross-validating them together.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">StandardScaler</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">accuracy_score</span><span class="p">,</span>
+    <span class="n">classification_report</span><span class="p">,</span>
+    <span class="n">confusion_matrix</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"scale"</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">()),</span>
+    <span class="p">(</span><span class="s">"classifier"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1_000</span><span class="p">)),</span>
+<span class="p">])</span>
+
+<span class="n">model</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"accuracy:"</span><span class="p">,</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span>
+    <span class="n">y_test</span><span class="p">,</span>
+    <span class="n">pred</span><span class="p">,</span>
+    <span class="n">target_names</span><span class="o">=</span><span class="n">iris</span><span class="p">.</span><span class="n">target_names</span><span class="p">,</span>
+    <span class="n">digits</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<span class="p">))</span>
+</code></pre></div></div>
+
+<p>With the fixed split above, accuracy is 0.933. The confusion matrix is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>[[10  0  0]
+ [ 0  9  1]
+ [ 0  1  9]]
+</code></pre></div></div>
+
+<p>Setosa is classified perfectly in this test set; the two errors occur between versicolor and virginica, matching the overlap observed in the scatter plot. Accuracy alone would conceal that structure.</p>
+
+<p>Logistic regression coefficients describe changes in class log-odds in standardized feature space, conditional on the other features. In multiclass softmax regression, interpret the coefficient vector for each class comparatively. Large coefficients are not causal effects, and correlated petal measurements can make individual coefficients unstable even when predictions are good.</p>
+
+<h2 id="47-interpret-and-use-the-result">4.7 Interpret and use the result</h2>
+
+<p>The complete record is more informative than “the model achieved 93.3% accuracy”:</p>
+
+<ol>
+  <li>We <strong>collected</strong> a labeled four-feature flower dataset through a documented loader.</li>
+  <li>We <strong>stored</strong> it as a DataFrame with units, labels, and metadata.</li>
+  <li>We <strong>processed</strong> it by auditing quality and making a stratified train/test split.</li>
+  <li>We <strong>modeled</strong> species with a scaling-plus-logistic-regression Pipeline.</li>
+  <li>We <strong>analyzed</strong> distributions, an ANOVA effect, accuracy, and class-specific errors.</li>
+  <li>We <strong>interpreted and used</strong> the evidence within the dataset’s narrow scope.</li>
+</ol>
+
+<p>The scope matters. Iris is tiny, balanced, old, and unusually clean. A random 30-row test set produces a noisy estimate, and repeated model choices against the same test set would overfit evaluation. This demonstration supports the workflow; it does not establish field performance for a botanical identification system. A real application needs external data, measurement protocols, uncertainty handling, subgroup checks, and monitoring.</p>
+
+<h1 id="part-5-common-analytical-failures">Part 5. Common Analytical Failures</h1>
+
+<h2 id="51-fitting-before-understanding">5.1 Fitting before understanding</h2>
+
+<p>Skipping descriptive analysis can hide target leakage, impossible values, duplicated entities across splits, class imbalance, nonlinear structure, and a target encoded in an identifier. A high score then rewards a defect rather than learning the intended relationship.</p>
+
+<h2 id="52-treating-a-sample-result-as-a-population-fact">5.2 Treating a sample result as a population fact</h2>
+
+<p>An estimate inherits the sampling process. A precise calculation from a biased sample is still biased. Define the target population and explain how the sample entered the dataset before generalizing.</p>
+
+<h2 id="53-treating-the-p-value-as-effect-magnitude">5.3 Treating the p-value as effect magnitude</h2>
+
+<p>A p-value combines effect, variability, sample size, and assumptions. It does not measure practical importance. Pair it with an effect size, confidence interval where appropriate, and domain threshold.</p>
+
+<h2 id="54-leakage-and-invalid-evaluation">5.4 Leakage and invalid evaluation</h2>
+
+<p>Scaling before splitting, selecting features with the full dataset, tuning repeatedly on the test set, or randomly splitting time-dependent records allows future or held-out information to influence training. Use Pipelines, validation strategies aligned with deployment, and a final untouched test set.</p>
+
+<h2 id="55-confusing-association-with-causation">5.5 Confusing association with causation</h2>
+
+<p>Regression coefficients, group differences, and feature importance quantify patterns under a model. Causal claims require stronger identification: randomized assignment or defensible assumptions about confounding, selection, measurement, and interference.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Descriptive statistics explains the structure, center, spread, and distribution of observed data.</li>
+  <li>Inferential statistics quantifies uncertainty when using a sample to reason about a population or process.</li>
+  <li>The two are complementary: description checks what a procedure must assume, and inference limits what a pattern can support.</li>
+  <li>Statistical models represent structured relationships to serve explanation, prediction, or inference; these goals require different evidence.</li>
+  <li>Data analysis cycles through collection, storage, processing, modeling, analysis, and interpretation rather than following a one-way assembly line.</li>
+  <li>The Iris example shows why distributions, effect sizes, model metrics, and error patterns belong in one analysis.</li>
+  <li>A reproducible score is only useful when its population, assumptions, limitations, and decision context are explicit.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#data-analysis" class="page__taxonomy-item p-category" rel="tag">data-analysis</a><span class="sep">, </span>
+    
+      <a href="/tags/#descriptive-statistics" class="page__taxonomy-item p-category" rel="tag">descriptive-statistics</a><span class="sep">, </span>
+    
+      <a href="/tags/#inferential-statistics" class="page__taxonomy-item p-category" rel="tag">inferential-statistics</a><span class="sep">, </span>
+    
+      <a href="/tags/#iris" class="page__taxonomy-item p-category" rel="tag">iris</a><span class="sep">, </span>
+    
+      <a href="/tags/#scikit-learn" class="page__taxonomy-item p-category" rel="tag">scikit-learn</a><span class="sep">, </span>
+    
+      <a href="/tags/#statistical-modeling" class="page__taxonomy-item p-category" rel="tag">statistical-modeling</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-19T20:00:00+09:00">August 19, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

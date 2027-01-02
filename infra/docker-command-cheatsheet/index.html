@@ -1,0 +1,2099 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Docker] Docker Command Cheat Sheet: Build, Run, Inspect, and Debug Containers - ChemDev.ai</title>
+<meta name="description" content="A practical Docker CLI reference covering images, containers, volumes, networks, Compose, registries, cleanup, and symptom-driven troubleshooting.">
+<link rel="canonical" href="https://dukduk12.github.io/infra/docker-command-cheatsheet/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/infra/docker-command-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/infra/docker-command-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Docker] Docker Command Cheat Sheet: Build, Run, Inspect, and Debug Containers">
+<meta property="og:url" content="https://dukduk12.github.io/infra/docker-command-cheatsheet/">
+<meta property="og:description" content="A practical Docker CLI reference covering images, containers, volumes, networks, Compose, registries, cleanup, and symptom-driven troubleshooting.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Docker] Docker Command Cheat Sheet: Build, Run, Inspect, and Debug Containers">
+    <meta itemprop="description" content="A practical Docker CLI reference covering images, containers, volumes, networks, Compose, registries, cleanup, and symptom-driven troubleshooting.">
+    <meta itemprop="datePublished" content="2026-08-25T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/infra/docker-command-cheatsheet/" itemprop="url">[Docker] Docker Command Cheat Sheet: Build, Run, Inspect, and Debug Containers
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          26 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/infra/docker-command-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/infra/docker-command-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="infra" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-the-mental-model-what-docker-packages-and-runs">Part 0. The Mental Model: What Docker Packages and Runs</a><ul><li><a href="#01-the-problem-docker-solves">0.1 The problem Docker solves</a></li><li><a href="#02-image-container-and-volume">0.2 Image, container, and volume</a></li><li><a href="#03-the-build-to-run-path">0.3 The build-to-run path</a></li><li><a href="#04-containers-and-virtual-machines">0.4 Containers and virtual machines</a></li></ul></li><li><a href="#part-1-how-a-docker-image-works">Part 1. How a Docker Image Works</a><ul><li><a href="#11-immutable-layers-and-copy-on-write">1.1 Immutable layers and copy-on-write</a></li><li><a href="#12-tags-identify-digests-verify-content">1.2 Tags identify; digests verify content</a></li><li><a href="#13-keep-the-runtime-image-focused">1.3 Keep the runtime image focused</a></li></ul></li><li><a href="#part-2-container-lifecycle-and-data">Part 2. Container Lifecycle and Data</a><ul><li><a href="#21-from-creation-to-removal">2.1 From creation to removal</a></li><li><a href="#22-what-survives-container-removal">2.2 What survives container removal?</a></li></ul></li><li><a href="#part-3-connect-the-model-to-everyday-commands">Part 3. Connect the Model to Everyday Commands</a><ul><li><a href="#31-the-first-command-for-each-question">3.1 The first command for each question</a></li><li><a href="#32-first-hands-on-run">3.2 First hands-on run</a></li><li><a href="#33-four-common-category-errors">3.3 Four common category errors</a></li></ul></li><li><a href="#command-reference-0-read-docker-command-syntax">Command Reference 0. Read Docker Command Syntax</a><ul><li><a href="#targets-name-id-tag-and-digest">Targets: name, ID, tag, and digest</a></li><li><a href="#the-commands-used-most-often">The commands used most often</a></li><li><a href="#develop-by-reading-help-and-manuals">Develop by reading help and manuals</a></li></ul></li><li><a href="#command-reference-1-check-the-docker-environment">Command Reference 1. Check the Docker Environment</a><ul><li><a href="#11-client-server-and-daemon">1.1 Client, server, and daemon</a></li><li><a href="#12-quick-health-sequence">1.2 Quick health sequence</a></li></ul></li><li><a href="#command-reference-2-work-with-images-and-builds">Command Reference 2. Work with Images and Builds</a><ul><li><a href="#21-list-pull-and-inspect">2.1 List, pull, and inspect</a></li><li><a href="#22-build-with-buildkit">2.2 Build with BuildKit</a></li><li><a href="#23-multi-platform-builds">2.3 Multi-platform builds</a></li><li><a href="#24-tag-push-export-and-import">2.4 Tag, push, export, and import</a></li><li><a href="#25-remove-images">2.5 Remove images</a></li></ul></li><li><a href="#command-reference-3-create-and-run-containers">Command Reference 3. Create and Run Containers</a><ul><li><a href="#31-the-essential-docker-run">3.1 The essential docker run</a></li><li><a href="#32-port-publishing">3.2 Port publishing</a></li><li><a href="#33-environment-and-resource-limits">3.3 Environment and resource limits</a></li><li><a href="#34-override-command-and-entrypoint">3.4 Override command and entrypoint</a></li><li><a href="#35-create-start-and-wait-separately">3.5 Create, start, and wait separately</a></li></ul></li><li><a href="#command-reference-4-inspect-and-control-containers">Command Reference 4. Inspect and Control Containers</a><ul><li><a href="#41-list-and-inspect-state">4.1 List and inspect state</a></li><li><a href="#42-logs">4.2 Logs</a></li><li><a href="#43-exec-versus-attach">4.3 exec versus attach</a></li><li><a href="#44-stop-kill-restart-pause">4.4 Stop, kill, restart, pause</a></li><li><a href="#45-rename-and-remove">4.5 Rename and remove</a></li></ul></li><li><a href="#command-reference-5-copy-files-and-persist-data">Command Reference 5. Copy Files and Persist Data</a><ul><li><a href="#51-copy-between-host-and-container">5.1 Copy between host and container</a></li><li><a href="#52-bind-mounts-and-volumes">5.2 Bind mounts and volumes</a></li><li><a href="#53-manage-volumes">5.3 Manage volumes</a></li><li><a href="#54-back-up-and-restore-a-named-volume">5.4 Back up and restore a named volume</a></li></ul></li><li><a href="#command-reference-6-manage-networks">Command Reference 6. Manage Networks</a><ul><li><a href="#61-list-and-inspect">6.1 List and inspect</a></li><li><a href="#62-connect-and-disconnect">6.2 Connect and disconnect</a></li><li><a href="#63-network-troubleshooting">6.3 Network troubleshooting</a></li></ul></li><li><a href="#command-reference-7-docker-compose-commands">Command Reference 7. Docker Compose Commands</a><ul><li><a href="#71-write-composeyaml">7.1 Write compose.yaml</a><ul><li><a href="#core-compose-fields">Core Compose fields</a></li><li><a href="#variable-interpolation">Variable interpolation</a></li><li><a href="#yaml-mistakes-that-change-meaning">YAML mistakes that change meaning</a></li></ul></li><li><a href="#72-validate-and-render-configuration">7.2 Validate and render configuration</a></li><li><a href="#73-create-and-start-the-project">7.3 Create and start the project</a></li><li><a href="#74-inspect-and-operate-services">7.4 Inspect and operate services</a></li><li><a href="#75-rebuild-and-recreate">7.5 Rebuild and recreate</a></li><li><a href="#76-stop-versus-down">7.6 Stop versus down</a></li></ul></li><li><a href="#command-reference-8-registries-and-image-distribution">Command Reference 8. Registries and Image Distribution</a><ul><li><a href="#81-authenticate-without-exposing-a-password">8.1 Authenticate without exposing a password</a></li><li><a href="#82-name-push-pull-and-verify">8.2 Name, push, pull, and verify</a></li></ul></li><li><a href="#command-reference-9-disk-usage-and-cleanup">Command Reference 9. Disk Usage and Cleanup</a><ul><li><a href="#91-measure-before-deleting">9.1 Measure before deleting</a></li><li><a href="#92-targeted-cleanup">9.2 Targeted cleanup</a></li><li><a href="#93-understand-system-prune">9.3 Understand system prune</a></li></ul></li><li><a href="#command-reference-10-troubleshoot-by-symptom">Command Reference 10. Troubleshoot by Symptom</a><ul><li><a href="#101-container-exits-immediately">10.1 Container exits immediately</a></li><li><a href="#102-published-port-is-unreachable">10.2 Published port is unreachable</a></li><li><a href="#103-service-to-service-connection-fails">10.3 Service-to-service connection fails</a></li><li><a href="#104-mount-or-permission-failure">10.4 Mount or permission failure</a></li><li><a href="#105-resource-pressure">10.5 Resource pressure</a></li></ul></li><li><a href="#command-reference-11-practical-recipes">Command Reference 11. Practical Recipes</a><ul><li><a href="#111-disposable-tools">11.1 Disposable tools</a></li><li><a href="#112-run-a-database-locally">11.2 Run a database locally</a></li><li><a href="#113-inspect-a-failed-image-without-its-entrypoint">11.3 Inspect a failed image without its entrypoint</a></li><li><a href="#114-follow-logs-and-open-a-shell">11.4 Follow logs and open a shell</a></li><li><a href="#115-safe-operational-sequence">11.5 Safe operational sequence</a></li></ul></li><li><a href="#closing-quick-reference">Closing: Quick Reference</a><ul><li><a href="#high-risk-command-summary">High-risk command summary</a></li><li><a href="#references">References</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A useful command is not one you can copy; it is one whose target, state change, and failure mode you can predict.”</em></p>
+</blockquote>
+
+<p>Docker commands look simple until image tags, container state, mounts, networks, and Compose project names interact. This cheat sheet organizes the CLI by intent and explains what each command reads or changes. Replace placeholders such as <code class="language-plaintext highlighter-rouge">&lt;container&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;image&gt;</code>, and <code class="language-plaintext highlighter-rouge">&lt;service&gt;</code> before running an example.</p>
+
+<p>Commands that delete data are marked <strong>destructive</strong>. Inspect the target first; never turn a cleanup command into an automatic habit.</p>
+
+<h1 id="part-0-the-mental-model-what-docker-packages-and-runs">Part 0. The Mental Model: What Docker Packages and Runs</h1>
+
+<h2 id="01-the-problem-docker-solves">0.1 The problem Docker solves</h2>
+
+<p>An application depends on more than source code: it needs a runtime, system libraries, packages, configuration, and an expected filesystem. Installing these pieces independently on every laptop, CI worker, and server creates configuration drift—the source of many “works on my machine” failures.</p>
+
+<p>Docker packages the application filesystem and its startup metadata as an <strong>image</strong>, then starts that image as an isolated <strong>container process</strong>. Runtime-specific ports, secrets, mounts, and resource limits remain deployment configuration.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    S["Source code"] --&gt; D["Dockerfile"]
+    D --&gt;|docker build| I["Immutable image"]
+    I --&gt;|docker push| R[(Registry)]
+    R --&gt;|docker pull| H["Docker host"]
+    H --&gt;|docker run| C["Isolated container process"]
+    M["Runtime config&lt;br/&gt;ports · env · mounts · limits"] --&gt; C
+</code></pre>
+
+<p>This improves reproducibility because the image fixes the application filesystem and startup defaults as one content-addressed artifact. It does not make every run identical: CPU architecture, kernel capabilities, external services, secrets, and runtime configuration can still differ.</p>
+
+<h2 id="02-image-container-and-volume">0.2 Image, container, and volume</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Object</th>
+      <th>What it is</th>
+      <th style="text-align: right">Mutable?</th>
+      <th>Typical lifecycle</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Image</td>
+      <td>Read-only layers plus execution metadata</td>
+      <td style="text-align: right">No; a change creates new content</td>
+      <td>Build, pull, tag, push, remove</td>
+    </tr>
+    <tr>
+      <td>Container</td>
+      <td>A runnable image instance with process state and a writable layer</td>
+      <td style="text-align: right">Yes, while it exists</td>
+      <td>Create, start, stop, restart, remove</td>
+    </tr>
+    <tr>
+      <td>Volume</td>
+      <td>Docker-managed storage outside the container writable layer</td>
+      <td style="text-align: right">Yes</td>
+      <td>Create, attach, back up, remove</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>One image can create many independent containers. They reuse the image layers on the host but do not share process state or their writable layers.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    I["acme/api:1.4 image&lt;br/&gt;read-only layers"]
+    I --&gt; C1["api-1 container&lt;br/&gt;process · network · writable layer"]
+    I --&gt; C2["api-2 container&lt;br/&gt;process · network · writable layer"]
+    I --&gt; J["migration container&lt;br/&gt;short-lived process"]
+    C1 --&gt; V[(Persistent volume)]
+    C2 --&gt; V
+</code></pre>
+
+<p>Deleting a container does not delete its source image, and deleting an image does not delete a separately managed volume. Inspect object relationships before cleanup.</p>
+
+<h2 id="03-the-build-to-run-path">0.3 The build-to-run path</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Dockerfile + build context --docker build--&gt; image
+image --docker push/pull--&gt; registry
+image + runtime options --docker run--&gt; container process
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker build</code> reads a Dockerfile and a <strong>build context</strong>. <code class="language-plaintext highlighter-rouge">docker push</code> and <code class="language-plaintext highlighter-rouge">docker pull</code> exchange image content with a registry. <code class="language-plaintext highlighter-rouge">docker run</code> creates a container and starts its configured process; it is effectively <code class="language-plaintext highlighter-rouge">docker create</code> followed by <code class="language-plaintext highlighter-rouge">docker start</code>.</p>
+
+<h2 id="04-containers-and-virtual-machines">0.4 Containers and virtual machines</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Container</th>
+      <th>Virtual machine</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Isolation unit</td>
+      <td>Processes and namespaced resources</td>
+      <td>Guest operating system</td>
+    </tr>
+    <tr>
+      <td>Kernel</td>
+      <td>Shares the host kernel</td>
+      <td>Runs its own guest kernel</td>
+    </tr>
+    <tr>
+      <td>Packaged content</td>
+      <td>App, runtime, libraries, defaults</td>
+      <td>OS, kernel, drivers, app stack</td>
+    </tr>
+    <tr>
+      <td>Startup</td>
+      <td>Usually process-like and fast</td>
+      <td>Heavier because a guest OS boots</td>
+    </tr>
+    <tr>
+      <td>Best fit</td>
+      <td>Reproducible services and dense deployment</td>
+      <td>Different kernels and full-machine workloads</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Containers are not “tiny VMs.” Linux containers are isolated processes using kernel facilities. Docker Desktop normally runs Linux containers inside a managed Linux VM on Windows and macOS. VMs and containers are complementary: a cloud VM often hosts multiple containers.</p>
+
+<h1 id="part-1-how-a-docker-image-works">Part 1. How a Docker Image Works</h1>
+
+<h2 id="11-immutable-layers-and-copy-on-write">1.1 Immutable layers and copy-on-write</h2>
+
+<p>An image is a stack of immutable filesystem layers. When a container starts, Docker adds a container-specific writable layer above them. A change to an image-owned file is represented in that upper layer instead of modifying the image.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    W["Container writable layer&lt;br/&gt;logs · temporary and changed files"]
+    L3["COPY application"]
+    L2["Install dependencies"]
+    L1["Base image filesystem"]
+    W --&gt; L3 --&gt; L2 --&gt; L1
+</code></pre>
+
+<p>Two containers can therefore reuse one image yet diverge after startup. Rebuilding an image does not patch an existing container; replace it with a container created from the new image. For effective build caching, copy stable dependency manifests before frequently changing source code.</p>
+
+<h2 id="12-tags-identify-digests-verify-content">1.2 Tags identify; digests verify content</h2>
+
+<p><code class="language-plaintext highlighter-rouge">acme/api:1.4</code> is a human-friendly reference whose tag can move to different content. <code class="language-plaintext highlighter-rouge">acme/api@sha256:...</code> identifies content immutably. Tags suit release channels; digests pin an exact deployment artifact.</p>
+
+<h2 id="13-keep-the-runtime-image-focused">1.3 Keep the runtime image focused</h2>
+
+<p>Use a trusted, suitably small base, exclude irrelevant context files with <code class="language-plaintext highlighter-rouge">.dockerignore</code>, and use multi-stage builds to leave compilers and intermediate artifacts outside the runtime image.</p>
+
+<div class="language-dockerfile highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">FROM</span><span class="w"> </span><span class="s">golang:1.24</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">build</span>
+<span class="k">WORKDIR</span><span class="s"> /src</span>
+<span class="k">COPY</span><span class="s"> go.mod go.sum ./</span>
+<span class="k">RUN </span>go mod download
+<span class="k">COPY</span><span class="s"> . .</span>
+<span class="k">RUN </span><span class="nv">CGO_ENABLED</span><span class="o">=</span>0 go build <span class="nt">-o</span> /out/server ./cmd/server
+
+<span class="k">FROM</span><span class="s"> gcr.io/distroless/static-debian12:nonroot</span>
+<span class="k">COPY</span><span class="s"> --from=build /out/server /server</span>
+<span class="k">USER</span><span class="s"> nonroot:nonroot</span>
+<span class="k">ENTRYPOINT</span><span class="s"> ["/server"]</span>
+</code></pre></div></div>
+
+<pre><code class="language-dockerignore">.git
+.env
+tmp/
+coverage/
+</code></pre>
+
+<p>A smaller image is not automatically secure, but fewer unnecessary packages reduce transfer size and the components that require patching. Rebuild regularly and inspect the result.</p>
+
+<h1 id="part-2-container-lifecycle-and-data">Part 2. Container Lifecycle and Data</h1>
+
+<h2 id="21-from-creation-to-removal">2.1 From creation to removal</h2>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Created: docker create
+    Created --&gt; Running: docker start
+    Running --&gt; Exited: process exits / docker stop
+    Exited --&gt; Running: docker start
+    Running --&gt; Paused: docker pause
+    Paused --&gt; Running: docker unpause
+    Created --&gt; Removed: docker rm
+    Exited --&gt; Removed: docker rm
+</code></pre>
+
+<p>A container runs only while its main process runs. A stopped container retains metadata and its writable layer, so it can be inspected or restarted. Removal discards that layer. The normal deployment model is replacement, not manually repairing a long-lived container.</p>
+
+<h2 id="22-what-survives-container-removal">2.2 What survives container removal?</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Storage location</th>
+      <th style="text-align: right">Survives <code class="language-plaintext highlighter-rouge">docker rm</code>?</th>
+      <th>Owner</th>
+      <th>Use it for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Container writable layer</td>
+      <td style="text-align: right">No</td>
+      <td>One container</td>
+      <td>Disposable runtime state</td>
+    </tr>
+    <tr>
+      <td>Named volume</td>
+      <td style="text-align: right">Yes, until explicitly removed</td>
+      <td>Docker</td>
+      <td>Databases and application data</td>
+    </tr>
+    <tr>
+      <td>Bind mount</td>
+      <td style="text-align: right">Yes</td>
+      <td>Host/operator</td>
+      <td>Source, host-owned config or output</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A bind mount directly exposes a host path and is writable by default, so use <code class="language-plaintext highlighter-rouge">readonly</code> when the container should not modify host files.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume create demo-data
+docker run <span class="nt">--name</span> writer <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>demo-data,dst<span class="o">=</span>/data <span class="se">\</span>
+  alpine:3.20 sh <span class="nt">-c</span> <span class="s1">'date -u &gt; /data/created-at.txt'</span>
+docker <span class="nb">rm </span>writer
+docker run <span class="nt">--rm</span> <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>demo-data,dst<span class="o">=</span>/data,readonly <span class="se">\</span>
+  alpine:3.20 <span class="nb">cat</span> /data/created-at.txt
+</code></pre></div></div>
+
+<p>The second container can read the file because the volume, not either container writable layer, owns its lifecycle.</p>
+
+<h1 id="part-3-connect-the-model-to-everyday-commands">Part 3. Connect the Model to Everyday Commands</h1>
+
+<h2 id="31-the-first-command-for-each-question">3.1 The first command for each question</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Start with</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>What images are local?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker image ls</code></td>
+    </tr>
+    <tr>
+      <td>How is this image configured?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker image inspect &lt;image&gt;</code></td>
+    </tr>
+    <tr>
+      <td>What containers exist, including stopped ones?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+    </tr>
+    <tr>
+      <td>Why did a container exit?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect &lt;container&gt;</code> and <code class="language-plaintext highlighter-rouge">docker logs &lt;container&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Run a process in an existing container?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec &lt;container&gt; &lt;command&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Where is its data mounted?</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect &lt;container&gt; --format '{{json .Mounts}}'</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-first-hands-on-run">3.2 First hands-on run</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker pull nginx:1.27
+docker run <span class="nt">--name</span> docker-primer <span class="nt">-d</span> <span class="nt">-p</span> 127.0.0.1:8080:80 nginx:1.27
+docker ps
+docker port docker-primer
+docker logs <span class="nt">--tail</span> 20 docker-primer
+docker stop docker-primer
+docker <span class="nb">rm </span>docker-primer
+</code></pre></div></div>
+
+<p>The image remains after <code class="language-plaintext highlighter-rouge">docker rm</code>; confirm with <code class="language-plaintext highlighter-rouge">docker image ls nginx</code>. Binding to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> keeps the published port local to the host.</p>
+
+<h2 id="33-four-common-category-errors">3.3 Four common category errors</h2>
+
+<ul>
+  <li><strong>Image removal is not container removal.</strong> An image is build output; a container is a runtime object.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">EXPOSE</code> is metadata, not host publication.</strong> <code class="language-plaintext highlighter-rouge">-p HOST:CONTAINER</code> creates the runtime mapping.</li>
+  <li><strong>Stop is not remove.</strong> <code class="language-plaintext highlighter-rouge">docker stop</code> ends the process; <code class="language-plaintext highlighter-rouge">docker rm</code> deletes the object and writable layer.</li>
+  <li><strong>A container filesystem is not durable storage.</strong> Use a volume or intentional bind mount for persistent data.</li>
+</ul>
+
+<p>The rest of this article is the command reference for operating these objects.</p>
+
+<h1 id="command-reference-0-read-docker-command-syntax">Command Reference 0. Read Docker Command Syntax</h1>
+
+<p>Modern Docker CLI commands usually follow this grammar:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker [GLOBAL OPTIONS] OBJECT COMMAND [COMMAND OPTIONS] [ARGUMENTS]
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--context</span> production container <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>running
+<span class="c">#      global option       object    command and options</span>
+</code></pre></div></div>
+
+<p>Docker retains shorter aliases, so these pairs are equivalent:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Object form</th>
+      <th>Familiar alias</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker container ls</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps</code></td>
+      <td>list containers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker container run</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker run</code></td>
+      <td>create and start a container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker image ls</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker images</code></td>
+      <td>list images</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker image build</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker build</code></td>
+      <td>build an image with BuildKit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">docker container exec</code></td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec</code></td>
+      <td>start a process in a running container</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="targets-name-id-tag-and-digest">Targets: name, ID, tag, and digest</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ghcr.io/acme/api:1.4
+└ registry ─┘ └repo┘ └tag┘
+
+ghcr.io/acme/api@sha256:abc123...
+                   └ immutable digest ┘
+</code></pre></div></div>
+
+<ul>
+  <li>A <strong>container name or ID</strong> identifies a created container.</li>
+  <li>An <strong>image tag</strong> is a movable name. Re-pushing <code class="language-plaintext highlighter-rouge">latest</code> can point it elsewhere.</li>
+  <li>An <strong>image digest</strong> identifies immutable content.</li>
+  <li>Short IDs are accepted only while unambiguous.</li>
+</ul>
+
+<p>Get command-specific help instead of guessing:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nt">--help</span>
+docker container run <span class="nt">--help</span>
+docker compose up <span class="nt">--help</span>
+</code></pre></div></div>
+
+<h2 id="the-commands-used-most-often">The commands used most often</h2>
+
+<p>Start here before reading the full reference. These commands cover the ordinary edit-build-run-debug loop:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Intent</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Check Docker</td>
+      <td><code class="language-plaintext highlighter-rouge">docker version</code></td>
+    </tr>
+    <tr>
+      <td>List running/all containers</td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps</code> / <code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+    </tr>
+    <tr>
+      <td>List images</td>
+      <td><code class="language-plaintext highlighter-rouge">docker image ls</code></td>
+    </tr>
+    <tr>
+      <td>Build the current project</td>
+      <td><code class="language-plaintext highlighter-rouge">docker build -t app:dev .</code></td>
+    </tr>
+    <tr>
+      <td>Run and publish a port</td>
+      <td><code class="language-plaintext highlighter-rouge">docker run --name app -d -p 8080:8080 app:dev</code></td>
+    </tr>
+    <tr>
+      <td>Follow recent logs</td>
+      <td><code class="language-plaintext highlighter-rouge">docker logs -f --tail 100 app</code></td>
+    </tr>
+    <tr>
+      <td>Run a shell inside</td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec -it app sh</code></td>
+    </tr>
+    <tr>
+      <td>Inspect exact configuration/state</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect app</code></td>
+    </tr>
+    <tr>
+      <td>Stop/remove a container</td>
+      <td><code class="language-plaintext highlighter-rouge">docker stop app</code> / <code class="language-plaintext highlighter-rouge">docker rm app</code></td>
+    </tr>
+    <tr>
+      <td>Validate Compose YAML</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose config</code></td>
+    </tr>
+    <tr>
+      <td>Start the Compose project</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose up -d --build</code></td>
+    </tr>
+    <tr>
+      <td>Show Compose status/logs</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose ps</code> / <code class="language-plaintext highlighter-rouge">docker compose logs -f</code></td>
+    </tr>
+    <tr>
+      <td>Stop and remove the Compose stack</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose down</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="develop-by-reading-help-and-manuals">Develop by reading help and manuals</h2>
+
+<p>Do not try to memorize every flag. Move from the narrowest local source to the full reference:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># 1. Discover objects and commands</span>
+docker <span class="nt">--help</span>
+docker container <span class="nt">--help</span>
+
+<span class="c"># 2. Read the exact command syntax and defaults</span>
+docker run <span class="nt">--help</span>
+docker compose up <span class="nt">--help</span>
+
+<span class="c"># 3. On Linux, if the package installed Docker man pages</span>
+man docker
+man docker-run
+
+<span class="c"># 4. Search inside man: /pattern, next match: n, quit: q</span>
+man docker-run
+</code></pre></div></div>
+
+<p>Man-page availability depends on how Docker was installed; Docker Desktop environments may not provide them. The official online CLI reference mirrors the command hierarchy and is the portable fallback. A reliable development loop is:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>state the intent
+  → read COMMAND --help
+  → build the narrowest command
+  → inspect/config before changing state
+  → run it on a disposable target
+  → inspect exit code, state, and logs
+  → record the working form in a script or compose.yaml
+</code></pre></div></div>
+
+<p>For example, when adding a port mapping, read <code class="language-plaintext highlighter-rouge">docker run --help</code>, confirm that <code class="language-plaintext highlighter-rouge">-p</code> means <code class="language-plaintext highlighter-rouge">HOST:CONTAINER</code>, run a disposable container, and verify the result instead of assuming:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">-d</span> <span class="nt">--name</span> port-test <span class="nt">-p</span> 127.0.0.1:8080:80 nginx:1.27
+docker port port-test
+docker inspect port-test <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Ports}}'</span>
+docker stop port-test
+</code></pre></div></div>
+
+<h1 id="command-reference-1-check-the-docker-environment">Command Reference 1. Check the Docker Environment</h1>
+
+<h2 id="11-client-server-and-daemon">1.1 Client, server, and daemon</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker version             <span class="c"># client and server versions/API compatibility</span>
+docker info                <span class="c"># daemon, storage driver, runtimes, resource totals</span>
+docker system info         <span class="c"># same daemon information in object form</span>
+docker context <span class="nb">ls</span>          <span class="c"># available daemon endpoints</span>
+docker context show        <span class="c"># active context</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker version</code> showing only a Client section usually means the CLI exists but cannot reach the daemon. Check whether Docker Desktop or Docker Engine is running, whether the active context is correct, and whether <code class="language-plaintext highlighter-rouge">DOCKER_HOST</code> overrides it.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker context inspect default
+docker context use default
+docker info <span class="nt">--format</span> <span class="s1">'{{json .ServerVersion}}'</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">--format</code> uses Go templates. It is useful in scripts because it avoids scraping the human-readable table.</p>
+
+<h2 id="12-quick-health-sequence">1.2 Quick health sequence</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker version
+docker context show
+docker info
+docker run <span class="nt">--rm</span> hello-world
+</code></pre></div></div>
+
+<p>The last command pulls an image if necessary, creates a container, starts it, prints its output, and removes the stopped container. It tests more of the path than <code class="language-plaintext highlighter-rouge">docker version</code> alone.</p>
+
+<h1 id="command-reference-2-work-with-images-and-builds">Command Reference 2. Work with Images and Builds</h1>
+
+<h2 id="21-list-pull-and-inspect">2.1 List, pull, and inspect</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls
+</span>docker image <span class="nb">ls</span> <span class="nt">--all</span>
+docker image <span class="nb">ls</span> <span class="nt">--digests</span>
+docker image <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">dangling</span><span class="o">=</span><span class="nb">true
+</span>docker image pull nginx:1.27
+docker image inspect nginx:1.27
+docker image <span class="nb">history </span>nginx:1.27
+</code></pre></div></div>
+
+<p>Useful formatted views:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls</span> <span class="nt">--format</span> <span class="s1">'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}'</span>
+docker image inspect nginx:1.27 <span class="nt">--format</span> <span class="s1">'{{json .Config.Entrypoint}} {{json .Config.Cmd}}'</span>
+</code></pre></div></div>
+
+<h2 id="22-build-with-buildkit">2.2 Build with BuildKit</h2>
+
+<p>The final argument is the <strong>build context</strong>, not the Dockerfile path.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">-t</span> acme/api:dev <span class="nb">.</span>
+docker build <span class="nt">-f</span> docker/Dockerfile <span class="nt">-t</span> acme/api:dev <span class="nb">.</span>
+docker build <span class="nt">--pull</span> <span class="nt">--no-cache</span> <span class="nt">-t</span> acme/api:clean <span class="nb">.</span>
+docker build <span class="nt">--target</span> <span class="nb">test</span> <span class="nt">-t</span> acme/api:test <span class="nb">.</span>
+docker build <span class="nt">--build-arg</span> <span class="nv">APP_VERSION</span><span class="o">=</span>1.4.0 <span class="nt">-t</span> acme/api:1.4.0 <span class="nb">.</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">-f</code> selects a Dockerfile.</li>
+  <li><code class="language-plaintext highlighter-rouge">-t</code> adds a name and tag.</li>
+  <li><code class="language-plaintext highlighter-rouge">--pull</code> checks for a newer base image.</li>
+  <li><code class="language-plaintext highlighter-rouge">--no-cache</code> disables build cache reuse but does not itself pull a newer base.</li>
+  <li><code class="language-plaintext highlighter-rouge">--target</code> stops at a named multi-stage target.</li>
+  <li><code class="language-plaintext highlighter-rouge">--build-arg</code> is not a safe secret channel because values can appear in metadata or history.</li>
+</ul>
+
+<p>Check the build definition without producing the normal output:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker build <span class="nt">--check</span> <span class="nb">.</span>
+docker buildx build <span class="nt">--call</span><span class="o">=</span>outline <span class="nb">.</span>
+docker buildx inspect <span class="nt">--bootstrap</span>
+</code></pre></div></div>
+
+<h2 id="23-multi-platform-builds">2.3 Multi-platform builds</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker buildx build <span class="se">\</span>
+  <span class="nt">--platform</span> linux/amd64,linux/arm64 <span class="se">\</span>
+  <span class="nt">-t</span> ghcr.io/acme/api:1.4.0 <span class="se">\</span>
+  <span class="nt">--push</span> <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>A multi-platform result is commonly pushed directly to a registry. With a <code class="language-plaintext highlighter-rouge">docker-container</code> builder, it is not automatically loaded into the local image store. For a single-platform local result, use:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker buildx build <span class="nt">--platform</span> linux/amd64 <span class="nt">--load</span> <span class="nt">-t</span> acme/api:dev <span class="nb">.</span>
+</code></pre></div></div>
+
+<h2 id="24-tag-push-export-and-import">2.4 Tag, push, export, and import</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image tag acme/api:dev ghcr.io/acme/api:1.4.0
+docker image push ghcr.io/acme/api:1.4.0
+docker image save <span class="nt">-o</span> api-images.tar acme/api:1.4.0 acme/api:dev
+docker image load <span class="nt">-i</span> api-images.tar
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">save</code>/<code class="language-plaintext highlighter-rouge">load</code> preserve image metadata and tags. <code class="language-plaintext highlighter-rouge">docker export</code>/<code class="language-plaintext highlighter-rouge">import</code> operate on a container filesystem snapshot and do not preserve image history; they are not substitutes.</p>
+
+<h2 id="25-remove-images">2.5 Remove images</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">rm </span>acme/api:dev
+docker image prune              <span class="c"># destructive: dangling images</span>
+docker image prune <span class="nt">-a</span>           <span class="c"># destructive: all images unused by containers</span>
+</code></pre></div></div>
+
+<p>Inspect first:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker image <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">dangling</span><span class="o">=</span><span class="nb">true
+</span>docker system <span class="nb">df</span> <span class="nt">--verbose</span>
+</code></pre></div></div>
+
+<h1 id="command-reference-3-create-and-run-containers">Command Reference 3. Create and Run Containers</h1>
+
+<h2 id="31-the-essential-docker-run">3.1 The essential <code class="language-plaintext highlighter-rouge">docker run</code></h2>
+
+<p><code class="language-plaintext highlighter-rouge">docker run</code> is effectively <code class="language-plaintext highlighter-rouge">docker create</code> followed by <code class="language-plaintext highlighter-rouge">docker start</code>.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="o">[</span>OPTIONS] IMAGE <span class="o">[</span>COMMAND] <span class="o">[</span>ARG...]
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--name</span> web <span class="nt">-d</span> <span class="nt">-p</span> 8080:80 nginx:1.27
+docker run <span class="nt">--rm</span> <span class="nt">-it</span> alpine:3.20 sh
+docker run <span class="nt">--name</span> worker <span class="nt">-d</span> <span class="nt">--restart</span> unless-stopped acme/worker:1.4
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Meaning</th>
+      <th>Frequent mistake</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--name web</code></td>
+      <td>stable container name</td>
+      <td>names must be unique</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-d</code></td>
+      <td>detached/background</td>
+      <td>container still exits when PID 1 exits</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--rm</code></td>
+      <td>remove container after exit</td>
+      <td>unsuitable when stopped state must be inspected</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-i</code></td>
+      <td>keep standard input open</td>
+      <td>does not allocate a terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-t</code></td>
+      <td>allocate pseudo-TTY</td>
+      <td>often combined as <code class="language-plaintext highlighter-rouge">-it</code> for a shell</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-p 8080:80</code></td>
+      <td>host port 8080 → container port 80</td>
+      <td>order is host:container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-e KEY=value</code></td>
+      <td>environment variable</td>
+      <td>command history may expose secrets</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--env-file .env</code></td>
+      <td>load environment variables</td>
+      <td>file format is not a shell script</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-v name:/path</code></td>
+      <td>short mount syntax</td>
+      <td>ambiguous compared with <code class="language-plaintext highlighter-rouge">--mount</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--read-only</code></td>
+      <td>read-only root filesystem</td>
+      <td>writable temp paths need explicit mounts</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="32-port-publishing">3.2 Port publishing</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">-d</span> <span class="nt">--name</span> web <span class="nt">-p</span> 127.0.0.1:8080:80 nginx:1.27
+docker run <span class="nt">-d</span> <span class="nt">--name</span> web-all <span class="nt">-p</span> 8080:80 nginx:1.27
+docker run <span class="nt">-d</span> <span class="nt">--name</span> web-random <span class="nt">-p</span> 80 nginx:1.27
+docker port web
+</code></pre></div></div>
+
+<p>Binding to <code class="language-plaintext highlighter-rouge">127.0.0.1</code> restricts access to the host. Omitting the host IP typically publishes on all host interfaces. <code class="language-plaintext highlighter-rouge">EXPOSE 80</code> in an image documents a port; it does not publish it.</p>
+
+<h2 id="33-environment-and-resource-limits">3.3 Environment and resource limits</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--env-file</span> app.env <span class="se">\</span>
+  <span class="nt">--cpus</span> 1.5 <span class="se">\</span>
+  <span class="nt">--memory</span> 512m <span class="se">\</span>
+  <span class="nt">--pids-limit</span> 200 <span class="se">\</span>
+  acme/api:1.4
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">--user</span> 1000:1000 <span class="nt">--read-only</span> <span class="se">\</span>
+  <span class="nt">--tmpfs</span> /tmp:rw,noexec,nosuid,size<span class="o">=</span>64m <span class="se">\</span>
+  acme/api:1.4
+</code></pre></div></div>
+
+<h2 id="34-override-command-and-entrypoint">3.4 Override command and entrypoint</h2>
+
+<p>Arguments after the image replace or extend the image’s <code class="language-plaintext highlighter-rouge">CMD</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> python:3.13 python <span class="nt">--version</span>
+docker run <span class="nt">--rm</span> nginx:1.27 nginx <span class="nt">-T</span>
+</code></pre></div></div>
+
+<p>Override <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code> explicitly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">--entrypoint</span> sh nginx:1.27 <span class="nt">-c</span> <span class="s1">'id &amp;&amp; ls -la /etc/nginx'</span>
+</code></pre></div></div>
+
+<h2 id="35-create-start-and-wait-separately">3.5 Create, start, and wait separately</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container create <span class="nt">--name</span> job acme/batch:1.4 <span class="nt">--date</span> 2026-08-25
+docker container start job
+docker container <span class="nb">wait </span>job
+docker container logs job
+</code></pre></div></div>
+
+<h1 id="command-reference-4-inspect-and-control-containers">Command Reference 4. Inspect and Control Containers</h1>
+
+<h2 id="41-list-and-inspect-state">4.1 List and inspect state</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container <span class="nb">ls
+</span>docker container <span class="nb">ls</span> <span class="nt">--all</span>
+docker container <span class="nb">ls</span> <span class="nt">--latest</span>
+docker container <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>exited
+docker container <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">name</span><span class="o">=</span>web
+docker container inspect web
+docker container stats
+docker container top web
+docker container diff web
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker inspect web <span class="nt">--format</span> <span class="s1">'{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .Mounts}}'</span>
+</code></pre></div></div>
+
+<h2 id="42-logs">4.2 Logs</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs web
+docker logs <span class="nt">--follow</span> web
+docker logs <span class="nt">--tail</span> 100 web
+docker logs <span class="nt">--since</span> 30m <span class="nt">--timestamps</span> web
+docker logs <span class="nt">--since</span> <span class="s1">'2026-08-25T09:00:00+09:00'</span> web
+</code></pre></div></div>
+
+<p>Docker logs show what the container process writes to standard output and standard error through the configured log driver. They do not automatically include files written only inside the container.</p>
+
+<h2 id="43-exec-versus-attach">4.3 <code class="language-plaintext highlighter-rouge">exec</code> versus <code class="language-plaintext highlighter-rouge">attach</code></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">exec </span>web nginx <span class="nt">-T</span>
+docker <span class="nb">exec</span> <span class="nt">-it</span> web sh
+docker <span class="nb">exec</span> <span class="nt">--user</span> root <span class="nt">-it</span> web sh
+docker <span class="nb">exec</span> <span class="nt">--workdir</span> /app web <span class="nb">pwd</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">exec</code> starts a <strong>new process</strong> inside a running container. <code class="language-plaintext highlighter-rouge">attach</code> connects the terminal to the existing PID 1 streams:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker attach web
+</code></pre></div></div>
+
+<p>Attaching can forward terminal signals to the main process. Use the detach key sequence (<code class="language-plaintext highlighter-rouge">Ctrl-p</code>, <code class="language-plaintext highlighter-rouge">Ctrl-q</code> by default) when you must leave it running.</p>
+
+<h2 id="44-stop-kill-restart-pause">4.4 Stop, kill, restart, pause</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stop web                 <span class="c"># sends termination signal, then waits</span>
+docker stop <span class="nt">--timeout</span> 30 web
+docker <span class="nb">kill </span>web                 <span class="c"># immediate default kill signal</span>
+docker <span class="nb">kill</span> <span class="nt">--signal</span> HUP web    <span class="c"># send a chosen signal</span>
+docker restart web
+docker pause web
+docker unpause web
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">stop</code> gives PID 1 time for graceful shutdown. <code class="language-plaintext highlighter-rouge">kill</code> is appropriate when the process is unresponsive or when deliberately sending a nonfatal signal such as <code class="language-plaintext highlighter-rouge">HUP</code>.</p>
+
+<h2 id="45-rename-and-remove">4.5 Rename and remove</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker rename web web-old
+docker <span class="nb">rm </span>web-old               <span class="c"># destructive: stopped container</span>
+docker <span class="nb">rm</span> <span class="nt">--force</span> web-old       <span class="c"># destructive: stop and remove</span>
+docker container prune          <span class="c"># destructive: all stopped containers</span>
+</code></pre></div></div>
+
+<p>Before bulk removal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--all</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>exited
+docker ps <span class="nt">--all</span> <span class="nt">--filter</span> <span class="nv">status</span><span class="o">=</span>created
+</code></pre></div></div>
+
+<h1 id="command-reference-5-copy-files-and-persist-data">Command Reference 5. Copy Files and Persist Data</h1>
+
+<h2 id="51-copy-between-host-and-container">5.1 Copy between host and container</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">cp </span>web:/etc/nginx/nginx.conf ./nginx.conf
+docker <span class="nb">cp</span> ./nginx.conf web:/tmp/nginx.conf
+docker <span class="nb">cp</span> <span class="nt">--archive</span> web:/var/log/app ./app-logs
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">docker cp</code> works with stopped containers too. It copies files; it does not create a persistent mount.</p>
+
+<h2 id="52-bind-mounts-and-volumes">5.2 Bind mounts and volumes</h2>
+
+<p>Prefer verbose <code class="language-plaintext highlighter-rouge">--mount</code> in documentation and automation:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>,dst<span class="o">=</span>/workspace,readonly <span class="se">\</span>
+  alpine:3.20 <span class="nb">ls</span> <span class="nt">-la</span> /workspace
+
+docker volume create app-data
+docker run <span class="nt">-d</span> <span class="nt">--name</span> db <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>app-data,dst<span class="o">=</span>/var/lib/postgresql/data <span class="se">\</span>
+  postgres:17
+</code></pre></div></div>
+
+<p>PowerShell can use <code class="language-plaintext highlighter-rouge">${PWD}</code> or an absolute Windows path as appropriate for Docker Desktop:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">docker</span><span class="w"> </span><span class="nx">run</span><span class="w"> </span><span class="nt">--rm</span><span class="w"> </span><span class="nt">--mount</span><span class="w"> </span><span class="s2">"type=bind,src=</span><span class="si">$(</span><span class="bp">$PWD</span><span class="o">.</span><span class="nf">Path</span><span class="si">)</span><span class="s2">,dst=/workspace"</span><span class="w"> </span><span class="nx">alpine:3.20</span><span class="w"> </span><span class="nx">ls</span><span class="w"> </span><span class="nx">/workspace</span><span class="w">
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mount</th>
+      <th>Source</th>
+      <th>Managed by</th>
+      <th>Best fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bind mount</td>
+      <td>host path</td>
+      <td>user/host</td>
+      <td>source code, explicit host files</td>
+    </tr>
+    <tr>
+      <td>Named volume</td>
+      <td>Docker storage</td>
+      <td>Docker</td>
+      <td>durable application data</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tmpfs</code></td>
+      <td>host memory</td>
+      <td>kernel</td>
+      <td>temporary sensitive or high-churn data</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="53-manage-volumes">5.3 Manage volumes</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume <span class="nb">ls
+</span>docker volume create app-data
+docker volume inspect app-data
+docker volume <span class="nb">rm </span>app-data        <span class="c"># destructive: must be unused</span>
+docker volume prune              <span class="c"># destructive: unused local volumes</span>
+</code></pre></div></div>
+
+<p>Do not infer that a volume is disposable merely because no running container uses it. A stopped container or future recovery workflow may depend on it.</p>
+
+<h2 id="54-back-up-and-restore-a-named-volume">5.4 Back up and restore a named volume</h2>
+
+<p>From a POSIX shell in the directory that should receive the archive:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>app-data,dst<span class="o">=</span>/data,readonly <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>,dst<span class="o">=</span>/backup <span class="se">\</span>
+  alpine:3.20 <span class="nb">tar</span> <span class="nt">-czf</span> /backup/app-data.tar.gz <span class="nt">-C</span> /data <span class="nb">.</span>
+</code></pre></div></div>
+
+<p>Restore into an empty target volume after verifying the exact target:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume create app-data-restored
+docker run <span class="nt">--rm</span> <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>app-data-restored,dst<span class="o">=</span>/data <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>,dst<span class="o">=</span>/backup,readonly <span class="se">\</span>
+  alpine:3.20 <span class="nb">tar</span> <span class="nt">-xzf</span> /backup/app-data.tar.gz <span class="nt">-C</span> /data
+</code></pre></div></div>
+
+<p>A filesystem archive is not always an application-consistent database backup. Quiesce the application or use the database’s backup tool when required.</p>
+
+<h1 id="command-reference-6-manage-networks">Command Reference 6. Manage Networks</h1>
+
+<h2 id="61-list-and-inspect">6.1 List and inspect</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network <span class="nb">ls
+</span>docker network inspect bridge
+docker network create app-net
+docker network inspect app-net
+</code></pre></div></div>
+
+<p>User-defined bridge networks provide container-name DNS between attached containers:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network create app-net
+docker run <span class="nt">-d</span> <span class="nt">--name</span> db <span class="nt">--network</span> app-net postgres:17
+docker run <span class="nt">--rm</span> <span class="nt">--network</span> app-net postgres:17 <span class="se">\</span>
+  pg_isready <span class="nt">--host</span> db <span class="nt">--port</span> 5432
+</code></pre></div></div>
+
+<p>Inside the second container, <code class="language-plaintext highlighter-rouge">localhost</code> means that second container—not <code class="language-plaintext highlighter-rouge">db</code> and not the host.</p>
+
+<h2 id="62-connect-and-disconnect">6.2 Connect and disconnect</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network connect app-net web
+docker network disconnect app-net web
+docker network <span class="nb">rm </span>app-net          <span class="c"># destructive: network must be unused</span>
+docker network prune               <span class="c"># destructive: unused custom networks</span>
+</code></pre></div></div>
+
+<h2 id="63-network-troubleshooting">6.3 Network troubleshooting</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker port web
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Ports}}'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker network inspect app-net
+docker <span class="nb">exec </span>web sh <span class="nt">-c</span> <span class="s1">'hostname; cat /etc/resolv.conf'</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+  C[Client] --&gt;|host:8080| H[Published host port]
+  H --&gt;|container:80| W[web container]
+  W --&gt;|db:5432 via DNS| D[db container]
+  W --- N[user-defined network]
+  D --- N
+</code></pre>
+
+<h1 id="command-reference-7-docker-compose-commands">Command Reference 7. Docker Compose Commands</h1>
+
+<p>Compose groups services, networks, and volumes into a project. Use the plugin syntax <code class="language-plaintext highlighter-rouge">docker compose</code>, not the legacy standalone <code class="language-plaintext highlighter-rouge">docker-compose</code> spelling.</p>
+
+<h2 id="71-write-composeyaml">7.1 Write <code class="language-plaintext highlighter-rouge">compose.yaml</code></h2>
+
+<p>YAML uses indentation to express structure. Use spaces—not tabs—and keep siblings at the same indentation. A mapping is written as <code class="language-plaintext highlighter-rouge">key: value</code>; a sequence item begins with <code class="language-plaintext highlighter-rouge">-</code>. Quote port mappings and values whose YAML type could be ambiguous.</p>
+
+<p>The modern Compose Specification does not require a top-level <code class="language-plaintext highlighter-rouge">version:</code> field. Begin with <code class="language-plaintext highlighter-rouge">services:</code> and add top-level <code class="language-plaintext highlighter-rouge">volumes:</code>, <code class="language-plaintext highlighter-rouge">networks:</code>, <code class="language-plaintext highlighter-rouge">configs:</code>, or <code class="language-plaintext highlighter-rouge">secrets:</code> only when needed.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">name</span><span class="pi">:</span> <span class="s">sample-app</span>
+
+<span class="na">services</span><span class="pi">:</span>
+  <span class="na">api</span><span class="pi">:</span>
+    <span class="na">build</span><span class="pi">:</span>
+      <span class="na">context</span><span class="pi">:</span> <span class="s">.</span>
+      <span class="na">dockerfile</span><span class="pi">:</span> <span class="s">Dockerfile</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">sample-api:${APP_TAG:-dev}</span>
+    <span class="na">command</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">"</span><span class="s">python"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">-m"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">app"</span><span class="pi">]</span>
+    <span class="na">ports</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s2">"</span><span class="s">127.0.0.1:${APP_PORT:-8000}:8000"</span>
+    <span class="na">environment</span><span class="pi">:</span>
+      <span class="na">DATABASE_URL</span><span class="pi">:</span> <span class="s">postgresql://app:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/app</span>
+      <span class="na">LOG_LEVEL</span><span class="pi">:</span> <span class="s">${LOG_LEVEL:-info}</span>
+    <span class="na">volumes</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">bind</span>
+        <span class="na">source</span><span class="pi">:</span> <span class="s">./src</span>
+        <span class="na">target</span><span class="pi">:</span> <span class="s">/app/src</span>
+        <span class="na">read_only</span><span class="pi">:</span> <span class="no">true</span>
+    <span class="na">depends_on</span><span class="pi">:</span>
+      <span class="na">db</span><span class="pi">:</span>
+        <span class="na">condition</span><span class="pi">:</span> <span class="s">service_healthy</span>
+    <span class="na">networks</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">backend</span>
+    <span class="na">restart</span><span class="pi">:</span> <span class="s">unless-stopped</span>
+
+  <span class="na">db</span><span class="pi">:</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">postgres:17</span>
+    <span class="na">environment</span><span class="pi">:</span>
+      <span class="na">POSTGRES_USER</span><span class="pi">:</span> <span class="s">app</span>
+      <span class="na">POSTGRES_PASSWORD</span><span class="pi">:</span> <span class="s">${DB_PASSWORD:?set DB_PASSWORD}</span>
+      <span class="na">POSTGRES_DB</span><span class="pi">:</span> <span class="s">app</span>
+    <span class="na">healthcheck</span><span class="pi">:</span>
+      <span class="na">test</span><span class="pi">:</span> <span class="pi">[</span><span class="s2">"</span><span class="s">CMD-SHELL"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">pg_isready</span><span class="nv"> </span><span class="s">-U</span><span class="nv"> </span><span class="s">app</span><span class="nv"> </span><span class="s">-d</span><span class="nv"> </span><span class="s">app"</span><span class="pi">]</span>
+      <span class="na">interval</span><span class="pi">:</span> <span class="s">5s</span>
+      <span class="na">timeout</span><span class="pi">:</span> <span class="s">3s</span>
+      <span class="na">retries</span><span class="pi">:</span> <span class="m">10</span>
+    <span class="na">volumes</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">db-data:/var/lib/postgresql/data</span>
+    <span class="na">networks</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="s">backend</span>
+
+<span class="na">volumes</span><span class="pi">:</span>
+  <span class="na">db-data</span><span class="pi">:</span>
+
+<span class="na">networks</span><span class="pi">:</span>
+  <span class="na">backend</span><span class="pi">:</span>
+    <span class="na">driver</span><span class="pi">:</span> <span class="s">bridge</span>
+</code></pre></div></div>
+
+<p>Read the indentation as a tree:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>services
+├── api
+│   ├── build / image / command
+│   ├── ports / environment / volumes
+│   └── depends_on / networks / restart
+└── db
+    ├── image / environment / healthcheck
+    └── volumes / networks
+volumes ── db-data
+networks ─ backend
+</code></pre></div></div>
+
+<h3 id="core-compose-fields">Core Compose fields</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Meaning</th>
+      <th>Important distinction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">services</code></td>
+      <td>runnable application components</td>
+      <td>each service becomes one or more containers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">image</code></td>
+      <td>image to pull or tag for a build</td>
+      <td>does not itself define build instructions</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">build</code></td>
+      <td>context and Dockerfile build settings</td>
+      <td>relative paths are resolved from the Compose project rules</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">command</code></td>
+      <td>override image <code class="language-plaintext highlighter-rouge">CMD</code></td>
+      <td>does not replace <code class="language-plaintext highlighter-rouge">ENTRYPOINT</code> unless <code class="language-plaintext highlighter-rouge">entrypoint</code> is set</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ports</code></td>
+      <td>publish host-to-container ports</td>
+      <td>quote strings; order is host:container</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">expose</code></td>
+      <td>document container ports to connected services</td>
+      <td>does not publish to the host</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">environment</code></td>
+      <td>set container environment</td>
+      <td>values may be interpolated before container creation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">env_file</code></td>
+      <td>load container environment from a file</td>
+      <td>different purpose from Compose’s project <code class="language-plaintext highlighter-rouge">.env</code> interpolation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">volumes</code></td>
+      <td>bind, volume, or tmpfs mounts</td>
+      <td>named volumes must also be declared at the top level</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">networks</code></td>
+      <td>attach services to networks</td>
+      <td>service names provide DNS on a shared network</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">depends_on</code></td>
+      <td>dependency/start ordering</td>
+      <td>short form does not mean the dependency is ready</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">healthcheck</code></td>
+      <td>define container health test</td>
+      <td><code class="language-plaintext highlighter-rouge">service_healthy</code> can wait for this state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">restart</code></td>
+      <td>container restart policy</td>
+      <td>does not repair an invalid application configuration</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="variable-interpolation">Variable interpolation</h3>
+
+<pre><code class="language-dotenv"># .env -- Compose interpolation input; do not commit real secrets
+APP_TAG=dev
+APP_PORT=8000
+LOG_LEVEL=debug
+DB_PASSWORD=change-me-locally
+</code></pre>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">image</span><span class="pi">:</span> <span class="s2">"</span><span class="s">sample-api:${APP_TAG:-dev}"</span>       <span class="c1"># default if unset or empty</span>
+<span class="na">environment</span><span class="pi">:</span>
+  <span class="na">API_KEY</span><span class="pi">:</span> <span class="s2">"</span><span class="s">${API_KEY:?API_KEY</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">required}"</span>  <span class="c1"># fail if missing</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">.env</code> supplies values for Compose interpolation; it does not automatically inject every value into a container. <code class="language-plaintext highlighter-rouge">environment</code> or <code class="language-plaintext highlighter-rouge">env_file</code> must set the container environment. Check which interpolation inputs Compose used:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose config <span class="nt">--environment</span>
+docker compose config
+</code></pre></div></div>
+
+<p>Do not keep production passwords in committed YAML or <code class="language-plaintext highlighter-rouge">.env</code> files. Use the secret mechanism provided by the deployment environment and pass only the required reference or mounted secret to the container.</p>
+
+<h3 id="yaml-mistakes-that-change-meaning">YAML mistakes that change meaning</h3>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Wrong: tabs or inconsistent indentation</span>
+<span class="na">services</span><span class="pi">:</span>
+  <span class="na">api</span><span class="pi">:</span>
+   <span class="na">image</span><span class="pi">:</span> <span class="s">sample-api</span>
+
+<span class="c1"># Correct: consistent spaces</span>
+<span class="na">services</span><span class="pi">:</span>
+  <span class="na">api</span><span class="pi">:</span>
+    <span class="na">image</span><span class="pi">:</span> <span class="s">sample-api</span>
+</code></pre></div></div>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># A list</span>
+<span class="na">ports</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="s2">"</span><span class="s">8080:80"</span>
+  <span class="pi">-</span> <span class="s2">"</span><span class="s">8443:443"</span>
+
+<span class="c1"># A mapping</span>
+<span class="na">environment</span><span class="pi">:</span>
+  <span class="na">LOG_LEVEL</span><span class="pi">:</span> <span class="s">info</span>
+  <span class="na">FEATURE_FLAG</span><span class="pi">:</span> <span class="s2">"</span><span class="s">true"</span>
+</code></pre></div></div>
+
+<p>Quote a value such as <code class="language-plaintext highlighter-rouge">"true"</code> when the application needs a string rather than a YAML boolean. Use <code class="language-plaintext highlighter-rouge">|</code> for a multiline string that preserves line breaks and <code class="language-plaintext highlighter-rouge">&gt;</code> for a folded string:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">configs</span><span class="pi">:</span>
+  <span class="na">app-config</span><span class="pi">:</span>
+    <span class="na">content</span><span class="pi">:</span> <span class="pi">|</span>
+      <span class="s">mode=production</span>
+      <span class="s">workers=4</span>
+</code></pre></div></div>
+
+<h2 id="72-validate-and-render-configuration">7.2 Validate and render configuration</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose version
+docker compose config
+docker compose config <span class="nt">--services</span>
+docker compose config <span class="nt">--profiles</span>
+docker compose <span class="nt">-f</span> compose.yaml <span class="nt">-f</span> compose.prod.yaml config
+docker compose <span class="nt">--env-file</span> .env.production config
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">config</code> resolves file merges, variables, and defaults. Run it before <code class="language-plaintext highlighter-rouge">up</code> when several files or environment sources interact.</p>
+
+<h2 id="73-create-and-start-the-project">7.3 Create and start the project</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose up
+docker compose up <span class="nt">--detach</span>
+docker compose up <span class="nt">--detach</span> <span class="nt">--build</span>
+docker compose up <span class="nt">--detach</span> <span class="nt">--pull</span> always
+docker compose up <span class="nt">--wait</span>
+docker compose up <span class="nt">--scale</span> <span class="nv">worker</span><span class="o">=</span>3 <span class="nt">--detach</span>
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose <span class="nt">--profile</span> debug up <span class="nt">--detach</span>
+docker compose <span class="nt">-p</span> myproject up <span class="nt">--detach</span>
+</code></pre></div></div>
+
+<p>The project name affects generated container, network, and volume names. Changing it can create a second stack rather than updating the first.</p>
+
+<h2 id="74-inspect-and-operate-services">7.4 Inspect and operate services</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose ps
+docker compose ps <span class="nt">--all</span>
+docker compose images
+docker compose top
+docker compose stats
+docker compose logs <span class="nt">--follow</span> <span class="nt">--tail</span> 100 api
+docker compose <span class="nb">exec </span>api sh
+docker compose <span class="nb">exec </span>db psql <span class="nt">-U</span> postgres
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">exec</code> runs in an existing service container. <code class="language-plaintext highlighter-rouge">run</code> creates a one-off container using a service definition:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose run <span class="nt">--rm</span> api python manage.py migrate
+docker compose run <span class="nt">--rm</span> <span class="nt">--no-deps</span> api pytest
+</code></pre></div></div>
+
+<p>By default, <code class="language-plaintext highlighter-rouge">compose run</code> does not publish the service’s configured ports. Add <code class="language-plaintext highlighter-rouge">--service-ports</code> only when the one-off task needs them.</p>
+
+<h2 id="75-rebuild-and-recreate">7.5 Rebuild and recreate</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose build
+docker compose build <span class="nt">--pull</span> <span class="nt">--no-cache</span> api
+docker compose pull
+docker compose up <span class="nt">-d</span> <span class="nt">--build</span> api
+docker compose up <span class="nt">-d</span> <span class="nt">--force-recreate</span> api
+docker compose restart api
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">restart</code> does not apply changes made to <code class="language-plaintext highlighter-rouge">compose.yaml</code> or environment configuration. Use <code class="language-plaintext highlighter-rouge">up</code> to reconcile configuration.</p>
+
+<h2 id="76-stop-versus-down">7.6 Stop versus down</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker compose stop              <span class="c"># stop, keep containers</span>
+docker compose start             <span class="c"># start retained containers</span>
+docker compose down              <span class="c"># remove project containers and networks</span>
+docker compose down <span class="nt">--remove-orphans</span>
+docker compose down <span class="nt">--volumes</span>    <span class="c"># destructive: also removes declared/anonymous volumes</span>
+docker compose down <span class="nt">--rmi</span> <span class="nb">local</span>  <span class="c"># destructive: also removes some project images</span>
+</code></pre></div></div>
+
+<p>Named external volumes are not removed by <code class="language-plaintext highlighter-rouge">down</code>. Nevertheless, inspect <code class="language-plaintext highlighter-rouge">docker compose config</code> and <code class="language-plaintext highlighter-rouge">docker volume ls</code> before using <code class="language-plaintext highlighter-rouge">--volumes</code>.</p>
+
+<h1 id="command-reference-8-registries-and-image-distribution">Command Reference 8. Registries and Image Distribution</h1>
+
+<h2 id="81-authenticate-without-exposing-a-password">8.1 Authenticate without exposing a password</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">printf</span> <span class="s1">'%s'</span> <span class="s2">"</span><span class="nv">$REGISTRY_TOKEN</span><span class="s2">"</span> | docker login ghcr.io <span class="nt">--username</span> USER <span class="nt">--password-stdin</span>
+docker <span class="nb">logout </span>ghcr.io
+</code></pre></div></div>
+
+<p>Avoid <code class="language-plaintext highlighter-rouge">--password VALUE</code>: the value may be visible in shell history or process inspection. Prefer a credential helper when available.</p>
+
+<h2 id="82-name-push-pull-and-verify">8.2 Name, push, pull, and verify</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker tag acme/api:dev ghcr.io/acme/api:1.4.0
+docker push ghcr.io/acme/api:1.4.0
+docker pull ghcr.io/acme/api:1.4.0
+docker image inspect ghcr.io/acme/api:1.4.0 <span class="nt">--format</span> <span class="s1">'{{json .RepoDigests}}'</span>
+docker buildx imagetools inspect ghcr.io/acme/api:1.4.0
+</code></pre></div></div>
+
+<p>A registry path generally follows <code class="language-plaintext highlighter-rouge">[REGISTRY_HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]</code>. A push does not happen merely because an image was tagged with a registry hostname.</p>
+
+<h1 id="command-reference-9-disk-usage-and-cleanup">Command Reference 9. Disk Usage and Cleanup</h1>
+
+<h2 id="91-measure-before-deleting">9.1 Measure before deleting</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker system <span class="nb">df
+</span>docker system <span class="nb">df</span> <span class="nt">--verbose</span>
+docker ps <span class="nt">--all</span> <span class="nt">--size</span>
+docker image <span class="nb">ls</span> <span class="nt">--filter</span> <span class="nv">dangling</span><span class="o">=</span><span class="nb">true
+</span>docker volume <span class="nb">ls
+</span>docker builder <span class="nb">du</span>
+</code></pre></div></div>
+
+<h2 id="92-targeted-cleanup">9.2 Targeted cleanup</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container prune                  <span class="c"># stopped containers</span>
+docker image prune                      <span class="c"># dangling images</span>
+docker image prune <span class="nt">-a</span>                   <span class="c"># all unused images</span>
+docker network prune                    <span class="c"># unused custom networks</span>
+docker volume prune                     <span class="c"># unused local volumes</span>
+docker builder prune                    <span class="c"># unused build cache</span>
+docker builder prune <span class="nt">--keep-storage</span> 10GB
+</code></pre></div></div>
+
+<p>Every command in this block is <strong>destructive</strong>. Prefer a targeted object name, label filter, or age filter when possible:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker container prune <span class="nt">--filter</span> <span class="s1">'until=24h'</span>
+docker image prune <span class="nt">--filter</span> <span class="s1">'until=168h'</span>
+docker system prune <span class="nt">--filter</span> <span class="s1">'label=temporary=true'</span>
+</code></pre></div></div>
+
+<h2 id="93-understand-system-prune">9.3 Understand <code class="language-plaintext highlighter-rouge">system prune</code></h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker system prune
+docker system prune <span class="nt">--all</span>
+docker system prune <span class="nt">--all</span> <span class="nt">--volumes</span>
+</code></pre></div></div>
+
+<p>By default, <code class="language-plaintext highlighter-rouge">docker system prune</code> removes stopped containers, unused networks, dangling images, and unused build cache. <code class="language-plaintext highlighter-rouge">--all</code> expands image removal to all images unused by containers. Current Docker documentation defines <code class="language-plaintext highlighter-rouge">--volumes</code> for pruning unused anonymous volumes; do not assume that named volumes are included in the same way as <code class="language-plaintext highlighter-rouge">docker volume prune</code>.</p>
+
+<p>Use <code class="language-plaintext highlighter-rouge">--force</code> only in controlled automation after filters and targets have been reviewed. Removing the confirmation prompt does not make deletion safer.</p>
+
+<h1 id="command-reference-10-troubleshoot-by-symptom">Command Reference 10. Troubleshoot by Symptom</h1>
+
+<h2 id="101-container-exits-immediately">10.1 Container exits immediately</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--all</span> <span class="nt">--filter</span> <span class="nv">name</span><span class="o">=</span>myapp
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'{{json .State}}'</span>
+docker logs <span class="nt">--tail</span> 200 myapp
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'{{json .Config.Entrypoint}} {{json .Config.Cmd}}'</span>
+</code></pre></div></div>
+
+<p>Common causes are a completed foreground command, invalid arguments, a missing file or environment variable, permission failure, or an out-of-memory kill. A container lives only while its PID 1 process lives.</p>
+
+<h2 id="102-published-port-is-unreachable">10.2 Published port is unreachable</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--filter</span> <span class="nv">name</span><span class="o">=</span>web
+docker port web
+docker logs <span class="nt">--tail</span> 100 web
+docker <span class="nb">exec </span>web sh <span class="nt">-c</span> <span class="s1">'hostname; wget -qO- http://127.0.0.1:80 || true'</span>
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Ports}}'</span>
+</code></pre></div></div>
+
+<p>Check host firewall and binding after confirming that the application is actually listening inside the container. An application bound only to an unexpected address or port cannot be fixed by changing <code class="language-plaintext highlighter-rouge">-p</code> alone.</p>
+
+<h2 id="103-service-to-service-connection-fails">10.3 Service-to-service connection fails</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker network inspect app-net
+docker inspect web <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker inspect db <span class="nt">--format</span> <span class="s1">'{{json .NetworkSettings.Networks}}'</span>
+docker <span class="nb">exec </span>web getent hosts db
+</code></pre></div></div>
+
+<p>Both containers need a shared network. Use the other container’s DNS name and its <strong>container port</strong>, not the host-published port.</p>
+
+<h2 id="104-mount-or-permission-failure">10.4 Mount or permission failure</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker inspect myapp <span class="nt">--format</span> <span class="s1">'{{json .Mounts}}'</span>
+docker <span class="nb">exec </span>myapp <span class="nb">id
+</span>docker <span class="nb">exec </span>myapp sh <span class="nt">-c</span> <span class="s1">'ls -ld /data; touch /data/write-test'</span>
+docker diff myapp
+</code></pre></div></div>
+
+<p>Compare the process UID/GID with ownership on the mounted path. On Docker Desktop, also check file-sharing permissions and path translation.</p>
+
+<h2 id="105-resource-pressure">10.5 Resource pressure</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker stats
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'memory={{.HostConfig.Memory}} cpus={{.HostConfig.NanoCpus}}'</span>
+docker inspect myapp <span class="nt">--format</span> <span class="s1">'oom={{.State.OOMKilled}} exit={{.State.ExitCode}}'</span>
+docker system <span class="nb">df</span>
+</code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart TD
+  S[Symptom] --&gt; E{Exited?}
+  E -- yes --&gt; PS[ps -a]
+  PS --&gt; I[inspect State]
+  I --&gt; L[logs]
+  E -- no --&gt; C{Connection failure?}
+  C -- host to container --&gt; P[docker port + app listener]
+  C -- container to container --&gt; N[network inspect + DNS]
+  C -- no --&gt; R{Resource or file issue?}
+  R -- resource --&gt; ST[stats + limits + OOMKilled]
+  R -- file --&gt; M[inspect Mounts + id + permissions]
+</code></pre>
+
+<h1 id="command-reference-11-practical-recipes">Command Reference 11. Practical Recipes</h1>
+
+<h2 id="111-disposable-tools">11.1 Disposable tools</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">-it</span> alpine:3.20 sh
+docker run <span class="nt">--rm</span> curlimages/curl:latest <span class="nt">-I</span> https://example.com
+docker run <span class="nt">--rm</span> <span class="nt">-v</span> <span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/work <span class="nt">-w</span> /work python:3.13 python <span class="nt">-m</span> pytest
+</code></pre></div></div>
+
+<h2 id="112-run-a-database-locally">11.2 Run a database locally</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker volume create postgres-data
+docker run <span class="nt">-d</span> <span class="nt">--name</span> postgres <span class="se">\</span>
+  <span class="nt">-e</span> <span class="nv">POSTGRES_PASSWORD_FILE</span><span class="o">=</span>/run/secrets/db-password <span class="se">\</span>
+  <span class="nt">-p</span> 127.0.0.1:5432:5432 <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span>volume,src<span class="o">=</span>postgres-data,dst<span class="o">=</span>/var/lib/postgresql/data <span class="se">\</span>
+  <span class="nt">--mount</span> <span class="nb">type</span><span class="o">=</span><span class="nb">bind</span>,src<span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/db-password"</span>,dst<span class="o">=</span>/run/secrets/db-password,readonly <span class="se">\</span>
+  postgres:17
+</code></pre></div></div>
+
+<p>For team workflows, encode this configuration in Compose instead of maintaining a long shell command.</p>
+
+<h2 id="113-inspect-a-failed-image-without-its-entrypoint">11.3 Inspect a failed image without its entrypoint</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker run <span class="nt">--rm</span> <span class="nt">-it</span> <span class="nt">--entrypoint</span> sh acme/api:broken
+docker image inspect acme/api:broken
+docker image <span class="nb">history</span> <span class="nt">--no-trunc</span> acme/api:broken
+</code></pre></div></div>
+
+<h2 id="114-follow-logs-and-open-a-shell">11.4 Follow logs and open a shell</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker logs <span class="nt">-f</span> <span class="nt">--tail</span> 100 api
+docker <span class="nb">exec</span> <span class="nt">-it</span> api sh
+docker stats api
+</code></pre></div></div>
+
+<h2 id="115-safe-operational-sequence">11.5 Safe operational sequence</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker ps <span class="nt">--all</span>
+docker system <span class="nb">df</span> <span class="nt">--verbose</span>
+docker inspect &lt;exact-object-name&gt;
+<span class="c"># Run the narrow, reviewed state-changing command only after inspection.</span>
+</code></pre></div></div>
+
+<h1 id="closing-quick-reference">Closing: Quick Reference</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>Command</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Confirm daemon access</td>
+      <td><code class="language-plaintext highlighter-rouge">docker version</code></td>
+    </tr>
+    <tr>
+      <td>List all containers</td>
+      <td><code class="language-plaintext highlighter-rouge">docker ps -a</code></td>
+    </tr>
+    <tr>
+      <td>Start a web container</td>
+      <td><code class="language-plaintext highlighter-rouge">docker run -d --name web -p 8080:80 nginx:1.27</code></td>
+    </tr>
+    <tr>
+      <td>Follow logs</td>
+      <td><code class="language-plaintext highlighter-rouge">docker logs -f --tail 100 &lt;container&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Open a shell</td>
+      <td><code class="language-plaintext highlighter-rouge">docker exec -it &lt;container&gt; sh</code></td>
+    </tr>
+    <tr>
+      <td>Inspect exact state</td>
+      <td><code class="language-plaintext highlighter-rouge">docker inspect &lt;object&gt;</code></td>
+    </tr>
+    <tr>
+      <td>Build an image</td>
+      <td><code class="language-plaintext highlighter-rouge">docker build -t app:dev .</code></td>
+    </tr>
+    <tr>
+      <td>Show disk use</td>
+      <td><code class="language-plaintext highlighter-rouge">docker system df -v</code></td>
+    </tr>
+    <tr>
+      <td>Validate Compose</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose config</code></td>
+    </tr>
+    <tr>
+      <td>Start Compose</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose up -d --build</code></td>
+    </tr>
+    <tr>
+      <td>Stop but retain Compose</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose stop</code></td>
+    </tr>
+    <tr>
+      <td>Remove Compose containers/networks</td>
+      <td><code class="language-plaintext highlighter-rouge">docker compose down</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="high-risk-command-summary">High-risk command summary</h2>
+
+<p>Review exact targets and backups before running:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker <span class="nb">rm</span> <span class="nt">-f</span> &lt;container&gt;
+docker image prune <span class="nt">-a</span>
+docker volume prune
+docker system prune <span class="nt">-a</span> <span class="nt">--volumes</span>
+docker compose down <span class="nt">--volumes</span>
+</code></pre></div></div>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">What is a container?</a> — official container and VM mental model.</li>
+  <li><a href="https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/">Understanding image layers</a> — immutable layers and their filesystem changes.</li>
+  <li><a href="https://docs.docker.com/engine/storage/">Storage</a> — writable container layers, volumes, bind mounts, and persistence.</li>
+  <li><a href="https://docs.docker.com/build/building/best-practices/">Building best practices</a> — trusted bases, cache, <code class="language-plaintext highlighter-rouge">.dockerignore</code>, and multi-stage guidance.</li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/">Docker CLI reference</a> — authoritative command and option reference.</li>
+  <li><a href="https://docs.docker.com/reference/cli/docker/compose/">Docker Compose CLI reference</a> — Compose options and subcommands.</li>
+  <li><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a> — every top-level element and service field in the current Compose Specification.</li>
+  <li><a href="https://github.com/compose-spec/compose-spec">Compose Specification</a> — normative, vendor-neutral source for the Compose model.</li>
+  <li><a href="https://yaml.org/spec/1.2.2/">YAML 1.2.2 specification</a> — official YAML collections, scalars, quoting, and indentation rules.</li>
+  <li><a href="https://github.com/docker/awesome-compose">Docker Awesome Compose</a> — maintained example applications that are useful after learning the schema.</li>
+  <li><a href="https://docs.docker.com/build/">Docker Build documentation</a> — BuildKit, buildx, cache, and multi-platform output.</li>
+  <li><a href="https://docs.docker.com/engine/storage/volumes/">Docker storage volumes</a> — volume behavior, backup, restore, and removal.</li>
+  <li><a href="https://docs.docker.com/engine/network/">Docker networking</a> — network drivers, DNS, and port publishing.</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>An image is immutable layered content; a container is its runnable instance with process state and a writable layer.</li>
+  <li><code class="language-plaintext highlighter-rouge">docker run</code> creates and starts a container; replacing that container is how a rebuilt image takes effect.</li>
+  <li>A host port, a container port, and a service’s listening address are three distinct settings.</li>
+  <li>Container-layer data disappears on removal; named volumes persist independently, while bind mounts expose host paths.</li>
+  <li><code class="language-plaintext highlighter-rouge">docker compose config</code> reveals the effective project before <code class="language-plaintext highlighter-rouge">up</code> changes state.</li>
+  <li>Diagnose with <code class="language-plaintext highlighter-rouge">ps</code>, <code class="language-plaintext highlighter-rouge">inspect</code>, <code class="language-plaintext highlighter-rouge">logs</code>, <code class="language-plaintext highlighter-rouge">port</code>, <code class="language-plaintext highlighter-rouge">stats</code>, and network/mount inspection before rebuilding or deleting.</li>
+  <li>Prune and <code class="language-plaintext highlighter-rouge">down --volumes</code> commands are destructive; measure and identify exact data ownership first.</li>
+</ul>
+
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#container" class="page__taxonomy-item p-category" rel="tag">container</a><span class="sep">, </span>
+    
+      <a href="/tags/#docker" class="page__taxonomy-item p-category" rel="tag">docker</a><span class="sep">, </span>
+    
+      <a href="/tags/#docker-cli" class="page__taxonomy-item p-category" rel="tag">docker-cli</a><span class="sep">, </span>
+    
+      <a href="/tags/#docker-compose" class="page__taxonomy-item p-category" rel="tag">docker-compose</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#infra" class="page__taxonomy-item p-category" rel="tag">infra</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-25T20:00:00+09:00">August 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,931 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] Figma Motion in Practice: Build, Review, and Hand Off a Timeline Animation - ChemDev.ai</title>
+<meta name="description" content="A step-by-step Figma Motion guide to animation styles, keyframes, easing, reduced motion, export, and developer handoff.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figma-motion-guide/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figma-motion-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figma-motion-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] Figma Motion in Practice: Build, Review, and Hand Off a Timeline Animation">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figma-motion-guide/">
+<meta property="og:description" content="A step-by-step Figma Motion guide to animation styles, keyframes, easing, reduced motion, export, and developer handoff.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[UI/UX] Figma Motion in Practice: Build, Review, and Hand Off a Timeline Animation">
+    <meta itemprop="description" content="A step-by-step Figma Motion guide to animation styles, keyframes, easing, reduced motion, export, and developer handoff.">
+    <meta itemprop="datePublished" content="2026-12-22T13:10:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figma-motion-guide/" itemprop="url">[UI/UX] Figma Motion in Practice: Build, Review, and Hand Off a Timeline Animation
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          7 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figma-motion-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figma-motion-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-motion-prototype-and-3d-have-different-jobs">1. Motion, Prototype, and 3D Have Different Jobs</a></li><li><a href="#2-prepare-a-reproducible-example">2. Prepare a Reproducible Example</a></li><li><a href="#3-enter-motion-and-read-the-timeline">3. Enter Motion and Read the Timeline</a></li><li><a href="#4-first-try-an-animation-style">4. First Try an Animation Style</a></li><li><a href="#5-build-the-entrance-with-manual-keyframes">5. Build the Entrance With Manual Keyframes</a></li><li><a href="#6-review-meaning-timing-and-accessibility">6. Review Meaning, Timing, and Accessibility</a></li><li><a href="#7-export-and-hand-off-to-development">7. Export and Hand Off to Development</a></li><li><a href="#8-final-checklist">8. Final Checklist</a></li><li><a href="#references">References</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Motion should explain a change of state before it tries to decorate it.”</em></p>
+</blockquote>
+
+<p>Figma Motion adds a <strong>timeline</strong> to a Figma Design frame. It lets you animate layer properties with presets or keyframes, inspect timing, and share the result with developers. This guide creates a small <strong>success message entrance</strong>: a card moves upward and fades in, followed by its icon. The interface steps follow <a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma’s Motion workflow</a> and <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">keyframe guide</a>. Motion is in open beta; access and controls can vary by seat and rollout. Check <a href="https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta">current beta availability</a> in your workspace.</p>
+
+<h1 id="1-motion-prototype-and-3d-have-different-jobs">1. Motion, Prototype, and 3D Have Different Jobs</h1>
+
+<p><strong>Animation</strong> is a property changing over time. A <strong>keyframe</strong> fixes a property value at a time; the tool interpolates between keyframes. A <strong>timeline</strong> shows when those changes happen. <strong>Easing</strong> controls how speed changes between them. These are the basic ideas behind this exercise.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Main question</th>
+      <th>Example output</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/frontend/figma-prototyping-guide/">Prototype</a></td>
+      <td>What happens after a user action?</td>
+      <td>Button click navigates or opens an overlay</td>
+    </tr>
+    <tr>
+      <td>Motion</td>
+      <td>How does a visual element change over time?</td>
+      <td>Card enters over 300 ms, icon follows</td>
+    </tr>
+    <tr>
+      <td><a href="/frontend/figma-3d-transform-guide/">3D transforms</a></td>
+      <td>How is a layer positioned or rotated in depth?</td>
+      <td>Static tilted card; optionally animate it if both features are available</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[Design a static frame] --&gt; B[Motion: timeline and keyframes]
+  B --&gt; C[Review playback and reduced-motion path]
+  C --&gt; D[Export reference + inspect in Dev Mode]
+  D --&gt; E[Implement and test in product]
+</code></pre>
+
+<p>Motion does not decide <strong>when the user triggers</strong> a navigation flow. Specify that separately in Prototype or the product requirements. The <a href="https://www.figma.com/blog/introducing-figma-motion/">Figma Motion announcement</a> describes Motion’s timeline, animation styles, exports, and Dev Mode handoff.</p>
+
+<h1 id="2-prepare-a-reproducible-example">2. Prepare a Reproducible Example</h1>
+
+<p>In a Figma Design file, create a top-level frame called <code class="language-plaintext highlighter-rouge">Success / motion demo</code> at a size you can easily preview. Inside it, put a background, a card with <code class="language-plaintext highlighter-rouge">Saved successfully</code>, and a check icon. Name the moving layers <code class="language-plaintext highlighter-rouge">Success card</code> and <code class="language-plaintext highlighter-rouge">Check icon</code>. Keep the icon <strong>inside</strong> the card only if both should share the same movement; for this example use separate layers so they can be timed separately. Save a static screenshot or duplicate the frame before animating so reviewers can compare the final state.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Resting state</th>
+      <th>Animated property</th>
+      <th>Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Success card</td>
+      <td>Final position, 100% opacity</td>
+      <td>Vertical position, opacity</td>
+      <td>Entrance communicates new state</td>
+    </tr>
+    <tr>
+      <td>Check icon</td>
+      <td>Visible in card</td>
+      <td>Opacity, optional scale</td>
+      <td>Slightly delayed confirmation</td>
+    </tr>
+    <tr>
+      <td>Background</td>
+      <td>Unchanged</td>
+      <td>None</td>
+      <td>Avoid unnecessary movement</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The values below are <strong>exercise targets</strong>, not Figma defaults or universal design rules. Use the smallest movement that still makes the new status clear.</p>
+
+<h1 id="3-enter-motion-and-read-the-timeline">3. Enter Motion and Read the Timeline</h1>
+
+<ol>
+  <li>Select the <code class="language-plaintext highlighter-rouge">Success / motion demo</code> frame in Figma Design.</li>
+  <li>Switch to <strong>Motion</strong> from the mode control in the toolbar. The timeline opens below the canvas; <a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma Learn</a> shows this entry point.</li>
+  <li>Select <code class="language-plaintext highlighter-rouge">Success card</code>. Watch the right panel for animatable properties and the timeline for tracks. The <strong>playhead</strong> marks the time you are editing; <strong>scrubbing</strong> means dragging it to inspect a moment.</li>
+  <li>Set a short timeline long enough to contain the exercise, for example about <code class="language-plaintext highlighter-rouge">0.6 s</code>. If the controls are missing, check edit access, seat, and beta availability before assuming the file is broken.</li>
+</ol>
+
+<p><img src="/assets/images/figma-ui-ux/figma-motion-keyframe-demo.gif" alt="Actual Figma Motion interface with a layer selected, timeline at the bottom, and animatable properties on the right" /></p>
+
+<p><em>Actual Figma Motion interface animation from <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn: Add, select, and delete keyframes</a>. It demonstrates the mode, selected layer, and timeline; the square is Figma’s example, not our success card.</em></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>time          0 ms       150 ms       300 ms       450 ms       600 ms
+card          start  ─────────────────→  settle
+check icon                 start  ───────→  visible
+</code></pre></div></div>
+
+<h1 id="4-first-try-an-animation-style">4. First Try an Animation Style</h1>
+
+<p>For a quick first pass, select <code class="language-plaintext highlighter-rouge">Success card</code> and use <strong>Add animation</strong> in the right panel. Choose a suitable entrance style such as a move or fade, then set its property value, delay, duration, and easing. Figma’s <a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Motion workflow</a> documents these controls and notes that styles can be stacked or sequenced. Preview the result by playing the timeline.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Control</th>
+      <th>Try in this example</th>
+      <th>What to check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Position</td>
+      <td>Small upward entrance</td>
+      <td>Does it imply the correct direction?</td>
+    </tr>
+    <tr>
+      <td>Opacity</td>
+      <td>Transparent to visible</td>
+      <td>Is text readable at the end?</td>
+    </tr>
+    <tr>
+      <td>Delay</td>
+      <td>Icon begins after card</td>
+      <td>Does sequence clarify hierarchy?</td>
+    </tr>
+    <tr>
+      <td>Duration</td>
+      <td>Card about 300 ms</td>
+      <td>Does it feel responsive?</td>
+    </tr>
+    <tr>
+      <td>Easing</td>
+      <td>Ease out</td>
+      <td>Does it settle without an abrupt stop?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Use an animation style when a standard entrance is enough. Use manual keyframes when you need exact intermediate states or a specific stagger. Do not stack a preset and a manual track on the same property without checking the result; otherwise the source of the final motion becomes difficult to review.</p>
+
+<h1 id="5-build-the-entrance-with-manual-keyframes">5. Build the Entrance With Manual Keyframes</h1>
+
+<p>For a precise version, remove the trial style from <code class="language-plaintext highlighter-rouge">Success card</code>, then create manual tracks. The <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">official keyframe instructions</a> use the diamond beside an animatable property.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-motion-keyframe-panel.png" alt="Actual Figma Motion right panel showing diamond keyframe controls beside transform and appearance properties" /></p>
+
+<p><em>Actual keyframe controls from <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn: Add, select, and delete keyframes</a>. Click the diamond beside the property you want to animate; this screenshot uses Figma’s example rectangle.</em></p>
+
+<ol>
+  <li>Move the playhead to <code class="language-plaintext highlighter-rouge">0 ms</code>; select <code class="language-plaintext highlighter-rouge">Success card</code>.</li>
+  <li>Click <strong>Add keyframe</strong> beside <strong>position</strong> and <strong>opacity</strong>. Set the card about <code class="language-plaintext highlighter-rouge">24 px</code> below its resting position and opacity to <code class="language-plaintext highlighter-rouge">0%</code>.</li>
+  <li>Move the playhead to <code class="language-plaintext highlighter-rouge">300 ms</code>. Enter the final position and <code class="language-plaintext highlighter-rouge">100%</code> opacity. Figma creates the end keyframes and connects each property track.</li>
+  <li>Select the segment between the position keyframes and choose an <strong>ease out</strong> curve. Scrub at <code class="language-plaintext highlighter-rouge">150 ms</code>: the card should be between its start and end states.</li>
+  <li>Select <code class="language-plaintext highlighter-rouge">Check icon</code>. At <code class="language-plaintext highlighter-rouge">150 ms</code>, set opacity to <code class="language-plaintext highlighter-rouge">0%</code> with a keyframe; at <code class="language-plaintext highlighter-rouge">450 ms</code>, set opacity to <code class="language-plaintext highlighter-rouge">100%</code>.</li>
+  <li>Press <strong>Play</strong> or <strong>Spacebar</strong> to preview, as described in <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn</a>. Turn on <strong>auto-keyframe</strong> only if you intentionally want each edit recorded, and turn it off afterward.</li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th>Moment</th>
+      <th style="text-align: right">Card Y offset</th>
+      <th style="text-align: right">Card opacity</th>
+      <th style="text-align: right">Icon opacity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0 ms</td>
+      <td style="text-align: right">+24 px</td>
+      <td style="text-align: right">0%</td>
+      <td style="text-align: right">0%</td>
+    </tr>
+    <tr>
+      <td>150 ms</td>
+      <td style="text-align: right">Interpolated</td>
+      <td style="text-align: right">Interpolated</td>
+      <td style="text-align: right">0%</td>
+    </tr>
+    <tr>
+      <td>300 ms</td>
+      <td style="text-align: right">0 px</td>
+      <td style="text-align: right">100%</td>
+      <td style="text-align: right">Interpolated</td>
+    </tr>
+    <tr>
+      <td>450 ms</td>
+      <td style="text-align: right">0 px</td>
+      <td style="text-align: right">100%</td>
+      <td style="text-align: right">100%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These are <strong>design targets</strong>. The actual <code class="language-plaintext highlighter-rouge">150 ms</code> value depends on easing; it is not necessarily halfway between the endpoints. More distance between two keyframes means a slower transition over that segment, as <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma’s keyframe guide</a> explains.</p>
+
+<h1 id="6-review-meaning-timing-and-accessibility">6. Review Meaning, Timing, and Accessibility</h1>
+
+<p>Play the sequence at normal speed, then scrub its start, middle, and end. Ask: Does the card’s movement make the status easier to understand? Is the icon delayed for a reason? Can the final message be read without waiting for motion? Ask a teammate to comment on the exact moment that feels wrong; Figma’s <a href="https://www.figma.com/blog/introducing-figma-motion/">Motion announcement</a> describes time-based comments.</p>
+
+<p>Prepare a <strong>reduced-motion behavior</strong> for implementation: show the success card immediately or use a very short opacity change while preserving the same message and focus order. The exported animation is a reference, not the accessibility behavior of the shipped product. Record the reduced-motion requirement in the handoff note.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Failure</th>
+      <th>Diagnose</th>
+      <th>Change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No movement plays</td>
+      <td>Only one keyframe, wrong frame, or hidden layer</td>
+      <td>Check both property endpoints and playhead</td>
+    </tr>
+    <tr>
+      <td>Card jumps</td>
+      <td>Unexpected keyframe or auto-keyframe stayed on</td>
+      <td>Inspect timeline tracks; remove stray point</td>
+    </tr>
+    <tr>
+      <td>Icon appears too early</td>
+      <td>Delay overlaps card entrance</td>
+      <td>Move its first keyframe later</td>
+    </tr>
+    <tr>
+      <td>Text is hard to read</td>
+      <td>Long low-opacity period</td>
+      <td>Shorten fade; keep final state clear</td>
+    </tr>
+    <tr>
+      <td>Motion is pretty but unclear</td>
+      <td>No state meaning</td>
+      <td>Explain the state change or remove motion</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="7-export-and-hand-off-to-development">7. Export and Hand Off to Development</h1>
+
+<p>Select the <strong>top-level frame containing animated layers</strong> and use Motion export for the format your reviewers need. Figma’s <a href="https://help.figma.com/hc/en-us/articles/41307983648407-Export-animations-from-Figma">export guide</a> lists MP4, WebM, GIF, and SVG, with plan-dependent limits. A video helps review pacing; it does not replace editable design and timing values.</p>
+
+<p>For engineering handoff, share the frame link, final-state screen, and this spec:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Example handoff value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Trigger</td>
+      <td>After successful save response</td>
+    </tr>
+    <tr>
+      <td>Card</td>
+      <td>Y +24 → 0 px; opacity 0 → 1; 0–300 ms; ease out</td>
+    </tr>
+    <tr>
+      <td>Icon</td>
+      <td>Opacity 0 → 1; 150–450 ms</td>
+    </tr>
+    <tr>
+      <td>Final state</td>
+      <td>Card and icon visible; text readable</td>
+    </tr>
+    <tr>
+      <td>Reduced motion</td>
+      <td>Show final state immediately or use minimal fade</td>
+    </tr>
+    <tr>
+      <td>Acceptance check</td>
+      <td>No layout shift; same message and focus behavior</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In <strong>Dev Mode</strong>, open the animated frame’s <strong>Motion</strong> tab to inspect the timeline, keyframes, easing, and available code output. Figma describes CSS, JSON, React, and Motion.dev handoff in its <a href="https://www.figma.com/blog/introducing-figma-motion/">Motion announcement</a>. Generated code is a starting point: confirm that timing, layout, and reduced-motion behavior work in the actual application. For general specs and assets, see the <a href="/frontend/figma-dev-mode-handoff-guide/">Dev Mode guide</a>.</p>
+
+<h1 id="8-final-checklist">8. Final Checklist</h1>
+
+<ul>
+  <li>The animation has a clear purpose tied to a state change.</li>
+  <li>Moving layers have named start and end states, with no stray keyframes.</li>
+  <li>Timing is recorded in milliseconds and reviewed at normal playback speed.</li>
+  <li>The final message is readable, and reduced-motion behavior is documented.</li>
+  <li>The frame link and export agree with the handoff table.</li>
+</ul>
+
+<h1 id="references">References</h1>
+
+<ul>
+  <li><a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma Learn: Motion workflow</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn: Add and edit keyframes</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/41307983648407-Export-animations-from-Figma">Figma Learn: Export animations</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta">Figma Learn: Beta availability</a></li>
+  <li><a href="https://www.figma.com/blog/introducing-figma-motion/">Figma Blog: Introducing Motion</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#animation" class="page__taxonomy-item p-category" rel="tag">animation</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a><span class="sep">, </span>
+    
+      <a href="/tags/#motion" class="page__taxonomy-item p-category" rel="tag">motion</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-22T13:10:00+09:00">December 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

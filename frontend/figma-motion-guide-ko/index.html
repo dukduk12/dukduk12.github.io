@@ -1,0 +1,913 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] Figma Motion 실습: 타임라인 애니메이션 제작부터 개발 인계까지 - ChemDev.ai</title>
+<meta name="description" content="Animation Style, Keyframe, Easing, 재생 점검, 내보내기와 Dev Mode 인계를 작은 성공 메시지 예제로 익힙니다.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figma-motion-guide-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figma-motion-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figma-motion-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] Figma Motion 실습: 타임라인 애니메이션 제작부터 개발 인계까지">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figma-motion-guide-ko/">
+<meta property="og:description" content="Animation Style, Keyframe, Easing, 재생 점검, 내보내기와 Dev Mode 인계를 작은 성공 메시지 예제로 익힙니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[UI/UX] Figma Motion 실습: 타임라인 애니메이션 제작부터 개발 인계까지">
+    <meta itemprop="description" content="Animation Style, Keyframe, Easing, 재생 점검, 내보내기와 Dev Mode 인계를 작은 성공 메시지 예제로 익힙니다.">
+    <meta itemprop="datePublished" content="2026-12-22T13:10:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figma-motion-guide-ko/" itemprop="url">[UI/UX] Figma Motion 실습: 타임라인 애니메이션 제작부터 개발 인계까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figma-motion-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figma-motion-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-motion-prototype-3d의-역할">1. Motion, Prototype, 3D의 역할</a></li><li><a href="#2-따라-할-예제-준비하기">2. 따라 할 예제 준비하기</a></li><li><a href="#3-motion-모드와-timeline-읽기">3. Motion 모드와 Timeline 읽기</a></li><li><a href="#4-animation-style로-먼저-만들어-보기">4. Animation Style로 먼저 만들어 보기</a></li><li><a href="#5-keyframe으로-정확히-만들기">5. Keyframe으로 정확히 만들기</a></li><li><a href="#6-의미-시간-접근성-검토하기">6. 의미, 시간, 접근성 검토하기</a></li><li><a href="#7-내보내기와-개발-인계">7. 내보내기와 개발 인계</a></li><li><a href="#8-최종-점검표">8. 최종 점검표</a></li><li><a href="#참고-자료">참고 자료</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“모션은 화면을 꾸미기 전에 상태가 바뀌었음을 이해시키는 데 쓰여야 한다.”</em></p>
+</blockquote>
+
+<p>Figma Motion은 Figma Design의 Frame에 <strong>타임라인</strong>을 더한다. 프리셋이나 Keyframe으로 Layer 속성을 시간에 따라 바꾸고, 시간을 확인해 개발자에게 전달할 수 있다. 이 글은 <strong>저장 완료 메시지의 등장 동작</strong>을 만든다. 카드가 조금 올라오며 나타나고 체크 아이콘이 뒤따른다. 조작 경로는 <a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma의 Motion 실습</a>과 <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Keyframe 안내</a>를 기준으로 했다. Motion은 공개 베타라 계정 권한과 제공 범위에 따라 화면이 다를 수 있다. <a href="https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta">현재 베타 제공 조건</a>을 확인하자.</p>
+
+<h1 id="1-motion-prototype-3d의-역할">1. Motion, Prototype, 3D의 역할</h1>
+
+<p><strong>Animation</strong>은 속성이 시간에 따라 바뀌는 것이다. <strong>Keyframe</strong>은 특정 시점의 속성 값을 고정하고, 도구는 그 사이 값을 보간한다. <strong>Timeline</strong>은 변화가 언제 일어나는지 보여준다. <strong>Easing</strong>은 두 Keyframe 사이 속도가 어떻게 달라지는지 정한다. 이것이 이번 실습의 기본 개념이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>핵심 질문</th>
+      <th>결과 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/frontend/figma-prototyping-guide-ko/">Prototype</a></td>
+      <td>사용자가 행동하면 무엇이 일어나는가?</td>
+      <td>클릭 시 이동하거나 Overlay 열기</td>
+    </tr>
+    <tr>
+      <td>Motion</td>
+      <td>시각 요소가 시간에 따라 어떻게 바뀌는가?</td>
+      <td>카드가 300ms 동안 등장, 아이콘이 뒤따름</td>
+    </tr>
+    <tr>
+      <td><a href="/frontend/figma-3d-transform-guide-ko/">3D Transform</a></td>
+      <td>Layer를 깊이 방향으로 어떻게 놓고 회전하는가?</td>
+      <td>기울어진 카드, 지원될 경우 회전 애니메이션</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[정적인 Frame 디자인] --&gt; B[Motion: 타임라인과 Keyframe]
+  B --&gt; C[재생과 모션 감소 동작 검토]
+  C --&gt; D[참고 영상 내보내기 + Dev Mode 확인]
+  D --&gt; E[제품에서 구현하고 시험]
+</code></pre>
+
+<p>Motion 자체가 <strong>사용자 행동으로 화면이 언제 이동하는지</strong> 정해주지는 않는다. 그 조건은 Prototype이나 제품 요구사항에 따로 정의한다. <a href="https://www.figma.com/blog/introducing-figma-motion/">Figma Motion 소개</a>는 타임라인, Animation Style, 내보내기, Dev Mode 인계를 설명한다.</p>
+
+<h1 id="2-따라-할-예제-준비하기">2. 따라 할 예제 준비하기</h1>
+
+<p>Figma Design 파일에 <code class="language-plaintext highlighter-rouge">Success / motion demo</code>라는 최상위 Frame을 만든다. 안에는 배경, <code class="language-plaintext highlighter-rouge">저장했습니다</code>라는 문구가 있는 카드, 체크 아이콘을 넣는다. 움직일 Layer의 이름을 <code class="language-plaintext highlighter-rouge">Success card</code>, <code class="language-plaintext highlighter-rouge">Check icon</code>으로 붙인다. 아이콘도 카드와 <strong>완전히 같은 움직임</strong>을 해야 한다면 카드 안에 넣어도 되지만, 이번 예제에서는 등장 시점을 다르게 하려고 별도 Layer로 둔다. 애니메이션 전 Frame을 복제하거나 정적 캡처를 남겨 최종 상태를 비교할 수 있게 한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>정지 상태</th>
+      <th>움직일 속성</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Success card</td>
+      <td>최종 위치, 불투명도 100%</td>
+      <td>세로 위치, 불투명도</td>
+      <td>새 상태의 등장 표현</td>
+    </tr>
+    <tr>
+      <td>Check icon</td>
+      <td>카드 안에서 보임</td>
+      <td>불투명도, 선택적으로 크기</td>
+      <td>확인 신호를 약간 늦춤</td>
+    </tr>
+    <tr>
+      <td>배경</td>
+      <td>변화 없음</td>
+      <td>없음</td>
+      <td>불필요한 움직임 방지</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>아래 수치는 <strong>실습 목표값</strong>이지 Figma 기본값이나 모든 제품의 규칙이 아니다. 상태를 이해할 수 있는 최소한의 움직임부터 시작한다.</p>
+
+<h1 id="3-motion-모드와-timeline-읽기">3. Motion 모드와 Timeline 읽기</h1>
+
+<ol>
+  <li>Figma Design에서 <code class="language-plaintext highlighter-rouge">Success / motion demo</code> Frame을 선택한다.</li>
+  <li>도구 모음의 모드 선택에서 <strong>Motion</strong>으로 전환한다. 캔버스 아래에 Timeline이 열린다. <a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma Learn</a>에 이 진입 경로가 나온다.</li>
+  <li><code class="language-plaintext highlighter-rouge">Success card</code>를 선택하고 오른쪽의 애니메이션 가능한 속성과 아래 Timeline의 Track을 확인한다. <strong>Playhead</strong>는 현재 편집 시점을, <strong>Scrubbing</strong>은 이를 끌며 특정 시점을 확인하는 동작을 뜻한다.</li>
+  <li>전체 길이를 예컨대 <code class="language-plaintext highlighter-rouge">0.6초</code> 정도로 잡는다. 메뉴가 보이지 않으면 먼저 편집 권한, Seat, 베타 제공 여부를 확인한다.</li>
+</ol>
+
+<p><img src="/assets/images/figma-ui-ux/figma-motion-keyframe-demo.gif" alt="선택한 Layer, 하단 Timeline, 오른쪽 속성 패널이 보이는 실제 Figma Motion 화면" /></p>
+
+<p><em>실제 Figma Motion UI 시연. 출처: <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn: Add, select, and delete keyframes</a>. 모드, 선택한 Layer, Timeline을 보여준다. 사각형은 Figma 예시이며 이 글의 저장 완료 카드는 아니다.</em></p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>시간            0ms        150ms       300ms       450ms       600ms
+카드            시작 ─────────────────→  멈춤
+체크 아이콘                  시작 ───────→  보임
+</code></pre></div></div>
+
+<h1 id="4-animation-style로-먼저-만들어-보기">4. Animation Style로 먼저 만들어 보기</h1>
+
+<p>빠르게 첫 버전을 보려면 <code class="language-plaintext highlighter-rouge">Success card</code>를 선택하고 오른쪽의 <strong>Add animation</strong>을 누른다. 이동 또는 Fade 같은 등장 Style을 선택하고 속성 값, Delay, Duration, Easing을 정한다. <a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma Motion 실습</a>은 이런 설정과 Style을 겹치거나 순서대로 배치하는 방법을 소개한다. Timeline을 재생해 확인한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>설정</th>
+      <th>이 예제에서 시도할 것</th>
+      <th>확인할 점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Position</td>
+      <td>아래에서 조금 올라오기</td>
+      <td>방향이 상태 변화를 자연스럽게 설명하는가?</td>
+    </tr>
+    <tr>
+      <td>Opacity</td>
+      <td>투명에서 보이게</td>
+      <td>끝에서 글자가 읽히는가?</td>
+    </tr>
+    <tr>
+      <td>Delay</td>
+      <td>아이콘을 카드보다 늦게</td>
+      <td>순서가 중요도를 분명히 하는가?</td>
+    </tr>
+    <tr>
+      <td>Duration</td>
+      <td>카드 약 300ms</td>
+      <td>반응이 느리게 느껴지지 않는가?</td>
+    </tr>
+    <tr>
+      <td>Easing</td>
+      <td>Ease out</td>
+      <td>끝에서 갑자기 멈추지 않는가?</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>표준 등장 동작이면 Animation Style로 충분하다. 중간 상태와 정확한 시차가 필요하면 수동 Keyframe을 쓴다. 같은 속성에 프리셋과 수동 Track을 겹친다면 결과를 반드시 확인한다. 어느 설정이 최종 동작을 만드는지 알아야 검토와 수정이 쉽다.</p>
+
+<h1 id="5-keyframe으로-정확히-만들기">5. Keyframe으로 정확히 만들기</h1>
+
+<p>정밀한 버전에서는 먼저 <code class="language-plaintext highlighter-rouge">Success card</code>의 시험용 Style을 지우고 수동 Track을 만든다. <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">공식 Keyframe 안내</a>에 따르면 애니메이션 가능한 속성 옆의 마름모로 Keyframe을 추가한다.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-motion-keyframe-panel.png" alt="Transform과 Appearance 속성 옆에 Keyframe 마름모 버튼이 있는 실제 Figma Motion 패널" /></p>
+
+<p><em>실제 Keyframe 조작 화면. 출처: <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn: Add, select, and delete keyframes</a>. 움직일 속성 옆 마름모를 누른다. 화면의 사각형은 Figma 예제다.</em></p>
+
+<ol>
+  <li>Playhead를 <code class="language-plaintext highlighter-rouge">0ms</code>로 옮기고 <code class="language-plaintext highlighter-rouge">Success card</code>를 선택한다.</li>
+  <li><strong>Position</strong>과 <strong>Opacity</strong> 옆의 <strong>Add keyframe</strong>을 누른다. 카드는 최종 위치보다 약 <code class="language-plaintext highlighter-rouge">24px</code> 아래, Opacity는 <code class="language-plaintext highlighter-rouge">0%</code>로 둔다.</li>
+  <li>Playhead를 <code class="language-plaintext highlighter-rouge">300ms</code>로 옮긴다. 최종 위치와 <code class="language-plaintext highlighter-rouge">100%</code> Opacity를 입력하면 끝 Keyframe이 만들어지고 Track의 두 점이 연결된다.</li>
+  <li>Position Keyframe 사이 구간을 선택하고 <strong>Ease out</strong> 곡선을 고른다. <code class="language-plaintext highlighter-rouge">150ms</code>에서 카드는 시작과 끝 사이에 있어야 한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">Check icon</code>을 선택한다. <code class="language-plaintext highlighter-rouge">150ms</code>에 Opacity <code class="language-plaintext highlighter-rouge">0%</code> Keyframe, <code class="language-plaintext highlighter-rouge">450ms</code>에 <code class="language-plaintext highlighter-rouge">100%</code> Keyframe을 둔다.</li>
+  <li><strong>Play</strong> 또는 <strong>Spacebar</strong>로 재생한다. <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn</a>처럼 <strong>Auto-keyframe</strong>은 이후 모든 수정이 기록되므로 의도할 때만 켜고 작업 후 끈다.</li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th>시점</th>
+      <th style="text-align: right">카드 Y 이동량</th>
+      <th style="text-align: right">카드 Opacity</th>
+      <th style="text-align: right">아이콘 Opacity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0ms</td>
+      <td style="text-align: right">+24px</td>
+      <td style="text-align: right">0%</td>
+      <td style="text-align: right">0%</td>
+    </tr>
+    <tr>
+      <td>150ms</td>
+      <td style="text-align: right">보간된 값</td>
+      <td style="text-align: right">보간된 값</td>
+      <td style="text-align: right">0%</td>
+    </tr>
+    <tr>
+      <td>300ms</td>
+      <td style="text-align: right">0px</td>
+      <td style="text-align: right">100%</td>
+      <td style="text-align: right">보간된 값</td>
+    </tr>
+    <tr>
+      <td>450ms</td>
+      <td style="text-align: right">0px</td>
+      <td style="text-align: right">100%</td>
+      <td style="text-align: right">100%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>표의 값은 <strong>설계 목표</strong>다. Easing 때문에 <code class="language-plaintext highlighter-rouge">150ms</code>의 실제 값은 꼭 시작과 끝의 절반이 아니다. 두 Keyframe 사이 시간이 늘어나면 그 구간의 변화가 느려진다는 점도 <a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">공식 안내</a>에 설명돼 있다.</p>
+
+<h1 id="6-의미-시간-접근성-검토하기">6. 의미, 시간, 접근성 검토하기</h1>
+
+<p>정상 속도로 재생하고 시작·중간·끝을 각각 확인한다. 카드의 이동이 저장 성공을 이해시키는가? 아이콘을 늦추는 이유가 있는가? 모션을 기다리지 않아도 최종 문구를 읽을 수 있는가? 동료에게 어색한 <strong>시점</strong>을 지정해 의견을 달라고 요청한다. <a href="https://www.figma.com/blog/introducing-figma-motion/">Figma Motion 소개</a>는 시간 기반 댓글도 설명한다.</p>
+
+<p>구현 시 사용할 <strong>모션 감소 동작</strong>도 정한다. 저장 성공 카드를 곧바로 보여주거나 아주 짧은 Opacity 변화만 주되 메시지와 포커스 순서는 유지한다. 내보낸 영상만으로 실제 제품의 접근성 동작을 보장할 수 없다. 인계 메모에 별도 요구사항으로 남긴다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>문제</th>
+      <th>확인할 것</th>
+      <th>수정</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>재생해도 움직이지 않음</td>
+      <td>Keyframe이 하나뿐이거나 Layer가 숨겨졌나?</td>
+      <td>속성의 시작·끝 점 확인</td>
+    </tr>
+    <tr>
+      <td>카드가 갑자기 튐</td>
+      <td>의도치 않은 점이나 Auto-keyframe이 남았나?</td>
+      <td>Track에서 불필요한 점 제거</td>
+    </tr>
+    <tr>
+      <td>아이콘이 너무 일찍 나타남</td>
+      <td>카드와 시작 시간이 겹치나?</td>
+      <td>첫 Keyframe을 뒤로 이동</td>
+    </tr>
+    <tr>
+      <td>글자가 오래 안 보임</td>
+      <td>낮은 Opacity 구간이 길지 않나?</td>
+      <td>Fade를 줄이고 끝 상태를 명확히</td>
+    </tr>
+    <tr>
+      <td>보기 좋지만 의미가 없음</td>
+      <td>어떤 상태 변화를 설명하나?</td>
+      <td>목적을 정의하거나 모션 제거</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="7-내보내기와-개발-인계">7. 내보내기와 개발 인계</h1>
+
+<p>애니메이션 Layer를 담은 <strong>최상위 Frame</strong>을 선택하고 검토 목적에 맞는 형식으로 내보낸다. <a href="https://help.figma.com/hc/en-us/articles/41307983648407-Export-animations-from-Figma">Figma 내보내기 안내</a>는 MP4, WebM, GIF, SVG와 요금제별 제한을 설명한다. 영상은 속도 검토에 좋지만 편집 가능한 디자인과 시간 값까지 대신하지는 않는다.</p>
+
+<p>개발자에게 Frame 링크, 최종 정지 화면, 아래 표를 함께 전한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>인계 예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Trigger</td>
+      <td>저장 요청 성공 응답 뒤</td>
+    </tr>
+    <tr>
+      <td>카드</td>
+      <td>Y +24 → 0px, Opacity 0 → 1, 0–300ms, Ease out</td>
+    </tr>
+    <tr>
+      <td>아이콘</td>
+      <td>Opacity 0 → 1, 150–450ms</td>
+    </tr>
+    <tr>
+      <td>최종 상태</td>
+      <td>카드와 아이콘 표시, 문구 읽힘</td>
+    </tr>
+    <tr>
+      <td>모션 감소</td>
+      <td>최종 상태 즉시 표시 또는 최소한의 Fade</td>
+    </tr>
+    <tr>
+      <td>확인 기준</td>
+      <td>Layout Shift 없음, 동일한 메시지와 포커스 동작</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Dev Mode</strong>에서 움직이는 Frame의 <strong>Motion 탭</strong>을 열면 Timeline, Keyframe, Easing, 제공되는 코드 출력을 검사할 수 있다. <a href="https://www.figma.com/blog/introducing-figma-motion/">Figma Motion 소개</a>는 CSS, JSON, React, Motion.dev 출력을 설명한다. 생성 코드는 출발점으로 삼고 실제 제품에서 시간, 레이아웃, 모션 감소 동작을 확인해야 한다. 일반적인 명세와 Asset 인계는 <a href="/frontend/figma-dev-mode-handoff-guide-ko/">Dev Mode 가이드</a>를 참고하자.</p>
+
+<h1 id="8-최종-점검표">8. 최종 점검표</h1>
+
+<ul>
+  <li>애니메이션의 목적이 상태 변화와 연결돼 있다.</li>
+  <li>움직이는 Layer의 시작과 끝 상태에 이름이 있고 불필요한 Keyframe이 없다.</li>
+  <li>시간을 밀리초로 기록하고 정상 속도로 재생했다.</li>
+  <li>최종 문구가 읽히며 모션 감소 동작을 기록했다.</li>
+  <li>Frame 링크, 내보낸 결과, 인계 표의 값이 일치한다.</li>
+</ul>
+
+<h1 id="참고-자료">참고 자료</h1>
+
+<ul>
+  <li><a href="https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders">Figma Learn: Motion 실습</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/41307938657559-Add-select-and-delete-keyframes">Figma Learn: Keyframe 추가와 편집</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/41307983648407-Export-animations-from-Figma">Figma Learn: Animation 내보내기</a></li>
+  <li><a href="https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta">Figma Learn: 베타 제공 조건</a></li>
+  <li><a href="https://www.figma.com/blog/introducing-figma-motion/">Figma Blog: Motion 소개</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#animation" class="page__taxonomy-item p-category" rel="tag">animation</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a><span class="sep">, </span>
+    
+      <a href="/tags/#motion" class="page__taxonomy-item p-category" rel="tag">motion</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-22T13:10:00+09:00">December 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,2422 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Python] 파이썬 핵심 문법 치트시트: 기초부터 객체지향과 GIL까지 - ChemDev.ai</title>
+<meta name="description" content="파이썬의 자료형, 제어 흐름, 함수, 객체지향과 모듈부터 실행 환경과 GIL까지 예제로 설명합니다.">
+<link rel="canonical" href="https://dukduk12.github.io/python/python-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/python/python-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/python/python-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Python] 파이썬 핵심 문법 치트시트: 기초부터 객체지향과 GIL까지">
+<meta property="og:url" content="https://dukduk12.github.io/python/python-cheatsheet-ko/">
+<meta property="og:description" content="파이썬의 자료형, 제어 흐름, 함수, 객체지향과 모듈부터 실행 환경과 GIL까지 예제로 설명합니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--full-width main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Python] 파이썬 핵심 문법 치트시트: 기초부터 객체지향과 GIL까지">
+    
+    <meta itemprop="datePublished" content="2026-07-29T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/python/python-cheatsheet-ko/" itemprop="url">[Python] 파이썬 핵심 문법 치트시트: 기초부터 객체지향과 GIL까지
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/python/python-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/python/python-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="python" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#python-핵심-문법-치트시트">Python 핵심 문법 치트시트</a></li><li><a href="#part-0-이-치트시트-사용법">Part 0. 이 치트시트 사용법</a></li><li><a href="#part-1-개발-환경과-첫-번째-코드">Part 1. 개발 환경과 첫 번째 코드</a><ul><li><a href="#11-인터프리터-패키지-관리자-가상환경">1.1 인터프리터, 패키지 관리자, 가상환경</a></li><li><a href="#12-표준-조합-venv와-pip">1.2 표준 조합: venv와 pip</a></li><li><a href="#13-conda">1.3 Conda</a></li><li><a href="#14-rust-기반-프로젝트-도구-uv">1.4 Rust 기반 프로젝트 도구 uv</a></li><li><a href="#15-venv--pip-conda-uv-비교">1.5 venv + pip, Conda, uv 비교</a></li><li><a href="#16-첫-코드">1.6 첫 코드</a></li></ul></li><li><a href="#part-2-변수-자료형과-연산자">Part 2. 변수, 자료형과 연산자</a><ul><li><a href="#21-변수와-동적-타이핑">2.1 변수와 동적 타이핑</a></li><li><a href="#22-숫자와-불리언">2.2 숫자와 불리언</a></li><li><a href="#23-문자열">2.3 문자열</a></li><li><a href="#24-f-string">2.4 f-string</a></li><li><a href="#25-형-변환과-truthyfalsy">2.5 형 변환과 truthy/falsy</a></li><li><a href="#26-연산자">2.6 연산자</a></li><li><a href="#27-mutable과-immutable-변경과-재바인딩">2.7 Mutable과 immutable: 변경과 재바인딩</a><ul><li><a href="#얕은-복사와-깊은-복사">얕은 복사와 깊은 복사</a></li><li><a href="#리스트의--list-copy">리스트의 [:], list(), copy()</a></li><li><a href="#슬라이스-조회와-슬라이스-대입">슬라이스 조회와 슬라이스 대입</a></li><li><a href="#를-이용한-중첩-리스트-생성">*를 이용한 중첩 리스트 생성</a></li><li><a href="#dict와-set의-복사">dict와 set의 복사</a></li><li><a href="#immutable-컨테이너-안의-mutable-객체">immutable 컨테이너 안의 mutable 객체</a></li><li><a href="#hashable과-딕셔너리-키">hashable과 딕셔너리 키</a></li><li><a href="#함수에-전달된-객체">함수에 전달된 객체</a></li><li><a href="#와--새-객체인가-제자리-변경인가">+와 +=: 새 객체인가, 제자리 변경인가?</a></li></ul></li></ul></li><li><a href="#part-3-데이터-구조">Part 3. 데이터 구조</a><ul><li><a href="#31-list">3.1 list</a></li><li><a href="#32-tuple">3.2 tuple</a></li><li><a href="#33-dict">3.3 dict</a></li><li><a href="#34-set">3.4 set</a></li><li><a href="#35-무엇을-선택할까">3.5 무엇을 선택할까?</a></li><li><a href="#36-comprehension">3.6 comprehension</a></li><li><a href="#37-정렬-심화-sorted와-sort">3.7 정렬 심화: sorted()와 .sort()</a></li><li><a href="#38-삭제-del-remove-pop-clear">3.8 삭제: del, remove, pop, clear</a></li><li><a href="#39-순회-중-컬렉션을-수정하지-않기">3.9 순회 중 컬렉션을 수정하지 않기</a></li><li><a href="#310-iterable-iterator-generator">3.10 Iterable, iterator, generator</a></li><li><a href="#311-yield와-generator-함수">3.11 yield와 generator 함수</a></li><li><a href="#312-리스트-comprehension과-generator-expression">3.12 리스트 comprehension과 generator expression</a></li></ul></li><li><a href="#part-4-언패킹-심화">Part 4. 언패킹 심화</a><ul><li><a href="#41-기본확장중첩-언패킹">4.1 기본·확장·중첩 언패킹</a></li><li><a href="#42-함수에서의-와-">4.2 함수에서의 *와 **</a></li><li><a href="#43-딕셔너리-병합">4.3 딕셔너리 병합</a></li></ul></li><li><a href="#part-5-제어문">Part 5. 제어문</a><ul><li><a href="#51-if-elif-else">5.1 if, elif, else</a></li><li><a href="#52-for-iterable은-어디에서-오고-반복은-어떻게-진행되는가">5.2 for: iterable은 어디에서 오고 반복은 어떻게 진행되는가</a></li><li><a href="#53-while-break-continue-pass">5.3 while, break, continue, pass</a></li><li><a href="#54-반복문의-else">5.4 반복문의 else</a></li><li><a href="#55-matchcase">5.5 match/case</a></li></ul></li><li><a href="#part-6-함수와-람다">Part 6. 함수와 람다</a><ul><li><a href="#61-정의-반환-인자의-종류">6.1 정의, 반환, 인자의 종류</a></li><li><a href="#62-범위와-클로저">6.2 범위와 클로저</a></li><li><a href="#63-lambda와-고차-함수">6.3 lambda와 고차 함수</a></li><li><a href="#64-함수-객체와-호출-프레임">6.4 함수 객체와 호출 프레임</a></li><li><a href="#65-인자는-어떻게-매개변수에-연결될까">6.5 인자는 어떻게 매개변수에 연결될까?</a></li><li><a href="#66-가변-기본-인자의-함정">6.6 가변 기본 인자의 함정</a></li><li><a href="#67-타입-힌트는-실행-시-강제되지-않는다">6.7 타입 힌트는 실행 시 강제되지 않는다</a></li><li><a href="#68-legb-unboundlocalerror-nonlocal">6.8 LEGB, UnboundLocalError, nonlocal</a></li><li><a href="#69-클로저의-late-binding">6.9 클로저의 late binding</a></li><li><a href="#610-decorator의-동작-원리">6.10 decorator의 동작 원리</a></li><li><a href="#611-재귀와-종료-조건">6.11 재귀와 종료 조건</a></li></ul></li><li><a href="#part-7-모듈과-패키지">Part 7. 모듈과 패키지</a></li><li><a href="#part-8-객체지향-프로그래밍">Part 8. 객체지향 프로그래밍</a><ul><li><a href="#81-클래스-인스턴스-변수">8.1 클래스, 인스턴스, 변수</a></li><li><a href="#82-매직-메서드">8.2 매직 메서드</a></li><li><a href="#83-상속-super-mro">8.3 상속, super, MRO</a></li><li><a href="#84-property-classmethod-staticmethod">8.4 property, classmethod, staticmethod</a></li><li><a href="#85-__slots__와-abc">8.5 __slots__와 ABC</a></li><li><a href="#810-__eq__와-__hash__">8.10 __eq__와 __hash__</a></li></ul></li><li><a href="#part-9-예외-처리">Part 9. 예외 처리</a><ul><li><a href="#91-assert-내부-불변식-검사">9.1 assert: 내부 불변식 검사</a></li></ul></li><li><a href="#part-10-파일-입출력과-데이터-저장">Part 10. 파일 입출력과 데이터 저장</a><ul><li><a href="#101-텍스트와-pathlib">10.1 텍스트와 pathlib</a></li><li><a href="#102-json">10.2 JSON</a></li><li><a href="#103-csv">10.3 CSV</a></li><li><a href="#104-pickle">10.4 pickle</a></li><li><a href="#105-context-manager의-동작-원리">10.5 Context manager의 동작 원리</a></li></ul></li><li><a href="#part-11-gil과-cpython-내부-동작">Part 11. GIL과 CPython 내부 동작</a><ul><li><a href="#111-python과-cpython">11.1 Python과 CPython</a></li><li><a href="#112-객체와-레퍼런스-카운팅">11.2 객체와 레퍼런스 카운팅</a></li><li><a href="#113-gil이란">11.3 GIL이란?</a></li><li><a href="#114-스레드와-프로세스-선택">11.4 스레드와 프로세스 선택</a></li><li><a href="#115-간단한-벤치마크">11.5 간단한 벤치마크</a></li></ul></li><li><a href="#part-12-한-장으로-보는-문법-요약">Part 12. 한 장으로 보는 문법 요약</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“좋은 치트시트는 문법을 대신 외워 주는 문서가 아니라, 잊었던 사고의 흐름을 빠르게 되살리는 지도다.”</em></p>
+</blockquote>
+
+<h1 id="python-핵심-문법-치트시트">Python 핵심 문법 치트시트</h1>
+
+<p>이 글은 Python을 처음 배우거나, 한동안 사용하지 않아 문법을 빠르게 복습하고 싶은 사람을 위한 실행 가능한 참고서다. 기초 문법에서 출발해 객체지향, 파일 입출력, CPython의 GIL까지 한 흐름으로 연결한다.</p>
+
+<h1 id="part-0-이-치트시트-사용법">Part 0. 이 치트시트 사용법</h1>
+
+<ul>
+  <li><strong>기초</strong>: 처음부터 순서대로 읽는다.</li>
+  <li><strong>실전</strong>: 표와 코드 블록을 검색해 필요한 패턴만 복사한다.</li>
+  <li><strong>심화</strong>: MRO, <code class="language-plaintext highlighter-rouge">__slots__</code>, ABC, GIL은 필요할 때 돌아온다.</li>
+</ul>
+
+<p>예제는 Python 3.13을 기준으로 하지만 대부분 Python 3.10 이상에서 실행된다. <code class="language-plaintext highlighter-rouge">match</code>는 Python 3.10 이상 문법이다.</p>
+
+<h1 id="part-1-개발-환경과-첫-번째-코드">Part 1. 개발 환경과 첫 번째 코드</h1>
+
+<h2 id="11-인터프리터-패키지-관리자-가상환경">1.1 인터프리터, 패키지 관리자, 가상환경</h2>
+
+<p>세 용어는 서로 다른 문제를 해결한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구성 요소</th>
+      <th>역할</th>
+      <th>예</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>인터프리터</td>
+      <td>Python 코드를 실행</td>
+      <td>CPython 3.13</td>
+    </tr>
+    <tr>
+      <td>패키지 관리자</td>
+      <td>외부 라이브러리를 설치</td>
+      <td><code class="language-plaintext highlighter-rouge">pip</code>, Conda, <code class="language-plaintext highlighter-rouge">uv</code></td>
+    </tr>
+    <tr>
+      <td>가상환경</td>
+      <td>프로젝트별 패키지 격리</td>
+      <td><code class="language-plaintext highlighter-rouge">venv</code>, Conda env, <code class="language-plaintext highlighter-rouge">.venv</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">python</span><span class="w"> </span><span class="nt">--version</span><span class="w">
+</span><span class="n">python</span><span class="w">
+</span><span class="nx">python</span><span class="w"> </span><span class="nx">hello.py</span><span class="w">
+</span></code></pre></div></div>
+
+<p>REPL에서는 한 줄씩 실험할 수 있고, <code class="language-plaintext highlighter-rouge">.py</code> 파일은 반복 실행과 버전 관리에 적합하다.</p>
+
+<h2 id="12-표준-조합-venv와-pip">1.2 표준 조합: venv와 pip</h2>
+
+<p><code class="language-plaintext highlighter-rouge">venv</code>는 Python 표준 라이브러리이며, <code class="language-plaintext highlighter-rouge">pip</code>는 Python 패키지를 설치한다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">venv</span><span class="w"> </span><span class="o">.</span><span class="nf">venv</span><span class="w">
+</span><span class="o">.</span><span class="nx">\.venv\Scripts\Activate.ps1</span><span class="w">
+</span><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nx">requests</span><span class="w">
+</span><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">freeze</span><span class="w"> </span><span class="err">&gt;</span><span class="w"> </span><span class="nx">requirements.txt</span><span class="w">
+</span><span class="n">deactivate</span><span class="w">
+</span></code></pre></div></div>
+
+<p>macOS/Linux 활성화 명령은 <code class="language-plaintext highlighter-rouge">source .venv/bin/activate</code>다. <code class="language-plaintext highlighter-rouge">python -m pip</code>는 현재 선택된 Python과 연결된 <code class="language-plaintext highlighter-rouge">pip</code>를 명확히 사용한다.</p>
+
+<h2 id="13-conda">1.3 Conda</h2>
+
+<p>Conda 환경은 Python 버전, Python 패키지, 네이티브 라이브러리를 함께 관리할 수 있다. CUDA나 과학 계산용 바이너리 의존성이 많은 환경에서 특히 유용하다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">conda</span><span class="w"> </span><span class="nx">create</span><span class="w"> </span><span class="nt">-n</span><span class="w"> </span><span class="nx">py-cheatsheet</span><span class="w"> </span><span class="nx">python</span><span class="o">=</span><span class="mf">3.13</span><span class="w">
+</span><span class="n">conda</span><span class="w"> </span><span class="nx">activate</span><span class="w"> </span><span class="nx">py-cheatsheet</span><span class="w">
+</span><span class="n">conda</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nx">numpy</span><span class="w">
+</span><span class="n">conda</span><span class="w"> </span><span class="nx">export</span><span class="w"> </span><span class="nt">--from-history</span><span class="w"> </span><span class="nt">--file</span><span class="w"> </span><span class="nx">environment.yml</span><span class="w">
+</span><span class="n">conda</span><span class="w"> </span><span class="nx">deactivate</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Anaconda는 많은 데이터 과학 패키지를 포함한 배포판이고, Miniconda는 최소 구성에서 필요한 패키지만 추가한다. Conda 환경 안에서 <code class="language-plaintext highlighter-rouge">pip</code>를 섞어야 한다면 Conda 패키지를 먼저 설치하고, 해당 환경의 <code class="language-plaintext highlighter-rouge">python -m pip</code>를 사용한다.</p>
+
+<h2 id="14-rust-기반-프로젝트-도구-uv">1.4 Rust 기반 프로젝트 도구 uv</h2>
+
+<p><code class="language-plaintext highlighter-rouge">uv</code>는 Rust로 구현된 빠른 Python 패키지·프로젝트 관리자다. Python 설치, 가상환경, 의존성 해결, 잠금 파일, 명령 실행을 한 도구로 묶는다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">uv</span><span class="w"> </span><span class="nx">init</span><span class="w"> </span><span class="nx">demo</span><span class="w">
+</span><span class="n">Set-Location</span><span class="w"> </span><span class="nx">demo</span><span class="w">
+</span><span class="n">uv</span><span class="w"> </span><span class="nx">add</span><span class="w"> </span><span class="nx">requests</span><span class="w">
+</span><span class="n">uv</span><span class="w"> </span><span class="nx">run</span><span class="w"> </span><span class="nx">python</span><span class="w"> </span><span class="nx">main.py</span><span class="w">
+</span><span class="n">uv</span><span class="w"> </span><span class="nx">sync</span><span class="w">
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">uv add</code>는 <code class="language-plaintext highlighter-rouge">pyproject.toml</code>에 의존성을 기록하고 <code class="language-plaintext highlighter-rouge">uv.lock</code>을 갱신한다. <code class="language-plaintext highlighter-rouge">uv run</code>은 프로젝트 환경을 만들거나 동기화한 뒤 명령을 실행한다.</p>
+
+<p>기존 pip 방식처럼 사용할 수도 있다.</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">uv</span><span class="w"> </span><span class="nx">venv</span><span class="w">
+</span><span class="n">uv</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">install</span><span class="w"> </span><span class="nt">-r</span><span class="w"> </span><span class="nx">requirements.txt</span><span class="w">
+</span></code></pre></div></div>
+
+<p>프로젝트 의존성은 환경에 직접 <code class="language-plaintext highlighter-rouge">uv pip install</code>하기보다 <code class="language-plaintext highlighter-rouge">uv add</code>로 선언하는 편이 재현하기 쉽다.</p>
+
+<h2 id="15-venv--pip-conda-uv-비교">1.5 venv + pip, Conda, uv 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기준</th>
+      <th><code class="language-plaintext highlighter-rouge">venv</code> + <code class="language-plaintext highlighter-rouge">pip</code></th>
+      <th>Conda</th>
+      <th><code class="language-plaintext highlighter-rouge">uv</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Python 기본 포함</td>
+      <td><code class="language-plaintext highlighter-rouge">venv</code>/<code class="language-plaintext highlighter-rouge">pip</code>는 보통 포함</td>
+      <td>아니요</td>
+      <td>아니요</td>
+    </tr>
+    <tr>
+      <td>Python 버전 관리</td>
+      <td>별도 도구 필요</td>
+      <td>가능</td>
+      <td>가능</td>
+    </tr>
+    <tr>
+      <td>가상환경</td>
+      <td>가능</td>
+      <td>가능</td>
+      <td>가능</td>
+    </tr>
+    <tr>
+      <td>잠금 파일</td>
+      <td>기본 제공 안 함</td>
+      <td>버전에 따라 지원</td>
+      <td><code class="language-plaintext highlighter-rouge">uv.lock</code></td>
+    </tr>
+    <tr>
+      <td>비Python 바이너리</td>
+      <td>제한적</td>
+      <td>강점</td>
+      <td>Python 생태계 중심</td>
+    </tr>
+    <tr>
+      <td>대표 용도</td>
+      <td>학습·일반 프로젝트</td>
+      <td>과학 계산·CUDA</td>
+      <td>빠른 현대식 프로젝트</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>도구는 속도만으로 선택하지 않는다. 시스템 수준 의존성이 중요하면 Conda, 표준성과 최소 구성이 중요하면 <code class="language-plaintext highlighter-rouge">venv</code>, 빠른 설치와 잠금 기반 프로젝트 관리가 중요하면 <code class="language-plaintext highlighter-rouge">uv</code>가 자연스럽다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    A["새 Python 프로젝트"] --&gt; B{"Python 외 바이너리/CUDA 의존성이 큰가?"}
+    B --&gt;|예| C["Conda"]
+    B --&gt;|아니요| D{"잠금 파일과 통합 프로젝트 관리가 필요한가?"}
+    D --&gt;|예| E["uv"]
+    D --&gt;|아니요| F["venv + pip"]
+</code></pre>
+
+<h2 id="16-첫-코드">1.6 첫 코드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 주석
+</span><span class="n">name</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s">"이름: "</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"안녕하세요, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">!"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Python은 중괄호 대신 들여쓰기로 코드 블록을 표현한다. 탭과 공백을 섞지 말고 보통 공백 네 칸을 쓴다.</p>
+
+<h1 id="part-2-변수-자료형과-연산자">Part 2. 변수, 자료형과 연산자</h1>
+
+<h2 id="21-변수와-동적-타이핑">2.1 변수와 동적 타이핑</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">value</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>             <span class="c1"># &lt;class 'int'&gt;
+</span>
+<span class="n">value</span> <span class="o">=</span> <span class="s">"ten"</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">))</span>  <span class="c1"># True
+</span></code></pre></div></div>
+
+<p>변수는 상자가 아니라 객체를 가리키는 이름이다. 이름이 다른 타입의 객체를 다시 가리킬 수 있지만, 타입이 사라진 것은 아니다. 타입은 객체에 있다.</p>
+
+<h2 id="22-숫자와-불리언">2.2 숫자와 불리언</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">integer</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="n">decimal</span> <span class="o">=</span> <span class="mf">3.14</span>
+<span class="n">number</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">3j</span>
+<span class="n">enabled</span> <span class="o">=</span> <span class="bp">True</span>
+
+<span class="k">print</span><span class="p">(</span><span class="mi">7</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># 3.5
+</span><span class="k">print</span><span class="p">(</span><span class="mi">7</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># 3
+</span><span class="k">print</span><span class="p">(</span><span class="mi">7</span> <span class="o">%</span> <span class="mi">2</span><span class="p">)</span>   <span class="c1"># 1
+</span><span class="k">print</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># 8
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">bool</code>은 <code class="language-plaintext highlighter-rouge">int</code>의 하위 타입이므로 <code class="language-plaintext highlighter-rouge">True + True == 2</code>지만, 의도를 흐리므로 숫자처럼 사용하는 코드는 피한다.</p>
+
+<h2 id="23-문자열">2.3 문자열</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">text</span> <span class="o">=</span> <span class="s">"Python"</span>
+<span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>       <span class="c1"># P
+</span><span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>      <span class="c1"># n
+</span><span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">])</span>     <span class="c1"># yth
+</span><span class="k">print</span><span class="p">(</span><span class="n">text</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>    <span class="c1"># nohtyP
+</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="s">"  red,green,blue  "</span>
+<span class="n">colors</span> <span class="o">=</span> <span class="n">raw</span><span class="p">.</span><span class="n">strip</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="s">","</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"-"</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">colors</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>문자열은 불변 객체다. <code class="language-plaintext highlighter-rouge">upper()</code> 같은 메서드는 원본을 바꾸지 않고 새 문자열을 반환한다.</p>
+
+<h2 id="24-f-string">2.4 f-string</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">name</span> <span class="o">=</span> <span class="s">"Ada"</span>
+<span class="n">score</span> <span class="o">=</span> <span class="mf">93.456</span>
+
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="o">&gt;</span><span class="mi">10</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="mi">1_234_567</span><span class="si">:</span><span class="p">,</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">score</span><span class="o">=</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>  <span class="c1"># 디버깅 표현
+</span></code></pre></div></div>
+
+<h2 id="25-형-변환과-truthyfalsy">2.5 형 변환과 truthy/falsy</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">age</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="s">"20"</span><span class="p">)</span>
+<span class="n">price</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s">"19.9"</span><span class="p">)</span>
+<span class="n">message</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="mi">404</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="bp">False</span><span class="p">,</span> <span class="bp">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s">""</span><span class="p">,</span> <span class="p">[],</span> <span class="p">{},</span> <span class="nb">set</span><span class="p">()]:</span>
+    <span class="k">print</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>  <span class="c1"># 모두 False
+</span></code></pre></div></div>
+
+<p>문자열 <code class="language-plaintext highlighter-rouge">"False"</code>는 비어 있지 않으므로 <code class="language-plaintext highlighter-rouge">bool("False")</code>가 <code class="language-plaintext highlighter-rouge">True</code>다.</p>
+
+<h2 id="26-연산자">2.6 연산자</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="mi">7</span>
+<span class="k">print</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="mi">5</span> <span class="ow">and</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"py"</span> <span class="ow">in</span> <span class="s">"python"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">==</code>는 값의 동등성을, <code class="language-plaintext highlighter-rouge">is</code>는 같은 객체인지 확인한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># True
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># False
+</span>
+<span class="n">value</span> <span class="o">=</span> <span class="bp">None</span>
+<span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"값 없음"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="27-mutable과-immutable-변경과-재바인딩">2.7 Mutable과 immutable: 변경과 재바인딩</h2>
+
+<p>객체를 만든 뒤 내부 상태를 바꿀 수 있는지에 따라 자료형을 나눌 수 있다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>분류</th>
+      <th>대표 타입</th>
+      <th>같은 객체의 내용 변경</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>immutable</td>
+      <td><code class="language-plaintext highlighter-rouge">int</code>, <code class="language-plaintext highlighter-rouge">float</code>, <code class="language-plaintext highlighter-rouge">bool</code>, <code class="language-plaintext highlighter-rouge">str</code>, <code class="language-plaintext highlighter-rouge">tuple</code>, <code class="language-plaintext highlighter-rouge">frozenset</code>, <code class="language-plaintext highlighter-rouge">bytes</code></td>
+      <td>불가능</td>
+    </tr>
+    <tr>
+      <td>mutable</td>
+      <td><code class="language-plaintext highlighter-rouge">list</code>, <code class="language-plaintext highlighter-rouge">dict</code>, <code class="language-plaintext highlighter-rouge">set</code>, 대부분의 클래스 인스턴스</td>
+      <td>가능</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">number</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">before</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+<span class="n">number</span> <span class="o">+=</span> <span class="mi">1</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">number</span><span class="p">)</span> <span class="o">==</span> <span class="n">before</span><span class="p">)</span>  <span class="c1"># 보통 False: 새 int로 재바인딩
+</span>
+<span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">before</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+<span class="n">items</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">==</span> <span class="n">before</span><span class="p">)</span>   <span class="c1"># True: 같은 list를 변경
+</span></code></pre></div></div>
+
+<p>변수는 객체를 담는 상자가 아니라 객체를 가리키는 이름이다. 따라서 대입은 기본적으로 복사가 아니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>
+<span class="n">b</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>       <span class="c1"># [1, 2, 3]
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="ow">is</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># True
+</span></code></pre></div></div>
+
+<h3 id="얕은-복사와-깊은-복사">얕은 복사와 깊은 복사</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">copy</span>
+
+<span class="n">original</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]]</span>
+<span class="n">shallow</span> <span class="o">=</span> <span class="n">original</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">deep</span> <span class="o">=</span> <span class="n">copy</span><span class="p">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+
+<span class="n">shallow</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">append</span><span class="p">(</span><span class="mi">99</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>  <span class="c1"># [[1, 2, 99], [3, 4]]
+</span><span class="k">print</span><span class="p">(</span><span class="n">deep</span><span class="p">)</span>      <span class="c1"># [[1, 2], [3, 4]]
+</span></code></pre></div></div>
+
+<p>얕은 복사는 바깥 컨테이너만 새로 만들고 내부 객체는 공유한다. 깊은 복사는 중첩 객체까지 재귀적으로 복사하지만 비용이 크고 복제 의미가 모호한 객체도 있으므로 무조건 사용하지 않는다.</p>
+
+<h3 id="리스트의--list-copy">리스트의 <code class="language-plaintext highlighter-rouge">[:]</code>, <code class="language-plaintext highlighter-rouge">list()</code>, <code class="language-plaintext highlighter-rouge">copy()</code></h3>
+
+<p>리스트 전체 슬라이스 <code class="language-plaintext highlighter-rouge">items[:]</code>는 원본의 처음부터 끝까지 원소 참조를 복사해 <strong>새 리스트</strong>를 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">original</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+
+<span class="n">by_slice</span> <span class="o">=</span> <span class="n">original</span><span class="p">[:]</span>
+<span class="n">by_constructor</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>
+<span class="n">by_method</span> <span class="o">=</span> <span class="n">original</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">by_slice</span> <span class="o">==</span> <span class="n">original</span><span class="p">)</span>  <span class="c1"># True: 값은 같음
+</span><span class="k">print</span><span class="p">(</span><span class="n">by_slice</span> <span class="ow">is</span> <span class="n">original</span><span class="p">)</span>  <span class="c1"># False: 다른 list 객체
+</span>
+<span class="n">by_slice</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>              <span class="c1"># [1, 2, 3]
+</span></code></pre></div></div>
+
+<p>일반 리스트에서는 세 방식 모두 얕은 복사다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>표현</th>
+      <th>결과</th>
+      <th>중첩 객체</th>
+      <th>메모</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">items[:]</code></td>
+      <td>새 list</td>
+      <td>공유</td>
+      <td>슬라이싱 문법</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">list(items)</code></td>
+      <td>새 list</td>
+      <td>공유</td>
+      <td>모든 iterable을 list로 변환 가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">items.copy()</code></td>
+      <td>새 list</td>
+      <td>공유</td>
+      <td>복사 의도가 가장 직접적</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">copy.copy(items)</code></td>
+      <td>새 list</td>
+      <td>공유</td>
+      <td>사용자 정의 객체에도 사용</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">copy.deepcopy(items)</code></td>
+      <td>중첩 객체도 복사</td>
+      <td>일반적으로 공유 안 함</td>
+      <td>더 비싸며 항상 필요하지 않음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">[:]</code>도 깊은 복사는 아니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">original</span> <span class="o">=</span> <span class="p">[[</span><span class="s">"Python"</span><span class="p">],</span> <span class="p">[</span><span class="s">"Rust"</span><span class="p">]]</span>
+<span class="n">copied</span> <span class="o">=</span> <span class="n">original</span><span class="p">[:]</span>
+<span class="n">copied</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">append</span><span class="p">(</span><span class="s">"JavaScript"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">original</span><span class="p">)</span>                   <span class="c1"># [['Python', 'JavaScript'], ['Rust']]
+</span><span class="k">print</span><span class="p">(</span><span class="n">copied</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="n">original</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>   <span class="c1"># True
+</span></code></pre></div></div>
+
+<h3 id="슬라이스-조회와-슬라이스-대입">슬라이스 조회와 슬라이스 대입</h3>
+
+<p>오른쪽에서 슬라이스를 읽으면 새 리스트를 만들지만, 왼쪽의 슬라이스 대입은 기존 리스트의 일부를 제자리에서 교체한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="n">alias</span> <span class="o">=</span> <span class="n">numbers</span>
+
+<span class="n">part</span> <span class="o">=</span> <span class="n">numbers</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span>       <span class="c1"># 새 리스트 [2, 3]
+</span><span class="n">numbers</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span>   <span class="c1"># 기존 numbers를 변경
+</span>
+<span class="k">print</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>               <span class="c1"># [2, 3]
+</span><span class="k">print</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>            <span class="c1"># [1, 20, 30, 4]
+</span><span class="k">print</span><span class="p">(</span><span class="n">alias</span> <span class="ow">is</span> <span class="n">numbers</span><span class="p">)</span>   <span class="c1"># True
+</span><span class="k">print</span><span class="p">(</span><span class="n">alias</span><span class="p">)</span>              <span class="c1"># [1, 20, 30, 4]
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">items[:] = new_values</code>는 list identity를 유지한 채 전체 내용을 교체하지만, <code class="language-plaintext highlighter-rouge">items = new_values</code>는 이름만 새 객체에 재바인딩한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">clear_in_place</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+    <span class="n">items</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">def</span> <span class="nf">rebind_only</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+    <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">clear_in_place</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>  <span class="c1"># []
+</span></code></pre></div></div>
+
+<h3 id="를-이용한-중첩-리스트-생성"><code class="language-plaintext highlighter-rouge">*</code>를 이용한 중첩 리스트 생성</h3>
+
+<p>리스트 반복은 내부 객체를 복제하지 않고 같은 참조를 반복한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">wrong</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="n">wrong</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">print</span><span class="p">(</span><span class="n">wrong</span><span class="p">)</span>  <span class="c1"># [[1, 0, 0], [1, 0, 0], [1, 0, 0]]
+</span>
+<span class="n">correct</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="n">correct</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">print</span><span class="p">(</span><span class="n">correct</span><span class="p">)</span>  <span class="c1"># [[1, 0, 0], [0, 0, 0], [0, 0, 0]]
+</span></code></pre></div></div>
+
+<h3 id="dict와-set의-복사">dict와 set의 복사</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">source_dict</span> <span class="o">=</span> <span class="p">{</span><span class="s">"tags"</span><span class="p">:</span> <span class="p">[</span><span class="s">"python"</span><span class="p">]}</span>
+<span class="n">copied_dict</span> <span class="o">=</span> <span class="n">source_dict</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">copied_dict</span><span class="p">[</span><span class="s">"tags"</span><span class="p">].</span><span class="n">append</span><span class="p">(</span><span class="s">"copy"</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">source_dict</span><span class="p">)</span>  <span class="c1"># 내부 list가 공유됨
+</span>
+<span class="n">source_set</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
+<span class="n">copied_set</span> <span class="o">=</span> <span class="n">source_set</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">copied_set</span> <span class="ow">is</span> <span class="n">source_set</span><span class="p">)</span>  <span class="c1"># False
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">dict.copy()</code>와 <code class="language-plaintext highlighter-rouge">set.copy()</code> 역시 새 바깥 객체를 만드는 얕은 복사다.</p>
+
+<h3 id="immutable-컨테이너-안의-mutable-객체">immutable 컨테이너 안의 mutable 객체</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">record</span> <span class="o">=</span> <span class="p">(</span><span class="s">"Ada"</span><span class="p">,</span> <span class="p">[</span><span class="s">"Python"</span><span class="p">])</span>
+<span class="n">record</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">append</span><span class="p">(</span><span class="s">"Math"</span><span class="p">)</span>  <span class="c1"># 가능
+# record[0] = "Grace"     # TypeError
+</span></code></pre></div></div>
+
+<p>튜플이 immutable이라는 것은 튜플의 원소 참조를 교체할 수 없다는 뜻이다. 원소가 list라면 그 list의 내부 상태는 변경할 수 있다.</p>
+
+<h3 id="hashable과-딕셔너리-키">hashable과 딕셔너리 키</h3>
+
+<p>딕셔너리 키와 set 원소는 해시 값이 안정적인 hashable 객체여야 한다. immutable이라고 언제나 hashable인 것은 아니다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">locations</span> <span class="o">=</span> <span class="p">{(</span><span class="mf">37.5</span><span class="p">,</span> <span class="mf">127.0</span><span class="p">):</span> <span class="s">"Seoul"</span><span class="p">}</span>
+
+<span class="c1"># {[1, 2]: "value"}       # TypeError: list는 unhashable
+# {("a", [1, 2]): "x"}    # 내부 list 때문에 tuple도 unhashable
+</span></code></pre></div></div>
+
+<h3 id="함수에-전달된-객체">함수에 전달된 객체</h3>
+
+<p>Python은 호출할 때 객체를 자동 복사하지 않는다. 객체 참조를 함수의 지역 매개변수에 바인딩하며, 이를 call by sharing이라고 설명하기도 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">mutate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">values</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">99</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">rebind</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">99</span><span class="p">]</span>  <span class="c1"># 지역 이름만 새 객체로 재바인딩
+</span>
+<span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">mutate</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>  <span class="c1"># [1, 2, 99]
+</span>
+<span class="n">rebind</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>  <span class="c1"># [1, 2, 99]
+</span></code></pre></div></div>
+
+<p>함수가 입력 객체를 변경하는 API인지, 새 객체를 반환하는 API인지 문서와 이름으로 분명히 해야 한다.</p>
+
+<h3 id="와--새-객체인가-제자리-변경인가"><code class="language-plaintext highlighter-rouge">+</code>와 <code class="language-plaintext highlighter-rouge">+=</code>: 새 객체인가, 제자리 변경인가?</h3>
+
+<p><code class="language-plaintext highlighter-rouge">+</code>는 두 값을 결합한 새 객체를 만든다. <code class="language-plaintext highlighter-rouge">+=</code>는 먼저 <code class="language-plaintext highlighter-rouge">__iadd__</code>를 통한 제자리 변경을 시도하고, 지원하지 않으면 <code class="language-plaintext highlighter-rouge">__add__</code> 결과에 이름을 재바인딩한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">left</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">alias</span> <span class="o">=</span> <span class="n">left</span>
+
+<span class="n">left</span> <span class="o">+=</span> <span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">left</span> <span class="ow">is</span> <span class="n">alias</span><span class="p">)</span>  <span class="c1"># True: list는 제자리 변경
+</span><span class="k">print</span><span class="p">(</span><span class="n">alias</span><span class="p">)</span>          <span class="c1"># [1, 2, 3]
+</span>
+<span class="n">left</span> <span class="o">=</span> <span class="n">left</span> <span class="o">+</span> <span class="p">[</span><span class="mi">4</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">left</span> <span class="ow">is</span> <span class="n">alias</span><span class="p">)</span>  <span class="c1"># False: 새 list 생성
+</span><span class="k">print</span><span class="p">(</span><span class="n">alias</span><span class="p">)</span>          <span class="c1"># [1, 2, 3]
+</span></code></pre></div></div>
+
+<p>immutable 객체는 제자리에서 바뀔 수 없다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">text</span> <span class="o">=</span> <span class="s">"Py"</span>
+<span class="n">before</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<span class="n">text</span> <span class="o">+=</span> <span class="s">"thon"</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">==</span> <span class="n">before</span><span class="p">)</span>  <span class="c1"># 새 문자열로 재바인딩
+</span></code></pre></div></div>
+
+<p>튜플 안의 리스트에 <code class="language-plaintext highlighter-rouge">+=</code>를 사용하면 특히 혼란스러운 결과가 생길 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">data</span> <span class="o">=</span> <span class="p">([</span><span class="s">"Python"</span><span class="p">],)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="p">[</span><span class="s">"Rust"</span><span class="p">]</span>
+<span class="k">except</span> <span class="nb">TypeError</span><span class="p">:</span>
+    <span class="k">pass</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># (['Python', 'Rust'],)
+</span></code></pre></div></div>
+
+<p>내부 list의 <code class="language-plaintext highlighter-rouge">+=</code> 변경은 먼저 성공하지만, 변경된 list를 tuple 원소에 다시 대입하려는 단계에서 <code class="language-plaintext highlighter-rouge">TypeError</code>가 발생한다. 예외가 발생했는데도 상태가 바뀌었으므로 이런 표현은 피하고 <code class="language-plaintext highlighter-rouge">data[0].extend(["Rust"])</code>처럼 의도를 분리한다.</p>
+
+<h1 id="part-3-데이터-구조">Part 3. 데이터 구조</h1>
+
+<h2 id="31-list">3.1 list</h2>
+
+<p>순서가 있고 변경 가능한 컬렉션이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">numbers</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">numbers</span><span class="p">.</span><span class="n">extend</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+<span class="n">numbers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="n">last</span> <span class="o">=</span> <span class="n">numbers</span><span class="p">.</span><span class="n">pop</span><span class="p">()</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">numbers</span><span class="p">))</span>  <span class="c1"># 새 리스트
+</span><span class="n">numbers</span><span class="p">.</span><span class="n">sort</span><span class="p">()</span>          <span class="c1"># 원본 변경
+</span></code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">matrix = [[0] * 3] * 3</code>은 같은 내부 리스트를 세 번 참조한다. 독립된 행은 <code class="language-plaintext highlighter-rouge">[[0] * 3 for _ in range(3)]</code>로 만든다.</p>
+
+<h2 id="32-tuple">3.2 tuple</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">point</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">single</span> <span class="o">=</span> <span class="p">(</span><span class="mi">42</span><span class="p">,)</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">point</span>
+</code></pre></div></div>
+
+<p>튜플은 불변이어서 좌표나 고정 레코드에 적합하다. 단, 튜플 안의 리스트 같은 가변 객체까지 불변이 되는 것은 아니다.</p>
+
+<h2 id="33-dict">3.3 dict</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">user</span> <span class="o">=</span> <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">36</span><span class="p">}</span>
+<span class="k">print</span><span class="p">(</span><span class="n">user</span><span class="p">[</span><span class="s">"name"</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"email"</span><span class="p">,</span> <span class="s">"unknown"</span><span class="p">))</span>
+
+<span class="n">user</span><span class="p">[</span><span class="s">"language"</span><span class="p">]</span> <span class="o">=</span> <span class="s">"Python"</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">user</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>없는 키를 <code class="language-plaintext highlighter-rouge">data[key]</code>로 읽으면 <code class="language-plaintext highlighter-rouge">KeyError</code>가 발생한다. 누락이 정상적인 상황이면 <code class="language-plaintext highlighter-rouge">get()</code>을 고려한다.</p>
+
+<h2 id="34-set">3.4 set</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">{</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">}</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="o">|</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># 합집합
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># 교집합
+</span><span class="k">print</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># 차집합
+</span><span class="k">print</span><span class="p">(</span><span class="nb">set</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<p>빈 집합은 <code class="language-plaintext highlighter-rouge">{}</code>가 아니라 <code class="language-plaintext highlighter-rouge">set()</code>이다. <code class="language-plaintext highlighter-rouge">{}</code>는 빈 딕셔너리다.</p>
+
+<h2 id="35-무엇을-선택할까">3.5 무엇을 선택할까?</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구조</th>
+      <th>순서</th>
+      <th>중복</th>
+      <th>변경</th>
+      <th>대표 용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>list</td>
+      <td>있음</td>
+      <td>허용</td>
+      <td>가능</td>
+      <td>순차 데이터</td>
+    </tr>
+    <tr>
+      <td>tuple</td>
+      <td>있음</td>
+      <td>허용</td>
+      <td>불가</td>
+      <td>고정 레코드</td>
+    </tr>
+    <tr>
+      <td>dict</td>
+      <td>삽입 순서</td>
+      <td>키 중복 불가</td>
+      <td>가능</td>
+      <td>키-값 조회</td>
+    </tr>
+    <tr>
+      <td>set</td>
+      <td>의미 있는 순서 없음</td>
+      <td>불가</td>
+      <td>가능</td>
+      <td>포함 검사·집합 연산</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="36-comprehension">3.6 comprehension</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">squares</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)]</span>
+<span class="n">evens</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+<span class="n">square_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)}</span>
+<span class="n">unique_lengths</span> <span class="o">=</span> <span class="p">{</span><span class="nb">len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"to"</span><span class="p">,</span> <span class="s">"tea"</span><span class="p">]}</span>
+<span class="n">matrix</span> <span class="o">=</span> <span class="p">[[</span><span class="n">row</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
+</code></pre></div></div>
+
+<p>comprehension이 중첩되고 조건이 복잡해지면 일반 반복문이 더 읽기 쉽다.</p>
+
+<h2 id="37-정렬-심화-sorted와-sort">3.7 정렬 심화: <code class="language-plaintext highlighter-rouge">sorted()</code>와 <code class="language-plaintext highlighter-rouge">.sort()</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+
+<span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>  <span class="c1"># [3, 1, 2]: 원본 유지
+</span><span class="k">print</span><span class="p">(</span><span class="n">ordered</span><span class="p">)</span>  <span class="c1"># [1, 2, 3]
+</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">numbers</span><span class="p">.</span><span class="n">sort</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>  <span class="c1"># [1, 2, 3]: 원본 변경
+</span><span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>   <span class="c1"># None
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>기능</th>
+      <th><code class="language-plaintext highlighter-rouge">sorted(iterable)</code></th>
+      <th><code class="language-plaintext highlighter-rouge">list.sort()</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>입력</td>
+      <td>모든 iterable</td>
+      <td>list만</td>
+    </tr>
+    <tr>
+      <td>반환</td>
+      <td>새 list</td>
+      <td><code class="language-plaintext highlighter-rouge">None</code></td>
+    </tr>
+    <tr>
+      <td>원본 변경</td>
+      <td>안 함</td>
+      <td>변경</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">key</code> 함수는 각 원소에서 비교용 값을 한 번 계산한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">users</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Grace"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">36</span><span class="p">},</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">36</span><span class="p">},</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Guido"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">67</span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="n">by_age_and_name</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+    <span class="n">users</span><span class="p">,</span>
+    <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">user</span><span class="p">:</span> <span class="p">(</span><span class="n">user</span><span class="p">[</span><span class="s">"age"</span><span class="p">],</span> <span class="n">user</span><span class="p">[</span><span class="s">"name"</span><span class="p">]),</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>튜플 key는 첫 항목이 같으면 다음 항목을 비교한다. 내림차순은 <code class="language-plaintext highlighter-rouge">reverse=True</code>를 쓴다.</p>
+
+<p>Python 정렬은 <strong>stable</strong>하다. key가 같은 원소의 기존 순서를 유지하므로 여러 단계 정렬도 가능하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">records</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s">"engineering"</span><span class="p">,</span> <span class="s">"Grace"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"science"</span><span class="p">,</span> <span class="s">"Ada"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"engineering"</span><span class="p">,</span> <span class="s">"Guido"</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="n">records</span><span class="p">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">records</span><span class="p">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># 같은 부서 안에서는 이름순 유지
+</span></code></pre></div></div>
+
+<p>속성이나 튜플 위치 기준이면 lambda 대신 <code class="language-plaintext highlighter-rouge">operator.attrgetter</code>와 <code class="language-plaintext highlighter-rouge">itemgetter</code>도 쓸 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">operator</span> <span class="kn">import</span> <span class="n">itemgetter</span>
+
+<span class="n">sorted_users</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">users</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">itemgetter</span><span class="p">(</span><span class="s">"age"</span><span class="p">,</span> <span class="s">"name"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h2 id="38-삭제-del-remove-pop-clear">3.8 삭제: <code class="language-plaintext highlighter-rouge">del</code>, <code class="language-plaintext highlighter-rouge">remove</code>, <code class="language-plaintext highlighter-rouge">pop</code>, <code class="language-plaintext highlighter-rouge">clear</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">,</span> <span class="s">"c"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">]</span>
+
+<span class="n">items</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="s">"b"</span><span class="p">)</span>     <span class="c1"># 첫 번째 값 "b" 삭제, 없으면 ValueError
+</span><span class="n">removed</span> <span class="o">=</span> <span class="n">items</span><span class="p">.</span><span class="n">pop</span><span class="p">()</span> <span class="c1"># 마지막 원소 삭제 후 반환
+</span><span class="k">del</span> <span class="n">items</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>          <span class="c1"># 인덱스/슬라이스 삭제, 반환값 없음
+</span><span class="n">items</span><span class="p">.</span><span class="n">clear</span><span class="p">()</span>         <span class="c1"># 같은 list를 비움
+</span></code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>표현</th>
+      <th>기준</th>
+      <th>반환</th>
+      <th>없을 때</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">items.remove(value)</code></td>
+      <td>값</td>
+      <td><code class="language-plaintext highlighter-rouge">None</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ValueError</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">items.pop(index)</code></td>
+      <td>인덱스</td>
+      <td>삭제한 값</td>
+      <td><code class="language-plaintext highlighter-rouge">IndexError</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">del items[index]</code></td>
+      <td>인덱스·슬라이스</td>
+      <td>없음</td>
+      <td><code class="language-plaintext highlighter-rouge">IndexError</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">items.clear()</code></td>
+      <td>전체</td>
+      <td><code class="language-plaintext highlighter-rouge">None</code></td>
+      <td>항상 성공</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>딕셔너리에서도 차이를 구분한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">user</span> <span class="o">=</span> <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">36</span><span class="p">}</span>
+
+<span class="n">age</span> <span class="o">=</span> <span class="n">user</span><span class="p">.</span><span class="n">pop</span><span class="p">(</span><span class="s">"age"</span><span class="p">)</span>                 <span class="c1"># 삭제한 값 반환
+</span><span class="n">email</span> <span class="o">=</span> <span class="n">user</span><span class="p">.</span><span class="n">pop</span><span class="p">(</span><span class="s">"email"</span><span class="p">,</span> <span class="bp">None</span><span class="p">)</span>       <span class="c1"># 없을 때 기본값
+</span><span class="k">del</span> <span class="n">user</span><span class="p">[</span><span class="s">"name"</span><span class="p">]</span>                      <span class="c1"># 없으면 KeyError
+</span><span class="n">user</span><span class="p">.</span><span class="n">clear</span><span class="p">()</span>
+</code></pre></div></div>
+
+<h2 id="39-순회-중-컬렉션을-수정하지-않기">3.9 순회 중 컬렉션을 수정하지 않기</h2>
+
+<p>리스트를 앞에서 순회하며 원소를 삭제하면 인덱스가 당겨져 일부 원소를 건너뛸 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">numbers</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>  <span class="c1"># [1, 2, 3]: 2가 하나 남음
+</span></code></pre></div></div>
+
+<p>새 리스트를 만들거나 복사본을 순회한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="n">number</span> <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">numbers</span> <span class="k">if</span> <span class="n">number</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">]</span>
+
+<span class="c1"># identity를 유지해야 한다면
+</span><span class="n">numbers</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span><span class="n">number</span> <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">numbers</span> <span class="k">if</span> <span class="n">number</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">]</span>
+
+<span class="c1"># 개별 부작용이 필요하다면 복사본 순회
+</span><span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">[:]:</span>
+    <span class="k">if</span> <span class="n">should_remove</span><span class="p">(</span><span class="n">number</span><span class="p">):</span>
+        <span class="n">numbers</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>딕셔너리 크기를 순회 중 바꾸면 <code class="language-plaintext highlighter-rouge">RuntimeError</code>가 발생한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">scores</span> <span class="o">=</span> <span class="p">{</span><span class="s">"Ada"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span> <span class="s">"Guest"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">scores</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">del</span> <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>동시성 문제는 별개다. 복사본을 순회한다고 여러 스레드의 공유 상태 수정이 안전해지는 것은 아니다.</p>
+
+<h2 id="310-iterable-iterator-generator">3.10 Iterable, iterator, generator</h2>
+
+<ul>
+  <li><strong>iterable</strong>: <code class="language-plaintext highlighter-rouge">iter(obj)</code>로 iterator를 만들 수 있는 객체</li>
+  <li><strong>iterator</strong>: <code class="language-plaintext highlighter-rouge">next()</code>로 다음 값을 하나씩 반환하고 자신의 진행 상태를 기억하는 객체</li>
+  <li><strong>generator</strong>: <code class="language-plaintext highlighter-rouge">yield</code>가 있는 함수 호출로 만들어지는 iterator</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span>  <span class="c1"># iterable
+</span><span class="n">iterator</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">iterator</span><span class="p">))</span>  <span class="c1"># 10
+</span><span class="k">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">iterator</span><span class="p">))</span>  <span class="c1"># 20
+</span><span class="k">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">iterator</span><span class="p">))</span>  <span class="c1"># 30
+</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="nb">next</span><span class="p">(</span><span class="n">iterator</span><span class="p">)</span>
+<span class="k">except</span> <span class="nb">StopIteration</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"소진됨"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">for</code> 문은 내부적으로 <code class="language-plaintext highlighter-rouge">iter()</code>로 iterator를 얻고 <code class="language-plaintext highlighter-rouge">StopIteration</code>이 발생할 때까지 <code class="language-plaintext highlighter-rouge">next()</code>를 호출한다.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    A["iterable"] --&gt;|"iter()"| B["iterator"]
+    B --&gt;|"next()"| C["value"]
+    B --&gt;|"모두 소비"| D["StopIteration"]
+</code></pre>
+
+<h2 id="311-yield와-generator-함수">3.11 <code class="language-plaintext highlighter-rouge">yield</code>와 generator 함수</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">countdown</span><span class="p">(</span><span class="n">start</span><span class="p">):</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">start</span>
+    <span class="k">while</span> <span class="n">current</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">yield</span> <span class="n">current</span>
+        <span class="n">current</span> <span class="o">-=</span> <span class="mi">1</span>
+
+<span class="n">generator</span> <span class="o">=</span> <span class="n">countdown</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">generator</span><span class="p">))</span>  <span class="c1"># 3
+</span><span class="k">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generator</span><span class="p">))</span>  <span class="c1"># [2, 1]
+</span><span class="k">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">generator</span><span class="p">))</span>  <span class="c1"># []: 이미 소진됨
+</span></code></pre></div></div>
+
+<p>일반 함수는 <code class="language-plaintext highlighter-rouge">return</code>에서 끝나지만 generator 함수는 <code class="language-plaintext highlighter-rouge">yield</code>에서 frame을 일시정지하고 지역 상태를 보존한다. 다음 <code class="language-plaintext highlighter-rouge">next()</code> 호출 때 그다음 줄부터 재개한다.</p>
+
+<p>generator는 값을 미리 전부 만들지 않아 대용량·무한 데이터 흐름에 적합하다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">read_nonempty_lines</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">file</span><span class="p">:</span>
+            <span class="n">stripped</span> <span class="o">=</span> <span class="n">line</span><span class="p">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">stripped</span><span class="p">:</span>
+                <span class="k">yield</span> <span class="n">stripped</span>
+</code></pre></div></div>
+
+<p>파일 iterator 역시 한 줄씩 읽으므로 <code class="language-plaintext highlighter-rouge">readlines()</code>보다 메모리 사용을 줄일 수 있다.</p>
+
+<h2 id="312-리스트-comprehension과-generator-expression">3.12 리스트 comprehension과 generator expression</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">squares_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">)]</span>
+<span class="n">squares_generator</span> <span class="o">=</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>구분</th>
+      <th>리스트 comprehension</th>
+      <th>generator expression</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>문법</td>
+      <td><code class="language-plaintext highlighter-rouge">[...]</code></td>
+      <td><code class="language-plaintext highlighter-rouge">(...)</code></td>
+    </tr>
+    <tr>
+      <td>계산</td>
+      <td>즉시 전체 계산</td>
+      <td>요청 시 계산</td>
+    </tr>
+    <tr>
+      <td>메모리</td>
+      <td>원소 수에 비례</td>
+      <td>대체로 일정</td>
+    </tr>
+    <tr>
+      <td>재순회</td>
+      <td>가능</td>
+      <td>소진 후 불가</td>
+    </tr>
+    <tr>
+      <td>인덱싱</td>
+      <td>가능</td>
+      <td>불가</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>lazy evaluation이 언제나 더 빠른 것은 아니다. 여러 번 순회하거나 전체 원소가 필요한 경우 list가 단순하고 빠를 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>generator의 예외도 값을 꺼내는 시점까지 늦게 발생한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">values</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span> <span class="o">/</span> <span class="n">number</span> <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="k">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>  <span class="c1"># 5.0
+</span><span class="k">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>  <span class="c1"># 10.0
+# print(next(values))  # 여기에서 ZeroDivisionError
+</span></code></pre></div></div>
+
+<h1 id="part-4-언패킹-심화">Part 4. 언패킹 심화</h1>
+
+<h2 id="41-기본확장중첩-언패킹">4.1 기본·확장·중첩 언패킹</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span>
+
+<span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">middle</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">middle</span><span class="p">,</span> <span class="n">last</span><span class="p">)</span>  <span class="c1"># 1 [2, 3, 4] 5
+</span>
+<span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span><span class="s">"Seoul"</span><span class="p">,</span> <span class="p">(</span><span class="mf">37.5</span><span class="p">,</span> <span class="mf">127.0</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>왼쪽 구조와 오른쪽 원소 수가 맞지 않으면 <code class="language-plaintext highlighter-rouge">ValueError</code>가 발생한다. 별표 대상은 항상 리스트로 나머지를 받는다.</p>
+
+<h2 id="42-함수에서의-와-">4.2 함수에서의 <code class="language-plaintext highlighter-rouge">*</code>와 <code class="language-plaintext highlighter-rouge">**</code></h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">total</span><span class="p">(</span><span class="o">*</span><span class="n">numbers</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">describe</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">attributes</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">attributes</span><span class="p">}</span>
+
+<span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s">"sep"</span><span class="p">:</span> <span class="s">" / "</span><span class="p">,</span> <span class="s">"end"</span><span class="p">:</span> <span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">}</span>
+
+<span class="k">print</span><span class="p">(</span><span class="o">*</span><span class="n">values</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">total</span><span class="p">(</span><span class="o">*</span><span class="n">values</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">describe</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">,</span> <span class="n">role</span><span class="o">=</span><span class="s">"engineer"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s">"Python"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>함수 <strong>정의</strong>의 <code class="language-plaintext highlighter-rouge">*args</code>는 여러 위치 인자를 튜플로 모으고, <code class="language-plaintext highlighter-rouge">**kwargs</code>는 여러 키워드 인자를 딕셔너리로 모은다. 함수 <strong>호출</strong>의 <code class="language-plaintext highlighter-rouge">*</code>와 <code class="language-plaintext highlighter-rouge">**</code>는 컬렉션을 인자로 펼친다.</p>
+
+<h2 id="43-딕셔너리-병합">4.3 딕셔너리 병합</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">defaults</span> <span class="o">=</span> <span class="p">{</span><span class="s">"theme"</span><span class="p">:</span> <span class="s">"light"</span><span class="p">,</span> <span class="s">"timeout"</span><span class="p">:</span> <span class="mi">10</span><span class="p">}</span>
+<span class="n">custom</span> <span class="o">=</span> <span class="p">{</span><span class="s">"timeout"</span><span class="p">:</span> <span class="mi">30</span><span class="p">}</span>
+
+<span class="n">config</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">defaults</span><span class="p">,</span> <span class="o">**</span><span class="n">custom</span><span class="p">}</span>
+<span class="n">same</span> <span class="o">=</span> <span class="n">defaults</span> <span class="o">|</span> <span class="n">custom</span>
+<span class="k">print</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>  <span class="c1"># timeout은 30
+</span></code></pre></div></div>
+
+<p>같은 키는 뒤쪽 값이 덮어쓴다. 이 우선순위가 의도인지 확인해야 한다.</p>
+
+<h1 id="part-5-제어문">Part 5. 제어문</h1>
+
+<h2 id="51-if-elif-else">5.1 if, elif, else</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">temperature</span> <span class="o">=</span> <span class="mi">27</span>
+
+<span class="k">if</span> <span class="n">temperature</span> <span class="o">&gt;=</span> <span class="mi">30</span><span class="p">:</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="s">"hot"</span>
+<span class="k">elif</span> <span class="n">temperature</span> <span class="o">&gt;=</span> <span class="mi">20</span><span class="p">:</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="s">"warm"</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="s">"cold"</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">state</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>문자열과 컬렉션도 바로 조건으로 검사할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">name</span> <span class="o">=</span> <span class="s">""</span>
+<span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="s">"apple"</span><span class="p">]</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">name</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"이름이 비었습니다."</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">items</span> <span class="ow">and</span> <span class="s">"apple"</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"사과가 있습니다."</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>조건 표현식은 짧고 단순할 때만 쓴다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">label</span> <span class="o">=</span> <span class="s">"adult"</span> <span class="k">if</span> <span class="n">age</span> <span class="o">&gt;=</span> <span class="mi">18</span> <span class="k">else</span> <span class="s">"minor"</span>
+</code></pre></div></div>
+
+<h2 id="52-for-iterable은-어디에서-오고-반복은-어떻게-진행되는가">5.2 <code class="language-plaintext highlighter-rouge">for</code>: iterable은 어디에서 오고 반복은 어떻게 진행되는가</h2>
+
+<p><code class="language-plaintext highlighter-rouge">in</code> 뒤의 표현식은 <strong>iterable을 만들어 내거나 참조</strong>해야 한다. iterable은 이미 만들어 둔 list 변수, <code class="language-plaintext highlighter-rouge">range()</code> 같은 함수의 반환값, <code class="language-plaintext highlighter-rouge">.items()</code> 같은 dictionary view, 열린 파일, generator 등에서 온다. <code class="language-plaintext highlighter-rouge">for</code> 문이 iterable을 새로 만드는 것은 아니다. iterable에서 iterator를 얻고 다음 값을 하나씩 요청할 뿐이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># list 객체는 iter(names)로 iterator를 만들 수 있으므로 iterable이다.
+# 변수 names는 for문 밖에서 만들어진 이 iterable을 참조한다.
+</span><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s">"Ada"</span><span class="p">,</span> <span class="s">"Guido"</span><span class="p">,</span> <span class="s">"Grace"</span><span class="p">]</span>
+
+<span class="c1"># "names가 내놓는 값을 하나씩 name에 대입한다"라고 읽는다.
+</span><span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+    <span class="c1"># 1회차: name == "Ada"
+</span>    <span class="c1"># 2회차: name == "Guido"
+</span>    <span class="c1"># 3회차: name == "Grace"
+</span>    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>내부 동작을 개념적으로 풀면 다음과 같다. 실제 코드에서는 직접 <code class="language-plaintext highlighter-rouge">while</code>로 구현하지 말고 첫 번째 <code class="language-plaintext highlighter-rouge">for</code> 문을 사용한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 일반적인 for문
+</span><span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+<span class="c1"># 위 for문을 iterator protocol로 풀어 쓴 개념적 코드
+</span><span class="n">iterator</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>          <span class="c1"># iterable에게 iterator를 요청한다.
+</span><span class="k">while</span> <span class="bp">True</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">iterator</span><span class="p">)</span>   <span class="c1"># 다음 값을 꺼내 name에 대입한다.
+</span>    <span class="k">except</span> <span class="nb">StopIteration</span><span class="p">:</span>       <span class="c1"># 더 이상 값이 없다는 신호를 받는다.
+</span>        <span class="k">break</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>                 <span class="c1"># 현재 값으로 본문을 한 번 실행한다.
+</span></code></pre></div></div>
+
+<p>iterable은 여러 장소에서 올 수 있지만 모두 같은 방식으로 반복할 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 1. range(...)가 정수 iterable을 만든다.
+# stop 값은 포함하지 않으므로 0, 1, 2까지만 나온다.
+</span><span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+
+<span class="c1"># 2. 문자열은 문자를 하나씩 내놓는 iterable이다.
+</span><span class="k">for</span> <span class="n">character</span> <span class="ow">in</span> <span class="s">"Python"</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">character</span><span class="p">)</span>
+
+<span class="c1"># 3. dictionary 자체를 순회하면 key가 나온다.
+</span><span class="n">scores</span> <span class="o">=</span> <span class="p">{</span><span class="s">"Ada"</span><span class="p">:</span> <span class="mi">95</span><span class="p">,</span> <span class="s">"Guido"</span><span class="p">:</span> <span class="mi">88</span><span class="p">,</span> <span class="s">"Grace"</span><span class="p">:</span> <span class="mi">100</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">scores</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+
+<span class="c1"># 4. dict.items()는 (key, value) tuple을 내놓는 iterable view다.
+# tuple unpacking으로 tuple의 두 값을 두 loop 변수에 나눠 받는다.
+</span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">score</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+
+<span class="c1"># 5. 열린 text file은 한 줄씩 내놓는 iterable이다.
+# with block이 끝나면 파일은 자동으로 닫힌다.
+</span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"names.txt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">file</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">line</span><span class="p">.</span><span class="n">rstrip</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">enumerate()</code>와 <code class="language-plaintext highlighter-rouge">zip()</code>도 특별한 for 문법이 아니다. 기존 iterable을 받아 새로운 iterable을 만들어 주는 도구다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s">"Ada"</span><span class="p">,</span> <span class="s">"Guido"</span><span class="p">,</span> <span class="s">"Grace"</span><span class="p">]</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="p">[</span><span class="mi">95</span><span class="p">,</span> <span class="mi">88</span><span class="p">,</span> <span class="mi">100</span><span class="p">]</span>
+
+<span class="c1"># enumerate(names, start=1)는 다음 tuple들을 만든다.
+# (1, "Ada"), (2, "Guido"), (3, "Grace")
+</span><span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
+<span class="c1"># zip(names, scores)는 두 iterable에서 값을 하나씩 묶는다.
+# ("Ada", 95), ("Guido", 88), ("Grace", 100)
+# 입력 길이가 다르면 가장 짧은 iterable이 소진될 때 멈춘다.
+</span><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">scores</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">score</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+
+<span class="c1"># generator expression도 iterable의 출처가 될 수 있다.
+# loop가 값을 요청할 때마다 제곱을 하나씩 계산한다.
+</span><span class="n">squares</span> <span class="o">=</span> <span class="p">(</span><span class="n">number</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">square</span> <span class="ow">in</span> <span class="n">squares</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">square</span><span class="p">)</span>  <span class="c1"># 1, 이어서 4, 이어서 9
+</span></code></pre></div></div>
+
+<p>비어 있지 않은 반복이 끝난 뒤에도 loop 변수에는 마지막 값이 남는다. loop 변수에 새 값을 대입하는 것만으로 원래 collection이 바뀌지는 않는다. 원본을 바꾸려면 객체를 명시적으로 수정하거나 새 collection을 만들어야 한다.</p>
+
+<h2 id="53-while-break-continue-pass">5.3 while, break, continue, pass</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">while</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+    <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">pass</code>는 아무 일도 하지 않는 자리표시자다. <code class="language-plaintext highlighter-rouge">continue</code>는 다음 반복으로, <code class="language-plaintext highlighter-rouge">break</code>는 반복문 밖으로 이동한다.</p>
+
+<h2 id="54-반복문의-else">5.4 반복문의 else</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">target</span> <span class="o">=</span> <span class="mi">9</span>
+<span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="n">target</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="s">"찾음"</span><span class="p">)</span>
+        <span class="k">break</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"찾지 못함"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">else</code>는 반복이 정상 종료됐을 때 실행되고 <code class="language-plaintext highlighter-rouge">break</code>로 끝나면 실행되지 않는다.</p>
+
+<h2 id="55-matchcase">5.5 match/case</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">http_message</span><span class="p">(</span><span class="n">status</span><span class="p">):</span>
+    <span class="n">match</span> <span class="n">status</span><span class="p">:</span>
+        <span class="n">case</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"OK"</span>
+        <span class="n">case</span> <span class="mi">400</span> <span class="o">|</span> <span class="mi">404</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"client error"</span>
+        <span class="n">case</span> <span class="n">code</span> <span class="k">if</span> <span class="mi">500</span> <span class="o">&lt;=</span> <span class="n">code</span> <span class="o">&lt;</span> <span class="mi">600</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"server error"</span>
+        <span class="n">case</span> <span class="n">_</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s">"unknown"</span>
+</code></pre></div></div>
+
+<p>단순 범위 검사라면 <code class="language-plaintext highlighter-rouge">if</code>가 더 명확하다. <code class="language-plaintext highlighter-rouge">match</code>의 강점은 값 비교보다 구조 분해다.</p>
+
+<h1 id="part-6-함수와-람다">Part 6. 함수와 람다</h1>
+
+<h2 id="61-정의-반환-인자의-종류">6.1 정의, 반환, 인자의 종류</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">greet</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">greeting</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s">"Hello"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="s">"""이름을 포함한 인사말을 반환한다."""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">greeting</span><span class="si">}</span><span class="s">, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s">!"</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s">"Guido"</span><span class="p">,</span> <span class="n">greeting</span><span class="o">=</span><span class="s">"Hi"</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>기본값은 함수가 정의될 때 한 번 평가된다. 가변 기본값을 피한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">append_item</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">items</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">items</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">items</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">items</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">request</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s">"GET"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">method</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">timeout</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">/</code> 앞은 위치 전용, <code class="language-plaintext highlighter-rouge">*</code> 뒤는 키워드 전용 인자다.</p>
+
+<h2 id="62-범위와-클로저">6.2 범위와 클로저</h2>
+
+<p>Python은 이름을 Local → Enclosing → Global → Builtins 순서로 찾는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">counter</span><span class="p">():</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span> <span class="nf">increment</span><span class="p">():</span>
+        <span class="k">nonlocal</span> <span class="n">count</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="n">count</span>
+
+    <span class="k">return</span> <span class="n">increment</span>
+</code></pre></div></div>
+
+<p>전역 상태를 <code class="language-plaintext highlighter-rouge">global</code>로 수정하는 방식은 테스트와 추론을 어렵게 하므로 객체나 명시적 반환값을 우선한다.</p>
+
+<h2 id="63-lambda와-고차-함수">6.3 lambda와 고차 함수</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">users</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">36</span><span class="p">},</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Guido"</span><span class="p">,</span> <span class="s">"age"</span><span class="p">:</span> <span class="mi">67</span><span class="p">},</span>
+<span class="p">]</span>
+<span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">users</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">user</span><span class="p">:</span> <span class="n">user</span><span class="p">[</span><span class="s">"age"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">lambda</code>는 표현식 하나만 담는다. 로직에 이름이나 설명이 필요하면 <code class="language-plaintext highlighter-rouge">def</code>가 낫다.</p>
+
+<h2 id="64-함수-객체와-호출-프레임">6.4 함수 객체와 호출 프레임</h2>
+
+<p>Python의 함수는 변수에 저장하고, 인자로 전달하고, 반환할 수 있는 일급 객체다. <code class="language-plaintext highlighter-rouge">def</code>를 실행하면 본문이 바로 실행되는 것이 아니라 함수 객체가 만들어져 이름에 연결된다. 함수를 호출할 때마다 매개변수와 지역 변수를 담는 새 frame이 만들어진다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">calculate</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
+
+<span class="n">operation</span> <span class="o">=</span> <span class="n">calculate</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">operation</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>  <span class="c1"># (7, 12)
+</span>
+<span class="n">total</span><span class="p">,</span> <span class="n">product</span> <span class="o">=</span> <span class="n">result</span>
+</code></pre></div></div>
+
+<p>“여러 값을 반환”하는 문법은 실제로 tuple 하나를 반환한 뒤 언패킹하는 것이다. 명시적인 <code class="language-plaintext highlighter-rouge">return</code>이 없으면 <code class="language-plaintext highlighter-rouge">None</code>을 반환한다.</p>
+
+<h2 id="65-인자는-어떻게-매개변수에-연결될까">6.5 인자는 어떻게 매개변수에 연결될까?</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">connect</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">5432</span><span class="p">,</span> <span class="o">*</span><span class="n">plugins</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">plugins</span><span class="p">)</span>  <span class="c1"># tuple
+</span>    <span class="k">print</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>  <span class="c1"># dict
+</span>
+<span class="n">connect</span><span class="p">(</span>
+    <span class="s">"db.local"</span><span class="p">,</span>
+    <span class="mi">5432</span><span class="p">,</span>
+    <span class="s">"logging"</span><span class="p">,</span>
+    <span class="s">"metrics"</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="n">ssl</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>표기</th>
+      <th>의미</th>
+      <th>사용하는 이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/</code> 앞</td>
+      <td>positional-only</td>
+      <td>매개변수 이름을 공개 API에서 숨김</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/</code>와 <code class="language-plaintext highlighter-rouge">*</code> 사이</td>
+      <td>위치 또는 키워드</td>
+      <td>일반적인 인자</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code> 뒤</td>
+      <td>keyword-only</td>
+      <td>호출 의미를 명확하게 강제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*args</code></td>
+      <td>남은 위치 인자를 tuple로 수집</td>
+      <td>가변 개수 입력</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">**kwargs</code></td>
+      <td>남은 키워드 인자를 dict로 수집</td>
+      <td>추가 옵션 전달</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">**kwargs</code>를 무조건 사용하면 자동완성, 타입 검사, 문서화가 약해진다. 가능한 옵션이 정해져 있다면 명시적인 keyword-only 인자를 우선한다.</p>
+
+<h2 id="66-가변-기본-인자의-함정">6.6 가변 기본 인자의 함정</h2>
+
+<p>기본값 표현식은 호출 때마다가 아니라 <code class="language-plaintext highlighter-rouge">def</code> 문이 실행될 때 한 번 평가되어 함수 객체에 저장된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">bad_append</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">bucket</span><span class="o">=</span><span class="p">[]):</span>
+    <span class="n">bucket</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">bucket</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">bad_append</span><span class="p">(</span><span class="s">"a"</span><span class="p">))</span>  <span class="c1"># ['a']
+</span><span class="k">print</span><span class="p">(</span><span class="n">bad_append</span><span class="p">(</span><span class="s">"b"</span><span class="p">))</span>  <span class="c1"># ['a', 'b']
+</span><span class="k">print</span><span class="p">(</span><span class="n">bad_append</span><span class="p">.</span><span class="n">__defaults__</span><span class="p">)</span>  <span class="c1"># (['a', 'b'],)
+</span></code></pre></div></div>
+
+<p>호출마다 새 리스트가 필요하면 <code class="language-plaintext highlighter-rouge">None</code>을 sentinel로 사용한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">append_item</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">bucket</span><span class="o">=</span><span class="bp">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">bucket</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">bucket</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">bucket</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">bucket</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">None</code>도 유효한 입력이라면 고유한 sentinel 객체를 만든다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">_MISSING</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">read_option</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="n">_MISSING</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="n">_MISSING</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s">"not supplied"</span>
+    <span class="k">return</span> <span class="n">value</span>
+</code></pre></div></div>
+
+<h2 id="67-타입-힌트는-실행-시-강제되지-않는다">6.7 타입 힌트는 실행 시 강제되지 않는다</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">left</span> <span class="o">+</span> <span class="n">right</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">add</span><span class="p">(</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">))</span>  <span class="c1"># 실행되며 "ab"를 반환
+</span></code></pre></div></div>
+
+<p>타입 힌트는 문서화, IDE, 정적 분석을 돕지만 CPython은 기본적으로 이를 검사하지 않는다. 외부 입력에는 별도의 runtime validation이 필요하다.</p>
+
+<h2 id="68-legb-unboundlocalerror-nonlocal">6.8 LEGB, UnboundLocalError, nonlocal</h2>
+
+<p>Python은 이름을 Local → Enclosing → Global → Builtins 순서로 찾는다. 함수 안에서 이름에 대입하면 기본적으로 그 이름은 함수 전체에서 지역 변수로 분류된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">count</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="k">def</span> <span class="nf">broken</span><span class="p">():</span>
+    <span class="c1"># print(count)  # UnboundLocalError
+</span>    <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">count</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">global</code>은 모듈 수준 이름을, <code class="language-plaintext highlighter-rouge">nonlocal</code>은 가장 가까운 바깥 함수 scope의 이름을 재바인딩한다. 앞의 <code class="language-plaintext highlighter-rouge">counter()</code>가 호출 후에도 <code class="language-plaintext highlighter-rouge">count</code>를 기억하는 구조가 closure다.</p>
+
+<h2 id="69-클로저의-late-binding">6.9 클로저의 late binding</h2>
+
+<p>클로저는 내부 함수가 만들어질 때 값을 복사하지 않고 호출 시점에 바깥 이름을 찾는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">functions</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span><span class="p">:</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="k">print</span><span class="p">([</span><span class="n">function</span><span class="p">()</span> <span class="k">for</span> <span class="n">function</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">])</span>  <span class="c1"># [2, 2, 2]
+</span></code></pre></div></div>
+
+<p>세 lambda가 같은 <code class="language-plaintext highlighter-rouge">n</code>을 참조하고 호출 시 반복이 끝나 <code class="language-plaintext highlighter-rouge">n == 2</code>다. 기본 인자를 이용해 생성 시점의 값을 붙잡을 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">functions</span> <span class="o">=</span> <span class="p">[</span><span class="k">lambda</span> <span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">:</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
+<span class="k">print</span><span class="p">([</span><span class="n">function</span><span class="p">()</span> <span class="k">for</span> <span class="n">function</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">])</span>  <span class="c1"># [0, 1, 2]
+</span></code></pre></div></div>
+
+<h2 id="610-decorator의-동작-원리">6.10 decorator의 동작 원리</h2>
+
+<p>decorator는 함수를 받아 다른 함수로 교체하는 고차 함수다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">functools</span> <span class="kn">import</span> <span class="n">wraps</span>
+<span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+
+<span class="k">def</span> <span class="nf">timer</span><span class="p">(</span><span class="n">function</span><span class="p">):</span>
+    <span class="o">@</span><span class="n">wraps</span><span class="p">(</span><span class="n">function</span><span class="p">)</span>
+    <span class="k">def</span> <span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">function</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="n">elapsed</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+            <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">function</span><span class="p">.</span><span class="n">__name__</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="p">.</span><span class="mi">6</span><span class="n">f</span><span class="si">}</span><span class="s">s"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+
+<span class="o">@</span><span class="n">timer</span>
+<span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">left</span> <span class="o">+</span> <span class="n">right</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">@timer</code>는 본질적으로 <code class="language-plaintext highlighter-rouge">add = timer(add)</code>다. <code class="language-plaintext highlighter-rouge">functools.wraps</code>는 원래 함수의 이름과 docstring 같은 metadata를 보존한다.</p>
+
+<h2 id="611-재귀와-종료-조건">6.11 재귀와 종료 조건</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">factorial</span><span class="p">(</span><span class="n">number</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"number must be non-negative"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">number</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">number</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">number</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>재귀에는 반드시 종료 조건이 필요하다. Python은 tail recursion을 최적화하지 않고 recursion limit도 있으므로 깊은 트리 순회는 반복문이나 명시적 stack이 더 안전하다.</p>
+
+<h1 id="part-7-모듈과-패키지">Part 7. 모듈과 패키지</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">math</span>
+<span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span> <span class="nn">statistics</span> <span class="k">as</span> <span class="n">stats</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">math</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">stats</span><span class="p">.</span><span class="n">mean</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">from module import *</code>는 이름의 출처를 숨기므로 피한다.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>my_project/
+├── pyproject.toml
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   └── utils.py
+└── tests/
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># app/main.py
+</span><span class="kn">from</span> <span class="nn">app.utils</span> <span class="kn">import</span> <span class="n">greet</span>
+
+<span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">greet</span><span class="p">(</span><span class="s">"Python"</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>파일을 직접 실행하면 <code class="language-plaintext highlighter-rouge">__name__</code>은 <code class="language-plaintext highlighter-rouge">"__main__"</code>이고, import하면 모듈 이름이 된다. 모듈 이름을 <code class="language-plaintext highlighter-rouge">json.py</code>, <code class="language-plaintext highlighter-rouge">typing.py</code>처럼 표준 라이브러리와 같게 짓지 않는다. 순환 import는 공통 의존성을 별도 모듈로 옮겨 해결한다.</p>
+
+<h1 id="part-8-객체지향-프로그래밍">Part 8. 객체지향 프로그래밍</h1>
+
+<h2 id="81-클래스-인스턴스-변수">8.1 클래스, 인스턴스, 변수</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">User</span><span class="p">:</span>
+    <span class="n">species</span> <span class="o">=</span> <span class="s">"human"</span>  <span class="c1"># 클래스 변수
+</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>  <span class="c1"># 인스턴스 변수
+</span>
+<span class="n">ada</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">)</span>
+<span class="n">guido</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="s">"Guido"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>클래스 변수에 가변 객체를 두면 모든 인스턴스가 공유한다. 인스턴스마다 필요한 리스트는 <code class="language-plaintext highlighter-rouge">__init__</code>에서 만든다.</p>
+
+<h2 id="82-매직-메서드">8.2 매직 메서드</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Vector</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">y</span>
+
+    <span class="k">def</span> <span class="nf">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s">"Vector(x=</span><span class="si">{</span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="si">!r}</span><span class="s">, y=</span><span class="si">{</span><span class="bp">self</span><span class="p">.</span><span class="n">y</span><span class="si">!r}</span><span class="s">)"</span>
+
+    <span class="k">def</span> <span class="nf">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Vector</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">NotImplemented</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">y</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="n">x</span><span class="p">,</span> <span class="n">other</span><span class="p">.</span><span class="n">y</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">2</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">__repr__</code>은 개발자에게 유용한 표현을, <code class="language-plaintext highlighter-rouge">__str__</code>은 사용자 친화적 표현을 목표로 한다. 비교할 수 없는 타입에서 <code class="language-plaintext highlighter-rouge">False</code>를 단정하지 않고 <code class="language-plaintext highlighter-rouge">NotImplemented</code>를 반환하면 Python이 반대편 비교 등을 시도할 수 있다.</p>
+
+<h2 id="83-상속-super-mro">8.3 상속, super, MRO</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Animal</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+
+    <span class="k">def</span> <span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="nb">NotImplementedError</span>
+
+<span class="k">class</span> <span class="nc">Dog</span><span class="p">(</span><span class="n">Animal</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">breed</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">().</span><span class="n">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">breed</span> <span class="o">=</span> <span class="n">breed</span>
+
+    <span class="k">def</span> <span class="nf">speak</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s">"woof"</span>
+</code></pre></div></div>
+
+<p>다중 상속에서 <code class="language-plaintext highlighter-rouge">super()</code>는 단순히 “부모 클래스”가 아니라 MRO의 다음 클래스로 위임한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">A</span><span class="p">:</span> <span class="p">...</span>
+<span class="k">class</span> <span class="nc">B</span><span class="p">(</span><span class="n">A</span><span class="p">):</span> <span class="p">...</span>
+<span class="k">class</span> <span class="nc">C</span><span class="p">(</span><span class="n">A</span><span class="p">):</span> <span class="p">...</span>
+<span class="k">class</span> <span class="nc">D</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">):</span> <span class="p">...</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">D</span><span class="p">.</span><span class="n">mro</span><span class="p">())</span>  <span class="c1"># D, B, C, A, object
+</span></code></pre></div></div>
+
+<pre><code class="language-mermaid">flowchart LR
+    D["D"] --&gt; B["B"]
+    B --&gt; C["C"]
+    C --&gt; A["A"]
+    A --&gt; O["object"]
+</code></pre>
+
+<p>협력적 다중 상속에서는 각 메서드가 <code class="language-plaintext highlighter-rouge">super()</code>를 호출하고 호환되는 시그니처를 유지해야 한다.</p>
+
+<h2 id="84-property-classmethod-staticmethod">8.4 property, classmethod, staticmethod</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Temperature</span><span class="p">:</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="s">"C"</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">celsius</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">celsius</span> <span class="o">=</span> <span class="n">celsius</span>
+
+    <span class="o">@</span><span class="nb">property</span>
+    <span class="k">def</span> <span class="nf">celsius</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="p">.</span><span class="n">_celsius</span>
+
+    <span class="o">@</span><span class="n">celsius</span><span class="p">.</span><span class="n">setter</span>
+    <span class="k">def</span> <span class="nf">celsius</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">273.15</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"absolute zero보다 낮을 수 없습니다"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">_celsius</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="o">@</span><span class="nb">classmethod</span>
+    <span class="k">def</span> <span class="nf">from_fahrenheit</span><span class="p">(</span><span class="n">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">cls</span><span class="p">((</span><span class="n">value</span> <span class="o">-</span> <span class="mi">32</span><span class="p">)</span> <span class="o">*</span> <span class="mi">5</span> <span class="o">/</span> <span class="mi">9</span><span class="p">)</span>
+
+    <span class="o">@</span><span class="nb">staticmethod</span>
+    <span class="k">def</span> <span class="nf">is_valid</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="mf">273.15</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">classmethod</code>는 대체 생성자처럼 클래스가 필요한 동작에, <code class="language-plaintext highlighter-rouge">staticmethod</code>는 클래스 네임스페이스에 속하지만 인스턴스나 클래스 상태가 필요 없는 동작에 사용한다.</p>
+
+<h2 id="85-__slots__와-abc">8.5 <code class="language-plaintext highlighter-rouge">__slots__</code>와 ABC</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">Point</span><span class="p">:</span>
+    <span class="n">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s">"x"</span><span class="p">,</span> <span class="s">"y"</span><span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">y</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">__slots__</code>는 허용 속성을 선언하고 일반적인 인스턴스 <code class="language-plaintext highlighter-rouge">__dict__</code>를 생략할 수 있다. 대량의 작은 객체에서 메모리를 줄일 수 있지만 상속과 동적 속성을 복잡하게 하므로 기본 최적화로 쓰지 않는다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">abc</span> <span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<span class="k">class</span> <span class="nc">Storage</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+    <span class="o">@</span><span class="n">abstractmethod</span>
+    <span class="k">def</span> <span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="s">"""데이터를 저장한다."""</span>
+
+<span class="k">class</span> <span class="nc">MemoryStorage</span><span class="p">(</span><span class="n">Storage</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span> <span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">items</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>추상 메서드를 구현하지 않은 하위 클래스는 인스턴스화할 수 없다.</p>
+
+<h2 id="810-__eq__와-__hash__">8.10 <code class="language-plaintext highlighter-rouge">__eq__</code>와 <code class="language-plaintext highlighter-rouge">__hash__</code></h2>
+
+<p><code class="language-plaintext highlighter-rouge">__eq__</code>는 값의 동등성을 정의하고 <code class="language-plaintext highlighter-rouge">__hash__</code>는 객체를 dict 키나 set 원소로 사용할 때의 해시 값을 정의한다. 반드시 다음 계약을 지켜야 한다.</p>
+
+<blockquote>
+  <p><code class="language-plaintext highlighter-rouge">a == b</code>라면 <code class="language-plaintext highlighter-rouge">hash(a) == hash(b)</code>여야 한다.</p>
+</blockquote>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">UserId</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>
+
+    <span class="k">def</span> <span class="nf">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">UserId</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">NotImplemented</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="p">.</span><span class="n">value</span> <span class="o">==</span> <span class="n">other</span><span class="p">.</span><span class="n">value</span>
+
+    <span class="k">def</span> <span class="nf">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">value</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>해시에 참여하는 값이 mutable이면 set이나 dict 내부 위치와 실제 hash가 어긋날 수 있다. 따라서 hashable 객체는 사실상 immutable하게 설계한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">dataclasses</span> <span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="o">@</span><span class="n">dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">class</span> <span class="nc">Coordinate</span><span class="p">:</span>
+    <span class="n">latitude</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">longitude</span><span class="p">:</span> <span class="nb">float</span>
+
+<span class="n">visited</span> <span class="o">=</span> <span class="p">{</span><span class="n">Coordinate</span><span class="p">(</span><span class="mf">37.5</span><span class="p">,</span> <span class="mf">127.0</span><span class="p">)}</span>
+</code></pre></div></div>
+
+<p>일반 클래스에서 <code class="language-plaintext highlighter-rouge">__eq__</code>만 정의하고 <code class="language-plaintext highlighter-rouge">__hash__</code>를 정의하지 않으면 Python은 보통 <code class="language-plaintext highlighter-rouge">__hash__ = None</code>으로 만들어 unhashable하게 한다. 값 객체에는 <code class="language-plaintext highlighter-rouge">@dataclass(frozen=True)</code>가 안전한 출발점이다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">__eq__</code>에서 지원하지 않는 타입을 만났을 때 <code class="language-plaintext highlighter-rouge">False</code>보다 <code class="language-plaintext highlighter-rouge">NotImplemented</code>를 반환하면 Python이 반대편 비교나 기본 동작을 시도할 수 있다.</p>
+
+<h1 id="part-9-예외-처리">Part 9. 예외 처리</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span><span class="p">:</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s">"정수: "</span><span class="p">)</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="k">except</span> <span class="nb">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"잘못된 입력: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"두 배: </span><span class="si">{</span><span class="n">number</span> <span class="o">*</span> <span class="mi">2</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"처리 완료"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">except</code>: 지정한 예외가 발생했을 때</li>
+  <li><code class="language-plaintext highlighter-rouge">else</code>: 예외가 없을 때</li>
+  <li><code class="language-plaintext highlighter-rouge">finally</code>: 성공 여부와 관계없이 정리할 때</li>
+</ul>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">InsufficientBalanceError</span><span class="p">(</span><span class="nb">Exception</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="k">def</span> <span class="nf">withdraw</span><span class="p">(</span><span class="n">balance</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">amount</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"amount must be positive"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">amount</span> <span class="o">&gt;</span> <span class="n">balance</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InsufficientBalanceError</span><span class="p">(</span><span class="s">"not enough balance"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">balance</span> <span class="o">-</span> <span class="n">amount</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">except:</code>나 <code class="language-plaintext highlighter-rouge">except Exception:</code>으로 넓게 잡고 무시하면 버그까지 숨긴다. 처리할 수 있는 구체적 예외만, 가능한 좁은 범위에서 잡는다.</p>
+
+<h2 id="91-assert-내부-불변식-검사">9.1 assert: 내부 불변식 검사</h2>
+
+<p><code class="language-plaintext highlighter-rouge">assert</code>는 “이 지점에서는 이 조건이 반드시 참이어야 한다”는 개발자의 가정을 검사한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">average</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">numbers</span><span class="p">,</span> <span class="s">"numbers must not be empty"</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>조건이 거짓이면 <code class="language-plaintext highlighter-rouge">AssertionError</code>가 발생한다. 하지만 <code class="language-plaintext highlighter-rouge">python -O app.py</code>처럼 최적화 모드로 실행하면 assert 문이 제거될 수 있다. 사용자 입력, 권한, 결제 조건처럼 언제나 보장해야 하는 검증에는 사용하면 안 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">set_discount</span><span class="p">(</span><span class="n">percent</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">percent</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span><span class="s">"percent must be between 0 and 100"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>상황</th>
+      <th>사용할 도구</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>개발 중 내부 불변식</td>
+      <td><code class="language-plaintext highlighter-rouge">assert</code></td>
+    </tr>
+    <tr>
+      <td>호출자가 잘못된 값을 전달</td>
+      <td><code class="language-plaintext highlighter-rouge">ValueError</code></td>
+    </tr>
+    <tr>
+      <td>호출자가 잘못된 타입을 전달</td>
+      <td><code class="language-plaintext highlighter-rouge">TypeError</code></td>
+    </tr>
+    <tr>
+      <td>파일·네트워크 실패</td>
+      <td>해당 I/O 예외</td>
+    </tr>
+    <tr>
+      <td>테스트 결과 확인</td>
+      <td>테스트 프레임워크 assertion</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>assert 표현식에는 상태 변경을 넣지 않는다. 최적화 모드에서는 표현식 실행 자체가 사라질 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 나쁜 예: -O에서 save() 호출도 사라질 수 있음
+# assert save(data)
+</span>
+<span class="n">saved</span> <span class="o">=</span> <span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">saved</span>
+</code></pre></div></div>
+
+<h1 id="part-10-파일-입출력과-데이터-저장">Part 10. 파일 입출력과 데이터 저장</h1>
+
+<h2 id="101-텍스트와-pathlib">10.1 텍스트와 pathlib</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pathlib</span> <span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s">"notes.txt"</span><span class="p">)</span>
+<span class="n">path</span><span class="p">.</span><span class="n">write_text</span><span class="p">(</span><span class="s">"hello</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span>
+<span class="n">text</span> <span class="o">=</span> <span class="n">path</span><span class="p">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">path</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"a"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="nb">file</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="s">"python</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">with</code>는 예외가 발생해도 파일을 닫는다. 텍스트 인코딩은 명시하는 습관이 이식성을 높인다.</p>
+
+<h2 id="102-json">10.2 JSON</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">json</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">,</span> <span class="s">"skills"</span><span class="p">:</span> <span class="p">[</span><span class="s">"math"</span><span class="p">,</span> <span class="s">"python"</span><span class="p">]}</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"user.json"</span><span class="p">,</span> <span class="s">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">json</span><span class="p">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">file</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="bp">False</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"user.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">restored</span> <span class="o">=</span> <span class="n">json</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="nb">file</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>JSON은 언어 간 교환에 적합하지만 tuple, set, 사용자 객체를 그대로 보존하지 않는다.</p>
+
+<h2 id="103-csv">10.3 CSV</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">csv</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">,</span> <span class="s">"score"</span><span class="p">:</span> <span class="mi">95</span><span class="p">},</span>
+    <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Guido"</span><span class="p">,</span> <span class="s">"score"</span><span class="p">:</span> <span class="mi">88</span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"scores.csv"</span><span class="p">,</span> <span class="s">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="p">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="nb">file</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="p">[</span><span class="s">"name"</span><span class="p">,</span> <span class="s">"score"</span><span class="p">])</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="p">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"scores.csv"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="p">.</span><span class="n">DictReader</span><span class="p">(</span><span class="nb">file</span><span class="p">):</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="104-pickle">10.4 pickle</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">pickle</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"data.pkl"</span><span class="p">,</span> <span class="s">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">pickle</span><span class="p">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">file</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"data.pkl"</span><span class="p">,</span> <span class="s">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">restored</span> <span class="o">=</span> <span class="n">pickle</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="nb">file</span><span class="p">)</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>보안 경고:</strong> <code class="language-plaintext highlighter-rouge">pickle.load()</code>는 역직렬화 과정에서 임의 코드를 실행할 수 있다. 출처를 신뢰할 수 없는 pickle 파일은 절대 열지 않는다.</p>
+</blockquote>
+
+<h2 id="105-context-manager의-동작-원리">10.5 Context manager의 동작 원리</h2>
+
+<p><code class="language-plaintext highlighter-rouge">with</code>는 파일 전용 문법이 아니라 자원의 획득과 정리를 한 쌍으로 보장하는 protocol이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"notes.txt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">file</span><span class="p">.</span><span class="n">read</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>개념적으로는 다음 흐름이다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">manager</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s">"notes.txt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span>
+<span class="nb">file</span> <span class="o">=</span> <span class="n">manager</span><span class="p">.</span><span class="n">__enter__</span><span class="p">()</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">file</span><span class="p">.</span><span class="n">read</span><span class="p">()</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">manager</span><span class="p">.</span><span class="n">__exit__</span><span class="p">(</span><span class="bp">None</span><span class="p">,</span> <span class="bp">None</span><span class="p">,</span> <span class="bp">None</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>실제로 예외가 발생하면 Python은 예외 타입, 값, traceback을 <code class="language-plaintext highlighter-rouge">__exit__</code>에 전달한다. <code class="language-plaintext highlighter-rouge">__exit__</code>가 truthy 값을 반환하면 예외를 억제하므로 신중해야 한다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">class</span> <span class="nc">ManagedConnection</span><span class="p">:</span>
+    <span class="k">def</span> <span class="nf">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">connection</span> <span class="o">=</span> <span class="n">connect</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="p">.</span><span class="n">connection</span>
+
+    <span class="k">def</span> <span class="nf">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_value</span><span class="p">,</span> <span class="n">traceback</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">connection</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">False</span>  <span class="c1"># 예외를 숨기지 않음
+</span></code></pre></div></div>
+
+<p>generator 문법으로 간단한 context manager를 만들 수 있다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">contextlib</span> <span class="kn">import</span> <span class="n">contextmanager</span>
+<span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+
+<span class="o">@</span><span class="n">contextmanager</span>
+<span class="k">def</span> <span class="nf">measured</span><span class="p">(</span><span class="n">label</span><span class="p">):</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="si">:</span><span class="p">.</span><span class="mi">6</span><span class="n">f</span><span class="si">}</span><span class="s">s"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">measured</span><span class="p">(</span><span class="s">"calculation"</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">yield</code> 앞은 <code class="language-plaintext highlighter-rouge">__enter__</code>, 뒤의 <code class="language-plaintext highlighter-rouge">finally</code>는 <code class="language-plaintext highlighter-rouge">__exit__</code> 역할을 한다. <code class="language-plaintext highlighter-rouge">ExitStack</code>은 동적으로 개수가 정해지는 여러 context manager를 관리할 때 유용하다.</p>
+
+<h1 id="part-11-gil과-cpython-내부-동작">Part 11. GIL과 CPython 내부 동작</h1>
+
+<h2 id="111-python과-cpython">11.1 Python과 CPython</h2>
+
+<p>Python은 언어 명세이고 CPython은 가장 널리 쓰이는 구현체다. GIL과 레퍼런스 카운팅 설명은 주로 CPython에 관한 것이며 모든 Python 구현의 보편 규칙은 아니다.</p>
+
+<h2 id="112-객체와-레퍼런스-카운팅">11.2 객체와 레퍼런스 카운팅</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">a</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>       <span class="c1"># 같은 객체의 참조 증가
+</span><span class="k">del</span> <span class="n">a</span>       <span class="c1"># 참조 감소, b는 여전히 객체를 가리킴
+</span></code></pre></div></div>
+
+<p>CPython은 객체를 가리키는 참조 수를 추적한다. 참조 수가 0이 되면 보통 즉시 해제하지만, 서로를 가리키는 순환 참조는 참조 수만으로 발견할 수 없어 순환 garbage collector가 보완한다.</p>
+
+<h2 id="113-gil이란">11.3 GIL이란?</h2>
+
+<p>GIL(Global Interpreter Lock)은 전통적인 CPython 빌드에서 한 시점에 하나의 스레드가 Python bytecode를 실행하도록 보호하는 잠금이다. 이는 CPython 객체 모델과 메모리 관리 구현을 단순하게 만들지만, CPU 계산을 Python 코드로 수행하는 여러 스레드는 여러 코어를 충분히 활용하기 어렵다.</p>
+
+<p>GIL은 다음을 뜻하지 않는다.</p>
+
+<ul>
+  <li>Python에 스레드가 없다는 뜻이 아니다.</li>
+  <li>모든 연산이 자동으로 thread-safe라는 뜻이 아니다.</li>
+  <li>I/O 작업에 스레드가 쓸모없다는 뜻이 아니다.</li>
+  <li>프로세스 여러 개가 하나의 GIL을 공유한다는 뜻이 아니다.</li>
+</ul>
+
+<p>I/O를 기다리는 동안이나 일부 C 확장 연산에서는 GIL을 놓을 수 있다.</p>
+
+<h2 id="114-스레드와-프로세스-선택">11.4 스레드와 프로세스 선택</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>일반적인 선택</th>
+      <th>이유</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>HTTP 요청, 파일·DB 대기</td>
+      <td><code class="language-plaintext highlighter-rouge">threading</code>, <code class="language-plaintext highlighter-rouge">asyncio</code></td>
+      <td>대기 시간을 겹침</td>
+    </tr>
+    <tr>
+      <td>순수 Python CPU 계산</td>
+      <td><code class="language-plaintext highlighter-rouge">multiprocessing</code></td>
+      <td>프로세스별 인터프리터·GIL</td>
+    </tr>
+    <tr>
+      <td>NumPy 같은 네이티브 계산</td>
+      <td>측정 후 결정</td>
+      <td>확장이 GIL을 놓을 수 있음</td>
+    </tr>
+    <tr>
+      <td>작은 작업</td>
+      <td>순차 실행</td>
+      <td>생성·통신 비용이 더 클 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>프로세스는 메모리가 분리되므로 데이터를 직렬화해 전달하는 비용이 있다. 스레드는 메모리를 공유하므로 race condition을 동기화해야 한다.</p>
+
+<h2 id="115-간단한-벤치마크">11.5 간단한 벤치마크</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">concurrent.futures</span> <span class="kn">import</span> <span class="n">ProcessPoolExecutor</span><span class="p">,</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+
+<span class="k">def</span> <span class="nf">cpu_work</span><span class="p">(</span><span class="n">limit</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">limit</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">number</span> <span class="o">*</span> <span class="n">number</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="k">def</span> <span class="nf">run_sequential</span><span class="p">(</span><span class="n">jobs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">cpu_work</span><span class="p">(</span><span class="n">job</span><span class="p">)</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">run_pool</span><span class="p">(</span><span class="n">executor_type</span><span class="p">,</span> <span class="n">jobs</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">executor_type</span><span class="p">()</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">executor</span><span class="p">.</span><span class="nb">map</span><span class="p">(</span><span class="n">cpu_work</span><span class="p">,</span> <span class="n">jobs</span><span class="p">))</span>
+
+<span class="k">def</span> <span class="nf">measure</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">function</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">function</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+    <span class="n">elapsed</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+    <span class="k">print</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">label</span><span class="si">:</span><span class="mi">12</span><span class="si">}</span><span class="s">: </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="p">.</span><span class="mi">3</span><span class="n">f</span><span class="si">}</span><span class="s">s"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[</span><span class="mi">4_000_000</span><span class="p">]</span> <span class="o">*</span> <span class="mi">4</span>
+    <span class="n">baseline</span> <span class="o">=</span> <span class="n">measure</span><span class="p">(</span><span class="s">"sequential"</span><span class="p">,</span> <span class="n">run_sequential</span><span class="p">,</span> <span class="n">jobs</span><span class="p">)</span>
+    <span class="n">threaded</span> <span class="o">=</span> <span class="n">measure</span><span class="p">(</span><span class="s">"threads"</span><span class="p">,</span> <span class="n">run_pool</span><span class="p">,</span> <span class="n">ThreadPoolExecutor</span><span class="p">,</span> <span class="n">jobs</span><span class="p">)</span>
+    <span class="n">processed</span> <span class="o">=</span> <span class="n">measure</span><span class="p">(</span><span class="s">"processes"</span><span class="p">,</span> <span class="n">run_pool</span><span class="p">,</span> <span class="n">ProcessPoolExecutor</span><span class="p">,</span> <span class="n">jobs</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">baseline</span> <span class="o">==</span> <span class="n">threaded</span> <span class="o">==</span> <span class="n">processed</span>
+</code></pre></div></div>
+
+<p>Windows에서 프로세스를 재귀적으로 생성하지 않도록 <code class="language-plaintext highlighter-rouge">if __name__ == "__main__":</code> 보호문이 필요하다. 첫 실행, CPU 상태, 코어 수, Python 빌드에 따라 결과가 달라지므로 여러 번 측정하고 중앙값을 비교한다.</p>
+
+<h1 id="part-12-한-장으로-보는-문법-요약">Part 12. 한 장으로 보는 문법 요약</h1>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 컬렉션
+</span><span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">fixed</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">lookup</span> <span class="o">=</span> <span class="p">{</span><span class="s">"name"</span><span class="p">:</span> <span class="s">"Ada"</span><span class="p">}</span>
+<span class="n">unique</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
+
+<span class="c1"># 분기와 반복
+</span><span class="n">label</span> <span class="o">=</span> <span class="s">"even"</span> <span class="k">if</span> <span class="n">number</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s">"odd"</span>
+<span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+
+<span class="c1"># comprehension와 언패킹
+</span><span class="n">squares</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+<span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">rest</span> <span class="o">=</span> <span class="n">items</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">lookup</span><span class="p">,</span> <span class="s">"active"</span><span class="p">:</span> <span class="bp">True</span><span class="p">}</span>
+
+<span class="c1"># 안전한 자원 관리
+</span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">"data.txt"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="nb">file</span><span class="p">:</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="nb">file</span><span class="p">.</span><span class="n">read</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>자주 발생하는 실수를 마지막으로 점검하자.</p>
+
+<ul>
+  <li>값 비교에 <code class="language-plaintext highlighter-rouge">is</code>를 사용하지 않았는가?</li>
+  <li>가변 기본 인자 <code class="language-plaintext highlighter-rouge">[]</code>, <code class="language-plaintext highlighter-rouge">{}</code>를 사용하지 않았는가?</li>
+  <li>딕셔너리 없는 키를 무조건 <code class="language-plaintext highlighter-rouge">[]</code>로 읽지 않았는가?</li>
+  <li>파일 인코딩과 <code class="language-plaintext highlighter-rouge">with</code>를 사용했는가?</li>
+  <li><code class="language-plaintext highlighter-rouge">except Exception: pass</code>로 오류를 숨기지 않았는가?</li>
+  <li>클래스 변수가 의도치 않게 인스턴스 간 공유되지 않는가?</li>
+  <li>CPU 작업에 스레드를 추가하면 빨라질 것이라 단정하지 않았는가?</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Python의 변수는 타입 없는 상자가 아니라 타입을 가진 객체를 가리키는 이름이다.</li>
+  <li>list, tuple, dict, set은 순서·중복·변경 가능성·조회 목적에 따라 선택한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">*</code>와 <code class="language-plaintext highlighter-rouge">**</code>는 함수 정의에서는 인자를 모으고, 호출에서는 컬렉션을 펼친다.</li>
+  <li><code class="language-plaintext highlighter-rouge">if</code>, 반복문, 함수는 짧은 문법보다 의도가 선명한 코드를 우선한다.</li>
+  <li><code class="language-plaintext highlighter-rouge">super()</code>는 MRO의 다음 구현으로 협력적 위임을 수행한다.</li>
+  <li>JSON과 CSV는 교환에 적합하고 pickle은 신뢰된 Python 데이터에만 사용한다.</li>
+  <li>전통적인 CPython의 CPU-bound 스레드는 GIL의 영향을 받으므로 실제 작업을 측정해 스레드, 프로세스, 비동기 방식을 선택한다.</li>
+</ul>
+
+<p>다음 학습 주제로는 descriptor, metaclass, async iterator, structural typing과 Python packaging 표준을 추천한다.</p>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://docs.python.org/3/tutorial/">Python Tutorial</a></li>
+  <li><a href="https://docs.python.org/3/library/venv.html">Python <code class="language-plaintext highlighter-rouge">venv</code> documentation</a></li>
+  <li><a href="https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html">Conda: Managing environments</a></li>
+  <li><a href="https://docs.astral.sh/uv/guides/projects/">uv: Working on projects</a></li>
+  <li><a href="https://docs.python.org/3/c-api/refcounting.html">Python C API: Reference counting</a></li>
+  <li><a href="https://docs.python.org/3/c-api/init.html#thread-state-and-the-global-interpreter-lock">Python C API: Thread state and the GIL</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#gil" class="page__taxonomy-item p-category" rel="tag">gil</a><span class="sep">, </span>
+    
+      <a href="/tags/#oop" class="page__taxonomy-item p-category" rel="tag">oop</a><span class="sep">, </span>
+    
+      <a href="/tags/#programming-basics" class="page__taxonomy-item p-category" rel="tag">programming-basics</a><span class="sep">, </span>
+    
+      <a href="/tags/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-29T20:00:00+09:00">July 29, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

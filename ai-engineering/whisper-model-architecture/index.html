@@ -1,0 +1,1122 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[AI Engineering] Whisper Architecture and Inference - ChemDev.ai</title>
+<meta name="description" content="“There are several inspectable representations between a waveform and a word.”">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[AI Engineering] Whisper Architecture and Inference">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/whisper-model-architecture/">
+<meta property="og:description" content="“There are several inspectable representations between a waveform and a word.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[AI Engineering] Whisper Architecture and Inference">
+    <meta itemprop="description" content="  “There are several inspectable representations between a waveform and a word.”">
+    <meta itemprop="datePublished" content="2026-12-30T23:40:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture/" itemprop="url">[AI Engineering] Whisper Architecture and Inference
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          11 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/whisper-model-architecture-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/whisper-model-architecture/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai-engineering" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-audio-representation">1. Audio Representation</a><ul><li><a href="#11-pcm-samples-and-windows">1.1 PCM Samples and Windows</a></li><li><a href="#12-stft-and-the-log-mel-spectrogram">1.2 STFT and the Log-Mel Spectrogram</a></li></ul></li><li><a href="#2-encoder-and-decoder">2. Encoder and Decoder</a><ul><li><a href="#21-convolution-and-audio-encoder">2.1 Convolution and Audio Encoder</a></li><li><a href="#22-decoder-and-token-generation">2.2 Decoder and Token Generation</a></li><li><a href="#23-training-data-and-multitask-supervision">2.3 Training Data and Multitask Supervision</a></li><li><a href="#24-checkpoint-configuration">2.4 Checkpoint Configuration</a></li></ul></li><li><a href="#3-model-family-and-runtime-settings">3. Model Family and Runtime Settings</a><ul><li><a href="#31-original-model-sizes">3.1 Original Model Sizes</a></li><li><a href="#32-faster-whisper-inference-options">3.2 faster-whisper Inference Options</a></li><li><a href="#33-whispers-speech-translation-task">3.3 Whisper’s Speech Translation Task</a></li></ul></li><li><a href="#4-application-to-live-translation">4. Application to Live Translation</a><ul><li><a href="#41-segmentation-vad-asr-and-translation">4.1 Segmentation, VAD, ASR, and Translation</a><ul><li><a href="#live-pcm-and-evaluation-wav">Live PCM and evaluation WAV</a></li></ul></li><li><a href="#42-comparing-base-and-small">4.2 Comparing base and small</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“There are several inspectable representations between a waveform and a word.”</em></p>
+</blockquote>
+
+<p>Whisper turns audio into text, with inspectable representations along the way. Start by changing samples into a time–frequency array, then follow the model as it uses that representation to predict tokens. The final section connects the model to Live Translation’s actual settings.</p>
+
+<p><img src="/assets/images/live-translation/whisper-process-en.png" alt="A 2.43-second Korean recording becomes log-Mel features, passes through the encoder and decoder, and yields a Korean transcript or English translation depending on the task" /></p>
+
+<p class="figure-caption"><strong>Figure 1. Speech inference with multilingual Whisper small.</strong> (A) A 2.43-second Korean evaluation WAV from the project. (B) The recording’s 243 log-Mel frames. (C) Model input and encoder output shapes for a 30-second window. (D) Actual outputs with <code class="language-plaintext highlighter-rouge">language="ko"</code> and <code class="language-plaintext highlighter-rouge">beam_size=5</code> held fixed while changing <code class="language-plaintext highlighter-rouge">task</code>. The Whisper package handles audio preprocessing and decoding. Its learned network consists of the audio encoder and text decoder. <a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=3">Radford et al., ICML 2023, §§2.2–2.3 and Figure 1</a></p>
+
+<h1 id="1-audio-representation">1. Audio Representation</h1>
+
+<h2 id="11-pcm-samples-and-windows">1.1 PCM Samples and Windows</h2>
+
+<p>One second of 16 kHz audio contains 16,000 samples. PCM16 stores each amplitude as an integer. Speech features are easier to inspect when we can see which frequencies are prominent at which times. Whisper uses 25 ms windows, or 400 samples, advancing by 10 ms, or 160 samples. Overlap retains information around window boundaries.</p>
+
+<p><strong>WAV is the container; PCM is the sample encoding.</strong> In the project’s PCM WAV files, the <code class="language-plaintext highlighter-rouge">fmt </code> chunk says how to read the data (sample rate, channels, sample width), and the <code class="language-plaintext highlighter-rouge">data</code> chunk holds the samples. One second at 16 kHz with one channel and two bytes per sample is 32,000 bytes of audio, plus WAV metadata. A raw PCM payload needs those format details agreed in advance. At 16 kHz the highest representable frequency is 8 kHz, so audio above that range should be filtered before downsampling from a higher rate. That operation changes the time grid. Converting PCM16 to float, by contrast, only changes how amplitudes on that grid are represented. <a href="https://docs.python.org/3/library/wave.html">Python <code class="language-plaintext highlighter-rouge">wave</code> documentation</a></p>
+
+<h2 id="12-stft-and-the-log-mel-spectrogram">1.2 STFT and the Log-Mel Spectrogram</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    W["Waveform samples"] --&gt; S["Windowed Fourier transform"]
+    S --&gt; P["Power at each frequency"]
+    P --&gt; M["Mel filter bank"]
+    M --&gt; L["Log scale + normalization"]
+    L --&gt; O["Mel bands by time"]
+</code></pre>
+
+<p><img src="/assets/images/live-translation/whisper-spectrogram.png" alt="Synthetic tones at 440 Hz and 880 Hz above their time-frequency spectrogram" /></p>
+
+<p>At 0.5 seconds the synthetic tone changes from 440 Hz to 880 Hz. The waveform oscillates faster and the bright band in the lower view moves up. This plot shows STFT power <strong>before</strong> Mel filtering. Whisper groups these frequency bins into Mel bands for its input.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stage</th>
+      <th>Operation</th>
+      <th>Reading the result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>STFT</td>
+      <td>Fourier transform per short window</td>
+      <td>Frequencies present in each window</td>
+    </tr>
+    <tr>
+      <td>Power</td>
+      <td>Square the complex spectrum’s magnitude</td>
+      <td>Strength of each component</td>
+    </tr>
+    <tr>
+      <td>Mel filters</td>
+      <td>Pool power across neighboring frequency bands</td>
+      <td>Bands with finer spacing at lower frequencies</td>
+    </tr>
+    <tr>
+      <td>Log and scaling</td>
+      <td>Compress and normalize power values</td>
+      <td>Narrower range of values for quiet and loud features</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The paper’s models and <code class="language-plaintext highlighter-rouge">small</code> use 80 Mel bands. The later <code class="language-plaintext highlighter-rouge">large-v3</code> uses 128, so its first feature dimension differs. This example uses the original OpenAI package to inspect the input size for small. It does not load model weights or run transcription.</p>
+
+<p>The reference implementation applies a Hann window before the Fourier transform to soften each frame’s edges. A 400-point real FFT yields 201 unique frequency bins from 0 to 8 kHz. The Mel filter bank forms 80 weighted sums of their power. Taking the logarithm compresses the difference between weak and strong components. The implementation floors the power before taking the log, then clips low log values relative to the peak and applies a linear rescaling. This is separate from dividing integer PCM by 32,768. <a href="https://github.com/openai/whisper/blob/main/whisper/audio.py">OpenAI audio implementation</a></p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">whisper</span>
+
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">16_000</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mi">16_000</span>
+<span class="n">tone</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mi">440</span> <span class="o">*</span> <span class="n">t</span><span class="p">)).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">audio</span> <span class="o">=</span> <span class="n">whisper</span><span class="p">.</span><span class="n">pad_or_trim</span><span class="p">(</span><span class="n">tone</span><span class="p">)</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">whisper</span><span class="p">.</span><span class="n">log_mel_spectrogram</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">n_mels</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">audio</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">features</span><span class="p">.</span><span class="n">shape</span><span class="p">))</span>  <span class="c1"># (480000,) (80, 3000)
+</span></code></pre></div></div>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a.html">Whisper paper</a> · <a href="https://github.com/openai/whisper/blob/main/whisper/audio.py">Original audio.py</a> · <a href="https://huggingface.co/openai/whisper-large-v3">large-v3 model card</a></p>
+
+<h1 id="2-encoder-and-decoder">2. Encoder and Decoder</h1>
+
+<p><img src="/assets/images/live-translation/whisper-encoder-block.png" alt="Whisper small audio encoder block diagram" /></p>
+
+<p><img src="/assets/images/live-translation/whisper-decoder-block.png" alt="Whisper small text decoder block diagram" /></p>
+
+<p class="figure-caption"><strong>Figure 2. Encoder and decoder blocks for Whisper small.</strong> Redrawn from Radford et al. (ICML 2023), Figure 1 and §2.2. The dimensions are for multilingual Whisper small. <a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=3">Original Figure 1, PDF p. 3</a></p>
+
+<h2 id="21-convolution-and-audio-encoder">2.1 Convolution and Audio Encoder</h2>
+
+<p>Thirty seconds contains 480,000 samples and 3,000 log-Mel frames. The second input convolution uses stride two to reduce the sequence to 1,500 positions. Small represents each position with width 768. Encoder self-attention lets those positions use context from each other.</p>
+
+<p>Both 1-D convolutions have kernel width 3 and use GELU. The first maps the Mel channels to 768 features while keeping 3,000 time steps. The second halves the time axis. Sinusoidal position embeddings mark where each audio vector belongs in the window. Each of the 12 encoder blocks mixes information across time through self-attention and transforms each resulting vector through an MLP, with residual connections. Final layer normalization produces the audio memory the decoder reads.</p>
+
+<h2 id="22-decoder-and-token-generation">2.2 Decoder and Token Generation</h2>
+
+<p>Masked self-attention reads tokens generated so far. Cross-attention queries the encoded audio from the text side. Each chosen token is appended and the process repeats. Language and task tokens select a behavior such as Korean transcription. A token can be a whole word or a piece of one. Timestamps are separate tokens the decoder can produce.</p>
+
+<p>The 12 decoder blocks use learned text positions. In cross-attention, the current text state makes the query and the audio encoder supplies keys and values. This gives the decoder a way to consult a different part of the recording for each token. For Korean transcription the prompt begins with <code class="language-plaintext highlighter-rouge">&lt;|startoftranscript|&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;|ko|&gt;</code>, and <code class="language-plaintext highlighter-rouge">&lt;|transcribe|&gt;</code>. With timestamps enabled, the decoder can place timestamp tokens around text spans on a 20 ms grid. That grid is the token resolution, and the accuracy of the estimated boundary still depends on the recording and model.</p>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf">Whisper paper §2.3</a> · <a href="https://github.com/openai/whisper/blob/main/whisper/model.py">Original model.py</a></p>
+
+<h2 id="23-training-data-and-multitask-supervision">2.3 Training Data and Multitask Supervision</h2>
+
+<p>Radford et al. report 680,000 hours of internet audio paired with text, including about 117,000 hours of non-English transcription and 125,000 hours of speech paired with English translations. The authors screened audio–text pairs, including checks for transcript language and heuristics for machine-generated captions. This is <strong>weak supervision</strong> because the text already existed and its alignment and quality vary across sources. The decoder learned next-token prediction over both task-specific tokens and transcript or translation text. This shared format explains how one architecture supports multiple speech tasks. <a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=2">Paper §§2.1–2.4</a></p>
+
+<h2 id="24-checkpoint-configuration">2.4 Checkpoint Configuration</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Audio encoder</th>
+      <th>Text decoder</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Context</td>
+      <td>1,500 positions after convolution</td>
+      <td>Up to 448 text positions, including prompt tokens</td>
+    </tr>
+    <tr>
+      <td>Transformer blocks</td>
+      <td>12</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>Hidden width and attention heads</td>
+      <td>768 and 12 heads</td>
+      <td>768 and 12 heads</td>
+    </tr>
+    <tr>
+      <td>Feed-forward width</td>
+      <td>3,072</td>
+      <td>3,072</td>
+    </tr>
+    <tr>
+      <td>Position representation</td>
+      <td>Sinusoidal positions</td>
+      <td>Learned position embeddings</td>
+    </tr>
+    <tr>
+      <td>Attention</td>
+      <td>Self-attention across audio positions</td>
+      <td>Causal self-attention and cross-attention to audio</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These values define the <strong><code class="language-plaintext highlighter-rouge">small</code> checkpoint architecture</strong>. For example, 12 heads divide width 768 into 64 features per head. Changing the layer count or width requires matching weights, typically by selecting a different checkpoint such as <code class="language-plaintext highlighter-rouge">base</code>. Call-time options such as <code class="language-plaintext highlighter-rouge">beam_size</code> affect decoding with the weights already loaded. <a href="https://huggingface.co/openai/whisper-small/blob/main/config.json">Published small checkpoint configuration</a></p>
+
+<h1 id="3-model-family-and-runtime-settings">3. Model Family and Runtime Settings</h1>
+
+<h2 id="31-original-model-sizes">3.1 Original Model Sizes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th style="text-align: right">Layers per encoder/decoder</th>
+      <th style="text-align: right">Width</th>
+      <th style="text-align: right">Parameters</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>tiny</td>
+      <td style="text-align: right">4</td>
+      <td style="text-align: right">384</td>
+      <td style="text-align: right">39M</td>
+    </tr>
+    <tr>
+      <td>base</td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">512</td>
+      <td style="text-align: right">74M</td>
+    </tr>
+    <tr>
+      <td>small</td>
+      <td style="text-align: right">12</td>
+      <td style="text-align: right">768</td>
+      <td style="text-align: right">244M</td>
+    </tr>
+    <tr>
+      <td>medium</td>
+      <td style="text-align: right">24</td>
+      <td style="text-align: right">1024</td>
+      <td style="text-align: right">769M</td>
+    </tr>
+    <tr>
+      <td>large</td>
+      <td style="text-align: right">32</td>
+      <td style="text-align: right">1280</td>
+      <td style="text-align: right">about 1.55B</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Parameter count counts learned values. Larger models traverse more layers and compute wider vectors. The reference encoder pads a short input to a full window, so shortening an utterance within that window does not proportionally reduce encoder work. Window count, decoded token count, runtime, and hardware affect the elapsed time. The official list includes later variants such as <code class="language-plaintext highlighter-rouge">large-v3</code> and <code class="language-plaintext highlighter-rouge">turbo</code>; the project directly compared base and small.</p>
+
+<h2 id="32-faster-whisper-inference-options">3.2 faster-whisper Inference Options</h2>
+
+<p>The defaults below come from the <strong><code class="language-plaintext highlighter-rouge">WhisperModel</code> constructor and <code class="language-plaintext highlighter-rouge">transcribe()</code> in faster-whisper 1.2.1</strong>, the version used by the project. “Inherited” means the application leaves an option unspecified.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Library default</th>
+      <th>Project value</th>
+      <th>Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">device</code> / <code class="language-plaintext highlighter-rouge">compute_type</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"auto"</code> / <code class="language-plaintext highlighter-rouge">"default"</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"cpu"</code> / <code class="language-plaintext highlighter-rouge">"int8"</code></td>
+      <td>Runtime device and numerical precision</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">task</code> / <code class="language-plaintext highlighter-rouge">language</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"transcribe"</code> / <code class="language-plaintext highlighter-rouge">None</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"transcribe"</code> / room <code class="language-plaintext highlighter-rouge">ko</code> or <code class="language-plaintext highlighter-rouge">en</code></td>
+      <td>Selects the task and spoken language. <code class="language-plaintext highlighter-rouge">None</code> enables language detection.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">beam_size</code> / <code class="language-plaintext highlighter-rouge">best_of</code></td>
+      <td><code class="language-plaintext highlighter-rouge">5</code> / <code class="language-plaintext highlighter-rouge">5</code></td>
+      <td><code class="language-plaintext highlighter-rouge">beam_size=5</code>, <code class="language-plaintext highlighter-rouge">best_of</code> inherited</td>
+      <td>Beam width at zero temperature, and number of sampled candidates at positive temperatures</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">temperature</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[0.0, 0.2, 0.4, 0.6, 0.8, 1.0]</code></td>
+      <td>Inherited</td>
+      <td>Allows retries at higher temperatures when a result looks repetitive or has low average log probability</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">condition_on_previous_text</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Controls whether decoding uses text from the previous audio window</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">initial_prompt</code></td>
+      <td><code class="language-plaintext highlighter-rouge">None</code></td>
+      <td>Inherited</td>
+      <td>Adds textual context, such as names or terminology, to the first decoding window</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">without_timestamps</code> / <code class="language-plaintext highlighter-rouge">word_timestamps</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code> / <code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Inherited</td>
+      <td>The first flag disables timestamp tokens. The second requests word-level timing estimates.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vad_filter</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Explicit <code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>Enables the runtime’s built-in VAD. The project calls Silero VAD separately in the worker.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>At zero temperature the decoder uses beam search. It can retry at the next temperature when the compression ratio exceeds the default <code class="language-plaintext highlighter-rouge">2.4</code>, a sign of repetition, or when average token log probability falls below <code class="language-plaintext highlighter-rouge">-1.0</code>. The <code class="language-plaintext highlighter-rouge">no_speech_threshold=0.6</code> and low average log probability can cause a window to be skipped. This score is separate from the worker’s Silero VAD threshold. To measure inference time, consume the returned segment iterator.</p>
+
+<p><a href="https://github.com/openai/whisper#available-models-and-languages">Official model list</a> · <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/transcribe.py">faster-whisper v1.2.1 decoding implementation</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">Project adapter</a></p>
+
+<h2 id="33-whispers-speech-translation-task">3.3 Whisper’s Speech Translation Task</h2>
+
+<p>Multilingual Whisper can <strong>generate English text directly from speech</strong>. For one Korean recording, keep <code class="language-plaintext highlighter-rouge">language="ko"</code> and change only <code class="language-plaintext highlighter-rouge">task</code>. The <code class="language-plaintext highlighter-rouge">transcribe</code> option produces Korean text, and <code class="language-plaintext highlighter-rouge">translate</code> produces English text. The <code class="language-plaintext highlighter-rouge">language</code> option selects the spoken language. English is the target for speech translation, so this task offers no English-audio-to-Korean mode. OpenAI recommends a multilingual checkpoint trained for translation in place of <code class="language-plaintext highlighter-rouge">turbo</code> for this task.</p>
+
+<p>Run the two tasks on the same recording. Replace <code class="language-plaintext highlighter-rouge">ko-01.wav</code> with the path to a Korean audio file.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">faster_whisper</span> <span class="kn">import</span> <span class="n">WhisperModel</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">WhisperModel</span><span class="p">(</span><span class="s">"small"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s">"cpu"</span><span class="p">,</span> <span class="n">compute_type</span><span class="o">=</span><span class="s">"int8"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"transcribe"</span><span class="p">,</span> <span class="s">"translate"</span><span class="p">):</span>
+    <span class="n">segments</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">transcribe</span><span class="p">(</span><span class="s">"ko-01.wav"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s">"ko"</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">,</span> <span class="n">beam_size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="s">" "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">segment</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Live Translation needs the original caption and translation in both directions. It transcribes first, then sends the transcript to OPUS-MT for Korean → English or HPLT for English → Korean. Whisper’s <code class="language-plaintext highlighter-rouge">beam_size=5</code> applies to transcription in the project. The text translators use their own beam width of four. <a href="https://github.com/openai/whisper#command-line-usage">OpenAI Whisper usage</a> · <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/transcribe.py">faster-whisper v1.2.1 decoding options</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">Project model adapter</a></p>
+
+<h1 id="4-application-to-live-translation">4. Application to Live Translation</h1>
+
+<h2 id="41-segmentation-vad-asr-and-translation">4.1 Segmentation, VAD, ASR, and Translation</h2>
+
+<p>The API splits PCM into utterances. Silero VAD checks that a worker input contains speech. When it does, the live path passes the original utterance segment to Whisper. The transcript goes to OPUS-MT for Korean to English or HPLT for English to Korean. Whisper supports a speech translation task, while this application uses it for transcription.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Input → output</th>
+      <th>Where it appears here</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>STT / ASR</td>
+      <td>Korean speech → Korean text</td>
+      <td>Whisper creates the original-language captions</td>
+    </tr>
+    <tr>
+      <td>Speech translation</td>
+      <td>Korean speech → English text</td>
+      <td>A separate Whisper task, <code class="language-plaintext highlighter-rouge">task="translate"</code></td>
+    </tr>
+    <tr>
+      <td>Text machine translation</td>
+      <td>Korean text → English text, or the reverse</td>
+      <td>The project translates Whisper’s transcript in a second model</td>
+    </tr>
+    <tr>
+      <td>TTS</td>
+      <td>Korean text → spoken Korean audio</td>
+      <td>Windows SpeechSynthesizer generated synthetic WAV test fixtures</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="live-pcm-and-evaluation-wav">Live PCM and evaluation WAV</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Path</th>
+      <th>Audio before inference</th>
+      <th>At the faster-whisper boundary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Live</td>
+      <td>Browser encodes mono PCM16 at 16 kHz. WebSocket sends raw bytes. The API groups an utterance and wraps those bytes in Base64 for the worker’s JSON request.</td>
+      <td>The worker decodes Base64, runs the speech gate, and converts the original samples to a float32 NumPy array.</td>
+    </tr>
+    <tr>
+      <td>Evaluation</td>
+      <td>The manifest points to WAV files. <code class="language-plaintext highlighter-rouge">wave.open()</code> reads the container and <code class="language-plaintext highlighter-rouge">readframes()</code> extracts PCM. Windows TTS produced the synthetic set in 16 kHz mono PCM16 WAV.</td>
+      <td>The evaluator passes PCM through the adapter’s VAD and converts the selected samples to the same float32 representation.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>So where did the WAV go?</strong> Both paths meet at the array passed to <code class="language-plaintext highlighter-rouge">transcribe()</code>. The project reads WAV itself in evaluation. In live use it already has PCM bytes. faster-whisper also supports passing <code class="language-plaintext highlighter-rouge">"clip.wav"</code> directly, in which case its PyAV loader decodes and resamples the file. When passed an array, it skips that loader and assumes the samples are already at the model rate. Base64 only transports bytes in JSON. It does not change the audio format.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/generate_synthetic.ps1">WAV generator</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/pipeline.py">Evaluation WAV reader</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">Live worker</a> · <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/audio.py">faster-whisper v1.2.1 file decoder</a></p>
+
+<p>This small reproduction reads a mono PCM16 fixture and prints the same waveform shape that the project’s adapter supplies to the model. In PCM16, examples <code class="language-plaintext highlighter-rouge">-32768</code>, <code class="language-plaintext highlighter-rouge">0</code>, and <code class="language-plaintext highlighter-rouge">16384</code> become <code class="language-plaintext highlighter-rouge">-1.0</code>, <code class="language-plaintext highlighter-rouge">0.0</code>, and <code class="language-plaintext highlighter-rouge">0.5</code>. To use the live path, replace the WAV reader with the decoded utterance bytes.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">wave</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="k">with</span> <span class="n">wave</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"evaluation/fixtures/synthetic/ko-01.wav"</span><span class="p">,</span> <span class="s">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">wav</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="n">wav</span><span class="p">.</span><span class="n">getframerate</span><span class="p">(),</span> <span class="n">wav</span><span class="p">.</span><span class="n">getnchannels</span><span class="p">(),</span> <span class="n">wav</span><span class="p">.</span><span class="n">getsampwidth</span><span class="p">())</span> <span class="o">==</span> <span class="p">(</span><span class="mi">16000</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">pcm</span> <span class="o">=</span> <span class="n">wav</span><span class="p">.</span><span class="n">readframes</span><span class="p">(</span><span class="n">wav</span><span class="p">.</span><span class="n">getnframes</span><span class="p">())</span>
+
+<span class="n">audio</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s">"&lt;i2"</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+<span class="k">print</span><span class="p">(</span><span class="n">audio</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">audio</span><span class="p">.</span><span class="n">dtype</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">audio</span><span class="p">.</span><span class="n">size</span> <span class="o">/</span> <span class="mi">16000</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s"> s"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>These TTS fixtures make it easy to rerun both models on identical input with known reference text. They represent clean synthetic voices. Real microphone recordings cover different pronunciation, microphone levels, background noise, and spontaneous speech.</p>
+
+<p><img src="/assets/images/live-translation/whisper-fixture-logmel.png" alt="Project WAV fixture displayed as a waveform and an 80-band log-Mel spectrogram" /></p>
+
+<p><em>The same 2.43-second fixture in both panels. The upper panel plots amplitude against time. Below it, brighter colors mark higher log-Mel energy per band. The plot shows the 243 frames covering the recording; the 3,000-frame shape above refers to the full encoder input window.</em> <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/feature_extractor.py">faster-whisper v1.2.1 feature extractor</a></p>
+
+<h2 id="42-comparing-base-and-small">4.2 Comparing base and small</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Recorded evaluation</th>
+      <th style="text-align: right">base</th>
+      <th style="text-align: right">small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>20 synthetic recordings · end-to-end evaluation p95</td>
+      <td style="text-align: right">2,137 ms</td>
+      <td style="text-align: right">3,282 ms</td>
+    </tr>
+    <tr>
+      <td>One Korean utterance · CER</td>
+      <td style="text-align: right">0.2000</td>
+      <td style="text-align: right">0.1333</td>
+    </tr>
+    <tr>
+      <td>One real utterance · median processing time</td>
+      <td style="text-align: right">1,180 ms</td>
+      <td style="text-align: right">2,628 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These figures come from the recorded evaluation in <code class="language-plaintext highlighter-rouge">625246f</code>. For real speech, the timing median came from three runs of the same file. Small made fewer errors on that sample and required more time. More speakers and noise conditions are needed to generalize the comparison.</p>
+
+<p><a href="/ai-engineering/live-translation-retrospective/">Live Translation retrospective</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/ASR_SMALL_RESULT.md">Evaluation results</a></p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>PCM stores amplitudes; log-Mel arranges features by time and frequency.</li>
+  <li>The encoder builds audio context and the decoder uses it to generate tokens.</li>
+  <li>Model size, int8, and beam width are separate choices.</li>
+  <li>Measure segmentation, VAD, transcription, and translation separately.</li>
+  <li>Compare base and small under the same inputs and runtime settings.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#faster-whisper" class="page__taxonomy-item p-category" rel="tag">faster-whisper</a><span class="sep">, </span>
+    
+      <a href="/tags/#speech-recognition" class="page__taxonomy-item p-category" rel="tag">speech-recognition</a><span class="sep">, </span>
+    
+      <a href="/tags/#transformer" class="page__taxonomy-item p-category" rel="tag">transformer</a><span class="sep">, </span>
+    
+      <a href="/tags/#whisper" class="page__taxonomy-item p-category" rel="tag">whisper</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai-engineering" class="page__taxonomy-item p-category" rel="tag">ai-engineering</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T23:40:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          11 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/live-translation-retrospective/" rel="permalink">[Project] Live Translation Development Retrospective
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          18 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">When a presenter speaks into the microphone, this service sends Korean and English captions to viewers in the same room.
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

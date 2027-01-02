@@ -1,0 +1,857 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[UI/UX] Figma Dev Mode: A Practical Design-to-Development Handoff - ChemDev.ai</title>
+<meta name="description" content="Inspect a Figma component, trace variables and assets, compare changes, and turn design intent into a testable development handoff.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[UI/UX] Figma Dev Mode: A Practical Design-to-Development Handoff">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide/">
+<meta property="og:description" content="Inspect a Figma component, trace variables and assets, compare changes, and turn design intent into a testable development handoff.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[UI/UX] Figma Dev Mode: A Practical Design-to-Development Handoff">
+    <meta itemprop="description" content="Inspect a Figma component, trace variables and assets, compare changes, and turn design intent into a testable development handoff.">
+    <meta itemprop="datePublished" content="2026-12-22T11:10:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/figma-dev-mode-handoff-guide/" itemprop="url">[UI/UX] Figma Dev Mode: A Practical Design-to-Development Handoff
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          6 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/figma-dev-mode-handoff-guide-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/figma-dev-mode-handoff-guide/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ui-ux" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#1-what-dev-mode-answers">1. What Dev Mode Answers</a></li><li><a href="#2-prepare-the-design-for-handoff">2. Prepare the Design for Handoff</a></li><li><a href="#3-open-dev-mode-and-find-the-intended-frame">3. Open Dev Mode and Find the Intended Frame</a></li><li><a href="#4-inspect-a-component-layout-and-code">4. Inspect a Component, Layout, and Code</a></li><li><a href="#5-trace-variables-and-export-assets">5. Trace Variables and Export Assets</a></li><li><a href="#6-connect-components-to-code-when-available">6. Connect Components to Code, When Available</a></li><li><a href="#7-compare-changes-and-verify-the-built-ui">7. Compare Changes and Verify the Built UI</a></li><li><a href="#8-handoff-checklist-and-limits">8. Handoff Checklist and Limits</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A useful handoff explains decisions a screenshot cannot show.”</em></p>
+</blockquote>
+
+<p>Figma Dev Mode is a workspace for developers to inspect design properties, components, interactions, assets, and changes. It helps a team turn a design into code, but generated snippets are references, not a finished app. This walkthrough follows a <code class="language-plaintext highlighter-rouge">Notification / error</code> component from handoff to browser review. The interface screenshot is from <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma’s Dev Mode guide</a>, not a capture of the reader’s private file. Check that guide for current plan and seat access.</p>
+
+<p>For basic frames, components, and variables, start with the <a href="/frontend/figma-ui-ux-structured-design-guide/">Figma structure guide</a>. To test screen transitions, use the <a href="/frontend/figma-prototyping-guide/">Prototype guide</a>.</p>
+
+<h1 id="1-what-dev-mode-answers">1. What Dev Mode Answers</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question from development</th>
+      <th>Where to look</th>
+      <th>Deliverable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Which screen is ready?</td>
+      <td>Ready-for-development status and file navigation</td>
+      <td>Named frame and version</td>
+    </tr>
+    <tr>
+      <td>Which component is this?</td>
+      <td>Inspect component information</td>
+      <td>Matching code component/props</td>
+    </tr>
+    <tr>
+      <td>Which values should be reused?</td>
+      <td>Variable names, modes, aliases</td>
+      <td>Token mapping</td>
+    </tr>
+    <tr>
+      <td>Which image or icon is needed?</td>
+      <td>Assets and Export</td>
+      <td>Downloaded asset and usage</td>
+    </tr>
+    <tr>
+      <td>What does this control do?</td>
+      <td>Interactions and annotations</td>
+      <td>Behavior specification</td>
+    </tr>
+    <tr>
+      <td>What changed since last review?</td>
+      <td>Compare changes/version history</td>
+      <td>Reviewed delta</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">official Dev Mode overview</a> covers these panels. A designer should mark the intended version and annotate behavior; a developer should check that information against the codebase before implementing.</p>
+
+<h1 id="2-prepare-the-design-for-handoff">2. Prepare the Design for Handoff</h1>
+
+<p>Use one concrete example: a notification that appears after a form submission fails. In the design file, name the frame <code class="language-plaintext highlighter-rouge">Checkout / payment-error / desktop</code> and the instance <code class="language-plaintext highlighter-rouge">Notification / error</code>. Include the error text, an icon, a close control, and the states needed for a narrow viewport. Identify whether the notification blocks the task or can be dismissed. The developer should not have to infer that behavior from red pixels.</p>
+
+<p>Before declaring the screen ready, check this handoff contract:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A[Named frame + state] --&gt; B[Component + properties]
+  B --&gt; C[Variables + assets]
+  C --&gt; D[Interaction notes]
+  D --&gt; E[Ready for development]
+  E --&gt; F[Code and browser review]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>Design decision</th>
+      <th>Example note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Trigger</td>
+      <td>Show after the payment API returns a recoverable error</td>
+    </tr>
+    <tr>
+      <td>Content</td>
+      <td>Use the API message only after it has been mapped to safe user-facing text</td>
+    </tr>
+    <tr>
+      <td>Placement</td>
+      <td>Above the form actions; reflow on narrow widths</td>
+    </tr>
+    <tr>
+      <td>Dismissal</td>
+      <td>Close button hides it; a new failed submission shows it again</td>
+    </tr>
+    <tr>
+      <td>Accessibility</td>
+      <td>Announce the message and keep the close control keyboard reachable</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="3-open-dev-mode-and-find-the-intended-frame">3. Open Dev Mode and Find the Intended Frame</h1>
+
+<p>Open the Figma Design file and switch to <strong>Dev Mode</strong> using the mode control or <strong>Shift+D</strong>. Find the frame by its route/state name and look for the team’s ready-for-development status and annotations. Select the frame, then the notification instance. If you receive a link from a designer, verify its file, page, node, and version before coding; a link to a parent canvas is less precise than a link to the actual frame.</p>
+
+<p>Dev Mode may show changed designs and versions. If a handoff is revised, use <strong>Compare changes</strong> or version history to see what moved. Recheck interactions and assets as well as visible pixels. The <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma Dev Mode guide</a> documents the current navigation and comparison controls.</p>
+
+<h1 id="4-inspect-a-component-layout-and-code">4. Inspect a Component, Layout, and Code</h1>
+
+<p>With <code class="language-plaintext highlighter-rouge">Notification / error</code> selected, inspect its type and component/instance information. Check variant and property values before recreating it. Then inspect the layout diagram: width, padding, gap, border, and typography. At a second viewport, check which values stay fixed and which reflow. If the instance differs from its main component, inspect that difference rather than assuming the library’s default applies.</p>
+
+<p><img src="/assets/images/figma-ui-ux/figma-dev-mode-inspect-panel.png" alt="Actual Figma Dev Mode Inspect panels showing component details, spacing, interactions, and assets" /></p>
+
+<p><em>Actual Figma interface, source: <a href="https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode-in-Figma">Figma Learn — Guide to Dev Mode</a>. The left panel shows component information, the center layout and code, and the right interactions and assets.</em></p>
+
+<p>Generated code can reveal a value, but blindly pasting it can duplicate components or freeze a responsive layout into one snapshot. Search the project’s existing components and tokens first. Treat the Figma screen as the visual target and its structure as evidence about behavior, not as a command to reproduce every layer as a DOM node.</p>
+
+<h1 id="5-trace-variables-and-export-assets">5. Trace Variables and Export Assets</h1>
+
+<p>A color swatch may be an alias, not a raw brand color. In Inspect, open the variable details, follow its collection, active mode, and alias chain, then map that semantic name to the codebase token. Test at least the modes the product uses, such as light and dark. <a href="https://help.figma.com/hc/en-us/articles/27882809912471-Variables-in-Dev-Mode">Figma’s variable guide for Dev Mode</a> shows where to inspect values and modes.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Figma value</th>
+      <th>What to verify in code</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Feedback/Error/Background</code></td>
+      <td>Semantic error surface token, not a copied hex value</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Space/400</code></td>
+      <td>Spacing token used by the existing component</td>
+    </tr>
+    <tr>
+      <td>Text style</td>
+      <td>Font, weight, line height, and wrapping behavior</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In <strong>Assets/Export</strong>, check whether an icon is an existing code icon, a vector to export, or part of an image. Download only what the implementation needs and preserve intended dimensions. If an image is supplied by an API at runtime, keep it dynamic; do not hard-code the design placeholder. Review export scale and format with the developer instead of assuming every selected layer should become a PNG.</p>
+
+<h1 id="6-connect-components-to-code-when-available">6. Connect Components to Code, When Available</h1>
+
+<p>If the team has Code Connect mappings, use them to find the real code component corresponding to the selected published Figma component. Compare design properties with code props and use the maintained implementation where it fits. Code Connect is a team integration, not a requirement for reading Dev Mode. Without it, write a short mapping table:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Design</th>
+      <th>Code</th>
+      <th>Mapping to check</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Notification / error</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Notification</code></td>
+      <td><code class="language-plaintext highlighter-rouge">tone="error"</code>, icon, title, dismiss action</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Button / danger</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Button</code></td>
+      <td><code class="language-plaintext highlighter-rouge">variant="danger"</code>, disabled behavior</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The mapping is an example, not a claim that these props exist in your project. Check the actual repository and component API.</p>
+
+<h1 id="7-compare-changes-and-verify-the-built-ui">7. Compare Changes and Verify the Built UI</h1>
+
+<p>At the same viewport width and with the same content, compare the running page with the Figma frame. Check the complete screen first, then component geometry, text wrapping, color tokens, icons, states, and interactions. A visually matching notification that never appears on the specified error is not implemented. Likewise, a correct API response with the wrong variant or unreadable narrow layout does not satisfy the design.</p>
+
+<p>Write review notes as <strong>design node → expected result → observed result → owner</strong>. Attach a browser screenshot when geometry is wrong and an interaction trace when behavior is wrong. If the design has changed, compare against the intended ready version before filing a code bug.</p>
+
+<h1 id="8-handoff-checklist-and-limits">8. Handoff Checklist and Limits</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>Pass condition</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Target</td>
+      <td>Exact frame, state, and version are identified</td>
+    </tr>
+    <tr>
+      <td>Component</td>
+      <td>Existing code component and props are considered</td>
+    </tr>
+    <tr>
+      <td>Variables</td>
+      <td>Semantic tokens, modes, and aliases are mapped</td>
+    </tr>
+    <tr>
+      <td>Assets</td>
+      <td>Correct originals/exports are available locally</td>
+    </tr>
+    <tr>
+      <td>Behavior</td>
+      <td>Trigger, close, error, empty, and loading states are explained</td>
+    </tr>
+    <tr>
+      <td>Responsive</td>
+      <td>Narrow and intermediate widths are reviewed</td>
+    </tr>
+    <tr>
+      <td>Verification</td>
+      <td>Browser visual and functional results are compared</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Dev Mode cannot replace product decisions, accessibility testing, or review of the running application. It makes design evidence easier to find and discuss. The handoff is complete when another person can implement and verify the behavior without guessing from a screenshot.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Start from an exact named frame and its intended ready version.</li>
+  <li>Inspect component properties and layout before copying generated snippets.</li>
+  <li>Follow variable modes and aliases into code tokens.</li>
+  <li>Export only the assets the implementation actually needs.</li>
+  <li>Explain interaction and error behavior that static pixels cannot show.</li>
+  <li>Compare the running UI at matching content and widths, then record concrete differences.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#design-handoff" class="page__taxonomy-item p-category" rel="tag">design-handoff</a><span class="sep">, </span>
+    
+      <a href="/tags/#dev-mode" class="page__taxonomy-item p-category" rel="tag">dev-mode</a><span class="sep">, </span>
+    
+      <a href="/tags/#figma" class="page__taxonomy-item p-category" rel="tag">figma</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ui-ux" class="page__taxonomy-item p-category" rel="tag">ui-ux</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-22T11:10:00+09:00">December 22, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,2573 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Linux] 리눅스 명령어 치트시트: 셸, 파일, 프로세스와 배시 스크립트 - ChemDev.ai</title>
+<meta name="description" content="터미널과 Bash부터 파일·퍼미션·프로세스·파이프라인·텍스트 처리·셸 스크립트·패키지·압축·SSH까지 다루는 실전 Linux 가이드입니다.">
+<link rel="canonical" href="https://dukduk12.github.io/infra/linux-command-cheatsheet-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/infra/linux-command-cheatsheet/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/infra/linux-command-cheatsheet-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Linux] 리눅스 명령어 치트시트: 셸, 파일, 프로세스와 배시 스크립트">
+<meta property="og:url" content="https://dukduk12.github.io/infra/linux-command-cheatsheet-ko/">
+<meta property="og:description" content="터미널과 Bash부터 파일·퍼미션·프로세스·파이프라인·텍스트 처리·셸 스크립트·패키지·압축·SSH까지 다루는 실전 Linux 가이드입니다.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[Linux] 리눅스 명령어 치트시트: 셸, 파일, 프로세스와 배시 스크립트">
+    <meta itemprop="description" content="터미널과 Bash부터 파일·퍼미션·프로세스·파이프라인·텍스트 처리·셸 스크립트·패키지·압축·SSH까지 다루는 실전 Linux 가이드입니다.">
+    <meta itemprop="datePublished" content="2026-08-25T21:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/infra/linux-command-cheatsheet-ko/" itemprop="url">[Linux] 리눅스 명령어 치트시트: 셸, 파일, 프로세스와 배시 스크립트
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/infra/linux-command-cheatsheet-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/infra/linux-command-cheatsheet/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="infra" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-linux-명령어-읽는-법">Part 0. Linux 명령어 읽는 법</a></li><li><a href="#part-1-linux-첫걸음">Part 1. Linux 첫걸음</a><ul><li><a href="#11-linux란-무엇인가">1.1 Linux란 무엇인가</a></li><li><a href="#12-linux-환경-준비">1.2 Linux 환경 준비</a></li><li><a href="#13-로그인로그아웃재부팅종료">1.3 로그인·로그아웃·재부팅·종료</a></li></ul></li><li><a href="#part-2-shell과-terminal">Part 2. Shell과 Terminal</a><ul><li><a href="#21-입력에서-process까지">2.1 입력에서 Process까지</a></li><li><a href="#22-prompt">2.2 Prompt</a></li><li><a href="#23-shell-종류">2.3 Shell 종류</a></li><li><a href="#24-어떤-shell을-선택할까">2.4 어떤 Shell을 선택할까</a></li><li><a href="#25-terminal-emulator">2.5 Terminal Emulator</a></li></ul></li><li><a href="#part-3-커맨드라인을-능숙하게-다루기">Part 3. 커맨드라인을 능숙하게 다루기</a><ul><li><a href="#31-현재-명령어-편집">3.1 현재 명령어 편집</a><ul><li><a href="#커서-이동">커서 이동</a></li><li><a href="#문자단어-삭제와-자르기붙여넣기">문자·단어 삭제와 자르기·붙여넣기</a></li><li><a href="#화면과-커맨드라인-제어">화면과 커맨드라인 제어</a></li></ul></li><li><a href="#32-자동-완성">3.2 자동 완성</a></li><li><a href="#33-명령-이력">3.3 명령 이력</a></li><li><a href="#34-자주-만나는-문제">3.4 자주 만나는 문제</a></li></ul></li><li><a href="#part-4-filesystem과-경로">Part 4. Filesystem과 경로</a><ul><li><a href="#41-linux는-파일-interface를-중심으로-구성된다">4.1 Linux는 파일 Interface를 중심으로 구성된다</a></li><li><a href="#42-directory-구조">4.2 Directory 구조</a></li><li><a href="#43-절대-경로와-상대-경로">4.3 절대 경로와 상대 경로</a></li><li><a href="#44-안전하게-이동하기">4.4 안전하게 이동하기</a></li><li><a href="#45-ls">4.5 ls</a></li><li><a href="#46-option-읽는-법">4.6 Option 읽는 법</a></li></ul></li><li><a href="#part-5-파일-조작의-기본">Part 5. 파일 조작의 기본</a><ul><li><a href="#51-만들기">5.1 만들기</a></li><li><a href="#52-내용-확인">5.2 내용 확인</a></li><li><a href="#53-복사와-이동">5.3 복사와 이동</a></li><li><a href="#54-삭제">5.4 삭제</a></li><li><a href="#55-link">5.5 Link</a></li></ul></li><li><a href="#part-6-파일-검색과-도움말">Part 6. 파일 검색과 도움말</a><ul><li><a href="#61-파일-찾기">6.1 파일 찾기</a></li><li><a href="#62-도움말-읽기">6.2 도움말 읽기</a></li><li><a href="#63-명령어-위치와-종류">6.3 명령어 위치와 종류</a></li><li><a href="#64-한국어영어-문서">6.4 한국어·영어 문서</a></li></ul></li><li><a href="#part-7-텍스트-파일과-vim">Part 7. 텍스트 파일과 Vim</a><ul><li><a href="#71-textbinaryencoding">7.1 Text·Binary·Encoding</a></li><li><a href="#72-vim-mode">7.2 Vim Mode</a></li><li><a href="#73-열기저장종료">7.3 열기·저장·종료</a></li><li><a href="#74-이동과-편집">7.4 이동과 편집</a></li><li><a href="#75-검색과-치환">7.5 검색과 치환</a></li></ul></li><li><a href="#part-8-표준-입출력과-pipeline">Part 8. 표준 입출력과 Pipeline</a><ul><li><a href="#81-file-descriptor">8.1 File Descriptor</a></li><li><a href="#82-redirection">8.2 Redirection</a></li><li><a href="#83-pipeline">8.3 Pipeline</a></li><li><a href="#84-filter-명령어">8.4 Filter 명령어</a></li></ul></li><li><a href="#part-9-텍스트-처리와-정규-표현식">Part 9. 텍스트 처리와 정규 표현식</a><ul><li><a href="#91-핵심-filter">9.1 핵심 Filter</a></li><li><a href="#92-grep">9.2 grep</a></li><li><a href="#93-정규-표현식-핵심">9.3 정규 표현식 핵심</a></li><li><a href="#94-sed">9.4 sed</a></li><li><a href="#95-awk">9.5 awk</a></li></ul></li><li><a href="#part-10-사용자그룹permission">Part 10. 사용자·그룹·Permission</a><ul><li><a href="#101-사용자와-소유권">10.1 사용자와 소유권</a></li><li><a href="#102-permission-읽기">10.2 Permission 읽기</a></li><li><a href="#103-permission-변경">10.3 Permission 변경</a></li><li><a href="#104-소유권-변경">10.4 소유권 변경</a></li><li><a href="#105-root와-sudo">10.5 Root와 sudo</a></li></ul></li><li><a href="#part-11-process-job과-service">Part 11. Process, Job과 Service</a><ul><li><a href="#111-process">11.1 Process</a></li><li><a href="#112-job-control">11.2 Job Control</a></li><li><a href="#113-signal과-종료">11.3 Signal과 종료</a></li><li><a href="#114-systemd-service">11.4 systemd Service</a></li></ul></li><li><a href="#part-12-bash-설정">Part 12. Bash 설정</a><ul><li><a href="#121-alias와-function">12.1 Alias와 Function</a></li><li><a href="#122-shell-variable과-environment-variable">12.2 Shell Variable과 Environment Variable</a></li><li><a href="#123-path">12.3 PATH</a></li><li><a href="#124-bash-option">12.4 Bash Option</a></li><li><a href="#125-bash-설정-파일">12.5 Bash 설정 파일</a></li></ul></li><li><a href="#part-13-shell-script-기초">Part 13. Shell Script 기초</a><ul><li><a href="#131-interpreter-선택">13.1 Interpreter 선택</a></li><li><a href="#132-작성과-실행">13.2 작성과 실행</a></li><li><a href="#133-변수와-quoting">13.3 변수와 Quoting</a></li><li><a href="#134-명령어-치환과-위치-파라미터">13.4 명령어 치환과 위치 파라미터</a></li><li><a href="#135-제어-구조와-function">13.5 제어 구조와 Function</a></li><li><a href="#136-안전한-기본값">13.6 안전한 기본값</a></li><li><a href="#137-script-배치">13.7 Script 배치</a></li></ul></li><li><a href="#part-14-shell-script-실습">Part 14. Shell Script 실습</a><ul><li><a href="#141-날짜별-일기">14.1 날짜별 일기</a></li><li><a href="#142-안전한-파일-목록">14.2 안전한 파일 목록</a></li><li><a href="#143-검색-명령어">14.3 검색 명령어</a></li></ul></li><li><a href="#part-15-archive와-압축">Part 15. Archive와 압축</a><ul><li><a href="#151-archive와-compression">15.1 Archive와 Compression</a></li><li><a href="#152-tar">15.2 tar</a></li><li><a href="#153-압축-형식">15.3 압축 형식</a></li><li><a href="#154-zip">15.4 zip</a></li></ul></li><li><a href="#part-16-software-package">Part 16. Software Package</a><ul><li><a href="#161-package와-repository">16.1 Package와 Repository</a></li><li><a href="#162-debianubuntu">16.2 Debian·Ubuntu</a></li><li><a href="#163-fedorarhel-계열">16.3 Fedora·RHEL 계열</a></li><li><a href="#164-설치-방식-선택">16.4 설치 방식 선택</a></li></ul></li><li><a href="#part-17-원격-로그인과-ssh">Part 17. 원격 로그인과 SSH</a><ul><li><a href="#171-접속">17.1 접속</a></li><li><a href="#172-key와-설정">17.2 Key와 설정</a></li><li><a href="#173-파일-전송">17.3 파일 전송</a></li><li><a href="#174-ssh-문제-진단">17.4 SSH 문제 진단</a></li></ul></li><li><a href="#부록-빠른-문제-진단과-공식-문서">부록. 빠른 문제 진단과 공식 문서</a><ul><li><a href="#a1-증상별-첫-명령어">A.1 증상별 첫 명령어</a></li><li><a href="#a2-exit-status와-명령-목록">A.2 Exit Status와 명령 목록</a></li><li><a href="#a3-공식-참고-자료">A.3 공식 참고 자료</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“명령어가 무엇을 읽고, 무엇을 바꾸며, 무엇을 반환하는지 예측할 수 있을 때 커맨드라인은 안전해진다.”</em></p>
+</blockquote>
+
+<p>Linux 명령어의 문법 자체는 단순합니다. 어려운 부분은 경로, Shell Expansion, Permission, Process와 데이터 흐름이 함께 작동하는 방식을 이해하는 것입니다. 이 글은 그 Mental Model에서 시작해 파일명에 공백이 있거나 명령이 실패하거나 원격 시스템을 다룰 때도 올바르게 동작하는 Script까지 연결합니다.</p>
+
+<p><strong>위험</strong> 표시가 있는 명령은 파일을 덮어쓰거나 삭제하고, Process를 종료하거나 시스템 설정을 변경할 수 있습니다. 실행 전에 <code class="language-plaintext highlighter-rouge">pwd</code>, <code class="language-plaintext highlighter-rouge">ls</code>, <code class="language-plaintext highlighter-rouge">realpath</code> 또는 Dry Run으로 정확한 대상을 확인합니다.</p>
+
+<h1 id="part-0-linux-명령어-읽는-법">Part 0. Linux 명령어 읽는 법</h1>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>command [OPTIONS] [--] [ARGUMENTS]
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> <span class="nt">--</span> /var/log
+<span class="c"># 명령어 옵션  옵션 종료 표시  인자</span>
+</code></pre></div></div>
+
+<p>많은 프로그램에서 <code class="language-plaintext highlighter-rouge">--</code> 뒤의 값은 Option으로 해석하지 않습니다. 따라서 <code class="language-plaintext highlighter-rouge">-draft.txt</code>처럼 <code class="language-plaintext highlighter-rouge">-</code>로 시작하는 파일명을 안전하게 전달할 수 있습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>목적</th>
+      <th>명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>위치·사용자 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">pwd</code>; <code class="language-plaintext highlighter-rouge">whoami</code>; <code class="language-plaintext highlighter-rouge">id</code></td>
+    </tr>
+    <tr>
+      <td>목록·이동</td>
+      <td><code class="language-plaintext highlighter-rouge">ls -lah</code>; <code class="language-plaintext highlighter-rouge">cd /path</code></td>
+    </tr>
+    <tr>
+      <td>텍스트 확인</td>
+      <td><code class="language-plaintext highlighter-rouge">less file</code>; <code class="language-plaintext highlighter-rouge">tail -f log</code></td>
+    </tr>
+    <tr>
+      <td>복사·이동</td>
+      <td><code class="language-plaintext highlighter-rouge">cp -a src dst</code>; <code class="language-plaintext highlighter-rouge">mv old new</code></td>
+    </tr>
+    <tr>
+      <td>검색</td>
+      <td><code class="language-plaintext highlighter-rouge">find . -name '*.log'</code>; <code class="language-plaintext highlighter-rouge">grep -R 'text' .</code></td>
+    </tr>
+    <tr>
+      <td>권한</td>
+      <td><code class="language-plaintext highlighter-rouge">stat file</code>; <code class="language-plaintext highlighter-rouge">chmod</code>; <code class="language-plaintext highlighter-rouge">chown</code></td>
+    </tr>
+    <tr>
+      <td>프로세스</td>
+      <td><code class="language-plaintext highlighter-rouge">ps aux</code>; <code class="language-plaintext highlighter-rouge">pgrep</code>; <code class="language-plaintext highlighter-rouge">kill</code></td>
+    </tr>
+    <tr>
+      <td>도움말</td>
+      <td><code class="language-plaintext highlighter-rouge">command --help</code>; <code class="language-plaintext highlighter-rouge">man command</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-linux-첫걸음">Part 1. Linux 첫걸음</h1>
+
+<p>먼저 Linux가 무엇인지 구분하고, 실습 환경을 고른 뒤, 시스템에 접속하고 종료하는 기본 흐름을 익힙니다.</p>
+
+<h2 id="11-linux란-무엇인가">1.1 Linux란 무엇인가</h2>
+
+<p>Linux는 Process Scheduling, Memory, Device, Filesystem과 Network의 핵심 Interface를 담당하는 <strong>Kernel</strong>입니다.</p>
+
+<p><strong>Distribution</strong>은 Linux Kernel에 GNU 등 User Space 도구, Package Manager, Installer, 기본 설정과 지원 정책을 결합한 운영체제 묶음입니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>계열</th>
+      <th>대표 배포판</th>
+      <th>Package 도구</th>
+      <th>특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Debian</td>
+      <td>Debian, Ubuntu</td>
+      <td><code class="language-plaintext highlighter-rouge">apt</code>, <code class="language-plaintext highlighter-rouge">dpkg</code></td>
+      <td>Desktop, Server, Cloud에서 널리 사용</td>
+    </tr>
+    <tr>
+      <td>Red Hat</td>
+      <td>Fedora, RHEL, Rocky, AlmaLinux</td>
+      <td><code class="language-plaintext highlighter-rouge">dnf</code>, <code class="language-plaintext highlighter-rouge">rpm</code></td>
+      <td>Enterprise·Server 중심</td>
+    </tr>
+    <tr>
+      <td>Arch</td>
+      <td>Arch Linux</td>
+      <td><code class="language-plaintext highlighter-rouge">pacman</code></td>
+      <td>Rolling Release와 높은 사용자 통제</td>
+    </tr>
+    <tr>
+      <td>SUSE</td>
+      <td>openSUSE, SLES</td>
+      <td><code class="language-plaintext highlighter-rouge">zypper</code>, <code class="language-plaintext highlighter-rouge">rpm</code></td>
+      <td>Enterprise·Workstation</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="12-linux-환경-준비">1.2 Linux 환경 준비</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>환경</th>
+      <th>장점</th>
+      <th>한계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>실제 설치</td>
+      <td>실제 Hardware와 완전한 시스템</td>
+      <td>Partition·Driver 위험</td>
+    </tr>
+    <tr>
+      <td>WSL2</td>
+      <td>Windows에서 가장 간편한 Linux CLI</td>
+      <td>독립 부팅 Host와 완전히 같지 않음</td>
+    </tr>
+    <tr>
+      <td>Virtual Machine</td>
+      <td>완전한 격리와 Snapshot</td>
+      <td>RAM·Disk 추가 사용</td>
+    </tr>
+    <tr>
+      <td>Container</td>
+      <td>빠르게 만들고 버리는 실습 환경</td>
+      <td>Host Kernel 공유, 완전한 VM이 아님</td>
+    </tr>
+    <tr>
+      <td>Cloud VM</td>
+      <td>실제 원격 Server 환경</td>
+      <td>비용·Credential·Network 노출 관리 필요</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>처음에는 WSL2의 Ubuntu 또는 Ubuntu VM이 편합니다. Container는 명령어와 Package 실습에는 좋지만 Boot, Kernel, 전체 Service 관리를 배우기에는 적합하지 않습니다.</p>
+
+<h2 id="13-로그인로그아웃재부팅종료">1.3 로그인·로그아웃·재부팅·종료</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">who
+</span>w
+<span class="nb">exit
+sudo </span>systemctl reboot
+<span class="nb">sudo </span>systemctl poweroff
+<span class="nb">sudo </span>shutdown <span class="nt">-h</span> +10 <span class="s2">"Maintenance"</span>
+<span class="nb">sudo </span>shutdown <span class="nt">-c</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">exit</code>로 SSH Session을 나가는 것과 원격 Host를 종료하는 것은 다릅니다. 재부팅과 종료는 모든 사용자에게 영향을 주므로 권한과 작업 중인 Session을 먼저 확인합니다.</p>
+
+<h1 id="part-2-shell과-terminal">Part 2. Shell과 Terminal</h1>
+
+<p>명령어를 입력하면 Terminal Emulator, Shell, Kernel이 차례로 역할을 나눠 Process를 실행합니다. 세 구성 요소를 구분하면 Prompt, Script, 원격 접속을 훨씬 쉽게 이해할 수 있습니다.</p>
+
+<h2 id="21-입력에서-process까지">2.1 입력에서 Process까지</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  K["Keyboard"] --&gt; T["Terminal Emulator"]
+  T --&gt; S["Shell의 Parsing과 Expansion"]
+  S --&gt; B{"Builtin인가?"}
+  B -- 예 --&gt; S
+  B -- 아니요 --&gt; E["PATH에서 실행 파일 검색"]
+  E --&gt; C["Kernel이 Process 생성"]
+  C --&gt; T
+</code></pre>
+
+<p>역사적인 <strong>Terminal</strong>은 Host Computer에 연결되어 Keyboard와 화면 또는 Printer로 입출력을 담당하던 전용 Hardware였습니다. 현대의 <strong>Terminal Emulator</strong>는 이 Terminal Interface를 Window나 원격 Client 안에서 흉내 내는 Software입니다.</p>
+
+<p><strong>Shell</strong>은 별도의 Software입니다. 명령행을 읽고 Expansion과 Redirection을 수행하며, 프로그램을 실행하고 변수와 제어 구조를 제공합니다.</p>
+
+<p>Linux <strong>Kernel</strong>은 CPU Scheduling, Memory, Device, Filesystem, Network, Permission과 Shell이 요청한 Process를 관리합니다. Kernel은 Prompt도 Shell도 아닙니다.</p>
+
+<h2 id="22-prompt">2.2 Prompt</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sally@server:~/project$
+사용자 서버   현재 경로     일반 사용자
+root@server:/etc#            root 사용자
+</code></pre></div></div>
+
+<p>문서의 <code class="language-plaintext highlighter-rouge">$</code>와 <code class="language-plaintext highlighter-rouge">#</code>는 보통 권한을 나타내는 Prompt이므로 직접 입력하지 않습니다. Root Prompt는 편의 기능이 아니라 주의 표시입니다.</p>
+
+<h2 id="23-shell-종류">2.3 Shell 종류</h2>
+
+<p>Shell과 Kernel의 역할은 다음처럼 다릅니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>구성 요소</th>
+      <th>무엇인가</th>
+      <th>주요 역할</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linux Kernel</td>
+      <td>운영체제의 권한 있는 핵심부</td>
+      <td>Process, Memory, Device, Filesystem, Network 관리</td>
+      <td>Linux</td>
+    </tr>
+    <tr>
+      <td>Shell</td>
+      <td>User Space의 명령 해석기·Script 언어</td>
+      <td>명령 Parsing, 변수·Glob Expansion, I/O Redirection, 프로그램 실행</td>
+      <td>Bash, Zsh, <code class="language-plaintext highlighter-rouge">sh</code></td>
+    </tr>
+    <tr>
+      <td>Terminal Emulator</td>
+      <td>User Space의 입출력 Interface</td>
+      <td>문자를 표시하고 Key 입력을 받아 Terminal Device를 모방</td>
+      <td>PuTTY, iTerm2, Konsole</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Shell</th>
+      <th>계보와 특징</th>
+      <th>Script 호환성·용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sh</code></td>
+      <td>Bourne Shell Interface 또는 이름이며 <code class="language-plaintext highlighter-rouge">/bin/sh</code>가 Dash·Bash 등 다른 구현을 가리킬 수 있음</td>
+      <td>의도적으로 POSIX 호환성을 지킨 Script에 사용, Bash 기능을 가정하면 안 됨</td>
+    </tr>
+    <tr>
+      <td>Bash</td>
+      <td>Bourne Again Shell, 널리 사용되고 기능이 풍부함</td>
+      <td>이 글의 기본 Shell, Bash Script와 상당수 POSIX <code class="language-plaintext highlighter-rouge">sh</code> 문법</td>
+    </tr>
+    <tr>
+      <td>Dash</td>
+      <td>작고 빠른 POSIX 지향 Shell</td>
+      <td>Debian·Ubuntu에서 <code class="language-plaintext highlighter-rouge">/bin/sh</code>인 경우가 많으며 Bash Array·<code class="language-plaintext highlighter-rouge">[[ ... ]]</code> 없음</td>
+    </tr>
+    <tr>
+      <td>C Shell (<code class="language-plaintext highlighter-rouge">csh</code>)</td>
+      <td>C와 비슷한 Interactive·Script 문법</td>
+      <td>역사적으로 중요하며 Bourne 계열과 문법 차이가 큼</td>
+    </tr>
+    <tr>
+      <td>TENEX C Shell (<code class="language-plaintext highlighter-rouge">tcsh</code>)</td>
+      <td>편집과 자동 완성을 강화한 <code class="language-plaintext highlighter-rouge">csh</code></td>
+      <td>Legacy·특수 환경에서 사용하며 대체로 <code class="language-plaintext highlighter-rouge">csh</code> 호환</td>
+    </tr>
+    <tr>
+      <td>Zsh</td>
+      <td>풍부한 자동 완성과 Interactive 설정</td>
+      <td>Bash와 외형은 비슷하지만 모든 Script가 호환되지는 않음</td>
+    </tr>
+    <tr>
+      <td>Fish</td>
+      <td>편리한 Interactive 기본값</td>
+      <td>의도적으로 POSIX Shell 문법과 다름</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="24-어떤-shell을-선택할까">2.4 어떤 Shell을 선택할까</h2>
+
+<p>이 글은 Bash를 기준으로 합니다. Script가 <code class="language-plaintext highlighter-rouge">#!/usr/bin/env bash</code>를 선언하면 Bash로 실행합니다. Bash Array, <code class="language-plaintext highlighter-rouge">[[ ... ]]</code>, <code class="language-plaintext highlighter-rouge">pipefail</code>을 쓰는 Script를 <code class="language-plaintext highlighter-rouge">sh script.sh</code>로 실행하면 Shebang을 무시하게 됩니다.</p>
+
+<h2 id="25-terminal-emulator">2.5 Terminal Emulator</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>운영체제</th>
+      <th>Terminal·Emulator 예시</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Windows</td>
+      <td>PuTTY, Windows Terminal</td>
+      <td>PuTTY는 Terminal Emulation과 SSH Client 기능을 함께 사용하는 경우가 많음</td>
+    </tr>
+    <tr>
+      <td>macOS</td>
+      <td>기본 Terminal.app, iTerm2</td>
+      <td>GUI Terminal Emulator</td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td>Linux Virtual Console, GNOME Terminal, Konsole</td>
+      <td>Virtual Console은 Desktop 없이 동작하고 나머지는 GUI Emulator</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Terminal Emulator와 Shell은 <strong>서로 다른 Software</strong>이므로 혼동하면 안 됩니다. Emulator는 문자 입출력 환경을 제공하고 그 안에서 Bash, Zsh 등의 Shell이 실행됩니다. SSH는 원격 Session Protocol·Client로, 로컬 Terminal Emulator와 원격 Shell을 연결할 수 있습니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">exit [status]</code>는 현재 Shell을 종료합니다. Bash의 <code class="language-plaintext highlighter-rouge">logout</code>은 <strong>Login Shell</strong>을 종료하며 Non-login Shell에서는 오류를 냅니다. 원격 Session의 최상위 Shell을 종료하면 두 명령 모두 SSH 연결을 닫을 수 있습니다. 화면이 깨졌다면 <code class="language-plaintext highlighter-rouge">reset</code> 또는 <code class="language-plaintext highlighter-rouge">stty sane</code>으로 복구할 수 있습니다.</p>
+
+<h1 id="part-3-커맨드라인을-능숙하게-다루기">Part 3. 커맨드라인을 능숙하게 다루기</h1>
+
+<p>긴 명령을 처음부터 다시 입력하지 않아도 됩니다. Readline 단축키, 자동 완성, 명령 이력을 익히면 현재 명령을 빠르게 고치고 이전 작업을 안전하게 재사용할 수 있습니다.</p>
+
+<h2 id="31-현재-명령어-편집">3.1 현재 명령어 편집</h2>
+
+<p>다음은 Bash의 기본 <strong>Emacs Editing Mode</strong> 단축키입니다. <code class="language-plaintext highlighter-rouge">set -o vi</code>를 사용하면 편집 방식이 달라집니다.</p>
+
+<h3 id="커서-이동">커서 이동</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>이동 단위</th>
+      <th>이전·처음</th>
+      <th>다음·끝</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>문자</td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+B</code> 또는 <code class="language-plaintext highlighter-rouge">Left</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+F</code> 또는 <code class="language-plaintext highlighter-rouge">Right</code></td>
+    </tr>
+    <tr>
+      <td>단어</td>
+      <td><code class="language-plaintext highlighter-rouge">Alt+B</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Alt+F</code></td>
+    </tr>
+    <tr>
+      <td>행</td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+A</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+E</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="문자단어-삭제와-자르기붙여넣기">문자·단어 삭제와 자르기·붙여넣기</h3>
+
+<p>Readline에서는 잘라낸 Text를 <strong>Kill</strong>, 붙여넣기를 <strong>Yank</strong>라고 부릅니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단축키</th>
+      <th>기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Backspace</code> 또는 <code class="language-plaintext highlighter-rouge">Ctrl+H</code></td>
+      <td>커서 앞 문자 삭제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+D</code></td>
+      <td>커서 위치 문자 삭제, 빈 행에서는 EOF 전송</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+W</code> 또는 <code class="language-plaintext highlighter-rouge">Alt+Backspace</code></td>
+      <td>이전 단어까지 자르기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Alt+D</code></td>
+      <td>커서부터 다음 단어 끝까지 자르기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+U</code></td>
+      <td>커서부터 행 처음까지 자르기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+K</code></td>
+      <td>커서부터 행 끝까지 자르기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+Y</code></td>
+      <td>마지막으로 자른 Text 붙여넣기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Alt+Y</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+Y</code> 직후 더 이전에 자른 Text로 교체</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="화면과-커맨드라인-제어">화면과 커맨드라인 제어</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>단축키</th>
+      <th>기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Enter</code></td>
+      <td>현재 명령행 실행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+C</code></td>
+      <td>현재 입력 또는 Foreground 명령을 Interrupt하고 새 Prompt로 돌아가기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+L</code></td>
+      <td>현재 화면을 지우고 다시 표시, 보통 Scrollback은 유지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+S</code></td>
+      <td>Software Flow Control이 켜져 있으면 화면 출력 잠금</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+Q</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+S</code>로 잠긴 화면 출력 해제</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+D</code></td>
+      <td>빈 Prompt에서 EOF를 보내 현재 Shell 종료</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">Ctrl+S</code>를 잘못 누른 뒤 화면이 멈춘 것처럼 보이면 <code class="language-plaintext highlighter-rouge">Ctrl+Q</code>를 누릅니다. 이는 Terminal Flow Control이며 Shell이 Crash한 것이 아닙니다.</p>
+
+<h2 id="32-자동-완성">3.2 자동 완성</h2>
+
+<p><code class="language-plaintext highlighter-rouge">Tab</code>은 명령어와 경로를 완성하고 두 번 누르면 후보를 표시합니다. 공백이 있는 경로는 Quote하거나 Escape합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> <span class="nt">--</span> <span class="s2">"Project Files"</span>
+<span class="nb">printf</span> <span class="s1">'%s\n'</span> Project<span class="se">\ </span>Files
+</code></pre></div></div>
+
+<h2 id="33-명령-이력">3.3 명령 이력</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>단축키</th>
+      <th>기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Up</code> / <code class="language-plaintext highlighter-rouge">Ctrl+P</code></td>
+      <td>이전 History 항목</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Down</code> / <code class="language-plaintext highlighter-rouge">Ctrl+N</code></td>
+      <td>다음 History 항목</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Alt+&lt;</code> / <code class="language-plaintext highlighter-rouge">Alt+&gt;</code></td>
+      <td>첫 번째 / 마지막 History 항목</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+R</code></td>
+      <td>역방향 증분 검색</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+S</code></td>
+      <td>Terminal Flow Control이 가로채지 않을 때 순방향 증분 검색</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+G</code></td>
+      <td>증분 검색 취소 후 원래 입력 복원</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Enter</code></td>
+      <td>화면에 표시된 검색 결과 실행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Right</code> / <code class="language-plaintext highlighter-rouge">Ctrl+F</code></td>
+      <td>검색 결과를 받아 추가 편집</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">history </span>20
+<span class="nb">history</span> | <span class="nb">grep </span>ssh
+<span class="o">!!</span>
+<span class="o">!</span><span class="err">$</span>
+</code></pre></div></div>
+
+<p>증분 검색은 문자를 입력할 때마다 일치하는 명령을 갱신하며, <code class="language-plaintext highlighter-rouge">Ctrl+R</code>을 다시 누르면 더 오래된 일치 항목으로 이동합니다. <code class="language-plaintext highlighter-rouge">Ctrl+S</code>는 Terminal 출력 잠금과 충돌할 수 있으므로 Flow Control을 의도적으로 해제하지 않았다면 <code class="language-plaintext highlighter-rouge">Ctrl+R</code>을 기본으로 사용하는 편이 안전합니다.</p>
+
+<p><code class="language-plaintext highlighter-rouge">!!</code>는 직전 명령 전체, <code class="language-plaintext highlighter-rouge">!$</code>는 직전 명령의 마지막 인자입니다. 삭제나 권한 변경 명령은 History Expansion보다 화살표나 증분 검색으로 불러와 눈으로 확인하는 편이 안전합니다.</p>
+
+<h2 id="34-자주-만나는-문제">3.4 자주 만나는 문제</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>확인</th>
+      <th>해결 방향</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">command not found</code></td>
+      <td><code class="language-plaintext highlighter-rouge">type -a name</code>; <code class="language-plaintext highlighter-rouge">$PATH</code></td>
+      <td>Package 설치 또는 PATH 수정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Permission denied</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ls -l</code>; <code class="language-plaintext highlighter-rouge">namei -l path</code></td>
+      <td>실행 권한·소유권·Directory 통과 권한 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">No such file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">pwd</code>; <code class="language-plaintext highlighter-rouge">ls -lb</code></td>
+      <td>경로·대소문자·Escape 확인</td>
+    </tr>
+    <tr>
+      <td>Prompt가 <code class="language-plaintext highlighter-rouge">&gt;</code>에서 대기</td>
+      <td>닫히지 않은 Quote</td>
+      <td><code class="language-plaintext highlighter-rouge">Ctrl+C</code> 후 Quote 수정</td>
+    </tr>
+    <tr>
+      <td>글자가 깨짐</td>
+      <td><code class="language-plaintext highlighter-rouge">locale</code>; <code class="language-plaintext highlighter-rouge">file file</code></td>
+      <td>Encoding·Locale·Viewer 확인</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-filesystem과-경로">Part 4. Filesystem과 경로</h1>
+
+<p>이제 명령어가 다루는 대상인 파일과 Directory를 살펴봅니다. 단일 Directory Tree, 절대·상대 경로, 이동 명령, <code class="language-plaintext highlighter-rouge">ls</code>와 Option 문법 순서로 이어집니다.</p>
+
+<h2 id="41-linux는-파일-interface를-중심으로-구성된다">4.1 Linux는 파일 Interface를 중심으로 구성된다</h2>
+
+<p>Linux는 거의 모든 것을 파일처럼 다룹니다. 일반 데이터와 Directory뿐 아니라 다음 대상도 Pathname과 File Descriptor 기반 Interface로 접근할 수 있습니다.</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">/dev</code> 아래의 Disk·Terminal 같은 Device</li>
+  <li>Named Pipe와 Socket</li>
+  <li><code class="language-plaintext highlighter-rouge">/proc</code>·<code class="language-plaintext highlighter-rouge">/sys</code>의 Process와 Kernel 정보</li>
+</ul>
+
+<p>“Linux는 모든 것을 파일로 다룬다”는 설계 원칙이지 모든 대상이 Disk에 저장된 일반 파일이라는 뜻은 아닙니다. Directory는 이름을 연결하고 Device Node는 Driver로 이어지며 Socket은 통신하고 <code class="language-plaintext highlighter-rouge">/proc</code>은 Kernel이 동적으로 생성합니다. 성격은 다르지만 많은 대상에 open, read, write, close 같은 공통 Interface를 적용할 수 있습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>file /etc/passwd /bin/ls /dev/null  <span class="c"># Text 파일, 실행 파일, Device 종류 확인</span>
+<span class="nb">stat</span> /etc/passwd                    <span class="c"># 크기, Inode, 소유자, Mode, 시간 정보 출력</span>
+<span class="nb">ls</span> <span class="nt">-l</span> /dev/null                     <span class="c"># 맨 앞의 c는 Character Device를 의미</span>
+</code></pre></div></div>
+
+<h2 id="42-directory-구조">4.2 Directory 구조</h2>
+
+<p><code class="language-plaintext highlighter-rouge">/</code>는 Linux Pathname 계층의 가장 위에 있는 <strong>Root Directory</strong>입니다. 관리자 계정 <code class="language-plaintext highlighter-rouge">root</code> 또는 그 계정의 Home Directory <code class="language-plaintext highlighter-rouge">/root</code>와는 다른 개념입니다.</p>
+
+<p>Linux는 언제나 <code class="language-plaintext highlighter-rouge">/</code>에서 시작하는 <strong>시스템 전체의 단 하나의 Directory Tree</strong>를 보여줍니다. 두 번째 Disk가 생겨도 Windows처럼 별도의 Drive Letter Tree를 만들지 않습니다. 대신 그 Disk의 Filesystem을 기존 Directory에 연결하며, 이 연결 지점을 <strong>Mount Point</strong>, 연결하는 작업을 <strong>Mount</strong>라고 합니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  R["화면에 보이는 단 하나의 Tree: /"] --&gt; E["/etc"]
+  R --&gt; H["/home"]
+  R --&gt; V["/var"]
+  R --&gt; M["/mnt/data Mount Point"]
+  D1["Disk 1&lt;br/&gt;Root Filesystem"] -. "/에 Mount" .-&gt; R
+  D2["Disk 2&lt;br/&gt;Data Filesystem"] -. "/mnt/data에 Mount" .-&gt; M
+  M --&gt; P["/mnt/data/projects"]
+  M --&gt; A["/mnt/data/archive"]
+</code></pre>
+
+<p>물리 Disk는 두 개지만 사용자가 보는 Pathname Tree는 하나입니다. Disk 2를 <code class="language-plaintext highlighter-rouge">/mnt/data</code>에 Mount하면 Disk 2의 최상위 내용이 이 Directory 아래에 나타납니다. Mount Point에 원래 파일이 있었다면 Mount 중에는 가려졌다가 Unmount 후 다시 보이므로 Mount Point를 신중하게 선택하고 확인해야 합니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>findmnt                         <span class="c"># 현재 Mount Tree와 Source Device 확인</span>
+lsblk <span class="nt">-f</span>                       <span class="c"># Block Device, Filesystem, Label, Mount Point 확인</span>
+mount | less                   <span class="c"># Mount된 Filesystem과 Option을 스크롤하며 확인</span>
+<span class="nb">df</span> <span class="nt">-hT</span>                         <span class="c"># Filesystem 종류, 크기와 남은 공간을 읽기 쉽게 출력</span>
+</code></pre></div></div>
+
+<p>Linux Distribution은 일반적으로 표준 경로를 <strong>FHS(Filesystem Hierarchy Standard)</strong>에 따라 구성합니다. FHS 자료는 <a href="https://www.pathname.com/fhs/">pathname.com/fhs</a>와 <a href="https://specifications.freedesktop.org/fhs/latest/">FHS 공식 문서</a>에서 확인할 수 있습니다. FHS는 파일과 Directory 배치에 관한 표준·참고 자료이며 Distribution마다 실제 구성에는 차이가 있습니다.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  R["/"] --&gt; E["/etc 설정"]
+  R --&gt; H["/home 사용자 데이터"]
+  R --&gt; V["/var 변경되는 상태와 Log"]
+  R --&gt; U["/usr 프로그램과 공유 데이터"]
+  R --&gt; T["/tmp 임시 데이터"]
+  R --&gt; D["/dev 장치"]
+  R --&gt; P["/proc Process와 Kernel View"]
+  R --&gt; S["/sys 장치와 Kernel View"]
+  R --&gt; M["/run Runtime 상태"]
+</code></pre>
+
+<table>
+  <thead>
+    <tr>
+      <th>경로</th>
+      <th>용도</th>
+      <th>주의점</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/</code></td>
+      <td>시스템 전체 단일 Tree의 Root</td>
+      <td><code class="language-plaintext highlighter-rouge">/root</code>와 혼동하지 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/bin</code>, <code class="language-plaintext highlighter-rouge">/sbin</code></td>
+      <td>필수 명령어, 현대 시스템에서는 <code class="language-plaintext highlighter-rouge">/usr</code> 아래로 연결되기도 함</td>
+      <td>merged-<code class="language-plaintext highlighter-rouge">/usr</code> 여부에 따라 구조가 다름</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/etc</code></td>
+      <td>시스템 설정</td>
+      <td>수정 전에 Backup과 권한 확인</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/home</code></td>
+      <td>일반 사용자 Home</td>
+      <td>모든 계정이 반드시 여기에 있지는 않음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/root</code></td>
+      <td>Root 사용자의 Home</td>
+      <td>Root Directory <code class="language-plaintext highlighter-rouge">/</code>와 다름</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/boot</code></td>
+      <td>Bootloader와 Kernel 관련 파일</td>
+      <td>잘못 수정하면 Boot 실패 가능</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/var/log</code></td>
+      <td>여러 시스템·Service Log</td>
+      <td>일부 시스템은 Journal 중심</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/var</code></td>
+      <td>Log, Cache, Queue, Database 등 변경되는 데이터</td>
+      <td>계속 커져 Filesystem을 채울 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/tmp</code></td>
+      <td>공유 임시 공간</td>
+      <td>자동 정리될 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/proc</code>, <code class="language-plaintext highlighter-rouge">/sys</code></td>
+      <td>가상 Kernel Interface</td>
+      <td>일반 영구 파일이 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/dev</code></td>
+      <td>Device Node와 특수 파일</td>
+      <td>단순한 저장 Folder가 아니라 Device Interface</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/run</code></td>
+      <td>Boot 이후의 휘발성 Runtime 상태</td>
+      <td>보통 Boot 때 초기화</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/mnt</code>, <code class="language-plaintext highlighter-rouge">/media</code></td>
+      <td>임시·수동 Mount와 이동식 Media Mount Point</td>
+      <td>Desktop·Distribution별 관례 차이</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usr</code></td>
+      <td>Application, Library, 공유 데이터</td>
+      <td>사용자 Home의 약자가 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">/usr/local</code></td>
+      <td>관리자가 직접 설치한 Software</td>
+      <td>Package Manager 외 도구에 유용</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="43-절대-경로와-상대-경로">4.3 절대 경로와 상대 경로</h2>
+
+<p><strong>절대 경로</strong>는 Root Directory <code class="language-plaintext highlighter-rouge">/</code>부터 시작하므로 현재 작업 Directory가 어디든 같은 위치를 가리킵니다. <strong>상대 경로</strong>는 별도 기준을 지정하지 않으면 현재 작업 Directory를 기준으로 해석합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>운영체제</th>
+      <th>Root와 구분자 관례</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Linux·Unix 계열</td>
+      <td>단일 Root <code class="language-plaintext highlighter-rouge">/</code>, 구분자 <code class="language-plaintext highlighter-rouge">/</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/home/sally/report.txt</code></td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td>Drive 또는 UNC Root, 일반적인 구분자는 역슬래시 <code class="language-plaintext highlighter-rouge">\</code></td>
+      <td><code class="language-plaintext highlighter-rouge">C:\Users\Sally\report.txt</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>일부 Windows 도구와 API는 상황에 따라 <code class="language-plaintext highlighter-rouge">/</code>도 허용하지만 일반적인 Windows 경로 표기는 <code class="language-plaintext highlighter-rouge">\</code>입니다. Linux의 일반적인 Filesystem은 대소문자를 구분하므로 <code class="language-plaintext highlighter-rouge">Report.txt</code>와 <code class="language-plaintext highlighter-rouge">report.txt</code>가 서로 다른 파일일 수 있습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                    <span class="c"># 현재 작업 Directory의 절대 경로 출력</span>
+<span class="nb">cd</span> /var/log            <span class="c"># 절대 경로: Root Directory /부터 시작</span>
+<span class="nb">cd</span> ../log              <span class="c"># 상대 경로: 현재 Directory를 기준으로 시작</span>
+<span class="nb">cd</span> ./scripts           <span class="c"># ./는 현재 Directory를 명시적으로 의미</span>
+<span class="nb">cd</span> ~                   <span class="c"># Tilde Expansion: 현재 사용자의 Home으로 이동</span>
+<span class="nb">cd</span> ~root               <span class="c"># Tilde Expansion: 권한이 있다면 Root 사용자의 Home으로 이동</span>
+<span class="nb">cd</span> -                   <span class="c"># 직전 작업 Directory로 돌아가기</span>
+<span class="nb">realpath</span> <span class="nt">--</span> ./file     <span class="c"># 상대 경로를 정규화된 절대 경로로 해석</span>
+</code></pre></div></div>
+
+<p>Bash는 명령을 실행하기 전에 경로 관련 축약과 Pattern을 Expansion합니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>문법</th>
+      <th>의미</th>
+      <th>예시</th>
+      <th>중요한 경계</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">~</code></td>
+      <td>현재 사용자 Home</td>
+      <td><code class="language-plaintext highlighter-rouge">~/docs</code></td>
+      <td>Quote되지 않은 적절한 위치에서 Expansion</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">~name</code></td>
+      <td>지정한 사용자 Home</td>
+      <td><code class="language-plaintext highlighter-rouge">~root</code></td>
+      <td>해당 사용자가 존재해야 함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>현재 Directory</td>
+      <td><code class="language-plaintext highlighter-rouge">./script.sh</code></td>
+      <td>Wildcard가 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">..</code></td>
+      <td>상위 Directory</td>
+      <td><code class="language-plaintext highlighter-rouge">../config</code></td>
+      <td>의도한 하위 Tree 밖으로 벗어날 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code></td>
+      <td>문자 0개 이상</td>
+      <td><code class="language-plaintext highlighter-rouge">*.log</code></td>
+      <td>보통 <code class="language-plaintext highlighter-rouge">.</code>으로 시작하는 숨김 이름은 제외</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">?</code></td>
+      <td>정확히 문자 1개</td>
+      <td><code class="language-plaintext highlighter-rouge">file?.txt</code></td>
+      <td>“있어도 되고 없어도 됨”이 아님</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[abc]</code></td>
+      <td>집합 중 문자 하나</td>
+      <td><code class="language-plaintext highlighter-rouge">file[123].txt</code></td>
+      <td>전체 정규 표현식이 아니라 Pathname Glob</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">find . -name '*.log'</code>처럼 Pattern 자체를 프로그램에 전달해야 할 때는 Glob을 Quote합니다. 삭제 전에는 <code class="language-plaintext highlighter-rouge">printf '%s\n' -- *.log</code>로 실제 확장 대상을 확인하고 <code class="language-plaintext highlighter-rouge">nullglob</code> 설정의 영향도 고려합니다.</p>
+
+<h2 id="44-안전하게-이동하기">4.4 안전하게 이동하기</h2>
+
+<p>Directory 이동에서 가장 자주 사용하는 세 명령어는 다음과 같습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>기능</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pwd</code></td>
+      <td>현재 작업 Directory 출력</td>
+      <td><code class="language-plaintext highlighter-rouge">pwd -P</code>는 Symbolic Link를 실제 경로로 해석</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cd</code></td>
+      <td>Shell의 현재 Directory 변경</td>
+      <td><code class="language-plaintext highlighter-rouge">cd /etc</code>; <code class="language-plaintext highlighter-rouge">cd ..</code>; <code class="language-plaintext highlighter-rouge">cd -</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ls</code></td>
+      <td>Directory Entry 또는 Path 정보 출력</td>
+      <td><code class="language-plaintext highlighter-rouge">ls -la -- /etc</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">pwd</span>                 <span class="c"># 현재 Shell의 위치 확인</span>
+<span class="nb">ls</span> <span class="nt">-la</span> <span class="nt">--</span> <span class="nb">.</span>         <span class="c"># 숨김 Entry를 포함해 현재 Directory 내용 확인</span>
+<span class="nb">cd</span> <span class="nt">--</span> /var/log      <span class="c"># 절대 경로로 이동, --는 Option Parsing 종료</span>
+<span class="nb">pwd</span>                 <span class="c"># 의도한 Directory에 도착했는지 다시 확인</span>
+<span class="nb">pushd</span> /etc          <span class="c"># 현재 Directory를 저장하고 /etc로 이동</span>
+<span class="nb">dirs</span> <span class="nt">-v</span>             <span class="c"># 번호가 붙은 Directory Stack 출력</span>
+<span class="nb">popd</span>                <span class="c"># 저장했던 Directory로 돌아가기</span>
+</code></pre></div></div>
+
+<p>재귀 작업 전에는 목표 경로를 출력하고 실제 경로를 해석합니다. Script는 빈 변수나 <code class="language-plaintext highlighter-rouge">/</code>처럼 너무 넓은 대상을 거부해야 합니다.</p>
+
+<h2 id="45-ls">4.5 ls</h2>
+
+<p><code class="language-plaintext highlighter-rouge">ls</code>는 Directory Entry나 지정한 Path의 정보를 보여 줍니다. GNU <code class="language-plaintext highlighter-rouge">ls</code>는 짧은 Option과 긴 Option을 제공하며, <code class="language-plaintext highlighter-rouge">-aF</code>처럼 인자를 받지 않는 짧은 Option은 한데 묶을 수 있습니다. <code class="language-plaintext highlighter-rouge">-aF</code>는 <code class="language-plaintext highlighter-rouge">-a</code>와 <code class="language-plaintext highlighter-rouge">-F</code>를 합친 표기이며 <code class="language-plaintext highlighter-rouge">-a-F</code>로 쓰지 않습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>짧은 Option</th>
+      <th>긴 Option</th>
+      <th>기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-l</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--format=long</code></td>
+      <td>Type·Mode, Link 수, 소유자, Group, 크기, 시간, 이름 출력</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-a</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--all</code></td>
+      <td><code class="language-plaintext highlighter-rouge">.</code>으로 시작하는 숨김 Entry와 <code class="language-plaintext highlighter-rouge">.</code>·<code class="language-plaintext highlighter-rouge">..</code> 포함</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-A</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--almost-all</code></td>
+      <td>숨김 Entry 포함, <code class="language-plaintext highlighter-rouge">.</code>과 <code class="language-plaintext highlighter-rouge">..</code> 제외</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-F</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--classify</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">@</code>, <code class="language-plaintext highlighter-rouge">=</code> 등 파일 종류 Indicator 추가</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-h</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--human-readable</code></td>
+      <td><code class="language-plaintext highlighter-rouge">-l</code>·<code class="language-plaintext highlighter-rouge">-s</code>와 함께 KiB·MiB·GiB 형태의 크기 표시</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-d</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--directory</code></td>
+      <td>Directory 내용 대신 Directory Entry 자체 표시</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-R</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--recursive</code></td>
+      <td>하위 Directory를 재귀 출력, 결과가 매우 커질 수 있음</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-t</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--sort=time</code></td>
+      <td>수정 시간 기준 정렬</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-S</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--sort=size</code></td>
+      <td>크기 기준 정렬</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-r</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--reverse</code></td>
+      <td>선택한 정렬 순서 반전</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">-w COLS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">--width=COLS</code></td>
+      <td>출력 화면 폭을 <code class="language-plaintext highlighter-rouge">COLS</code> 문자로 가정</td>
+    </tr>
+    <tr>
+      <td>—</td>
+      <td><code class="language-plaintext highlighter-rouge">--color=auto</code></td>
+      <td>Terminal 출력일 때 색상 사용</td>
+    </tr>
+    <tr>
+      <td>—</td>
+      <td><code class="language-plaintext highlighter-rouge">--time-style=long-iso</code></td>
+      <td>Long Format 시간을 읽기 쉬운 ISO 형태로 표시</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span>                              <span class="c"># 현재 Directory의 숨김이 아닌 Entry 출력</span>
+<span class="nb">ls</span> <span class="nt">-l</span>                           <span class="c"># 상세 Metadata를 Long Format으로 출력</span>
+<span class="nb">ls</span> <span class="nt">-aF</span>                          <span class="c"># 숨김 Entry 포함, 파일 종류 Indicator 추가</span>
+<span class="nb">ls</span> <span class="nt">-lah</span> <span class="nt">--</span> /var/log             <span class="c"># /var/log를 Long·All·읽기 쉬운 크기로 출력</span>
+<span class="nb">ls</span> <span class="nt">-lt</span> <span class="nt">--time-style</span><span class="o">=</span>long-iso    <span class="c"># 최근 수정 항목부터 ISO 형태의 시간으로 출력</span>
+<span class="nb">ls</span> <span class="nt">-ld</span> <span class="nt">--</span> <span class="k">*</span>/                    <span class="c"># Directory 내용이 아니라 Directory Entry 자체 출력</span>
+<span class="nb">ls</span> <span class="nt">-w</span> 120                       <span class="c"># 120문자 화면 폭을 기준으로 Column 배치</span>
+find <span class="nb">.</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-printf</span> <span class="s1">'%y %p\n'</span>  <span class="c"># GNU find로 Type과 Path를 Script 친화적으로 출력</span>
+</code></pre></div></div>
+
+<p>파일명에는 공백과 줄바꿈도 들어갈 수 있으므로 Script에서 <code class="language-plaintext highlighter-rouge">ls</code> 출력을 Parsing하지 않습니다. <code class="language-plaintext highlighter-rouge">find -print0</code>, Array 또는 Glob을 사용합니다.</p>
+
+<h2 id="46-option-읽는-법">4.6 Option 읽는 법</h2>
+
+<p>Option 문법은 <code class="language-plaintext highlighter-rouge">ls</code>에만 쓰이지 않습니다. 대부분의 Command Line 프로그램은 Option으로 동작을 바꾸고, Option 뒤의 인자로 처리할 대상을 받습니다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>형태</th>
+      <th>의미</th>
+      <th>예시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>짧은 Option</td>
+      <td><code class="language-plaintext highlighter-rouge">-</code> 뒤에 한 글자 사용</td>
+      <td><code class="language-plaintext highlighter-rouge">grep -i pattern file</code></td>
+    </tr>
+    <tr>
+      <td>결합한 짧은 Option</td>
+      <td>인자를 받지 않는 Option 여러 개를 결합</td>
+      <td><code class="language-plaintext highlighter-rouge">ls -lah</code></td>
+    </tr>
+    <tr>
+      <td>값을 받는 Option</td>
+      <td>Option 다음에 필요한 값 지정</td>
+      <td><code class="language-plaintext highlighter-rouge">head -n 20 file</code></td>
+    </tr>
+    <tr>
+      <td>긴 Option</td>
+      <td><code class="language-plaintext highlighter-rouge">--</code> 뒤에 설명적인 이름 사용</td>
+      <td><code class="language-plaintext highlighter-rouge">cp --recursive source destination</code></td>
+    </tr>
+    <tr>
+      <td>Option 종료 표시</td>
+      <td><code class="language-plaintext highlighter-rouge">--</code> 뒤의 값을 파일명·인자로 처리</td>
+      <td><code class="language-plaintext highlighter-rouge">rm -- -draft.txt</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>별도 인자를 받지 않는 짧은 Option은 <code class="language-plaintext highlighter-rouge">-lah</code>, <code class="language-plaintext highlighter-rouge">-aF</code>처럼 결합할 수 있습니다. <code class="language-plaintext highlighter-rouge">-w 120</code>처럼 값을 소비하는 Option은 읽기 쉽게 분리합니다. <code class="language-plaintext highlighter-rouge">--all</code>, <code class="language-plaintext highlighter-rouge">--classify</code>, <code class="language-plaintext highlighter-rouge">--width=120</code> 같은 긴 Option은 의미를 스스로 설명하기 쉽습니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ls</span> <span class="nt">-lah</span> <span class="nt">--</span> /var/log              <span class="c"># 결합한 짧은 Option과 하나의 Path 인자</span>
+<span class="nb">ls</span> <span class="nt">--all</span> <span class="nt">--classify</span> <span class="nt">--</span> /var/log  <span class="c"># 같은 의도를 읽기 쉬운 긴 Option으로 표현</span>
+<span class="nb">ls</span> <span class="nt">--width</span><span class="o">=</span>120                   <span class="c"># 긴 Option과 값을 =로 연결</span>
+<span class="nb">ls</span> <span class="nt">--</span> <span class="nt">-draft</span>.txt                 <span class="c"># -- 뒤의 -draft.txt를 Option이 아닌 파일명으로 처리</span>
+<span class="nb">grep</span> <span class="nt">-in</span> <span class="nt">--</span> <span class="s1">'error'</span> app.log      <span class="c"># 대소문자 무시(-i)와 행 번호(-n)를 함께 사용</span>
+<span class="nb">head</span> <span class="nt">-n</span> 20 <span class="nt">--</span> report.txt         <span class="c"># -n이 출력할 행 수 20을 값으로 받음</span>
+<span class="nb">cp</span> <span class="nt">--recursive</span> <span class="nt">--</span> <span class="nb">source </span>backup  <span class="c"># 긴 Option을 사용해 Directory를 재귀 복사</span>
+</code></pre></div></div>
+
+<p>Option은 명령어와 GNU, BSD, BusyBox 구현에 따라 다릅니다. 실제 대상 Host에서 <code class="language-plaintext highlighter-rouge">command --help</code>, <code class="language-plaintext highlighter-rouge">man command</code> 또는 공식 Manual을 확인합니다. <code class="language-plaintext highlighter-rouge">ls</code>의 Option은 <code class="language-plaintext highlighter-rouge">ls --help</code>와 <code class="language-plaintext highlighter-rouge">man ls</code>에서 확인할 수 있습니다.</p>
+
+<h1 id="part-5-파일-조작의-기본">Part 5. 파일 조작의 기본</h1>
+
+<h2 id="51-만들기">5.1 만들기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir </span>project
+<span class="nb">mkdir</span> <span class="nt">-p</span> project/<span class="o">{</span>src,test,docs<span class="o">}</span>
+<span class="nb">touch </span>notes.txt
+<span class="nb">install</span> <span class="nt">-d</span> <span class="nt">-m</span> 0750 private-dir
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">touch</code>는 파일이 없으면 빈 파일을 만들지만 이미 있으면 Timestamp를 갱신합니다.</p>
+
+<h2 id="52-내용-확인">5.2 내용 확인</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cat </span>short.txt
+less long.txt
+<span class="nb">head</span> <span class="nt">-n</span> 20 file
+<span class="nb">tail</span> <span class="nt">-n</span> 50 file
+<span class="nb">tail</span> <span class="nt">-F</span> app.log
+file download
+<span class="nb">stat </span>file
+</code></pre></div></div>
+
+<p>큰 파일은 <code class="language-plaintext highlighter-rouge">less</code>로 읽습니다. Binary를 <code class="language-plaintext highlighter-rouge">cat</code>하면 제어 문자가 Terminal로 출력될 수 있습니다.</p>
+
+<h2 id="53-복사와-이동">5.3 복사와 이동</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cp </span>source.txt copy.txt
+<span class="nb">cp</span> <span class="nt">-a</span> source-dir backup-dir
+<span class="nb">cp</span> <span class="nt">-i</span> <span class="nt">--</span> file destination/
+<span class="nb">mv</span> <span class="nt">-i</span> old.txt new.txt
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cp -a</code>는 재귀 복사와 Metadata 보존을 함께 수행합니다. 같은 Filesystem에서 <code class="language-plaintext highlighter-rouge">mv</code>는 보통 이름만 바꾸지만 Filesystem 경계를 넘으면 복사 후 삭제처럼 동작할 수 있습니다.</p>
+
+<h2 id="54-삭제">5.4 삭제</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">rm</span> <span class="nt">-i</span> <span class="nt">--</span> file.txt
+<span class="nb">rmdir</span> <span class="nt">--</span> empty-directory
+<span class="c"># 확인 후 실행하는 위험 명령</span>
+<span class="nb">rm</span> <span class="nt">-rI</span> <span class="nt">--</span> old-directory
+</code></pre></div></div>
+
+<p>표준 CLI에는 공통 휴지통이 없습니다. 해석되지 않은 변수, <code class="language-plaintext highlighter-rouge">~</code>, <code class="language-plaintext highlighter-rouge">/</code>, 확인하지 않은 Glob을 재귀 삭제 대상으로 사용하면 안 됩니다.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">target</span><span class="o">=</span><span class="s2">"./old-directory"</span>
+<span class="nv">resolved</span><span class="o">=</span><span class="si">$(</span><span class="nb">realpath</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$target</span><span class="s2">"</span><span class="si">)</span> <span class="o">||</span> <span class="nb">exit </span>1
+<span class="nb">printf</span> <span class="s1">'target=%s\n'</span> <span class="s2">"</span><span class="nv">$resolved</span><span class="s2">"</span>
+find <span class="nt">--</span> <span class="s2">"</span><span class="nv">$resolved</span><span class="s2">"</span> <span class="nt">-maxdepth</span> 1 <span class="nt">-mindepth</span> 1 <span class="nt">-print</span>
+</code></pre></div></div>
+
+<h2 id="55-link">5.5 Link</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">ln source </span>hard-link
+<span class="nb">ln</span> <span class="nt">-s</span> ../releases/current app-current
+<span class="nb">readlink </span>app-current
+<span class="nb">readlink</span> <span class="nt">-f</span> app-current
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>종류</th>
+      <th>저장 내용</th>
+      <th>Filesystem 경계</th>
+      <th>대상 이동 시</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hard Link</td>
+      <td>같은 Inode의 또 다른 이름</td>
+      <td>불가능</td>
+      <td>계속 유효</td>
+    </tr>
+    <tr>
+      <td>Symbolic Link</td>
+      <td>경로 문자열</td>
+      <td>가능</td>
+      <td>끊어진 Link가 될 수 있음</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-6-파일-검색과-도움말">Part 6. 파일 검색과 도움말</h1>
+
+<h2 id="61-파일-찾기">6.1 파일 찾기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-name</span> <span class="s1">'*.log'</span>
+find /var/log <span class="nt">-type</span> f <span class="nt">-mtime</span> <span class="nt">-2</span> <span class="nt">-size</span> +10M 2&gt;/dev/null
+find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-exec</span> <span class="nb">grep</span> <span class="nt">-nH</span> <span class="s1">'ERROR'</span> <span class="o">{}</span> +
+find <span class="nb">.</span> <span class="nt">-type</span> f <span class="nt">-print0</span> | xargs <span class="nt">-0</span> <span class="nt">-r</span> file
+locate filename
+</code></pre></div></div>
+
+<p>Pattern은 Shell이 먼저 확장하지 않도록 Quote합니다. <code class="language-plaintext highlighter-rouge">find ... -delete</code>는 같은 조건을 <code class="language-plaintext highlighter-rouge">-print</code>로 먼저 확인한 뒤에만 사용합니다.</p>
+
+<h2 id="62-도움말-읽기">6.2 도움말 읽기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span> <span class="nt">--help</span>
+man 1 <span class="nb">printf
+</span>man 5 passwd
+man 7 signal
+apropos <span class="s1">'copy files'</span>
+whatis <span class="nb">tar
+</span>info coreutils <span class="s1">'ls invocation'</span>
+</code></pre></div></div>
+
+<p>Man Section <code class="language-plaintext highlighter-rouge">1</code>은 명령어, <code class="language-plaintext highlighter-rouge">2</code>는 System Call, <code class="language-plaintext highlighter-rouge">3</code>은 Library Call, <code class="language-plaintext highlighter-rouge">5</code>는 파일 형식, <code class="language-plaintext highlighter-rouge">7</code>은 관례와 개요를 주로 다룹니다.</p>
+
+<h2 id="63-명령어-위치와-종류">6.3 명령어 위치와 종류</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">type</span> <span class="nt">-a</span> <span class="nb">cd
+command</span> <span class="nt">-V</span> <span class="nb">printf
+command</span> <span class="nt">-v</span> bash
+which <span class="nb">ls
+</span>whereis ssh
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">type</code>과 <code class="language-plaintext highlighter-rouge">command</code>는 Shell Builtin, Function, Alias까지 구분하므로 <code class="language-plaintext highlighter-rouge">which</code>보다 명확한 경우가 많습니다.</p>
+
+<h2 id="64-한국어영어-문서">6.4 한국어·영어 문서</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>locale
+<span class="nv">LANG</span><span class="o">=</span>C <span class="nb">command</span> <span class="nt">--help</span>
+<span class="nv">LANG</span><span class="o">=</span>ko_KR.UTF-8 man <span class="nb">ls</span>
+</code></pre></div></div>
+
+<p>문제를 검색할 때는 원래 영어 오류 메시지를 함께 보존합니다. 번역 과정에서 정확한 진단 문자열이 사라질 수 있습니다.</p>
+
+<h1 id="part-7-텍스트-파일과-vim">Part 7. 텍스트 파일과 Vim</h1>
+
+<h2 id="71-textbinaryencoding">7.1 Text·Binary·Encoding</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>file <span class="nt">--mime</span> notes.txt
+iconv <span class="nt">-f</span> CP949 <span class="nt">-t</span> UTF-8 legacy.txt <span class="o">&gt;</span> converted.txt
+<span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'l'</span> file.txt
+</code></pre></div></div>
+
+<p>Linux는 보통 LF 줄바꿈을 사용합니다. <code class="language-plaintext highlighter-rouge">^M</code>이 보이면 CRLF 입력일 가능성이 큽니다. Binary 파일을 Text 변환 명령으로 처리하면 손상될 수 있습니다.</p>
+
+<h2 id="72-vim-mode">7.2 Vim Mode</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>진입</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Normal</td>
+      <td><code class="language-plaintext highlighter-rouge">Esc</code></td>
+      <td>이동과 명령</td>
+    </tr>
+    <tr>
+      <td>Insert</td>
+      <td><code class="language-plaintext highlighter-rouge">i</code>, <code class="language-plaintext highlighter-rouge">a</code>, <code class="language-plaintext highlighter-rouge">o</code></td>
+      <td>텍스트 입력</td>
+    </tr>
+    <tr>
+      <td>Visual</td>
+      <td><code class="language-plaintext highlighter-rouge">v</code>, <code class="language-plaintext highlighter-rouge">V</code>, <code class="language-plaintext highlighter-rouge">Ctrl+V</code></td>
+      <td>선택</td>
+    </tr>
+    <tr>
+      <td>Command-line</td>
+      <td><code class="language-plaintext highlighter-rouge">:</code></td>
+      <td>저장·종료·치환·설정</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="73-열기저장종료">7.3 열기·저장·종료</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>vim file
+:w
+:q
+:wq
+:q!
+</code></pre></div></div>
+
+<h2 id="74-이동과-편집">7.4 이동과 편집</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>키</th>
+      <th>기능</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">h j k l</code></td>
+      <td>왼쪽·아래·위·오른쪽</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">w</code>, <code class="language-plaintext highlighter-rouge">b</code>, <code class="language-plaintext highlighter-rouge">0</code>, <code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>단어·행 이동</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">gg</code>, <code class="language-plaintext highlighter-rouge">G</code>, <code class="language-plaintext highlighter-rouge">42G</code></td>
+      <td>처음·끝·42번 행</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">x</code>, <code class="language-plaintext highlighter-rouge">dd</code>, <code class="language-plaintext highlighter-rouge">yy</code>, <code class="language-plaintext highlighter-rouge">p</code></td>
+      <td>삭제·행 삭제·행 복사·붙여넣기</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">u</code>, <code class="language-plaintext highlighter-rouge">Ctrl+R</code>, <code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>Undo·Redo·반복</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="75-검색과-치환">7.5 검색과 치환</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>/pattern
+n / N
+:%s/old/new/g
+:%s/old/new/gc
+:help pattern
+</code></pre></div></div>
+
+<p>Register, Macro, Buffer, Window와 설정은 사이트의 기존 Vim 상세 글로 연결합니다.</p>
+
+<h1 id="part-8-표준-입출력과-pipeline">Part 8. 표준 입출력과 Pipeline</h1>
+
+<h2 id="81-file-descriptor">8.1 File Descriptor</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>FD</th>
+      <th>Stream</th>
+      <th>기본 대상</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>Standard Input</td>
+      <td>Keyboard·Terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>Standard Output</td>
+      <td>Terminal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2</code></td>
+      <td>Standard Error</td>
+      <td>Terminal</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="82-redirection">8.2 Redirection</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span> <span class="o">&gt;</span> output.txt
+<span class="nb">command</span> <span class="o">&gt;&gt;</span> output.txt
+<span class="nb">command </span>2&gt; error.txt
+<span class="nb">command</span> <span class="o">&gt;</span> all.txt 2&gt;&amp;1
+<span class="nb">command </span>2&gt;&amp;1 <span class="o">&gt;</span> output.txt
+<span class="nb">command</span> &lt; input.txt
+<span class="nb">command</span> <span class="o">&gt;</span>/dev/null 2&gt;&amp;1
+</code></pre></div></div>
+
+<p>Redirection은 왼쪽부터 처리합니다. <code class="language-plaintext highlighter-rouge">&gt;</code>는 기존 파일 내용을 비웁니다. 덮어쓰기가 걱정되면 Interactive Shell에서 <code class="language-plaintext highlighter-rouge">set -o noclobber</code>를 사용할 수 있습니다.</p>
+
+<h2 id="83-pipeline">8.3 Pipeline</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["생산자의 stdout"] --&gt;|Pipe| B["Filter의 stdin"]
+  B --&gt;|Pipe| C["소비자의 stdin"]
+  A -. stderr .-&gt; T["Terminal 또는 2&gt; 파일"]
+</code></pre>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>journalctl <span class="nt">-u</span> ssh <span class="nt">--since</span> today | <span class="nb">grep</span> <span class="nt">-i</span> failure | <span class="nb">sort</span> | <span class="nb">uniq</span> <span class="nt">-c</span>
+</code></pre></div></div>
+
+<p>Bash는 기본적으로 마지막 명령의 상태를 Pipeline 상태로 사용합니다. Script에서는 <code class="language-plaintext highlighter-rouge">set -o pipefail</code>로 앞 단계의 실패도 감지합니다.</p>
+
+<h2 id="84-filter-명령어">8.4 Filter 명령어</h2>
+
+<p>Filter는 Standard Input에서 Record를 읽고 변환한 결과를 Standard Output으로 보냅니다. 작은 명령을 조합하면 하나의 불투명한 변경보다 중간 결과를 확인하기 쉽습니다.</p>
+
+<h1 id="part-9-텍스트-처리와-정규-표현식">Part 9. 텍스트 처리와 정규 표현식</h1>
+
+<h2 id="91-핵심-filter">9.1 핵심 Filter</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>명령어</th>
+      <th>기능</th>
+      <th>예제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wc</code></td>
+      <td>행·단어·Byte 수</td>
+      <td><code class="language-plaintext highlighter-rouge">wc -l access.log</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">sort</code></td>
+      <td>Record 정렬</td>
+      <td><code class="language-plaintext highlighter-rouge">sort -t, -k2,2n data.csv</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">uniq</code></td>
+      <td>인접 중복 통합</td>
+      <td><code class="language-plaintext highlighter-rouge">sort names | uniq -c</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cut</code></td>
+      <td>Field·문자 추출</td>
+      <td><code class="language-plaintext highlighter-rouge">cut -d: -f1 /etc/passwd</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tr</code></td>
+      <td>문자 교환·삭제</td>
+      <td><code class="language-plaintext highlighter-rouge">tr '[:lower:]' '[:upper:]'</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tail</code></td>
+      <td>마지막 행·실시간 추적</td>
+      <td><code class="language-plaintext highlighter-rouge">tail -F app.log</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">diff</code></td>
+      <td>Text 차이</td>
+      <td><code class="language-plaintext highlighter-rouge">diff -u old new</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">uniq</code>는 인접한 행만 비교하므로 이미 묶여 있지 않다면 먼저 <code class="language-plaintext highlighter-rouge">sort</code>합니다.</p>
+
+<h2 id="92-grep">9.2 grep</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">grep</span> <span class="nt">-n</span> <span class="s1">'ERROR'</span> app.log
+<span class="nb">grep</span> <span class="nt">-RIn</span> <span class="nt">--exclude-dir</span><span class="o">=</span>.cache <span class="s1">'needle'</span> <span class="nb">.</span>
+<span class="nb">grep</span> <span class="nt">-E</span> <span class="s1">'^(WARN|ERROR):'</span> app.log
+<span class="nb">grep</span> <span class="nt">-v</span> <span class="s1">'^#'</span> config | <span class="nb">grep</span> <span class="nt">-v</span> <span class="s1">'^$'</span>
+</code></pre></div></div>
+
+<h2 id="93-정규-표현식-핵심">9.3 정규 표현식 핵심</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>의미</th>
+      <th>예제</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">.</code></td>
+      <td>임의의 문자 하나</td>
+      <td><code class="language-plaintext highlighter-rouge">c.t</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">^</code>, <code class="language-plaintext highlighter-rouge">$</code></td>
+      <td>시작·끝</td>
+      <td><code class="language-plaintext highlighter-rouge">^ERROR$</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">*</code>, <code class="language-plaintext highlighter-rouge">+</code>, <code class="language-plaintext highlighter-rouge">?</code></td>
+      <td>반복</td>
+      <td><code class="language-plaintext highlighter-rouge">ab+</code> with <code class="language-plaintext highlighter-rouge">grep -E</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">[abc]</code>, <code class="language-plaintext highlighter-rouge">[^abc]</code></td>
+      <td>문자 집합·부정</td>
+      <td><code class="language-plaintext highlighter-rouge">[0-9]</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(a|b)</code></td>
+      <td>ERE Group·선택</td>
+      <td><code class="language-plaintext highlighter-rouge">grep -E '(jpg|png)$'</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">{m,n}</code></td>
+      <td>ERE 반복 범위</td>
+      <td><code class="language-plaintext highlighter-rouge">[0-9]{2,4}</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>BRE와 ERE는 Group, 선택, <code class="language-plaintext highlighter-rouge">+</code>의 Escape 규칙이 다릅니다. ERE는 <code class="language-plaintext highlighter-rouge">grep -E</code>를 사용하고 Pattern 전체를 Quote합니다.</p>
+
+<h2 id="94-sed">9.4 sed</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sed</span> <span class="nt">-n</span> <span class="s1">'1,20p'</span> file
+<span class="nb">sed</span> <span class="s1">'s/old/new/g'</span> file
+<span class="nb">sed</span> <span class="s1">'/^[[:space:]]*#/d'</span> config
+<span class="nb">sed</span> <span class="nt">-i</span>.bak <span class="s1">'s/old/new/g'</span> file
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">-i</code>는 파일을 직접 변경하므로 <code class="language-plaintext highlighter-rouge">.bak</code> Backup을 남기고 결과를 검토합니다.</p>
+
+<h2 id="95-awk">9.5 awk</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">awk</span> <span class="nt">-F</span>: <span class="s1">'{print $1, $7}'</span> /etc/passwd
+<span class="nb">awk</span> <span class="s1">'$3 &gt;= 500 {sum += $3} END {print sum}'</span> data.txt
+<span class="nb">awk</span> <span class="nt">-F</span>, <span class="s1">'NR &gt; 1 &amp;&amp; $4 == "ERROR" {count++} END {print count+0}'</span> log.csv
+</code></pre></div></div>
+
+<p>Quote된 쉼표나 줄바꿈이 포함된 CSV는 <code class="language-plaintext highlighter-rouge">cut</code>이나 단순한 <code class="language-plaintext highlighter-rouge">awk -F,</code> 대신 CSV Parser를 사용합니다.</p>
+
+<h1 id="part-10-사용자그룹permission">Part 10. 사용자·그룹·Permission</h1>
+
+<h2 id="101-사용자와-소유권">10.1 사용자와 소유권</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">whoami
+id
+groups
+</span>getent passwd <span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span>
+<span class="nb">ls</span> <span class="nt">-ln</span> file
+</code></pre></div></div>
+
+<p>파일은 숫자 UID와 GID를 저장하고, 이름은 로컬 파일이나 설정된 Identity Service에서 해석합니다.</p>
+
+<h2 id="102-permission-읽기">10.2 Permission 읽기</h2>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>-rwxr-x--- 1 alice developers ... deploy.sh
+ ^^^ 소유자: rwx
+    ^^^ 그룹: r-x
+       ^^^ 기타: ---
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bit</th>
+      <th>파일</th>
+      <th>Directory</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Read <code class="language-plaintext highlighter-rouge">4</code></td>
+      <td>내용 읽기</td>
+      <td>이름 목록 읽기</td>
+    </tr>
+    <tr>
+      <td>Write <code class="language-plaintext highlighter-rouge">2</code></td>
+      <td>내용 수정</td>
+      <td>Entry 생성·삭제</td>
+    </tr>
+    <tr>
+      <td>Execute <code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>프로그램 실행</td>
+      <td>Directory 통과·검색</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>일반 파일은 <code class="language-plaintext highlighter-rouge">0644</code>, 공개 실행 Script·Directory는 <code class="language-plaintext highlighter-rouge">0755</code>, Private Key는 <code class="language-plaintext highlighter-rouge">0600</code>을 자주 사용하지만 상황에 따라 달라집니다.</p>
+
+<h2 id="103-permission-변경">10.3 Permission 변경</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>u+x script.sh
+<span class="nb">chmod </span>go-rwx secret.txt
+<span class="nb">chmod </span>0640 config.ini
+find scripts <span class="nt">-type</span> f <span class="nt">-exec</span> <span class="nb">chmod </span>0750 <span class="o">{}</span> +
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">chmod -R 777</code>은 읽기·쓰기·실행의 경계를 없애고 모든 로컬 사용자에게 변경 권한을 주므로 해결책으로 사용하지 않습니다.</p>
+
+<h2 id="104-소유권-변경">10.4 소유권 변경</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo chown </span>alice:developers file
+<span class="nb">sudo chown</span> <span class="nt">-R</span> alice:developers <span class="nt">--</span> project
+<span class="nb">chgrp </span>developers file
+</code></pre></div></div>
+
+<p>재귀적 소유권 변경은 시스템 상태를 크게 바꿉니다. 실제 경로와 내부 파일을 먼저 확인합니다.</p>
+
+<h2 id="105-root와-sudo">10.5 Root와 sudo</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo</span> <span class="nt">-l</span>
+<span class="nb">sudo command </span>arg
+sudoedit /etc/ssh/sshd_config
+</code></pre></div></div>
+
+<p>지속적인 Root Shell보다 필요한 명령 하나만 승격합니다. <code class="language-plaintext highlighter-rouge">sudo</code>가 잘못된 대상을 안전하게 바꾸지는 않습니다. <code class="language-plaintext highlighter-rouge">sudo echo x &gt; /root/file</code>에서 Redirection은 현재 Shell이 먼저 처리하므로 실패합니다. 설정 파일은 <code class="language-plaintext highlighter-rouge">sudoedit</code>를 우선 사용합니다.</p>
+
+<h1 id="part-11-process-job과-service">Part 11. Process, Job과 Service</h1>
+
+<h2 id="111-process">11.1 Process</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ps <span class="nt">-ef</span>
+ps aux <span class="nt">--sort</span><span class="o">=</span>-%cpu | <span class="nb">head
+</span>pgrep <span class="nt">-a</span> sshd
+pstree <span class="nt">-p</span>
+top
+</code></pre></div></div>
+
+<p>Process는 PID, Parent, Credential, 열린 File Descriptor, Memory와 상태를 가집니다. Program은 실행 코드이고 Process는 그 코드의 실행 Instance입니다.</p>
+
+<h2 id="112-job-control">11.2 Job Control</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sleep </span>300 &amp;
+<span class="nb">jobs</span> <span class="nt">-l</span>
+<span class="c"># Ctrl+Z: Foreground Job 일시 중단</span>
+<span class="nb">bg</span> %1
+<span class="nb">fg</span> %1
+<span class="nb">nohup </span>long-command <span class="o">&gt;</span>run.log 2&gt;&amp;1 &amp;
+</code></pre></div></div>
+
+<p>Bash Job은 Shell이 관리하는 Pipeline이며 여러 Process를 포함할 수 있습니다. Job은 한 Shell Session에 속하고 PID는 운영체제 전체에서 사용됩니다.</p>
+
+<h2 id="113-signal과-종료">11.3 Signal과 종료</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">kill</span> <span class="nt">-TERM</span> 1234
+<span class="nb">kill</span> <span class="nt">-INT</span> 1234
+<span class="nb">kill</span> <span class="nt">-HUP</span> 1234
+pkill <span class="nt">-TERM</span> <span class="nt">-x</span> program
+<span class="nb">kill</span> <span class="nt">-KILL</span> 1234
+</code></pre></div></div>
+
+<p>Signal 직전에 PID와 Owner를 다시 확인합니다. <code class="language-plaintext highlighter-rouge">SIGKILL</code>은 Process가 정리 작업을 수행할 기회를 주지 않아 부분 저장이나 잔여 상태를 남길 수 있으므로 마지막 수단입니다.</p>
+
+<h2 id="114-systemd-service">11.4 systemd Service</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>systemctl status ssh
+<span class="nb">sudo </span>systemctl start ssh
+<span class="nb">sudo </span>systemctl restart ssh
+<span class="nb">sudo </span>systemctl <span class="nb">enable</span> <span class="nt">--now</span> ssh
+journalctl <span class="nt">-u</span> ssh <span class="nt">-b</span>
+journalctl <span class="nt">-u</span> ssh <span class="nt">--since</span> <span class="s1">'30 minutes ago'</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">start</code>는 현재 Boot에서 시작하고 <code class="language-plaintext highlighter-rouge">enable</code>은 다음 Boot의 자동 시작을 설정합니다. Unit 이름은 Ubuntu의 <code class="language-plaintext highlighter-rouge">ssh.service</code>, RHEL 계열의 <code class="language-plaintext highlighter-rouge">sshd.service</code>처럼 다를 수 있습니다.</p>
+
+<h1 id="part-12-bash-설정">Part 12. Bash 설정</h1>
+
+<h2 id="121-alias와-function">12.1 Alias와 Function</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">alias </span><span class="nv">ll</span><span class="o">=</span><span class="s1">'ls -lah'</span>
+<span class="nb">unalias </span>ll
+mkcd<span class="o">()</span> <span class="o">{</span> <span class="nb">mkdir</span> <span class="nt">-p</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span> <span class="o">&amp;&amp;</span> <span class="nb">cd</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span> <span class="o">}</span>
+</code></pre></div></div>
+
+<p>Alias는 Interactive 편의 기능이지 안정적인 Script Interface가 아닙니다. 위험 명령의 의미를 Alias로 조용히 바꾸지 않습니다.</p>
+
+<h2 id="122-shell-variable과-environment-variable">12.2 Shell Variable과 Environment Variable</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">project_root</span><span class="o">=</span><span class="nv">$PWD</span>
+<span class="nb">export </span><span class="nv">EDITOR</span><span class="o">=</span>vim
+<span class="nb">printenv </span>EDITOR
+<span class="nb">env</span> | <span class="nb">sort
+unset </span>project_root
+</code></pre></div></div>
+
+<p>할당식의 <code class="language-plaintext highlighter-rouge">=</code> 주변에는 공백이 없습니다. Environment Variable은 Child Process에 복사되지만 Child가 Parent 환경을 직접 수정할 수는 없습니다.</p>
+
+<h2 id="123-path">12.3 PATH</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="nv">$PATH</span><span class="s2">"</span> | <span class="nb">tr</span> : <span class="s1">'\n'</span>
+<span class="nb">export </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+<span class="nb">command</span> <span class="nt">-v</span> mytool
+<span class="nb">hash</span> <span class="nt">-r</span>
+</code></pre></div></div>
+
+<p>PATH 앞에 <code class="language-plaintext highlighter-rouge">.</code>을 두면 현재 Directory의 악성 실행 파일이 신뢰할 명령을 가릴 수 있으므로 피합니다.</p>
+
+<h2 id="124-bash-option">12.4 Bash Option</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">set</span> <span class="nt">-o</span>
+<span class="nb">set</span> <span class="nt">-o</span> noclobber
+<span class="nb">shopt</span> <span class="nt">-s</span> globstar
+<span class="nb">shopt</span> <span class="nt">-s</span> nullglob
+</code></pre></div></div>
+
+<p>Option은 Parsing과 Expansion을 바꿉니다. 복사한 코드가 다른 설정을 전제로 할 수 있으므로 목적과 범위를 분명히 합니다.</p>
+
+<h2 id="125-bash-설정-파일">12.5 Bash 설정 파일</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bash Mode</th>
+      <th>일반적으로 읽는 파일</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Interactive Login</td>
+      <td><code class="language-plaintext highlighter-rouge">/etc/profile</code>, 이후 <code class="language-plaintext highlighter-rouge">~/.bash_profile</code>, <code class="language-plaintext highlighter-rouge">~/.bash_login</code>, <code class="language-plaintext highlighter-rouge">~/.profile</code> 중 첫 파일</td>
+    </tr>
+    <tr>
+      <td>Interactive Non-login</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.bashrc</code></td>
+    </tr>
+    <tr>
+      <td>Non-interactive Script</td>
+      <td>보통 없음, <code class="language-plaintext highlighter-rouge">BASH_ENV</code> 사용 가능</td>
+    </tr>
+    <tr>
+      <td>Login Shell 종료</td>
+      <td><code class="language-plaintext highlighter-rouge">~/.bash_logout</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">~/.bash_profile</code>에서 <code class="language-plaintext highlighter-rouge">~/.bashrc</code>를 Source하는 구성이 흔하지만 모든 환경에서 자동으로 일어나는 것은 아닙니다.</p>
+
+<h1 id="part-13-shell-script-기초">Part 13. Shell Script 기초</h1>
+
+<h2 id="131-interpreter-선택">13.1 Interpreter 선택</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">#!/bin/sh</code>는 POSIX Shell로 테스트한 코드에만 사용합니다. <code class="language-plaintext highlighter-rouge">env</code>는 PATH에서 Bash를 찾으므로 이식성은 높지만 PATH의 신뢰가 중요해집니다.</p>
+
+<h2 id="132-작성과-실행">13.2 작성과 실행</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod </span>u+x report.sh
+./report.sh arg1
+bash report.sh arg1
+bash <span class="nt">-n</span> report.sh
+</code></pre></div></div>
+
+<p>직접 실행하면 Shebang을 따릅니다. <code class="language-plaintext highlighter-rouge">bash report.sh</code>는 Bash를 명시하고 Execute Bit는 요구하지 않습니다.</p>
+
+<h2 id="133-변수와-quoting">13.3 변수와 Quoting</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">name</span><span class="o">=</span><span class="s2">"Linux user"</span>
+<span class="nb">printf</span> <span class="s1">'hello, %s\n'</span> <span class="s2">"</span><span class="nv">$name</span><span class="s2">"</span>
+<span class="nv">files</span><span class="o">=(</span><span class="s2">"one file.txt"</span> <span class="s2">"two.txt"</span><span class="o">)</span>
+<span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="k">${</span><span class="nv">files</span><span class="p">[@]</span><span class="k">}</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p>Quote하지 않은 Expansion에는 Word Splitting과 Filename Generation이 적용됩니다. 분할이 명시적으로 필요하지 않다면 <code class="language-plaintext highlighter-rouge">"$var"</code>와 <code class="language-plaintext highlighter-rouge">"$@"</code>를 사용합니다.</p>
+
+<h2 id="134-명령어-치환과-위치-파라미터">13.4 명령어 치환과 위치 파라미터</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">today</span><span class="o">=</span><span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span>
+<span class="nv">script_name</span><span class="o">=</span><span class="nv">$0</span>
+<span class="nv">first</span><span class="o">=</span><span class="k">${</span><span class="nv">1</span><span class="p">-</span><span class="k">}</span>
+<span class="nv">count</span><span class="o">=</span><span class="nv">$#</span>
+<span class="k">for </span>argument <span class="k">in</span> <span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span> <span class="k">do
+  </span><span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="nv">$argument</span><span class="s2">"</span>
+<span class="k">done</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">set -u</code>에서 Optional Argument가 없을 수 있으면 <code class="language-plaintext highlighter-rouge">${1-}</code>처럼 기본 Expansion을 사용합니다.</p>
+
+<h2 id="135-제어-구조와-function">13.5 제어 구조와 Function</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>is_readable<span class="o">()</span> <span class="o">{</span>
+  <span class="o">[[</span> <span class="nt">-f</span> <span class="nv">$1</span> <span class="o">&amp;&amp;</span> <span class="nt">-r</span> <span class="nv">$1</span> <span class="o">]]</span>
+<span class="o">}</span>
+
+<span class="k">for </span>file <span class="k">in</span> <span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="p">;</span> <span class="k">do
+  if </span>is_readable <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span><span class="p">;</span> <span class="k">then
+    </span><span class="nb">wc</span> <span class="nt">-l</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+  <span class="k">else
+    </span><span class="nb">printf</span> <span class="s1">'unreadable: %s\n'</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span> <span class="o">&gt;</span>&amp;2
+  <span class="k">fi
+done</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">[[ ... ]]</code>는 Bash 문법입니다. 그 내부의 Quote 규칙이 비교적 관대해도 외부 명령에 전달하는 데이터는 Quote합니다.</p>
+
+<h2 id="136-안전한-기본값">13.6 안전한 기본값</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+
+<span class="nv">tmp_dir</span><span class="o">=</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span><span class="si">)</span>
+cleanup<span class="o">()</span> <span class="o">{</span> <span class="nb">rm</span> <span class="nt">-rf</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$tmp_dir</span><span class="s2">"</span><span class="p">;</span> <span class="o">}</span>
+<span class="nb">trap </span>cleanup EXIT
+</code></pre></div></div>
+
+<p>Strict Mode는 많은 실수를 발견하지만 정확성을 증명하지는 않습니다. <code class="language-plaintext highlighter-rouge">mktemp -d</code> 성공과 변수가 비어 있지 않음을 보장하고, Cleanup 대상은 Script가 직접 만든 전용 경로로 제한합니다.</p>
+
+<h2 id="137-script-배치">13.7 Script 배치</h2>
+
+<p>개인 실행 파일은 <code class="language-plaintext highlighter-rouge">~/.local/bin</code> 또는 <code class="language-plaintext highlighter-rouge">~/bin</code>에 두고 PATH에 추가합니다. 관리자가 직접 설치하는 로컬 도구는 <code class="language-plaintext highlighter-rouge">/usr/bin</code>보다 <code class="language-plaintext highlighter-rouge">/usr/local/bin</code>이 관례에 맞습니다.</p>
+
+<h1 id="part-14-shell-script-실습">Part 14. Shell Script 실습</h1>
+
+<h2 id="141-날짜별-일기">14.1 날짜별 일기</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="nv">journal_dir</span><span class="o">=</span><span class="k">${</span><span class="nv">JOURNAL_DIR</span><span class="k">:-</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/journal"</span><span class="k">}</span>
+<span class="nb">mkdir</span> <span class="nt">-p</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$journal_dir</span><span class="s2">"</span>
+<span class="nv">file</span><span class="o">=</span><span class="s2">"</span><span class="nv">$journal_dir</span><span class="s2">/</span><span class="si">$(</span><span class="nb">date</span> +%F<span class="si">)</span><span class="s2">.md"</span>
+<span class="nb">printf</span> <span class="s1">'\n## %s\n\n'</span> <span class="s2">"</span><span class="si">$(</span><span class="nb">date</span> +%T<span class="si">)</span><span class="s2">"</span> <span class="o">&gt;&gt;</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+<span class="s2">"</span><span class="k">${</span><span class="nv">EDITOR</span><span class="k">:-</span><span class="nv">vi</span><span class="k">}</span><span class="s2">"</span> <span class="s2">"</span><span class="nv">$file</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<h2 id="142-안전한-파일-목록">14.2 안전한 파일 목록</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="nv">root</span><span class="o">=</span><span class="k">${</span><span class="nv">1</span><span class="k">:-</span><span class="p">.</span><span class="k">}</span>
+find <span class="nt">--</span> <span class="s2">"</span><span class="nv">$root</span><span class="s2">"</span> <span class="nt">-type</span> f <span class="nt">-printf</span> <span class="s1">'%s\t%TY-%Tm-%Td\t%p\0'</span> |
+  <span class="nb">sort</span> <span class="nt">-z</span> <span class="nt">-n</span> |
+  <span class="k">while </span><span class="nv">IFS</span><span class="o">=</span> <span class="nb">read</span> <span class="nt">-r</span> <span class="nt">-d</span> <span class="s1">''</span> row<span class="p">;</span> <span class="k">do
+    </span><span class="nb">printf</span> <span class="s1">'%s\n'</span> <span class="s2">"</span><span class="nv">$row</span><span class="s2">"</span>
+  <span class="k">done</span>
+</code></pre></div></div>
+
+<p>NUL 구분자는 공백과 줄바꿈이 포함된 파일명을 보존합니다. 이 예제의 Option은 GNU <code class="language-plaintext highlighter-rouge">find</code>와 <code class="language-plaintext highlighter-rouge">sort</code> 기준이므로 다른 환경에서는 구현을 확인합니다.</p>
+
+<h2 id="143-검색-명령어">14.3 검색 명령어</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c">#!/usr/bin/env bash</span>
+<span class="nb">set</span> <span class="nt">-Eeuo</span> pipefail
+<span class="k">if</span> <span class="o">((</span> <span class="nv">$# </span><span class="o">!=</span> 2 <span class="o">))</span><span class="p">;</span> <span class="k">then
+  </span><span class="nb">printf</span> <span class="s1">'usage: %s ROOT PATTERN\n'</span> <span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span> <span class="o">&gt;</span>&amp;2
+  <span class="nb">exit </span>64
+<span class="k">fi
+</span><span class="nv">root</span><span class="o">=</span><span class="nv">$1</span>
+<span class="nv">pattern</span><span class="o">=</span><span class="nv">$2</span>
+find <span class="nt">--</span> <span class="s2">"</span><span class="nv">$root</span><span class="s2">"</span> <span class="nt">-type</span> f <span class="nt">-exec</span> <span class="nb">grep</span> <span class="nt">-nH</span> <span class="nt">--</span> <span class="s2">"</span><span class="nv">$pattern</span><span class="s2">"</span> <span class="o">{}</span> +
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">grep</code>에서 <code class="language-plaintext highlighter-rouge">0</code>은 일치, <code class="language-plaintext highlighter-rouge">1</code>은 일치 없음, <code class="language-plaintext highlighter-rouge">1</code>보다 큰 값은 오류입니다. Script는 검색 결과 없음과 실행 실패를 구분해야 합니다.</p>
+
+<h1 id="part-15-archive와-압축">Part 15. Archive와 압축</h1>
+
+<h2 id="151-archive와-compression">15.1 Archive와 Compression</h2>
+
+<p>Archive는 여러 파일과 Metadata를 묶고, Compression은 Byte 수를 줄입니다. <code class="language-plaintext highlighter-rouge">tar</code>는 Archive를 만들고 gzip·bzip2·xz·zstd는 Stream을 압축합니다. <code class="language-plaintext highlighter-rouge">.tar.gz</code>는 두 계층을 결합합니다.</p>
+
+<h2 id="152-tar">15.2 tar</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">tar</span> <span class="nt">-cf</span> project.tar project/
+<span class="nb">tar</span> <span class="nt">-tf</span> project.tar
+<span class="nb">tar</span> <span class="nt">-xf</span> project.tar <span class="nt">-C</span> destination/
+<span class="nb">tar</span> <span class="nt">-czf</span> project.tar.gz project/
+<span class="nb">tar</span> <span class="nt">-xzf</span> project.tar.gz <span class="nt">-C</span> destination/
+</code></pre></div></div>
+
+<p>신뢰할 수 없는 Archive는 압축 해제 전에 목록을 확인합니다. 절대 경로나 <code class="language-plaintext highlighter-rouge">..</code> Entry가 있으면 도구의 보호 방식에 따라 목표 Directory 밖을 덮을 위험이 있습니다.</p>
+
+<h2 id="153-압축-형식">15.3 압축 형식</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>도구</th>
+      <th>압축</th>
+      <th>해제</th>
+      <th>특징</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>gzip</td>
+      <td><code class="language-plaintext highlighter-rouge">gzip file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">gzip -d file.gz</code></td>
+      <td>널리 지원, 빠름</td>
+    </tr>
+    <tr>
+      <td>bzip2</td>
+      <td><code class="language-plaintext highlighter-rouge">bzip2 file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">bzip2 -d file.bz2</code></td>
+      <td>오래된 형식, 느림</td>
+    </tr>
+    <tr>
+      <td>xz</td>
+      <td><code class="language-plaintext highlighter-rouge">xz file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">xz -d file.xz</code></td>
+      <td>높은 압축률, 느림</td>
+    </tr>
+    <tr>
+      <td>zstd</td>
+      <td><code class="language-plaintext highlighter-rouge">zstd file</code></td>
+      <td><code class="language-plaintext highlighter-rouge">unzstd file.zst</code></td>
+      <td>속도와 압축률의 현대적 균형</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>대부분 기본적으로 입력 파일을 교체합니다. 원본을 남기려면 <code class="language-plaintext highlighter-rouge">-c</code>와 Redirection을 사용합니다.</p>
+
+<h2 id="154-zip">15.4 zip</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>zip <span class="nt">-r</span> project.zip project/
+unzip <span class="nt">-l</span> project.zip
+unzip project.zip <span class="nt">-d</span> destination/
+</code></pre></div></div>
+
+<h1 id="part-16-software-package">Part 16. Software Package</h1>
+
+<h2 id="161-package와-repository">16.1 Package와 Repository</h2>
+
+<p>Package에는 파일, Metadata, Dependency와 Lifecycle Script가 들어 있습니다. Repository는 서명된 Index와 신뢰 체계를 제공합니다. 임의의 Binary를 시스템 Directory에 복사하기보다 Distribution Package Manager를 우선 사용합니다.</p>
+
+<h2 id="162-debianubuntu">16.2 Debian·Ubuntu</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>apt update
+apt search ripgrep
+apt show ripgrep
+<span class="nb">sudo </span>apt <span class="nb">install </span>ripgrep
+<span class="nb">sudo </span>apt remove ripgrep
+<span class="nb">sudo </span>apt upgrade
+apt list <span class="nt">--upgradable</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">apt update</code>는 Package Metadata만 갱신하며 Package를 Upgrade하지 않습니다. 확정 전에 삭제 대상과 Dependency 변경을 읽습니다.</p>
+
+<h2 id="163-fedorarhel-계열">16.3 Fedora·RHEL 계열</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf search ripgrep
+dnf info ripgrep
+<span class="nb">sudo </span>dnf <span class="nb">install </span>ripgrep
+<span class="nb">sudo </span>dnf remove ripgrep
+<span class="nb">sudo </span>dnf upgrade
+dnf <span class="nb">history</span>
+</code></pre></div></div>
+
+<p>현대 Fedora·RHEL 계열 문서는 DNF를 중심으로 합니다. 일부 Release의 <code class="language-plaintext highlighter-rouge">yum</code>은 호환 명령으로 남아 있을 수 있으므로 실제 Distribution에서 지원하는 도구를 확인합니다.</p>
+
+<h2 id="164-설치-방식-선택">16.4 설치 방식 선택</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>출처</th>
+      <th>장점</th>
+      <th>위험·비용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Distribution Repository</td>
+      <td>서명과 통합 Update</td>
+      <td>Version이 보수적일 수 있음</td>
+    </tr>
+    <tr>
+      <td>Flatpak·Snap</td>
+      <td>Sandbox·Desktop Dependency 포함</td>
+      <td>Disk·통합 방식 차이</td>
+    </tr>
+    <tr>
+      <td>Vendor Repository</td>
+      <td>최신 지원 Version</td>
+      <td>새로운 신뢰 관계 추가</td>
+    </tr>
+    <tr>
+      <td>Source Build</td>
+      <td>높은 통제와 최적화</td>
+      <td>Update·출처 검증·삭제를 직접 관리</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">curl ... | sh</code>를 그대로 실행하지 않습니다. 내려받아 출처와 서명·Checksum을 확인하고 내용을 검토한 뒤 최소 권한으로 실행합니다.</p>
+
+<h1 id="part-17-원격-로그인과-ssh">Part 17. 원격 로그인과 SSH</h1>
+
+<h2 id="171-접속">17.1 접속</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh user@example.com
+ssh <span class="nt">-p</span> 2222 user@example.com
+ssh <span class="nt">-v</span> user@example.com
+</code></pre></div></div>
+
+<p>첫 Host Key Prompt는 사용자가 아니라 Server Key를 인증합니다. 신뢰할 수 있는 별도 경로로 Fingerprint를 확인한 뒤 수락합니다.</p>
+
+<h2 id="172-key와-설정">17.2 Key와 설정</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh-keygen <span class="nt">-t</span> ed25519 <span class="nt">-a</span> 64
+ssh-copy-id user@example.com
+<span class="nb">chmod </span>700 ~/.ssh
+<span class="nb">chmod </span>600 ~/.ssh/id_ed25519
+<span class="nb">chmod </span>644 ~/.ssh/id_ed25519.pub
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code># ~/.ssh/config
+Host app-prod
+  HostName 203.0.113.10
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519
+</code></pre></div></div>
+
+<p>Private Key에는 Passphrase를 설정하고 Server로 보내거나 공유 Source 저장소에 넣지 않습니다.</p>
+
+<h2 id="173-파일-전송">17.3 파일 전송</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>scp file.txt user@example.com:/tmp/
+sftp user@example.com
+rsync <span class="nt">-av</span> <span class="nt">--dry-run</span> ./site/ user@example.com:/srv/site/
+rsync <span class="nt">-av</span> <span class="nt">--delete</span> ./site/ user@example.com:/srv/site/
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">rsync --delete</code>는 Source에 없는 Destination 파일을 삭제합니다. 반드시 Dry Run과 양쪽 Endpoint를 먼저 확인합니다.</p>
+
+<h2 id="174-ssh-문제-진단">17.4 SSH 문제 진단</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-G</span> app-prod | less
+ssh <span class="nt">-vvv</span> app-prod
+ss <span class="nt">-lntp</span>
+systemctl status ssh
+systemctl status sshd
+journalctl <span class="nt">-u</span> ssh <span class="nt">-b</span>
+</code></pre></div></div>
+
+<h1 id="부록-빠른-문제-진단과-공식-문서">부록. 빠른 문제 진단과 공식 문서</h1>
+
+<h2 id="a1-증상별-첫-명령어">A.1 증상별 첫 명령어</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>증상</th>
+      <th>먼저 실행할 명령어</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Disk 부족</td>
+      <td><code class="language-plaintext highlighter-rouge">df -h</code>; <code class="language-plaintext highlighter-rouge">du -xhd1 /path</code>; <code class="language-plaintext highlighter-rouge">find ... -size +1G</code></td>
+    </tr>
+    <tr>
+      <td>Memory 압박</td>
+      <td><code class="language-plaintext highlighter-rouge">free -h</code>; <code class="language-plaintext highlighter-rouge">ps aux --sort=-%mem</code>; <code class="language-plaintext highlighter-rouge">vmstat 1</code></td>
+    </tr>
+    <tr>
+      <td>CPU 사용률 높음</td>
+      <td><code class="language-plaintext highlighter-rouge">top</code>; <code class="language-plaintext highlighter-rouge">ps aux --sort=-%cpu</code>; <code class="language-plaintext highlighter-rouge">pidstat</code></td>
+    </tr>
+    <tr>
+      <td>Port 사용 불가</td>
+      <td><code class="language-plaintext highlighter-rouge">ss -lntp</code>; <code class="language-plaintext highlighter-rouge">systemctl status service</code></td>
+    </tr>
+    <tr>
+      <td>Service 실패</td>
+      <td><code class="language-plaintext highlighter-rouge">systemctl status</code>; <code class="language-plaintext highlighter-rouge">journalctl -u name -b</code></td>
+    </tr>
+    <tr>
+      <td>Permission 오류</td>
+      <td><code class="language-plaintext highlighter-rouge">id</code>; <code class="language-plaintext highlighter-rouge">namei -l path</code>; <code class="language-plaintext highlighter-rouge">getfacl path</code></td>
+    </tr>
+    <tr>
+      <td>명령어 없음</td>
+      <td><code class="language-plaintext highlighter-rouge">type -a</code>; <code class="language-plaintext highlighter-rouge">command -v</code>; Package 검색</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="a2-exit-status와-명령-목록">A.2 Exit Status와 명령 목록</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">command</span><span class="p">;</span> next
+<span class="nb">command</span> <span class="o">&amp;&amp;</span> on_success
+<span class="nb">command</span> <span class="o">||</span> on_failure
+<span class="nb">printf</span> <span class="s1">'status=%d\n'</span> <span class="s2">"</span><span class="nv">$?</span><span class="s2">"</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cmd1 &amp;&amp; cmd2 || fallback</code>을 삼항 연산자처럼 사용하면 <code class="language-plaintext highlighter-rouge">cmd1</code>이 성공해도 <code class="language-plaintext highlighter-rouge">cmd2</code> 실패 시 <code class="language-plaintext highlighter-rouge">fallback</code>이 실행됩니다. 의미가 중요하면 <code class="language-plaintext highlighter-rouge">if</code>를 사용합니다.</p>
+
+<h2 id="a3-공식-참고-자료">A.3 공식 참고 자료</h2>
+
+<ul>
+  <li><a href="https://www.gnu.org/software/bash/manual/">GNU Bash Reference Manual</a></li>
+  <li><a href="https://www.gnu.org/software/coreutils/manual/">GNU Coreutils Manual</a></li>
+  <li><a href="https://www.freedesktop.org/software/systemd/man/">systemd manual pages</a></li>
+  <li><a href="https://ubuntu.com/server/docs/">Ubuntu Server documentation</a></li>
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/">Red Hat Enterprise Linux documentation</a></li>
+  <li><a href="https://www.openssh.com/manual.html">OpenSSH manual pages</a></li>
+  <li><a href="https://refspecs.linuxfoundation.org/fhs.shtml">Filesystem Hierarchy Standard</a></li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>재귀 삭제, 소유권 변경, Signal 전송과 원격 동기화 전에는 실제 경로와 대상을 확인합니다.</li>
+  <li>Terminal은 입출력을 표시하고 Shell은 명령을 해석하며 Kernel은 생성된 Process를 관리합니다.</li>
+  <li>Expansion은 Quote하고 경로 인자 앞에 <code class="language-plaintext highlighter-rouge">--</code>를 사용하며 파일명을 데이터로 처리할 때는 NUL 구분을 고려합니다.</li>
+  <li>Directory의 Read·Write·Execute는 파일 Permission과 다른 의미를 가집니다.</li>
+  <li>Redirection은 왼쪽부터 처리되며 Script가 Pipeline 앞 단계 실패를 알아야 하면 <code class="language-plaintext highlighter-rouge">pipefail</code>을 사용합니다.</li>
+  <li>Bash 문법은 Bash로 실행하고 시작 파일의 실행 조건을 구분하며 Strict Mode를 안전성의 증명이 아닌 보조 장치로 사용합니다.</li>
+  <li>서명된 Distribution Package와 검증한 SSH Host Key를 사용하여 편의 기능이 신뢰 경계를 우회하지 않게 합니다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#bash" class="page__taxonomy-item p-category" rel="tag">bash</a><span class="sep">, </span>
+    
+      <a href="/tags/#cheatsheet" class="page__taxonomy-item p-category" rel="tag">cheatsheet</a><span class="sep">, </span>
+    
+      <a href="/tags/#command-line" class="page__taxonomy-item p-category" rel="tag">command-line</a><span class="sep">, </span>
+    
+      <a href="/tags/#linux" class="page__taxonomy-item p-category" rel="tag">linux</a><span class="sep">, </span>
+    
+      <a href="/tags/#shell" class="page__taxonomy-item p-category" rel="tag">shell</a><span class="sep">, </span>
+    
+      <a href="/tags/#system-administration" class="page__taxonomy-item p-category" rel="tag">system-administration</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#infra" class="page__taxonomy-item p-category" rel="tag">infra</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-25T21:00:00+09:00">August 25, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

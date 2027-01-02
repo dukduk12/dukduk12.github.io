@@ -1,0 +1,2465 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Database] Database Design Cheat Sheet - ChemDev.ai</title>
+<meta name="description" content="“A good database schema does more than store today’s data. It preserves meaning, prevents invalid states, and remains operable as the system grows.”">
+<link rel="canonical" href="https://dukduk12.github.io/database/database-design/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/database/database-design/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/database/database-design-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Database] Database Design Cheat Sheet">
+<meta property="og:url" content="https://dukduk12.github.io/database/database-design/">
+<meta property="og:description" content="“A good database schema does more than store today’s data. It preserves meaning, prevents invalid states, and remains operable as the system grows.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Database] Database Design Cheat Sheet">
+    <meta itemprop="description" content="  “A good database schema does more than store today’s data. It preserves meaning, prevents invalid states, and remains operable as the system grows.”">
+    <meta itemprop="datePublished" content="2026-07-17T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/database/database-design/" itemprop="url">[Database] Database Design Cheat Sheet
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          33 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/database/database-design-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/database/database-design/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="database" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#practical-database-design">Practical Database Design</a></li><li><a href="#part-i-requirements-and-conceptual-modeling">PART I. Requirements and Conceptual Modeling</a></li><li><a href="#design-process-at-a-glance">Design Process at a Glance</a><ul><li><a href="#conceptual-logical-and-physical-modeling">Conceptual, Logical, and Physical Modeling</a></li><li><a href="#useful-design-tools">Useful Design Tools</a></li></ul></li><li><a href="#1-requirements-before-tables">1. Requirements Before Tables</a></li><li><a href="#2-entity-attribute-and-relationship">2. Entity, Attribute, and Relationship</a><ul><li><a href="#entity">Entity</a></li><li><a href="#attribute">Attribute</a></li><li><a href="#relationship-cardinality-and-participation">Relationship, Cardinality, and Participation</a><ul><li><a href="#mapping-11-1n-and-mn-into-a-logical-model">Mapping 1:1, 1:N, and M:N into a Logical Model</a></li></ul></li><li><a href="#identifying-and-non-identifying-relationships">Identifying and Non-Identifying Relationships</a></li></ul></li><li><a href="#part-ii-relational-logical-design">PART II. Relational Logical Design</a></li><li><a href="#design-walkthrough-from-requirements-to-3nf-and-ddl">Design Walkthrough: From Requirements to 3NF and DDL</a><ul><li><a href="#step-1-turn-business-statements-into-testable-rules">Step 1: Turn Business Statements into Testable Rules</a></li><li><a href="#step-2-draw-the-conceptual-model-and-relationship-rules">Step 2: Draw the Conceptual Model and Relationship Rules</a></li><li><a href="#step-3-normalize-with-functional-dependencies">Step 3: Normalize with Functional Dependencies</a><ul><li><a href="#1nf-move-repeating-groups-into-rows">1NF: Move Repeating Groups into Rows</a></li><li><a href="#2nf-remove-dependencies-on-part-of-a-composite-key">2NF: Remove Dependencies on Part of a Composite Key</a></li><li><a href="#3nf-remove-dependencies-through-non-key-attributes">3NF: Remove Dependencies Through Non-Key Attributes</a></li></ul></li><li><a href="#step-4-validate-the-logical-erd">Step 4: Validate the Logical ERD</a></li><li><a href="#step-5-map-logical-rules-to-physical-constraints">Step 5: Map Logical Rules to Physical Constraints</a></li><li><a href="#step-6-test-the-design-with-counterexamples">Step 6: Test the Design with Counterexamples</a></li><li><a href="#reusable-design-questions-for-any-domain">Reusable Design Questions for Any Domain</a></li></ul></li><li><a href="#3-keys-and-identifiers">3. Keys and Identifiers</a><ul><li><a href="#primary-key">Primary Key</a></li><li><a href="#natural-key-vs-surrogate-key">Natural Key vs Surrogate Key</a></li><li><a href="#foreign-key">Foreign Key</a></li></ul></li><li><a href="#4-normalization">4. Normalization</a><ul><li><a href="#why-each-normal-form-decomposes-a-table">Why Each Normal Form Decomposes a Table</a></li><li><a href="#deliberate-denormalization">Deliberate Denormalization</a></li><li><a href="#performance-anti-patterns-to-avoid">Performance Anti-Patterns to Avoid</a></li></ul></li><li><a href="#part-iii-physical-design-and-performance">PART III. Physical Design and Performance</a></li><li><a href="#5-from-erd-to-ddl">5. From ERD to DDL</a><ul><li><a href="#choose-data-types-deliberately">Choose Data Types Deliberately</a></li><li><a href="#safe-schema-migrations">Safe Schema Migrations</a></li></ul></li><li><a href="#6-index-design">6. Index Design</a><ul><li><a href="#key-principles">Key Principles</a></li></ul></li><li><a href="#part-iv-practical-modeling-patterns">PART IV. Practical Modeling Patterns</a></li><li><a href="#7-shared-code-values">7. Shared Code Values</a></li><li><a href="#8-hierarchies">8. Hierarchies</a><ul><li><a href="#adjacency-list-and-recursive-cte">Adjacency List and Recursive CTE</a></li><li><a href="#closure-table">Closure Table</a></li></ul></li><li><a href="#9-inheritance-mapping">9. Inheritance Mapping</a></li><li><a href="#10-dynamic-attributes-eav-and-json">10. Dynamic Attributes: EAV and JSON</a></li><li><a href="#11-deletion-and-data-lifecycle">11. Deletion and Data Lifecycle</a></li><li><a href="#12-status-and-state-transitions">12. Status and State Transitions</a></li><li><a href="#part-v-operation-and-verification">PART V. Operation and Verification</a></li><li><a href="#13-concurrency-control">13. Concurrency Control</a></li><li><a href="#14-multi-tenancy">14. Multi-Tenancy</a></li><li><a href="#15-change-history-and-snapshots">15. Change History and Snapshots</a></li><li><a href="#16-dimensional-modeling-and-aggregation">16. Dimensional Modeling and Aggregation</a><ul><li><a href="#dimensional-design-sequence">Dimensional Design Sequence</a></li><li><a href="#star-schema">Star Schema</a></li><li><a href="#fact-table-types">Fact Table Types</a></li><li><a href="#measure-additivity">Measure Additivity</a></li><li><a href="#dimension-patterns">Dimension Patterns</a></li><li><a href="#slowly-changing-dimensions">Slowly Changing Dimensions</a></li><li><a href="#star-snowflake-and-aggregate-tables">Star, Snowflake, and Aggregate Tables</a></li></ul></li><li><a href="#17-idempotency-and-micro-batch-upsert">17. Idempotency and Micro-Batch UPSERT</a></li><li><a href="#observability-in-production">Observability in Production</a></li><li><a href="#practical-design-checklist">Practical Design Checklist</a><ul><li><a href="#requirements">Requirements</a></li><li><a href="#logical-model">Logical Model</a></li><li><a href="#physical-model">Physical Model</a></li><li><a href="#operation">Operation</a></li></ul></li><li><a href="#core-principles">Core Principles</a></li><li><a href="#references">References</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“A good database schema does more than store today’s data. It preserves meaning, prevents invalid states, and remains operable as the system grows.”</em></p>
+</blockquote>
+
+<h1 id="practical-database-design">Practical Database Design</h1>
+
+<p>Database design translates real-world rules into <strong>entities, attributes, relationships, constraints, and access paths</strong>. A useful schema must satisfy three goals at the same time:</p>
+
+<ol>
+  <li><strong>Correctness</strong> — invalid states are difficult or impossible to store.</li>
+  <li><strong>Clarity</strong> — table and column structures communicate business meaning.</li>
+  <li><strong>Operability</strong> — queries, changes, concurrency, and data growth remain manageable.</li>
+</ol>
+
+<p>This guide follows the full path from requirements to production operation.</p>
+
+<h1 id="part-i-requirements-and-conceptual-modeling">PART I. Requirements and Conceptual Modeling</h1>
+
+<h1 id="design-process-at-a-glance">Design Process at a Glance</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Phase</th>
+      <th>Main question</th>
+      <th>Deliverable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Requirements analysis</td>
+      <td>What must the system remember and enforce?</td>
+      <td>Requirements and business rules</td>
+    </tr>
+    <tr>
+      <td>2. Conceptual modeling</td>
+      <td>What objects exist and how are they related?</td>
+      <td>Conceptual ERD</td>
+    </tr>
+    <tr>
+      <td>3. Logical modeling</td>
+      <td>How should objects become normalized relations?</td>
+      <td>Tables, columns, PKs, FKs</td>
+    </tr>
+    <tr>
+      <td>4. Physical modeling</td>
+      <td>How will the selected DBMS store and access them?</td>
+      <td>Types, indexes, partitions, DDL</td>
+    </tr>
+    <tr>
+      <td>5. Implementation</td>
+      <td>Does the schema work with real workloads?</td>
+      <td>Database, migrations, tests</td>
+    </tr>
+    <tr>
+      <td>6. Operation</td>
+      <td>How will data change, grow, and be recovered?</td>
+      <td>Monitoring, retention, backup policy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The process is iterative. Query patterns discovered during physical design may reveal missing requirements, while production behavior may require a carefully measured redesign.</p>
+
+<h2 id="conceptual-logical-and-physical-modeling">Conceptual, Logical, and Physical Modeling</h2>
+
+<p>The three stages describe the same domain at different levels of detail.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stage</th>
+      <th>Defines</th>
+      <th>Deliberately postpones</th>
+      <th>Example deliverable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Conceptual</td>
+      <td>Core entities, business meaning, relationships, and rules</td>
+      <td>DBMS, detailed types, indexes</td>
+      <td>A customer may place zero or more orders</td>
+    </tr>
+    <tr>
+      <td>Logical</td>
+      <td>Attributes, candidate keys, PKs, FKs, cardinality, participation, normalization</td>
+      <td>DBMS-specific storage and tuning</td>
+      <td><code class="language-plaintext highlighter-rouge">ORDER.customer_id</code> references <code class="language-plaintext highlighter-rouge">CUSTOMER</code></td>
+    </tr>
+    <tr>
+      <td>Physical</td>
+      <td>DBMS types, constraint syntax, indexes, partitions, storage and access strategy</td>
+      <td>Nothing—the model becomes implementable</td>
+      <td><code class="language-plaintext highlighter-rouge">BIGINT</code>, composite indexes, partition keys, DDL</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For example, the conceptual rule “a customer may place orders” becomes a 1:N relationship in the logical model, with mandatory customer participation on the order side. The physical model implements it as a <code class="language-plaintext highlighter-rouge">customer_order.customer_id BIGINT NOT NULL</code> FK and, where the workload needs it, an index. Starting with tables and types in the conceptual model can obscure business meaning; omitting DBMS and workload concerns from the physical model leaves the design incomplete.</p>
+
+<h2 id="useful-design-tools">Useful Design Tools</h2>
+
+<p>Tools do not make design decisions, but they help visualize relationships and keep models aligned with DDL.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Best fit</th>
+      <th>Strength</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://dbml.dbdiagram.io/">dbdiagram.io / DBML</a></td>
+      <td>Fast ERDs stored as code</td>
+      <td>Readable DBML, SQL import/export, relationship visualization</td>
+      <td>Business rules and normalization still require judgment</td>
+    </tr>
+    <tr>
+      <td><a href="https://mermaid.js.org/syntax/entityRelationshipDiagram.html">Mermaid ERD</a></td>
+      <td>ERDs inside Markdown and repositories</td>
+      <td>Diagram and documentation change together and are diffable</td>
+      <td>Limited editing for complex physical models</td>
+    </tr>
+    <tr>
+      <td><a href="https://dbeaver.com/docs/dbeaver/ER-Diagrams/">DBeaver</a></td>
+      <td>Inspecting existing schemas across DBMSs</td>
+      <td>Generates ERDs from live schemas</td>
+      <td>Reverse-engineered structure is not automatically a sound logical model</td>
+    </tr>
+    <tr>
+      <td><a href="https://pgmodeler.io/">pgModeler</a></td>
+      <td>PostgreSQL physical design and schema comparison</td>
+      <td>Visual modeling, reverse engineering, diff, SQL generation</td>
+      <td>PostgreSQL-specific</td>
+    </tr>
+    <tr>
+      <td><a href="https://dev.mysql.com/doc/workbench/en/wb-data-modeling.html">MySQL Workbench</a></td>
+      <td>MySQL EER modeling and forward/reverse engineering</td>
+      <td>Generates DDL from models and models from databases</td>
+      <td>MySQL-focused; keep logical and physical models distinct</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A practical workflow is to document requirements and dependencies first, keep conceptual and logical ERDs in Mermaid or DBML, then compare the implemented schema with the model using DBeaver or a DBMS-specific tool. Check organizational security policy before uploading sensitive schemas to a web service.</p>
+
+<h1 id="1-requirements-before-tables">1. Requirements Before Tables</h1>
+
+<p>Do not start by drawing tables. First collect facts through user interviews, existing documents, screens, reports, APIs, and sample data.</p>
+
+<p>For each requirement, identify:</p>
+
+<ul>
+  <li><strong>Nouns:</strong> candidate entities such as customer, product, order, payment.</li>
+  <li><strong>Verbs:</strong> candidate relationships such as places, contains, pays, belongs to.</li>
+  <li><strong>Rules:</strong> cardinality, optionality, uniqueness, valid ranges, and lifecycle.</li>
+  <li><strong>Events:</strong> when data is created, changed, cancelled, restored, or archived.</li>
+  <li><strong>Workloads:</strong> frequent filters, joins, sorts, aggregates, and write volume.</li>
+</ul>
+
+<p>Turn vague sentences into testable rules.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Vague statement</th>
+      <th>Design question</th>
+      <th>Explicit rule example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A customer has addresses</td>
+      <td>How many? Is one required?</td>
+      <td>A customer may have many addresses and at most one default address</td>
+    </tr>
+    <tr>
+      <td>An order has a status</td>
+      <td>What transitions are valid?</td>
+      <td><code class="language-plaintext highlighter-rouge">PAID</code> can become <code class="language-plaintext highlighter-rouge">SHIPPED</code> or <code class="language-plaintext highlighter-rouge">REFUNDED</code>, but not <code class="language-plaintext highlighter-rouge">PENDING</code></td>
+    </tr>
+    <tr>
+      <td>Email must be unique</td>
+      <td>Globally, per tenant, or among active users?</td>
+      <td>Normalized email is unique within each tenant</td>
+    </tr>
+    <tr>
+      <td>Products can be deleted</td>
+      <td>What happens to order history?</td>
+      <td>Products are deactivated; completed order items retain a snapshot</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>A schema cannot enforce a rule that the team has not defined.</p>
+</blockquote>
+
+<h1 id="2-entity-attribute-and-relationship">2. Entity, Attribute, and Relationship</h1>
+
+<h2 id="entity">Entity</h2>
+
+<p>An entity is a person, object, event, place, or concept whose information must be stored. A strong entity usually:</p>
+
+<ul>
+  <li>has multiple instances,</li>
+  <li>can be uniquely identified,</li>
+  <li>has attributes,</li>
+  <li>participates in business rules or relationships.</li>
+</ul>
+
+<h2 id="attribute">Attribute</h2>
+
+<p>An attribute describes an entity. Define more than its name:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Meaning</td>
+      <td><code class="language-plaintext highlighter-rouge">ordered_at</code>: time the order was accepted</td>
+    </tr>
+    <tr>
+      <td>Type</td>
+      <td>timestamp with time zone</td>
+    </tr>
+    <tr>
+      <td>Required?</td>
+      <td><code class="language-plaintext highlighter-rouge">NOT NULL</code></td>
+    </tr>
+    <tr>
+      <td>Domain</td>
+      <td>amount must be zero or greater</td>
+    </tr>
+    <tr>
+      <td>Default</td>
+      <td>database current timestamp</td>
+    </tr>
+    <tr>
+      <td>Sensitivity</td>
+      <td>encrypted or access-restricted personal data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Store one fact in one column. Avoid names such as <code class="language-plaintext highlighter-rouge">value1</code>, overloaded status fields, comma-separated IDs, and values whose unit is unknown.</p>
+
+<h2 id="relationship-cardinality-and-participation">Relationship, Cardinality, and Participation</h2>
+
+<p><strong>Cardinality</strong> states the maximum number of instances that may be related. <strong>Participation</strong> (or optionality) states whether participation is mandatory. Writing both as <code class="language-plaintext highlighter-rouge">(minimum, maximum)</code> at each end makes the rule explicit.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Notation</th>
+      <th>Meaning</th>
+      <th>Implementation clue</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(0, 1)</code></td>
+      <td>Zero or one</td>
+      <td>Nullable FK + <code class="language-plaintext highlighter-rouge">UNIQUE</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(1, 1)</code></td>
+      <td>Exactly one</td>
+      <td><code class="language-plaintext highlighter-rouge">NOT NULL</code> FK + <code class="language-plaintext highlighter-rouge">UNIQUE</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(0, N)</code></td>
+      <td>Zero or many</td>
+      <td>FK nullability follows the participation rule at the opposite end</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">(1, N)</code></td>
+      <td>One or many</td>
+      <td>An FK alone may not enforce “at least one child”; extra validation may be needed</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Implementation</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1:1</td>
+      <td>FK with <code class="language-plaintext highlighter-rouge">UNIQUE</code>, or shared PK</td>
+      <td>user ↔ user profile</td>
+    </tr>
+    <tr>
+      <td>1:N</td>
+      <td>FK on the N side</td>
+      <td>customer → orders</td>
+    </tr>
+    <tr>
+      <td>M:N</td>
+      <td>associative table with two FKs</td>
+      <td>students ↔ courses</td>
+    </tr>
+    <tr>
+      <td>Self-reference</td>
+      <td>FK to the same table</td>
+      <td>category → parent category</td>
+    </tr>
+    <tr>
+      <td>Supertype/subtype</td>
+      <td>shared table, separate tables, or hybrid</td>
+      <td>payment → card/bank transfer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Suppose a customer may have zero or more orders, while every order must belong to exactly one customer.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CUSTOMER (0, N) ─── (1, 1) ORDER
+</code></pre></div></div>
+
+<p>Order participation is total (mandatory), so its customer FK is <code class="language-plaintext highlighter-rouge">NOT NULL</code>. Customer participation is partial (optional), so a customer with no orders is valid. A <code class="language-plaintext highlighter-rouge">NOT NULL</code> FK guarantees that every order has a customer, but it does not guarantee the reverse rule that every customer has at least one order. That rule may require a deferred constraint, trigger, or transaction-boundary validation.</p>
+
+<h3 id="mapping-11-1n-and-mn-into-a-logical-model">Mapping 1:1, 1:N, and M:N into a Logical Model</h3>
+
+<ul>
+  <li><strong>1:1:</strong> Place an FK on one side and make it <code class="language-plaintext highlighter-rouge">UNIQUE</code>. Choose the side based on optional participation, lifecycle, and access direction. A shared PK is useful when both rows have the same lifecycle.</li>
+  <li><strong>1:N:</strong> Place the 1-side PK as an FK on the N side. Make it <code class="language-plaintext highlighter-rouge">NOT NULL</code> when participation on the N side is mandatory.</li>
+  <li><strong>M:N:</strong> Introduce an associative entity, producing two 1:N relationships. Its two FKs may form the PK or a <code class="language-plaintext highlighter-rouge">UNIQUE</code> constraint; first decide whether repeated links between the same pair are valid.</li>
+</ul>
+
+<p>An M:N relationship often has its own attributes. <code class="language-plaintext highlighter-rouge">ORDER_ITEM</code> is not merely a bridge: it also stores quantity, unit price, and possibly tax or discount snapshots.</p>
+
+<h2 id="identifying-and-non-identifying-relationships">Identifying and Non-Identifying Relationships</h2>
+
+<p>This distinction is not about whether an FK exists. It asks whether the parent’s key forms part of the child’s PK.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Key structure</th>
+      <th>Meaning</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Identifying</td>
+      <td>Parent PK is included in child PK</td>
+      <td>Child identity depends on the parent</td>
+      <td><code class="language-plaintext highlighter-rouge">ORDER_ITEM</code> PK is <code class="language-plaintext highlighter-rouge">(order_id, line_no)</code></td>
+    </tr>
+    <tr>
+      <td>Non-identifying</td>
+      <td>Parent PK is a non-PK FK; child has an independent PK</td>
+      <td>Child references the parent but has an independent identifier</td>
+      <td><code class="language-plaintext highlighter-rouge">ORDER(order_id, customer_id)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>An identifying relationship is natural for a weak entity with clear ownership and scope. For example, <code class="language-plaintext highlighter-rouge">line_no = 1</code> has no global meaning without its order, so <code class="language-plaintext highlighter-rouge">(order_id, line_no)</code> can identify an order item. An order references a customer but is identified by <code class="language-plaintext highlighter-rouge">order_id</code> alone, making that relationship non-identifying.</p>
+
+<p>An identifying relationship does not automatically require <code class="language-plaintext highlighter-rouge">ON DELETE CASCADE</code>, and a non-identifying relationship does not imply a nullable FK. <strong>Identity</strong>, <strong>participation</strong>, and <strong>delete policy</strong> are separate decisions. Choose based on business identity, key stability, and reference ergonomics instead of categorically avoiding identifying relationships or always preferring composite keys.</p>
+
+<h1 id="part-ii-relational-logical-design">PART II. Relational Logical Design</h1>
+
+<h1 id="design-walkthrough-from-requirements-to-3nf-and-ddl">Design Walkthrough: From Requirements to 3NF and DDL</h1>
+
+<p>This section designs one order system from beginning to end. The important result is not merely the final tables, but the ability to trace <strong>each design decision back to a business rule</strong>.</p>
+
+<h2 id="step-1-turn-business-statements-into-testable-rules">Step 1: Turn Business Statements into Testable Rules</h2>
+
+<p>Assume these requirements:</p>
+
+<ol>
+  <li>A customer may place no orders or many orders.</li>
+  <li>Every order must belong to exactly one customer.</li>
+  <li>An order must contain at least one order item.</li>
+  <li>A product may never have been ordered or may appear in many order items.</li>
+  <li>Each order item has one product, a quantity, and the price charged at ordering time.</li>
+  <li>Product names and current prices may change, but historical order totals must not.</li>
+  <li>A <code class="language-plaintext highlighter-rouge">line_no</code> must be unique within an order.</li>
+</ol>
+
+<p>Extract entity and relationship candidates from the rules.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Decision</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Are multiple instances independently identifiable?</td>
+      <td>Customers, orders, and products are independent identities</td>
+      <td><code class="language-plaintext highlighter-rouge">CUSTOMER</code>, <code class="language-plaintext highlighter-rouge">ORDER</code>, <code class="language-plaintext highlighter-rouge">PRODUCT</code></td>
+    </tr>
+    <tr>
+      <td>Does a relationship have attributes of its own?</td>
+      <td>The order–product relationship has quantity and charged price</td>
+      <td>Promote <code class="language-plaintext highlighter-rouge">ORDER_ITEM</code> to an associative entity</td>
+    </tr>
+    <tr>
+      <td>Is a value current state or a fact at event time?</td>
+      <td>Current price and charged price are different facts</td>
+      <td>Separate <code class="language-plaintext highlighter-rouge">PRODUCT.current_price</code> and <code class="language-plaintext highlighter-rouge">ORDER_ITEM.unit_price</code></td>
+    </tr>
+    <tr>
+      <td>Is a child number unique only within its parent?</td>
+      <td><code class="language-plaintext highlighter-rouge">line_no</code> has meaning only within an order</td>
+      <td>Candidate identifier <code class="language-plaintext highlighter-rouge">(order_id, line_no)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>Two similarly named values are not the same attribute when their meanings or valid times differ. <code class="language-plaintext highlighter-rouge">current_price</code> is current state; <code class="language-plaintext highlighter-rouge">unit_price</code> is an order-event snapshot.</p>
+</blockquote>
+
+<h2 id="step-2-draw-the-conceptual-model-and-relationship-rules">Step 2: Draw the Conceptual Model and Relationship Rules</h2>
+
+<p>First connect the core objects without implementation detail.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    C[Customer] --&gt;|places| O[Order]
+    O --&gt;|contains| I[Order item]
+    I --&gt;|references| P[Product]
+</code></pre>
+
+<p>Then assign minimum and maximum participation at each relationship end.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Relationship</th>
+      <th>Left participation</th>
+      <th>Right participation</th>
+      <th>Interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Customer–order</td>
+      <td>Customer has <code class="language-plaintext highlighter-rouge">0..N</code> orders</td>
+      <td>Order has <code class="language-plaintext highlighter-rouge">1..1</code> customer</td>
+      <td>Customer optional, order mandatory</td>
+    </tr>
+    <tr>
+      <td>Order–order item</td>
+      <td>Order has <code class="language-plaintext highlighter-rouge">1..N</code> items</td>
+      <td>Item has <code class="language-plaintext highlighter-rouge">1..1</code> order</td>
+      <td>Both mandatory</td>
+    </tr>
+    <tr>
+      <td>Product–order item</td>
+      <td>Product has <code class="language-plaintext highlighter-rouge">0..N</code> items</td>
+      <td>Item has <code class="language-plaintext highlighter-rouge">1..1</code> product</td>
+      <td>Product optional, item mandatory</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The business relationship between orders and products is M:N. Introducing <code class="language-plaintext highlighter-rouge">ORDER_ITEM</code> turns it into two 1:N relationships.</p>
+
+<h2 id="step-3-normalize-with-functional-dependencies">Step 3: Normalize with Functional Dependencies</h2>
+
+<p>Suppose the first design is this wide order-line relation:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ORDER_LINE(
+  order_id, line_no, ordered_at,
+  customer_id, customer_name,
+  product_id, product_name, current_price,
+  unit_price, quantity
+)
+</code></pre></div></div>
+
+<p>Using one row per order item instead of product arrays or comma-separated lists avoids repeating groups under 1NF. If <code class="language-plaintext highlighter-rouge">(order_id, line_no)</code> is a candidate key, the important functional dependencies are:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>order_id                 → ordered_at, customer_id
+customer_id              → customer_name
+product_id               → product_name, current_price
+(order_id, line_no)      → product_id, unit_price, quantity
+</code></pre></div></div>
+
+<h3 id="1nf-move-repeating-groups-into-rows">1NF: Move Repeating Groups into Rows</h3>
+
+<p>Every column contains one value that the current model treats as indivisible. Atomicity is contextual: it means <strong>one value for this business model</strong>, not an absolute string length.</p>
+
+<h3 id="2nf-remove-dependencies-on-part-of-a-composite-key">2NF: Remove Dependencies on Part of a Composite Key</h3>
+
+<p><code class="language-plaintext highlighter-rouge">ordered_at</code>, <code class="language-plaintext highlighter-rouge">customer_id</code>, and <code class="language-plaintext highlighter-rouge">customer_name</code> depend on <code class="language-plaintext highlighter-rouge">order_id</code>, not the whole composite key, so move them into an order header.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ORDER(order_id, ordered_at, customer_id, customer_name)
+ORDER_LINE(order_id, line_no, product_id, product_name,
+           current_price, unit_price, quantity)
+</code></pre></div></div>
+
+<h3 id="3nf-remove-dependencies-through-non-key-attributes">3NF: Remove Dependencies Through Non-Key Attributes</h3>
+
+<p><code class="language-plaintext highlighter-rouge">customer_name</code> is transitively dependent through <code class="language-plaintext highlighter-rouge">order_id → customer_id → customer_name</code>. Current product data is transitively dependent through <code class="language-plaintext highlighter-rouge">(order_id, line_no) → product_id → product_name, current_price</code>. Decomposing those dependencies produces:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CUSTOMER(customer_id, customer_name)
+CUSTOMER_ORDER(order_id, customer_id, ordered_at)
+PRODUCT(product_id, product_name, current_price)
+ORDER_ITEM(order_id, line_no, product_id, unit_price, quantity)
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">unit_price</code> is not merely a duplicate of <code class="language-plaintext highlighter-rouge">PRODUCT.current_price</code>. It is the price fixed at order time and depends on the order item event, so it remains in <code class="language-plaintext highlighter-rouge">ORDER_ITEM</code>. If legal evidence or display reproduction requires the original product name, preserve it deliberately as <code class="language-plaintext highlighter-rouge">product_name_snapshot</code> as well.</p>
+
+<h2 id="step-4-validate-the-logical-erd">Step 4: Validate the Logical ERD</h2>
+
+<pre><code class="language-mermaid">erDiagram
+    CUSTOMER ||--o{ CUSTOMER_ORDER : places
+    CUSTOMER_ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : referenced_by
+
+    CUSTOMER {
+        bigint customer_id PK
+        varchar customer_name
+    }
+    CUSTOMER_ORDER {
+        bigint order_id PK
+        bigint customer_id FK
+        timestamp ordered_at
+    }
+    PRODUCT {
+        bigint product_id PK
+        varchar product_name
+        decimal current_price
+    }
+    ORDER_ITEM {
+        bigint order_id PK, FK
+        int line_no PK
+        bigint product_id FK
+        decimal unit_price
+        int quantity
+    }
+</code></pre>
+
+<p>Read Crow’s Foot symbols as follows:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th>Minimum</th>
+      <th>Maximum</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">o|</code></td>
+      <td>0</td>
+      <td>1</td>
+      <td>Zero or one</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">||</code></td>
+      <td>1</td>
+      <td>1</td>
+      <td>Exactly one</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">o{</code></td>
+      <td>0</td>
+      <td>N</td>
+      <td>Zero or many</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">|{</code></td>
+      <td>1</td>
+      <td>N</td>
+      <td>One or many</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Tools vary slightly in direction and rendering, so preserve business statements such as “every order has exactly one customer” alongside the diagram.</p>
+
+<h2 id="step-5-map-logical-rules-to-physical-constraints">Step 5: Map Logical Rules to Physical Constraints</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Logical rule</th>
+      <th>Physical implementation</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Identify a row uniquely</td>
+      <td><code class="language-plaintext highlighter-rouge">PRIMARY KEY</code></td>
+      <td>Choose a stable, minimal key</td>
+    </tr>
+    <tr>
+      <td>Order must belong to one customer</td>
+      <td><code class="language-plaintext highlighter-rouge">customer_id NOT NULL</code> + FK</td>
+      <td>Match FK type to referenced PK</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">line_no</code> unique within an order</td>
+      <td><code class="language-plaintext highlighter-rouge">PRIMARY KEY (order_id, line_no)</code></td>
+      <td>Expresses identifying relationship</td>
+    </tr>
+    <tr>
+      <td>Quantity must be positive</td>
+      <td><code class="language-plaintext highlighter-rouge">CHECK (quantity &gt; 0)</code></td>
+      <td>Verify DBMS support and behavior</td>
+    </tr>
+    <tr>
+      <td>Product SKU is business-unique</td>
+      <td><code class="language-plaintext highlighter-rouge">UNIQUE (sku)</code></td>
+      <td>Preserve natural key beside surrogate PK</td>
+    </tr>
+    <tr>
+      <td>At most one default address per customer</td>
+      <td>Filtered/partial <code class="language-plaintext highlighter-rouge">UNIQUE</code> index, etc.</td>
+      <td>Implementation is DBMS-specific</td>
+    </tr>
+    <tr>
+      <td>Order contains at least one item</td>
+      <td>Not directly guaranteed by an FK</td>
+      <td>Validate at transaction completion or consider deferred constraints</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For every logical rule, map the responsible <code class="language-plaintext highlighter-rouge">NOT NULL</code>, <code class="language-plaintext highlighter-rouge">UNIQUE</code>, FK, or <code class="language-plaintext highlighter-rouge">CHECK</code>. When the database cannot enforce a rule directly, document the service transaction in which it is validated.</p>
+
+<h2 id="step-6-test-the-design-with-counterexamples">Step 6: Test the Design with Counterexamples</h2>
+
+<p>A useful design review tests <strong>states that must not be stored</strong>, not only valid examples.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Attempt</th>
+      <th>Expected result</th>
+      <th>Protection</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Create an order for a missing customer</td>
+      <td>Fail</td>
+      <td>FK</td>
+    </tr>
+    <tr>
+      <td>Create an order without a customer</td>
+      <td>Fail</td>
+      <td><code class="language-plaintext highlighter-rouge">NOT NULL</code></td>
+    </tr>
+    <tr>
+      <td>Reuse the same <code class="language-plaintext highlighter-rouge">line_no</code> in one order</td>
+      <td>Fail</td>
+      <td>Composite PK</td>
+    </tr>
+    <tr>
+      <td>Insert quantity <code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>Fail</td>
+      <td><code class="language-plaintext highlighter-rouge">CHECK</code></td>
+    </tr>
+    <tr>
+      <td>Change current product price after ordering</td>
+      <td>Historical <code class="language-plaintext highlighter-rouge">unit_price</code> remains unchanged</td>
+      <td>Snapshot model</td>
+    </tr>
+    <tr>
+      <td>Delete a customer referenced by orders</td>
+      <td>Reject, retain, or anonymize according to policy</td>
+      <td>FK action and deletion policy</td>
+    </tr>
+    <tr>
+      <td>Commit an order with no items</td>
+      <td>Must fail</td>
+      <td>Application transaction/deferred validation</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Finally, verify representative queries. Confirm that “recent orders for a customer,” “order details,” and “product revenue by period” can be expressed through the required columns and joins. Only then choose physical indexes <strong>from those access patterns</strong>.</p>
+
+<h2 id="reusable-design-questions-for-any-domain">Reusable Design Questions for Any Domain</h2>
+
+<ol>
+  <li>What fact is being stored, and when is it valid?</li>
+  <li>What stable candidate keys identify each entity?</li>
+  <li>What are the minimum and maximum participation counts at both relationship ends?</li>
+  <li>Does the relationship have attributes or a lifecycle of its own?</li>
+  <li>What functional dependencies and insertion, update, or deletion anomalies exist?</li>
+  <li>Do we need current state, an event snapshot, change history, or some combination?</li>
+  <li>Which PK, FK, <code class="language-plaintext highlighter-rouge">UNIQUE</code>, <code class="language-plaintext highlighter-rouge">NOT NULL</code>, or <code class="language-plaintext highlighter-rouge">CHECK</code> enforces each business rule?</li>
+  <li>At what transaction boundary are rules that the database cannot directly enforce validated?</li>
+  <li>Do invariants survive deletion, concurrent updates, and retries?</li>
+  <li>Can the physical design handle representative reads, writes, and growth?</li>
+</ol>
+
+<h1 id="3-keys-and-identifiers">3. Keys and Identifiers</h1>
+
+<p>Key types are easiest to understand as a narrowing set of candidates rather than unrelated categories.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>superkeys ⊃ candidate keys ⊃ candidate chosen as primary key
+                             └ unchosen candidate = alternate key
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Meaning</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Superkey</td>
+      <td>Any attribute set that uniquely identifies a row, possibly with unnecessary attributes</td>
+      <td><code class="language-plaintext highlighter-rouge">{customer_id, email}</code></td>
+    </tr>
+    <tr>
+      <td>Candidate key</td>
+      <td>A minimal superkey</td>
+      <td><code class="language-plaintext highlighter-rouge">{customer_id}</code>, <code class="language-plaintext highlighter-rouge">{email}</code></td>
+    </tr>
+    <tr>
+      <td>Primary key</td>
+      <td>The candidate key selected as the main identifier</td>
+      <td><code class="language-plaintext highlighter-rouge">customer_id</code></td>
+    </tr>
+    <tr>
+      <td>Alternate key</td>
+      <td>A candidate key not selected as the PK</td>
+      <td><code class="language-plaintext highlighter-rouge">email</code> enforced with <code class="language-plaintext highlighter-rouge">UNIQUE</code></td>
+    </tr>
+    <tr>
+      <td>Natural key</td>
+      <td>A candidate key with existing business meaning</td>
+      <td>national ID, country code, SKU</td>
+    </tr>
+    <tr>
+      <td>Surrogate key</td>
+      <td>An artificial identifier introduced for storage</td>
+      <td>identity integer, UUID</td>
+    </tr>
+    <tr>
+      <td>Composite key</td>
+      <td>A key containing more than one attribute</td>
+      <td><code class="language-plaintext highlighter-rouge">(order_id, line_no)</code></td>
+    </tr>
+    <tr>
+      <td>Foreign key</td>
+      <td>An attribute set referencing a key in another relation</td>
+      <td><code class="language-plaintext highlighter-rouge">order.customer_id</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>DBMSs differ in how <code class="language-plaintext highlighter-rouge">UNIQUE</code> constraints treat <code class="language-plaintext highlighter-rouge">NULL</code>, so verify alternate-key behavior. An FK need not reference only a primary key; it may reference another unique candidate key when the DBMS permits it. A composite-key reference needs matching columns and compatible types.</p>
+
+<h2 id="primary-key">Primary Key</h2>
+
+<p>A primary key uniquely identifies a row and must be unique and non-null. Choose a key that is:</p>
+
+<ul>
+  <li>stable over time,</li>
+  <li>minimal,</li>
+  <li>always available when the row is created,</li>
+  <li>safe to reference from other tables.</li>
+</ul>
+
+<h2 id="natural-key-vs-surrogate-key">Natural Key vs Surrogate Key</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Strength</th>
+      <th>Risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Natural key</td>
+      <td>Carries business meaning and can prevent duplicate facts</td>
+      <td>May change, be long, or contain sensitive data</td>
+    </tr>
+    <tr>
+      <td>Surrogate key</td>
+      <td>Short, stable, and convenient for joins</td>
+      <td>Does not prevent business duplicates by itself</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Practical systems commonly use a surrogate PK and preserve the natural business rule with a <code class="language-plaintext highlighter-rouge">UNIQUE</code> constraint.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">customer</span> <span class="p">(</span>
+  <span class="n">customer_id</span> <span class="nb">BIGINT</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+  <span class="n">email_normalized</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">320</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">display_name</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">created_at</span> <span class="nb">TIMESTAMP</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="k">CURRENT_TIMESTAMP</span><span class="p">,</span>
+  <span class="k">CONSTRAINT</span> <span class="n">uq_customer_email</span> <span class="k">UNIQUE</span> <span class="p">(</span><span class="n">email_normalized</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<p>Common surrogate-key choices:</p>
+
+<ul>
+  <li><strong>Auto-increment integer:</strong> compact and index-friendly; values are predictable.</li>
+  <li><strong>UUID:</strong> decentralized generation; larger indexes and random UUIDs may reduce locality.</li>
+  <li><strong>Time-sortable distributed ID:</strong> scalable and roughly ordered; generator operation must be reliable.</li>
+</ul>
+
+<h2 id="foreign-key">Foreign Key</h2>
+
+<p>A foreign key protects referential integrity. Select its action according to business meaning:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Action</th>
+      <th>Use when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RESTRICT</code> / <code class="language-plaintext highlighter-rouge">NO ACTION</code></td>
+      <td>A referenced row must not disappear while dependents exist</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CASCADE</code></td>
+      <td>Dependents have no meaning without the parent</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SET NULL</code></td>
+      <td>The relationship may be removed while the dependent remains valid</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Use cascading delete narrowly. A convenient cascade across a large graph can become a production-scale incident.</p>
+
+<h1 id="4-normalization">4. Normalization</h1>
+
+<p>Normalization gives each fact one authoritative home, reducing insertion, update, and deletion anomalies. Most designs examine 3NF or BCNF; 4NF and 5NF matter when independent multivalued facts or join dependencies exist.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Form</th>
+      <th>Pass condition</th>
+      <th>Violation cause</th>
+      <th>Main problem addressed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1NF</td>
+      <td>One domain value per field; no repeating groups</td>
+      <td>Lists, arrays, or repeating columns in one row</td>
+      <td>Values are hard to search and constrain</td>
+    </tr>
+    <tr>
+      <td>2NF</td>
+      <td>Every non-prime attribute fully depends on every candidate key</td>
+      <td>Dependency on part of a composite key</td>
+      <td>Repeated student or order-header facts</td>
+    </tr>
+    <tr>
+      <td>3NF</td>
+      <td>No non-prime attribute transitively depends on a candidate key</td>
+      <td><code class="language-plaintext highlighter-rouge">key → non-key → another non-key</code></td>
+      <td>Repeated department or customer facts</td>
+    </tr>
+    <tr>
+      <td>BCNF</td>
+      <td>In every meaningful FD <code class="language-plaintext highlighter-rouge">X → Y</code>, <code class="language-plaintext highlighter-rouge">X</code> is a superkey</td>
+      <td>A non-key determinant remains</td>
+      <td>Anomalies with overlapping candidate keys</td>
+    </tr>
+    <tr>
+      <td>4NF</td>
+      <td>Every meaningful MVD <code class="language-plaintext highlighter-rouge">X ↠ Y</code> has superkey <code class="language-plaintext highlighter-rouge">X</code></td>
+      <td>Independent multivalued facts share a key</td>
+      <td>Cartesian combinations and repetition</td>
+    </tr>
+    <tr>
+      <td>5NF</td>
+      <td>Every nontrivial join dependency follows from candidate keys</td>
+      <td>Reconstructible multiway combinations stored together</td>
+      <td>Repeated or missing joinable facts</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="why-each-normal-form-decomposes-a-table">Why Each Normal Form Decomposes a Table</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Form</th>
+      <th>Example violation</th>
+      <th>Why it fails</th>
+      <th>Decomposition</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1NF</td>
+      <td><code class="language-plaintext highlighter-rouge">STUDENT(student_id, phones="p1,p2")</code></td>
+      <td>One field holds a repeating group</td>
+      <td><code class="language-plaintext highlighter-rouge">STUDENT</code> + <code class="language-plaintext highlighter-rouge">STUDENT_PHONE(student_id, phone)</code></td>
+    </tr>
+    <tr>
+      <td>2NF</td>
+      <td><code class="language-plaintext highlighter-rouge">ENROLLMENT(student_id, course_id, student_name, course_name, grade)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">student_name</code> and <code class="language-plaintext highlighter-rouge">course_name</code> depend on only part of composite key</td>
+      <td><code class="language-plaintext highlighter-rouge">STUDENT</code> + <code class="language-plaintext highlighter-rouge">COURSE</code> + <code class="language-plaintext highlighter-rouge">ENROLLMENT(..., grade)</code></td>
+    </tr>
+    <tr>
+      <td>3NF</td>
+      <td><code class="language-plaintext highlighter-rouge">EMPLOYEE(employee_id, department_id, department_name)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">employee_id → department_id → department_name</code></td>
+      <td><code class="language-plaintext highlighter-rouge">EMPLOYEE</code> + <code class="language-plaintext highlighter-rouge">DEPARTMENT</code></td>
+    </tr>
+    <tr>
+      <td>BCNF</td>
+      <td><code class="language-plaintext highlighter-rouge">TEACHING(student, subject, instructor)</code> with <code class="language-plaintext highlighter-rouge">instructor → subject</code></td>
+      <td>Instructor is a determinant but not a superkey</td>
+      <td><code class="language-plaintext highlighter-rouge">INSTRUCTOR_SUBJECT</code> + <code class="language-plaintext highlighter-rouge">STUDENT_INSTRUCTOR</code></td>
+    </tr>
+    <tr>
+      <td>4NF</td>
+      <td><code class="language-plaintext highlighter-rouge">EMPLOYEE_FACT(employee, skill, language)</code> where skills and languages are independent</td>
+      <td><code class="language-plaintext highlighter-rouge">employee ↠ skill</code> and <code class="language-plaintext highlighter-rouge">employee ↠ language</code> create a cross product</td>
+      <td><code class="language-plaintext highlighter-rouge">EMPLOYEE_SKILL</code> + <code class="language-plaintext highlighter-rouge">EMPLOYEE_LANGUAGE</code></td>
+    </tr>
+    <tr>
+      <td>5NF</td>
+      <td><code class="language-plaintext highlighter-rouge">SUPPLY(supplier, part, project)</code> determined exactly by three pairwise facts</td>
+      <td>A join dependency repeats valid triples</td>
+      <td><code class="language-plaintext highlighter-rouge">SUPPLIER_PART</code> + <code class="language-plaintext highlighter-rouge">SUPPLIER_PROJECT</code> + <code class="language-plaintext highlighter-rouge">PROJECT_PART</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For 2NF, <code class="language-plaintext highlighter-rouge">(student_id, course_id) → grade</code>, while <code class="language-plaintext highlighter-rouge">student_id → student_name</code> and <code class="language-plaintext highlighter-rouge">course_id → course_name</code>; relations with only single-attribute candidate keys cannot have partial dependencies. For BCNF, the teaching relation may satisfy 3NF because <code class="language-plaintext highlighter-rouge">subject</code> is prime, yet the non-key determinant still repeats facts. BCNF decomposition must be lossless, and it may sacrifice dependency preservation.</p>
+
+<p>For 4NF, decompose only when the multivalued facts are independent; keep the ternary fact if a skill-language pairing has meaning. For 5NF, decompose only when joining the three binary relations reproduces exactly the valid ternary relation. If a specific triple can be forbidden even though all three pairs are valid, the ternary relationship must remain.</p>
+
+<blockquote>
+  <p>The goal is not the highest normal-form number. It is one authoritative home per fact, justified by keys and dependencies, with lossless decomposition and an explicit dependency-preservation decision.</p>
+</blockquote>
+
+<p>Adding a surrogate key does not erase functional, multivalued, or join dependencies. Use 3NF or BCNF as the usual baseline and investigate 4NF or 5NF only when the domain truly contains those dependencies.</p>
+
+<h2 id="deliberate-denormalization">Deliberate Denormalization</h2>
+
+<p>Denormalization is justified only after the source of truth and synchronization rule are clear.</p>
+
+<p>Useful cases include:</p>
+
+<ul>
+  <li>immutable order-price snapshots,</li>
+  <li>precomputed aggregates for heavy reporting,</li>
+  <li>read models built from events,</li>
+  <li>duplicated tenant or date keys for partition pruning.</li>
+</ul>
+
+<p>For every duplicate, document:</p>
+
+<ol>
+  <li>which value is authoritative,</li>
+  <li>when the copy is updated,</li>
+  <li>how inconsistency is detected and repaired,</li>
+  <li>what measurable benefit justifies the complexity.</li>
+</ol>
+
+<h2 id="performance-anti-patterns-to-avoid">Performance Anti-Patterns to Avoid</h2>
+
+<ul>
+  <li><strong>Over-normalization that forces excessive joins:</strong> normalization protects consistency, but splitting a frequently read business object into too many tiny tables can produce complex queries, repeated joins, and avoidable random I/O. Keep the logical model sound, then use measured denormalization, snapshots, or read models only where execution plans and workload tests show a real bottleneck.</li>
+  <li><strong>Large, unbounded transactions:</strong> updating or deleting millions of rows in one transaction can hold locks for a long time, expand transaction logs, delay replicas, and make rollback expensive. Process large changes in restartable batches, commit between batches, and monitor their effect on production traffic.</li>
+</ul>
+
+<p>An anti-pattern is contextual rather than an automatic ban. Measure representative workloads before changing a correct model for performance.</p>
+
+<h1 id="part-iii-physical-design-and-performance">PART III. Physical Design and Performance</h1>
+
+<h1 id="5-from-erd-to-ddl">5. From ERD to DDL</h1>
+
+<p>The following compact order model demonstrates keys, constraints, and snapshots:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">product</span> <span class="p">(</span>
+  <span class="n">product_id</span> <span class="nb">BIGINT</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+  <span class="n">sku</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">product_name</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">current_price</span> <span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">is_active</span> <span class="nb">BOOLEAN</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="k">TRUE</span><span class="p">,</span>
+  <span class="k">CONSTRAINT</span> <span class="n">uq_product_sku</span> <span class="k">UNIQUE</span> <span class="p">(</span><span class="n">sku</span><span class="p">),</span>
+  <span class="k">CONSTRAINT</span> <span class="n">ck_product_price</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">current_price</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">customer_order</span> <span class="p">(</span>
+  <span class="n">order_id</span> <span class="nb">BIGINT</span> <span class="k">GENERATED</span> <span class="n">ALWAYS</span> <span class="k">AS</span> <span class="k">IDENTITY</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+  <span class="n">customer_id</span> <span class="nb">BIGINT</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">order_status</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">ordered_at</span> <span class="nb">TIMESTAMP</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="k">CURRENT_TIMESTAMP</span><span class="p">,</span>
+  <span class="n">version_no</span> <span class="nb">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="mi">0</span><span class="p">,</span>
+  <span class="k">CONSTRAINT</span> <span class="n">fk_order_customer</span>
+    <span class="k">FOREIGN</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">customer_id</span><span class="p">)</span> <span class="k">REFERENCES</span> <span class="n">customer</span><span class="p">(</span><span class="n">customer_id</span><span class="p">),</span>
+  <span class="k">CONSTRAINT</span> <span class="n">ck_order_status</span>
+    <span class="k">CHECK</span> <span class="p">(</span><span class="n">order_status</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">'PENDING'</span><span class="p">,</span> <span class="s1">'PAID'</span><span class="p">,</span> <span class="s1">'SHIPPED'</span><span class="p">,</span> <span class="s1">'CANCELLED'</span><span class="p">,</span> <span class="s1">'REFUNDED'</span><span class="p">))</span>
+<span class="p">);</span>
+
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">order_item</span> <span class="p">(</span>
+  <span class="n">order_id</span> <span class="nb">BIGINT</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">line_no</span> <span class="nb">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">product_id</span> <span class="nb">BIGINT</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">product_name_snapshot</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">unit_price</span> <span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="n">quantity</span> <span class="nb">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="k">PRIMARY</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">order_id</span><span class="p">,</span> <span class="n">line_no</span><span class="p">),</span>
+  <span class="k">CONSTRAINT</span> <span class="n">fk_item_order</span>
+    <span class="k">FOREIGN</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">order_id</span><span class="p">)</span> <span class="k">REFERENCES</span> <span class="n">customer_order</span><span class="p">(</span><span class="n">order_id</span><span class="p">)</span> <span class="k">ON</span> <span class="k">DELETE</span> <span class="k">CASCADE</span><span class="p">,</span>
+  <span class="k">CONSTRAINT</span> <span class="n">fk_item_product</span>
+    <span class="k">FOREIGN</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">product_id</span><span class="p">)</span> <span class="k">REFERENCES</span> <span class="n">product</span><span class="p">(</span><span class="n">product_id</span><span class="p">),</span>
+  <span class="k">CONSTRAINT</span> <span class="n">ck_item_price</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">unit_price</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span>
+  <span class="k">CONSTRAINT</span> <span class="n">ck_item_quantity</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">quantity</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<p>The exact identity, boolean, timestamp, and constraint syntax varies by DBMS. Treat DDL as version-controlled application code and apply it through repeatable migrations.</p>
+
+<h2 id="choose-data-types-deliberately">Choose Data Types Deliberately</h2>
+
+<p>Use the smallest type that safely covers the expected domain and growth. <code class="language-plaintext highlighter-rouge">INTEGER</code> usually occupies less space than <code class="language-plaintext highlighter-rouge">BIGINT</code>, so blindly using <code class="language-plaintext highlighter-rouge">BIGINT</code> makes rows and indexes wider; however, an identifier that may exceed the integer range is costly to change later. Use <code class="language-plaintext highlighter-rouge">CHAR(n)</code> only for truly fixed-length values because it pads shorter values in many DBMSs; <code class="language-plaintext highlighter-rouge">VARCHAR(n)</code> is generally a better fit for variable-length text. Confirm exact storage and comparison behavior in the selected DBMS.</p>
+
+<h2 id="safe-schema-migrations">Safe Schema Migrations</h2>
+
+<p>“Online DDL” does not mean “zero impact.” Depending on the DBMS, version, table definition, and operation, a change may still acquire a metadata or table lock, block concurrent reads or writes, rebuild an index, or copy the entire table. On a large table, that can consume substantial time, disk space, I/O, and replication capacity.</p>
+
+<p>Before production rollout, inspect the DBMS-specific execution method and lock level, test with production-like data, and prepare a rollback or roll-forward path. Prefer backward-compatible <strong>expand-and-contract</strong> changes: add the new structure, deploy code that can use both versions, backfill in small restartable batches, validate the result, switch reads, and remove the old structure later. Set conservative lock timeouts and observe the migration instead of assuming its <code class="language-plaintext highlighter-rouge">ONLINE</code> option makes it harmless.</p>
+
+<h1 id="6-index-design">6. Index Design</h1>
+
+<p>Most general-purpose relational indexes use B-tree-family structures. They speed reads by avoiding broad scans, but consume storage and add work to <code class="language-plaintext highlighter-rouge">INSERT</code>, <code class="language-plaintext highlighter-rouge">UPDATE</code>, and <code class="language-plaintext highlighter-rouge">DELETE</code>.</p>
+
+<p>Design indexes from real access patterns:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">order_id</span><span class="p">,</span> <span class="n">ordered_at</span><span class="p">,</span> <span class="n">order_status</span>
+<span class="k">FROM</span> <span class="n">customer_order</span>
+<span class="k">WHERE</span> <span class="n">customer_id</span> <span class="o">=</span> <span class="o">?</span>
+  <span class="k">AND</span> <span class="n">order_status</span> <span class="o">=</span> <span class="o">?</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">ordered_at</span> <span class="k">DESC</span>
+<span class="k">FETCH</span> <span class="k">FIRST</span> <span class="mi">20</span> <span class="k">ROWS</span> <span class="k">ONLY</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>A candidate composite index is:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_order_customer_status_date</span>
+<span class="k">ON</span> <span class="n">customer_order</span> <span class="p">(</span><span class="n">customer_id</span><span class="p">,</span> <span class="n">order_status</span><span class="p">,</span> <span class="n">ordered_at</span> <span class="k">DESC</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="key-principles">Key Principles</h2>
+
+<ul>
+  <li>Index columns used frequently by <code class="language-plaintext highlighter-rouge">WHERE</code>, <code class="language-plaintext highlighter-rouge">JOIN</code>, <code class="language-plaintext highlighter-rouge">ORDER BY</code>, and sometimes <code class="language-plaintext highlighter-rouge">GROUP BY</code>.</li>
+  <li>Put equality filters before range or sort columns in many composite-index designs.</li>
+  <li>Remember the <strong>leftmost-prefix</strong> behavior: <code class="language-plaintext highlighter-rouge">(tenant_id, status, created_at)</code> is not equivalent to three independent indexes.</li>
+  <li>Prefer selective columns, but evaluate the complete predicate and data distribution.</li>
+  <li>A covering index can avoid table access, but wider indexes increase write and cache cost.</li>
+  <li>Index foreign-key columns when parent deletion/update checks or child joins need them.</li>
+  <li>Verify with actual execution plans and representative data; do not infer performance from DDL alone.</li>
+</ul>
+
+<p>Avoid indexing every column, low-cardinality flags in isolation, and unused duplicate indexes.</p>
+
+<h1 id="part-iv-practical-modeling-patterns">PART IV. Practical Modeling Patterns</h1>
+
+<h1 id="7-shared-code-values">7. Shared Code Values</h1>
+
+<p>Choose the representation of statuses, types, and grades from their change rate and metadata needs.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th>
+      <th>Best fit</th>
+      <th>Main trade-off</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CHECK</code></td>
+      <td>Small, stable value set</td>
+      <td>Simple and strong; additions may require DDL</td>
+    </tr>
+    <tr>
+      <td>DBMS enum</td>
+      <td>Very stable values with acceptable vendor coupling</td>
+      <td>Readable but harder to evolve or port</td>
+    </tr>
+    <tr>
+      <td>Code table</td>
+      <td>Labels, ordering, activation, or validity periods</td>
+      <td>FK validation, but more joins and lifecycle rules</td>
+    </tr>
+    <tr>
+      <td>Application constant</td>
+      <td>UI or branching values unrelated to DB integrity</td>
+      <td>Convenient in code but does not protect stored data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For a shared code table, use <code class="language-plaintext highlighter-rouge">(code_group, code_value)</code> as the key and reference both columns so an order cannot accidentally use a code from another group. Do not put every domain into one giant table: important states with distinct rules may deserve dedicated tables or checks. Never reuse an existing code for a new meaning; deactivate referenced codes instead of deleting them.</p>
+
+<h1 id="8-hierarchies">8. Hierarchies</h1>
+
+<h2 id="adjacency-list-and-recursive-cte">Adjacency List and Recursive CTE</h2>
+
+<p>An adjacency list stores only the immediate parent:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">category</span> <span class="p">(</span>
+  <span class="n">category_id</span> <span class="nb">BIGINT</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+  <span class="n">parent_id</span> <span class="nb">BIGINT</span> <span class="k">REFERENCES</span> <span class="n">category</span><span class="p">(</span><span class="n">category_id</span><span class="p">),</span>
+  <span class="n">category_name</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+  <span class="k">CHECK</span> <span class="p">(</span><span class="n">parent_id</span> <span class="k">IS</span> <span class="k">NULL</span> <span class="k">OR</span> <span class="n">parent_id</span> <span class="o">&lt;&gt;</span> <span class="n">category_id</span><span class="p">)</span>
+<span class="p">);</span>
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">idx_category_parent</span> <span class="k">ON</span> <span class="n">category</span><span class="p">(</span><span class="n">parent_id</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Use <code class="language-plaintext highlighter-rouge">WITH RECURSIVE</code> to traverse descendants or ancestors. Before moving a node, verify that the proposed parent is not already in its subtree; the self-check alone does not prevent indirect cycles. Bound recursion when domain depth is limited.</p>
+
+<h2 id="closure-table">Closure Table</h2>
+
+<p>A closure table stores every ancestor–descendant pair:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CATEGORY_CLOSURE(ancestor_id, descendant_id, depth)
+PK(ancestor_id, descendant_id)
+</code></pre></div></div>
+
+<p>Every node includes <code class="language-plaintext highlighter-rouge">(self, self, 0)</code>. This makes ancestor, descendant, and depth queries fast, but insertion and subtree moves update many path rows transactionally, and storage can approach the number of ancestor–descendant pairs. Prefer adjacency lists for simpler writes and closure tables for frequent, deep tree reads.</p>
+
+<h1 id="9-inheritance-mapping">9. Inheritance Mapping</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Shape</th>
+      <th>Strength</th>
+      <th>Cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Single table</td>
+      <td>All subtypes in one table with a discriminator</td>
+      <td>Simple reads and writes</td>
+      <td>Many nullable columns and complex subtype checks</td>
+    </tr>
+    <tr>
+      <td>Class-table inheritance</td>
+      <td>Common row plus one subtype row</td>
+      <td>Clear subtype constraints, less duplication</td>
+      <td>Joins and cross-table completeness rules</td>
+    </tr>
+    <tr>
+      <td>Concrete tables</td>
+      <td>Each subtype repeats common columns</td>
+      <td>Independent subtype operation</td>
+      <td>Hard common queries, key uniqueness, and migrations</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In class-table inheritance, a subtype PK is also an FK to the supertype. Ensuring that <code class="language-plaintext highlighter-rouge">payment_type='CARD'</code> has exactly one <code class="language-plaintext highlighter-rouge">CARD_PAYMENT</code> row may require advanced DBMS constraints, a trigger, or transaction-boundary validation.</p>
+
+<h1 id="10-dynamic-attributes-eav-and-json">10. Dynamic Attributes: EAV and JSON</h1>
+
+<p>EAV stores <code class="language-plaintext highlighter-rouge">entity_id</code>, <code class="language-plaintext highlighter-rouge">attribute_id</code>, and a typed value as rows. It fits sparse user-defined fields but makes types, FKs, uniqueness, range checks, joins, and aggregation harder. Use typed value columns, metadata, <code class="language-plaintext highlighter-rouge">(entity_id, attribute_id)</code> uniqueness, and targeted indexes; do not hide core business fields in EAV.</p>
+
+<p>JSON works well for a cohesive set of infrequently queried, category-specific attributes. Keep stable identifiers, relationships, money, status, and time in ordinary columns. Document a JSON schema and version, validate writes, and promote frequently filtered paths to generated columns or DBMS-specific indexes. IDs buried in JSON normally lose FK enforcement. EAV and JSON are escape hatches for genuinely variable data, not replacements for relational design.</p>
+
+<h1 id="11-deletion-and-data-lifecycle">11. Deletion and Data Lifecycle</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Benefit</th>
+      <th>Cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hard delete</td>
+      <td>Simple reads and immediate space eligibility</td>
+      <td>Data is no longer available for recovery or audit</td>
+    </tr>
+    <tr>
+      <td>Soft delete</td>
+      <td>Restore and audit are easier</td>
+      <td>Every query and unique rule must account for deleted rows</td>
+    </tr>
+    <tr>
+      <td>Archive</td>
+      <td>Keeps the primary workload small</td>
+      <td>More movement, retention, and retrieval logic</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A typical soft-delete design uses <code class="language-plaintext highlighter-rouge">deleted_at</code>, not only a boolean, because it records when the event occurred. Still, soft delete is not a substitute for backup, audit logs, or a legal retention policy.</p>
+
+<p>Soft deletion also requires a default query scope, active-row uniqueness rules, parent/child visibility policy, restore boundaries, privacy erasure rules, and eventual archival or hard deletion. Use it where recovery or audit matters; do not add it automatically to caches, reproducible temporary data, or personal data that must actually be erased.</p>
+
+<p>Large deletions should be processed in bounded batches to reduce long locks, transaction logs, replication lag, and vacuum/cleanup pressure.</p>
+
+<p>For a re-registration blocklist, do not retain raw personal identifiers unnecessarily. Use a keyed cryptographic digest with restricted key access, documented normalization, retention limits, and applicable privacy review. A plain unsalted hash of predictable values such as phone numbers is vulnerable to enumeration.</p>
+
+<h1 id="12-status-and-state-transitions">12. Status and State Transitions</h1>
+
+<p>A boolean often becomes ambiguous as requirements grow. Prefer an explicit state:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>PENDING → PAID → SHIPPED
+    └────→ CANCELLED
+PAID ────→ REFUNDED
+</code></pre></div></div>
+
+<p>Use a constrained string, lookup table, or DBMS enum according to how often states and metadata change. Validate transitions in one clear service boundary, and use conditional updates to prevent stale writes:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">UPDATE</span> <span class="n">customer_order</span>
+<span class="k">SET</span> <span class="n">order_status</span> <span class="o">=</span> <span class="s1">'SHIPPED'</span><span class="p">,</span>
+    <span class="n">version_no</span> <span class="o">=</span> <span class="n">version_no</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="k">WHERE</span> <span class="n">order_id</span> <span class="o">=</span> <span class="o">?</span>
+  <span class="k">AND</span> <span class="n">order_status</span> <span class="o">=</span> <span class="s1">'PAID'</span>
+  <span class="k">AND</span> <span class="n">version_no</span> <span class="o">=</span> <span class="o">?</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>If the affected row count is zero, another transaction changed the row or the transition was invalid.</p>
+
+<h1 id="part-v-operation-and-verification">PART V. Operation and Verification</h1>
+
+<h1 id="13-concurrency-control">13. Concurrency Control</h1>
+
+<p>Transactions should preserve invariants under concurrent access, not only in single-user tests.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th>
+      <th>How it works</th>
+      <th>Good fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pessimistic locking</td>
+      <td>Lock a row before changing it, e.g. <code class="language-plaintext highlighter-rouge">SELECT ... FOR UPDATE</code></td>
+      <td>High contention, short critical sections</td>
+    </tr>
+    <tr>
+      <td>Optimistic locking</td>
+      <td>Update only when a version or timestamp still matches</td>
+      <td>Read-heavy systems with infrequent conflicts</td>
+    </tr>
+    <tr>
+      <td>Atomic conditional update</td>
+      <td>Put the state condition in <code class="language-plaintext highlighter-rouge">WHERE</code></td>
+      <td>Counters, stock deduction, state transitions</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Keep transactions short, access resources in a consistent order, handle deadlocks with safe retries, and understand the selected isolation level. Application checks alone are subject to race conditions; use unique constraints, checks, FKs, or atomic statements for rules the database can enforce.</p>
+
+<h1 id="14-multi-tenancy">14. Multi-Tenancy</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Isolation</th>
+      <th>Operational complexity</th>
+      <th>Typical fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Shared tables with <code class="language-plaintext highlighter-rouge">tenant_id</code></td>
+      <td>Logical</td>
+      <td>Low initially</td>
+      <td>Many small tenants</td>
+    </tr>
+    <tr>
+      <td>Tables per tenant</td>
+      <td>Stronger logical separation</td>
+      <td>High schema-management cost</td>
+      <td>Limited tenant count</td>
+    </tr>
+    <tr>
+      <td>Schema per tenant</td>
+      <td>Strong</td>
+      <td>Higher migration complexity</td>
+      <td>Regulatory or customization needs</td>
+    </tr>
+    <tr>
+      <td>Database per tenant</td>
+      <td>Strongest boundary</td>
+      <td>Highest infrastructure cost</td>
+      <td>Large or sensitive tenants</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In a shared-table model:</p>
+
+<ul>
+  <li>include <code class="language-plaintext highlighter-rouge">tenant_id</code> in unique constraints and major indexes,</li>
+  <li>include it in every query path,</li>
+  <li>prevent cross-tenant references,</li>
+  <li>consider row-level security where supported,</li>
+  <li>test authorization independently of UI filters.</li>
+</ul>
+
+<p>For example, email uniqueness is often:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">UNIQUE</span> <span class="p">(</span><span class="n">tenant_id</span><span class="p">,</span> <span class="n">email_normalized</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>not globally <code class="language-plaintext highlighter-rouge">UNIQUE (email_normalized)</code>.</p>
+
+<h1 id="15-change-history-and-snapshots">15. Change History and Snapshots</h1>
+
+<p>Choose a history pattern from the question it must answer.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Question</th>
+      <th>Pattern</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Who changed what and when?</td>
+      <td>Audit log with actor, request ID, and before/after values</td>
+    </tr>
+    <tr>
+      <td>What value was business-effective at a point in time?</td>
+      <td>Version rows with validity intervals</td>
+    </tr>
+    <tr>
+      <td>When did the database learn the fact?</td>
+      <td>Separate recorded-time intervals</td>
+    </tr>
+    <tr>
+      <td>Must events be replayed in order?</td>
+      <td>Append-only event log</td>
+    </tr>
+    <tr>
+      <td>Must an old order render exactly as it did?</td>
+      <td>Event-time snapshot</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Behavior</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SCD Type 1</td>
+      <td>Overwrite the current value</td>
+      <td>Corrections where old value is unnecessary</td>
+    </tr>
+    <tr>
+      <td>SCD Type 2</td>
+      <td>Insert a new versioned row</td>
+      <td>Full dimension history and point-in-time analysis</td>
+    </tr>
+    <tr>
+      <td>SCD Type 4</td>
+      <td>Keep current and history tables separately</td>
+      <td>Fast current reads plus explicit history</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For Type 2, typical columns include:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>customer_version_id | customer_id | value | valid_from | valid_to | is_current
+</code></pre></div></div>
+
+<p>Define interval boundaries consistently, ensure only one current row exists, and decide whether history records business-effective time, system-recorded time, or both.</p>
+
+<p>Audit logs, version rows, events, and snapshots solve different problems. <code class="language-plaintext highlighter-rouge">unit_price</code> and <code class="language-plaintext highlighter-rouge">product_name_snapshot</code> are facts fixed when an order occurs, not caches to update later. Use half-open intervals such as <code class="language-plaintext highlighter-rouge">[valid_from, valid_to)</code> and close the old version while inserting the new one in one transaction. Keep business-valid and system-recorded intervals separately when both time axes matter.</p>
+
+<h1 id="16-dimensional-modeling-and-aggregation">16. Dimensional Modeling and Aggregation</h1>
+
+<p>Operational and analytical schemas optimize for different workloads. An OLTP model protects individual transactions and short writes, while a dimensional model simplifies long-range filtering, grouping, and aggregation. Copying a normalized operational schema into a warehouse does not by itself produce an analytical model.</p>
+
+<h2 id="dimensional-design-sequence">Dimensional Design Sequence</h2>
+
+<p>The Kimball four-step sequence is:</p>
+
+<ol>
+  <li>Select the business process.</li>
+  <li>Declare the grain of one fact row.</li>
+  <li>Identify the dimensions that describe that grain.</li>
+  <li>Identify facts measurable at exactly that grain.</li>
+</ol>
+
+<p>Do not mix order, order-line, payment-event, and daily-state measurements in one fact table. Every dimension key and measure must agree with the declared grain.</p>
+
+<h2 id="star-schema">Star Schema</h2>
+
+<p>A star schema places a fact table at the center of one-to-many relationships from dimensions. Dimensions supply filtering, grouping, and hierarchies; facts store dimension keys, degenerate identifiers, and measurements.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>DIM_DATE ─┐
+DIM_CUSTOMER ─┼─ FACT_ORDER_LINE
+DIM_PRODUCT ──┤  grain: one product line on one order
+DIM_CHANNEL ──┘
+</code></pre></div></div>
+
+<p>Use special dimension members such as Unknown, Not Applicable, and Late Arriving instead of nullable foreign keys that silently drop facts from inner joins.</p>
+
+<h2 id="fact-table-types">Fact Table Types</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Row meaning</th>
+      <th>Example</th>
+      <th>Mutation pattern</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Transaction fact</td>
+      <td>One atomic event</td>
+      <td>Order line, payment, click</td>
+      <td>Primarily append-only</td>
+    </tr>
+    <tr>
+      <td>Periodic snapshot</td>
+      <td>State at a regular boundary</td>
+      <td>Daily inventory, month-end balance</td>
+      <td>Add one row per period</td>
+    </tr>
+    <tr>
+      <td>Accumulating snapshot</td>
+      <td>One process from start through completion</td>
+      <td>Order fulfillment, claim processing</td>
+      <td>Update milestone columns</td>
+    </tr>
+    <tr>
+      <td>Factless fact</td>
+      <td>An event or eligible relationship without a numeric measure</td>
+      <td>Attendance, promotion eligibility</td>
+      <td>Analyze existence and counts</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="measure-additivity">Measure Additivity</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th>Example</th>
+      <th>Aggregation rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Additive</td>
+      <td>Quantity, revenue, cost</td>
+      <td>Sum across all dimensions</td>
+    </tr>
+    <tr>
+      <td>Semi-additive</td>
+      <td>Balance, inventory on hand</td>
+      <td>Sum across entities, not blindly across time</td>
+    </tr>
+    <tr>
+      <td>Non-additive</td>
+      <td>Price, ratio, margin percentage</td>
+      <td>Store additive numerator and denominator, then recompute</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Averages of precomputed averages and sums of ratios are often wrong. Preserve components such as revenue, quantity, converted count, and visit count.</p>
+
+<h2 id="dimension-patterns">Dimension Patterns</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Conformed dimension</td>
+      <td>Shares business definition, keys, attributes, and hierarchies across fact tables</td>
+    </tr>
+    <tr>
+      <td>Role-playing dimension</td>
+      <td>Reuses one dimension concept as order date, ship date, or delivery date</td>
+    </tr>
+    <tr>
+      <td>Degenerate dimension</td>
+      <td>Keeps an order or invoice number in the fact when no separate attributes exist</td>
+    </tr>
+    <tr>
+      <td>Junk dimension</td>
+      <td>Combines low-cardinality flags and indicators</td>
+    </tr>
+    <tr>
+      <td>Mini-dimension</td>
+      <td>Separates rapidly changing attribute groups</td>
+    </tr>
+    <tr>
+      <td>Bridge table</td>
+      <td>Represents multivalued dimension membership and optional allocation weights</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not connect fact tables directly with ambiguous many-to-many relationships. Use conformed dimensions at the appropriate grain. A bridge needs a duplicate-counting policy; allocation weights should normally total one when measures are distributed across members.</p>
+
+<h2 id="slowly-changing-dimensions">Slowly Changing Dimensions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Treatment</th>
+      <th>Analytical effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>Retain the original value</td>
+      <td>Original classification never changes</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>Overwrite the row</td>
+      <td>Historical facts appear under the current attribute</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Insert a version with a new surrogate key</td>
+      <td>Facts remain tied to the historically valid version</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Retain a limited prior-value column</td>
+      <td>Current-versus-previous comparison</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A Type 2 dimension needs a surrogate key, durable business key, validity interval, and current-row indicator. During fact loading, resolve the business key and event time to the correct dimension version. Handle late-arriving dimensions with inferred members or controlled reprocessing, and define how retroactive changes affect fact keys and aggregates.</p>
+
+<h2 id="star-snowflake-and-aggregate-tables">Star, Snowflake, and Aggregate Tables</h2>
+
+<p>Stars usually flatten descriptive hierarchies to reduce joins and improve usability. Snowflaking normalizes dimension hierarchies and is justified when a hierarchy is very large, independently governed, or widely shared. Do not mechanically apply OLTP normalization to analytical dimensions.</p>
+
+<p>Retain atomic facts and add aggregate tables or materialized views for common higher grains:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>AGG_DAILY_PRODUCT_SALES(
+  date_key, product_key,
+  order_count, quantity_sum,
+  gross_amount_sum, discount_amount_sum, net_amount_sum,
+  refreshed_at,
+  PK(date_key, product_key)
+)
+</code></pre></div></div>
+
+<p>Document aggregate grain, authoritative atomic source, cancellation and refund policy, refresh strategy, late-data correction window, query-routing rule, and reconciliation controls. Partition large facts by a key that supports query pruning as well as correction, retention, and deletion boundaries. In analytical engines, clustering, sort/distribution keys, columnar layout, and file sizing may matter more than conventional row-store indexes.</p>
+
+<p>Treat aggregates as reproducible derived data. Loads should be idempotent by partition or interval and record source counts, rejected rows, special-member mappings, control totals, and watermarks.</p>
+
+<h1 id="17-idempotency-and-micro-batch-upsert">17. Idempotency and Micro-Batch UPSERT</h1>
+
+<p>An idempotency record normally stores a scoped key, request hash, processing state, cached response, and expiration. Reject reuse of the same key with a different request body. Claim the key and apply the business change in one transaction where possible, and define recovery for requests left in progress.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>UPSERT principle</th>
+      <th>Reason</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Use an explicit PK or <code class="language-plaintext highlighter-rouge">UNIQUE</code> conflict target</td>
+      <td>A pre-read cannot prevent races</td>
+    </tr>
+    <tr>
+      <td>Update only when values changed</td>
+      <td>Reduces row versions, logs, replication, and triggers</td>
+    </tr>
+    <tr>
+      <td>Send bounded batches instead of one round trip per row</td>
+      <td>Reduces latency without creating huge transactions</td>
+    </tr>
+    <tr>
+      <td>Deduplicate keys within the batch</td>
+      <td>Avoids repeated conflicts and writes</td>
+    </tr>
+    <tr>
+      <td>Sort by key consistently</td>
+      <td>Lowers deadlock risk across workers</td>
+    </tr>
+    <tr>
+      <td>Update only required columns</td>
+      <td>Reduces index maintenance and write amplification</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>There is no universal batch size. Measure row width, index count, lock duration, parameter limits, replication lag, and production load. Prefer the DBMS’s atomic UPSERT over separate select-then-insert/update statements, and encode whether a conflict overwrites, keeps a maximum, or accumulates a value.</p>
+
+<h1 id="observability-in-production">Observability in Production</h1>
+
+<p>Database performance must be observed, not guessed. Enable the DBMS slow-query log or statement statistics with thresholds and sampling appropriate for production, then use <code class="language-plaintext highlighter-rouge">EXPLAIN</code>—and, when safe, actual execution statistics such as <code class="language-plaintext highlighter-rouge">EXPLAIN ANALYZE</code>—to check row estimates, scan methods, join order, sorts, and index usage.</p>
+
+<p>Monitor lock waits, blocked sessions, deadlocks, transaction duration, and the statements holding locks. A slow query may be waiting rather than consuming CPU, so correlate query latency with lock graphs, connection-pool pressure, replication lag, I/O, and workload changes. Protect sensitive bind values and control the storage overhead of logs and plans.</p>
+
+<h1 id="practical-design-checklist">Practical Design Checklist</h1>
+
+<h2 id="requirements">Requirements</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Business terms and ownership are defined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cardinality, optionality, uniqueness, and lifecycle rules are explicit.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Critical read/write patterns and expected volume are known.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Privacy, retention, audit, and recovery requirements are documented.</li>
+</ul>
+
+<h2 id="logical-model">Logical Model</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />All functional dependencies are recorded and every candidate key is identified.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Every table has a stable identifier.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Natural uniqueness is protected even when using surrogate keys.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Superkeys, candidate keys, primary, alternate, and composite keys have distinct roles.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Minimum and maximum participation at both relationship ends match the business rules.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Identifying versus non-identifying relationships follow the child’s business identity.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />M:N relationships use associative entities.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />1NF, 2NF, 3NF, and BCNF violations—and 4NF or 5NF where relevant—have been reviewed.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Decompositions are lossless, and any dependencies not preserved have an enforcement plan.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Nullability and defaults express business meaning.</li>
+</ul>
+
+<h2 id="physical-model">Physical Model</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Types, lengths, precision, time zone, and units are intentional.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Identifier ranges and fixed- versus variable-length text choices match expected growth and values.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />PK, FK, <code class="language-plaintext highlighter-rouge">UNIQUE</code>, <code class="language-plaintext highlighter-rouge">CHECK</code>, and <code class="language-plaintext highlighter-rouge">NOT NULL</code> constraints are present.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Indexes match real predicates, joins, ordering, and data distribution.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cascades and large data changes have bounded impact.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Migrations are backward-compatible, tested for locks/table copies, and have a rollout plan.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Code values use constraints or tables appropriate to their change rate and metadata.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The hierarchy strategy matches subtree-read and move frequency.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />The inheritance strategy can enforce subtype rules and accommodate new types.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />EAV or JSON contains only genuinely variable data; core relationships remain constrained columns.</li>
+</ul>
+
+<h2 id="operation">Operation</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Concurrent updates and retries have been tested.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Idempotency scope, request validation, retention, and failure recovery are defined.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />UPSERT conflict rules and batch size are verified under representative load.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Aggregate grain, source, late data, rebuild, and reconciliation are documented.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Audit logs, versions, events, and snapshots are used for their distinct purposes.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Backup restoration is tested, not merely scheduled.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Slow-query logs and execution plans are reviewed using representative workloads.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Lock waits, blocked sessions, deadlocks, growth, replication, and storage are monitored.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Archival and deletion policies are executable and auditable.</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Sensitive data is minimized, protected, and access-controlled.</li>
+</ul>
+
+<h1 id="core-principles">Core Principles</h1>
+
+<ol>
+  <li>Model business rules before drawing tables.</li>
+  <li>Let constraints defend invariants close to the data.</li>
+  <li>Use surrogate keys for stability, not as a replacement for natural uniqueness.</li>
+  <li>Normalize first; denormalize only for a measured reason.</li>
+  <li>Build indexes from workload evidence and verify execution plans.</li>
+  <li>Design deletion, history, tenancy, and concurrency before production.</li>
+  <li>Treat schema changes as tested, version-controlled software changes.</li>
+  <li>Observe slow queries and locks continuously; production behavior is part of the design.</li>
+</ol>
+
+<blockquote>
+  <p>A database is a long-lived contract. The best design makes correct behavior natural, incorrect behavior difficult, and future change understandable.</p>
+</blockquote>
+
+<h1 id="references">References</h1>
+
+<ul>
+  <li><a href="https://www.postgresql.org/docs/current/ddl.html">PostgreSQL Documentation — Data Definition</a></li>
+  <li><a href="https://www.postgresql.org/docs/current/indexes.html">PostgreSQL Documentation — Indexes</a></li>
+  <li><a href="https://dev.mysql.com/doc/refman/en/innodb-storage-engine.html">MySQL Reference Manual — InnoDB</a></li>
+  <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/">Oracle Database Concepts</a></li>
+  <li><a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/">Kimball Group — Dimensional Modeling Techniques</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview">Microsoft Fabric — Dimensional Modeling Overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-bi/guidance/star-schema">Microsoft Power BI — Star Schema Guidance</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-bi/guidance/relationships-many-to-many">Microsoft Power BI — Many-to-Many Relationship Guidance</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#concurrency" class="page__taxonomy-item p-category" rel="tag">concurrency</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-modeling" class="page__taxonomy-item p-category" rel="tag">data-modeling</a><span class="sep">, </span>
+    
+      <a href="/tags/#database-design" class="page__taxonomy-item p-category" rel="tag">database-design</a><span class="sep">, </span>
+    
+      <a href="/tags/#erd" class="page__taxonomy-item p-category" rel="tag">erd</a><span class="sep">, </span>
+    
+      <a href="/tags/#indexing" class="page__taxonomy-item p-category" rel="tag">indexing</a><span class="sep">, </span>
+    
+      <a href="/tags/#normalization" class="page__taxonomy-item p-category" rel="tag">normalization</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#database" class="page__taxonomy-item p-category" rel="tag">database</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-17T20:00:00+09:00">July 17, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

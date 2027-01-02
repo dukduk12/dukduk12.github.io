@@ -1,0 +1,1847 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Python] Python Performance from the Core: CPython, GIL, Workers, Wheels, Cython, NumPy, and BLAS - ChemDev.ai</title>
+<meta name="description" content="“Performance becomes understandable when every worker, thread, process, and native kernel has a name.”">
+<link rel="canonical" href="https://dukduk12.github.io/python/python-performance-core/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/python/python-performance-core/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/python/python-performance-core-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Python] Python Performance from the Core: CPython, GIL, Workers, Wheels, Cython, NumPy, and BLAS">
+<meta property="og:url" content="https://dukduk12.github.io/python/python-performance-core/">
+<meta property="og:description" content="“Performance becomes understandable when every worker, thread, process, and native kernel has a name.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Python] Python Performance from the Core: CPython, GIL, Workers, Wheels, Cython, NumPy, and BLAS">
+    <meta itemprop="description" content="  “Performance becomes understandable when every worker, thread, process, and native kernel has a name.”">
+    <meta itemprop="datePublished" content="2026-08-02T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/python/python-performance-core/" itemprop="url">[Python] Python Performance from the Core: CPython, GIL, Workers, Wheels, Cython, NumPy, and BLAS
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/python/python-performance-core-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/python/python-performance-core/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="python" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#python-performance-from-the-core">Python Performance from the Core</a></li><li><a href="#part-0-from-a-package-index-to-a-cpu-instruction">Part 0. From a Package Index to a CPU Instruction</a></li><li><a href="#part-1-python-is-a-language-cpython-is-an-implementation">Part 1. Python Is a Language; CPython Is an Implementation</a><ul><li><a href="#11-source-ast-bytecode-evaluation">1.1 Source, AST, bytecode, evaluation</a></li><li><a href="#12-pyc-is-not-a-native-executable">1.2 .pyc is not a native executable</a></li><li><a href="#13-python-objects-have-a-cost">1.3 Python objects have a cost</a></li></ul></li><li><a href="#part-2-cpython-memory-management-and-the-gil">Part 2. CPython Memory Management and the GIL</a><ul><li><a href="#21-reference-counting-and-cyclic-garbage-collection">2.1 Reference counting and cyclic garbage collection</a></li><li><a href="#22-what-the-gil-protects">2.2 What the GIL protects</a></li><li><a href="#23-cpu-bound-and-io-bound-threads">2.3 CPU-bound and I/O-bound threads</a></li><li><a href="#24-native-code-may-release-the-gil">2.4 Native code may release the GIL</a></li><li><a href="#25-free-threaded-cpython">2.5 Free-threaded CPython</a></li></ul></li><li><a href="#part-3-concurrency-parallelism-and-asynchrony">Part 3. Concurrency, Parallelism, and Asynchrony</a></li><li><a href="#part-4-processes-and-multiprocessing">Part 4. Processes and multiprocessing</a><ul><li><a href="#41-process-isolation-bypasses-one-interpreters-gil">4.1 Process isolation bypasses one interpreter’s GIL</a></li><li><a href="#42-spawn-fork-and-forkserver">4.2 spawn, fork, and forkserver</a></li><li><a href="#43-pickle-and-ipc-are-part-of-the-algorithm">4.3 Pickle and IPC are part of the algorithm</a></li></ul></li><li><a href="#part-5-concurrentfutures-one-interface-different-executors">Part 5. concurrent.futures: One Interface, Different Executors</a><ul><li><a href="#51-three-executor-models">5.1 Three executor models</a></li><li><a href="#52-a-future-is-not-the-work-itself">5.2 A Future is not the work itself</a></li></ul></li><li><a href="#part-6-n_jobs-and-pytorch-num_workers-are-different-knobs">Part 6. n_jobs and PyTorch num_workers Are Different Knobs</a></li><li><a href="#part-7-pypi-pip-source-distributions-and-wheels">Part 7. PyPI, pip, Source Distributions, and Wheels</a><ul><li><a href="#71-pypi-is-an-index-pip-is-an-installer">7.1 PyPI is an index; pip is an installer</a></li><li><a href="#72-sdist-versus-wheel">7.2 sdist versus wheel</a></li><li><a href="#73-why-numpy-installs-without-compiling-on-most-machines">7.3 Why NumPy installs without compiling on most machines</a></li><li><a href="#74-a-wheel-can-carry-its-own-parallel-runtime">7.4 A wheel can carry its own parallel runtime</a></li></ul></li><li><a href="#part-8-the-cpythonnative-extension-boundary">Part 8. The CPython–Native Extension Boundary</a></li><li><a href="#part-9-cython-a-bridge-to-compiled-extensions">Part 9. Cython: A Bridge to Compiled Extensions</a><ul><li><a href="#91-build-pipeline">9.1 Build pipeline</a></li><li><a href="#92-def-cdef-and-cpdef">9.2 def, cdef, and cpdef</a></li><li><a href="#93-nogil-is-permission-not-acceleration">9.3 nogil is permission, not acceleration</a></li></ul></li><li><a href="#part-10-why-numpy-beats-a-python-loop">Part 10. Why NumPy Beats a Python Loop</a><ul><li><a href="#101-ndarray-separates-metadata-from-a-typed-buffer">10.1 ndarray separates metadata from a typed buffer</a></li><li><a href="#102-a-ufunc-is-a-native-loop-not-necessarily-blas">10.2 A ufunc is a native loop, not necessarily BLAS</a></li><li><a href="#103-temporaries-and-memory-bandwidth">10.3 Temporaries and memory bandwidth</a></li></ul></li><li><a href="#part-11-blas-and-openmp-live-below-python">Part 11. BLAS and OpenMP Live Below Python</a></li><li><a href="#part-12-scikit-learn-has-multiple-parallel-layers">Part 12. scikit-learn Has Multiple Parallel Layers</a><ul><li><a href="#121-the-full-cpu-topology">12.1 The full CPU topology</a></li></ul></li><li><a href="#part-13-pytorch-dataloader-multiprocessing">Part 13. PyTorch DataLoader Multiprocessing</a><ul><li><a href="#131-the-data-path">13.1 The data path</a></li><li><a href="#132-map-style-versus-iterable-style-datasets">13.2 Map-style versus iterable-style datasets</a></li><li><a href="#133-prefetch-persistence-and-pinned-memory">13.3 Prefetch, persistence, and pinned memory</a></li><li><a href="#134-spawn-pickling-and-windows">13.4 Spawn, pickling, and Windows</a></li><li><a href="#135-seeds-and-memory-multiplication">13.5 Seeds and memory multiplication</a></li></ul></li><li><a href="#part-14-pytorch-has-more-parallel-layers-than-data-workers">Part 14. PyTorch Has More Parallel Layers Than Data Workers</a><ul><li><a href="#141-cpu-operators">14.1 CPU operators</a></li><li><a href="#142-training-processes">14.2 Training processes</a></li><li><a href="#143-torchmultiprocessing">14.3 torch.multiprocessing</a></li></ul></li><li><a href="#part-15-why-more-dataloader-workers-can-be-slower">Part 15. Why More DataLoader Workers Can Be Slower</a></li><li><a href="#part-16-numba-njit-runtime-native-compilation">Part 16. Numba @njit: Runtime Native Compilation</a><ul><li><a href="#161-njit-does-not-mean-multithreaded">16.1 @njit does not mean multithreaded</a></li><li><a href="#162-thread-count-and-threading-layer">16.2 Thread count and threading layer</a></li><li><a href="#163-numba-is-not-a-replacement-for-blas">16.3 Numba is not a replacement for BLAS</a></li></ul></li><li><a href="#part-17-measure-the-whole-execution-topology">Part 17. Measure the Whole Execution Topology</a><ul><li><a href="#171-discover-the-cpu-budget-visible-to-the-process">17.1 Discover the CPU budget visible to the process</a></li><li><a href="#172-convert-machine-capacity-into-a-parallelism-budget">17.2 Convert machine capacity into a parallelism budget</a></li><li><a href="#173-budget-pytorch-training-and-dataloader-separately">17.3 Budget PyTorch training and DataLoader separately</a></li><li><a href="#174-inspect-every-active-runtime-before-timing">17.4 Inspect every active runtime before timing</a></li><li><a href="#175-a-benchmark-harness">17.5 A benchmark harness</a></li><li><a href="#176-look-for-a-crossover-not-a-universal-winner">17.6 Look for a crossover, not a universal winner</a></li></ul></li><li><a href="#closing">Closing</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li><li><a href="#references">References</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Performance becomes understandable when every worker, thread, process, and native kernel has a name.”</em></p>
+</blockquote>
+
+<h1 id="python-performance-from-the-core">Python Performance from the Core</h1>
+
+<h1 id="part-0-from-a-package-index-to-a-cpu-instruction">Part 0. From a Package Index to a CPU Instruction</h1>
+
+<p>“Python is slow” is not an explanation. A Python program may spend one moment executing CPython bytecode, the next inside a Cython extension, then in a multithreaded BLAS kernel, and finally waiting for a PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code> process to deliver a batch. Those layers obey different concurrency rules.</p>
+
+<p>This guide follows one path from a package on PyPI to instructions running on a CPU or GPU. Runnable experiments and evolving benchmark results live in the companion repository: <a href="https://github.com/dukduk12/python-performance-experiment">python-performance-experiment</a>.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+    P["PyPI: package index"] --&gt; Pip["pip: resolver and installer"]
+    Pip --&gt; W["wheel or source distribution"]
+    W --&gt; CP["CPython process"]
+    CP --&gt; BC["bytecode evaluation"]
+    CP --&gt; CE["C/Cython extension"]
+    CE --&gt; NP["NumPy / PyTorch native operator"]
+    NP --&gt; BLAS["BLAS / OpenMP / MKL threads"]
+    CP --&gt; DL["DataLoader worker processes"]
+    NP --&gt; GPU["CUDA kernels"]
+</code></pre>
+
+<h1 id="part-1-python-is-a-language-cpython-is-an-implementation">Part 1. Python Is a Language; CPython Is an Implementation</h1>
+
+<h2 id="11-source-ast-bytecode-evaluation">1.1 Source, AST, bytecode, evaluation</h2>
+
+<p>CPython parses source into an abstract syntax tree, compiles it into bytecode, and evaluates that bytecode in an interpreter loop. Bytecode is lower-level than source but is not native machine code.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">ast</span>
+<span class="kn">import</span> <span class="nn">dis</span>
+
+<span class="k">def</span> <span class="nf">add</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">ast</span><span class="p">.</span><span class="n">dump</span><span class="p">(</span><span class="n">ast</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="s">"result = a + b"</span><span class="p">),</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">dis</span><span class="p">.</span><span class="n">dis</span><span class="p">(</span><span class="n">add</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">add</span><span class="p">.</span><span class="n">__code__</span><span class="p">.</span><span class="n">co_code</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">BINARY_OP</code> instruction still operates through Python’s object model. CPython must determine the types of <code class="language-plaintext highlighter-rouge">a</code> and <code class="language-plaintext highlighter-rouge">b</code>, find the appropriate operation, allocate or reuse a result object, and maintain reference counts.</p>
+
+<h2 id="12-pyc-is-not-a-native-executable">1.2 <code class="language-plaintext highlighter-rouge">.pyc</code> is not a native executable</h2>
+
+<p><code class="language-plaintext highlighter-rouge">__pycache__</code> stores version-tagged bytecode so CPython can skip parsing and compiling unchanged modules. It normally improves import startup, not the speed of a hot numeric loop. A <code class="language-plaintext highlighter-rouge">.pyc</code> file should not be confused with Cython output, a wheel, or Numba machine code.</p>
+
+<h2 id="13-python-objects-have-a-cost">1.3 Python objects have a cost</h2>
+
+<p>A Python integer is an object with identity, type information, and reference-counting metadata. A list contains pointers to objects. A native <code class="language-plaintext highlighter-rouge">int64</code> array instead stores fixed-width values in one buffer.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Representation</th>
+      <th style="text-align: right">Elements</th>
+      <th>Layout</th>
+      <th>Operation dispatch</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Python <code class="language-plaintext highlighter-rouge">list[int]</code></td>
+      <td style="text-align: right">Python objects</td>
+      <td>Array of pointers</td>
+      <td>Per element</td>
+    </tr>
+    <tr>
+      <td>NumPy <code class="language-plaintext highlighter-rouge">int64</code> array</td>
+      <td style="text-align: right">Native integers</td>
+      <td>Typed buffer</td>
+      <td>Once per inner loop</td>
+    </tr>
+    <tr>
+      <td>Cython typed memoryview</td>
+      <td style="text-align: right">Native values</td>
+      <td>Borrowed buffer view</td>
+      <td>Compiled indexing</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>This difference, more than syntax, explains much of the gap between a Python loop and a NumPy or Cython loop.</p>
+
+<h1 id="part-2-cpython-memory-management-and-the-gil">Part 2. CPython Memory Management and the GIL</h1>
+
+<h2 id="21-reference-counting-and-cyclic-garbage-collection">2.1 Reference counting and cyclic garbage collection</h2>
+
+<p>CPython usually destroys an object when its reference count reaches zero. A cyclic garbage collector supplements reference counting for unreachable cycles. The GIL makes many interpreter-internal transitions simpler, but it is not a general guarantee that application-level operations are race-free.</p>
+
+<h2 id="22-what-the-gil-protects">2.2 What the GIL protects</h2>
+
+<p>In a conventional CPython build, a thread must hold the Global Interpreter Lock while interacting with most Python objects and interpreter state. Only one thread executes GIL-requiring Python bytecode at a time within an interpreter.</p>
+
+<p>The following conclusions do <strong>not</strong> follow:</p>
+
+<ul>
+  <li>Every Python process has only one OS thread.</li>
+  <li>Native code can never run on multiple cores.</li>
+  <li>A Python statement is an application-level atomic transaction.</li>
+  <li>Processes share one GIL.</li>
+</ul>
+
+<h2 id="23-cpu-bound-and-io-bound-threads">2.3 CPU-bound and I/O-bound threads</h2>
+
+<p>Threads are effective when they spend time waiting for I/O or running native code that releases the GIL. Two threads executing a pure Python numeric loop usually contend for one interpreter’s GIL.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">concurrent.futures</span> <span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+
+<span class="k">def</span> <span class="nf">pure_python_work</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="nb">map</span><span class="p">(</span><span class="n">pure_python_work</span><span class="p">,</span> <span class="p">[</span><span class="mi">5_000_000</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Measure this against sequential execution; do not assume the pool improves it.</p>
+
+<h2 id="24-native-code-may-release-the-gil">2.4 Native code may release the GIL</h2>
+
+<p>A C extension can surround a region with the appropriate CPython API calls, Cython can use <code class="language-plaintext highlighter-rouge">with nogil</code>, and Numba can compile a <code class="language-plaintext highlighter-rouge">nogil=True</code> function. NumPy numeric loops commonly execute outside Python-object handling. Whether a particular operation releases the GIL remains an implementation detail to verify, especially for <code class="language-plaintext highlighter-rouge">dtype=object</code>.</p>
+
+<h2 id="25-free-threaded-cpython">2.5 Free-threaded CPython</h2>
+
+<p>Modern CPython also offers free-threaded builds in which the global lock is disabled. This changes the interpreter’s threading ceiling, not the laws of synchronization or memory bandwidth. Extensions must explicitly support the mode; importing an incompatible extension may re-enable the GIL. Existing process, BLAS, and GPU parallelism does not become obsolete.</p>
+
+<h1 id="part-3-concurrency-parallelism-and-asynchrony">Part 3. Concurrency, Parallelism, and Asynchrony</h1>
+
+<p>Concurrency means making progress on multiple tasks. Parallelism means executing work at the same instant. Asynchrony describes a control-flow style in which a task can suspend without blocking the coordinating thread.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Execution unit</th>
+      <th>Address space</th>
+      <th>Typical use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">asyncio</code></td>
+      <td>Coroutine</td>
+      <td>Shared</td>
+      <td>Many waiting sockets</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">threading</code></td>
+      <td>OS thread</td>
+      <td>Shared</td>
+      <td>I/O or GIL-releasing native code</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">multiprocessing</code></td>
+      <td>OS process</td>
+      <td>Isolated</td>
+      <td>Pure Python CPU work</td>
+    </tr>
+    <tr>
+      <td>BLAS/OpenMP</td>
+      <td>Native thread</td>
+      <td>Shared</td>
+      <td>Compiled numeric kernels</td>
+    </tr>
+    <tr>
+      <td>CUDA</td>
+      <td>GPU kernel</td>
+      <td>Device memory</td>
+      <td>Massively parallel tensor work</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">asyncio</code> does not automatically turn CPU-bound Python into multi-core work. <code class="language-plaintext highlighter-rouge">multiprocessing</code> can, but must pay for process startup, serialization, communication, and duplicated state.</p>
+
+<h1 id="part-4-processes-and-multiprocessing">Part 4. Processes and <code class="language-plaintext highlighter-rouge">multiprocessing</code></h1>
+
+<h2 id="41-process-isolation-bypasses-one-interpreters-gil">4.1 Process isolation bypasses one interpreter’s GIL</h2>
+
+<p>Each worker process has its own interpreter and address space. That permits pure Python code to run on multiple cores, but arguments and results must cross process boundaries.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">concurrent.futures</span> <span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
+
+<span class="k">def</span> <span class="nf">cpu_work</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="p">.</span><span class="nb">map</span><span class="p">(</span><span class="n">cpu_work</span><span class="p">,</span> <span class="p">[</span><span class="mi">5_000_000</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)))</span>
+</code></pre></div></div>
+
+<p>Top-level definitions and the <code class="language-plaintext highlighter-rouge">__main__</code> guard matter under <code class="language-plaintext highlighter-rouge">spawn</code>, which starts a fresh interpreter and imports the main module.</p>
+
+<h2 id="42-spawn-fork-and-forkserver">4.2 <code class="language-plaintext highlighter-rouge">spawn</code>, <code class="language-plaintext highlighter-rouge">fork</code>, and <code class="language-plaintext highlighter-rouge">forkserver</code></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Start method</th>
+      <th>Basic behavior</th>
+      <th>Main concern</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">spawn</code></td>
+      <td>Starts a fresh interpreter</td>
+      <td>Startup and serialization cost</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fork</code></td>
+      <td>Clones the parent process state</td>
+      <td>Unsafe inherited threads/runtime state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">forkserver</code></td>
+      <td>A clean server forks children</td>
+      <td>Extra server and platform constraints</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Windows uses spawn-style behavior. Unix environments may offer other methods. Accelerator runtimes and existing background threads make an apparently cheap <code class="language-plaintext highlighter-rouge">fork</code> hazardous.</p>
+
+<h2 id="43-pickle-and-ipc-are-part-of-the-algorithm">4.3 Pickle and IPC are part of the algorithm</h2>
+
+<p>Process performance cannot be estimated from compute time alone:</p>
+
+\[T_{total} = T_{start} + T_{serialize} + T_{transfer} + T_{compute} + T_{synchronize}\]
+
+<p>Sending a large array for a tiny operation is often slower than executing locally. Shared memory avoids some copies but introduces lifetime, synchronization, and ownership problems.</p>
+
+<h1 id="part-5-concurrentfutures-one-interface-different-executors">Part 5. <code class="language-plaintext highlighter-rouge">concurrent.futures</code>: One Interface, Different Executors</h1>
+
+<p>An <code class="language-plaintext highlighter-rouge">Executor</code> accepts callables and produces <code class="language-plaintext highlighter-rouge">Future</code> objects. The interface does not determine the execution unit.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    M["Main task"] --&gt;|submit| Q["Work queue"]
+    Q --&gt; W1["Worker 1"]
+    Q --&gt; W2["Worker 2"]
+    W1 --&gt; F["Future results"]
+    W2 --&gt; F
+    F --&gt; M
+</code></pre>
+
+<h2 id="51-three-executor-models">5.1 Three executor models</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Executor</th>
+      <th>Worker really means</th>
+      <th style="text-align: right">Multi-core pure Python</th>
+      <th>Main boundary cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ThreadPoolExecutor</code></td>
+      <td>Thread</td>
+      <td style="text-align: right">Usually no, with the conventional GIL</td>
+      <td>Locks and scheduling</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ProcessPoolExecutor</code></td>
+      <td>Process</td>
+      <td style="text-align: right">Yes</td>
+      <td>Pickle and IPC</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">InterpreterPoolExecutor</code></td>
+      <td>Thread with an isolated interpreter</td>
+      <td style="text-align: right">Yes, via per-interpreter GILs</td>
+      <td>Isolation and serialization</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">InterpreterPoolExecutor</code>, added in Python 3.14, uses multiple isolated interpreters. It is not equivalent to ordinary shared-state threading. Mutable objects cannot simply be shared as if all workers occupied one interpreter.</p>
+
+<h2 id="52-a-future-is-not-the-work-itself">5.2 A <code class="language-plaintext highlighter-rouge">Future</code> is not the work itself</h2>
+
+<p>A future represents a value that may become available. Calling <code class="language-plaintext highlighter-rouge">future.result()</code> immediately can accidentally serialize a program. Submit independent tasks first, then collect them with <code class="language-plaintext highlighter-rouge">as_completed()</code> when completion order is acceptable.</p>
+
+<h1 id="part-6-n_jobs-and-pytorch-num_workers-are-different-knobs">Part 6. <code class="language-plaintext highlighter-rouge">n_jobs</code> and PyTorch <code class="language-plaintext highlighter-rouge">num_workers</code> Are Different Knobs</h1>
+
+<p>The word “worker” only gains meaning after naming its subsystem.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Library</th>
+      <th>Usually controls</th>
+      <th style="text-align: right">Does it train a PyTorch model?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">n_jobs</code></td>
+      <td>scikit-learn/joblib</td>
+      <td>Parallel estimator tasks</td>
+      <td style="text-align: right">No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">max_workers</code></td>
+      <td><code class="language-plaintext highlighter-rouge">concurrent.futures</code></td>
+      <td>Executor threads/processes/interpreters</td>
+      <td style="text-align: right">Only if user code does so</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">num_workers</code></td>
+      <td>PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code></td>
+      <td>Data-loading subprocesses</td>
+      <td style="text-align: right">No</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">torch.set_num_threads()</code></td>
+      <td>PyTorch CPU backend</td>
+      <td>Intra-op CPU threads</td>
+      <td style="text-align: right">It can accelerate CPU ops</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">numba.set_num_threads()</code></td>
+      <td>Numba parallel target</td>
+      <td>Active Numba pool threads</td>
+      <td style="text-align: right">It can accelerate compiled parallel regions</td>
+    </tr>
+    <tr>
+      <td>DDP world size</td>
+      <td>PyTorch distributed</td>
+      <td>Training processes</td>
+      <td style="text-align: right">Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><code class="language-plaintext highlighter-rouge">DataLoader(num_workers=4)</code> does not split <code class="language-plaintext highlighter-rouge">forward()</code> or <code class="language-plaintext highlighter-rouge">backward()</code> across four processes. It asks four subprocesses to prepare data so that the training process waits less often.</p>
+
+<h1 id="part-7-pypi-pip-source-distributions-and-wheels">Part 7. PyPI, pip, Source Distributions, and Wheels</h1>
+
+<h2 id="71-pypi-is-an-index-pip-is-an-installer">7.1 PyPI is an index; pip is an installer</h2>
+
+<p>PyPI hosts project metadata and distribution files. pip resolves requirements, selects compatible artifacts, builds when required, and installs. Neither PyPI nor pip is the CPython runtime.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    R["pip install numpy"] --&gt; I["Query package index"]
+    I --&gt; C{"Compatible wheel?"}
+    C --&gt;|yes| W["Download and unpack wheel"]
+    C --&gt;|no| S["Download sdist"]
+    S --&gt; B["Create isolated build environment"]
+    B --&gt; X["Compile/build a wheel"]
+    X --&gt; W
+    W --&gt; SP["Install into site-packages"]
+</code></pre>
+
+<h2 id="72-sdist-versus-wheel">7.2 sdist versus wheel</h2>
+
+<p>An sdist is a source archive intended to be built. A wheel is a built distribution and installation format. Pure Python wheels can be broadly portable; compiled extensions require matching interpreter, ABI, operating-system, and architecture tags.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>distribution-version-python_tag-abi_tag-platform_tag.whl
+example-1.0.0-cp314-cp314-win_amd64.whl
+example-1.0.0-cp39-abi3-win_amd64.whl
+example-1.0.0-py3-none-any.whl
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">cp314</code> identifies CPython 3.14. <code class="language-plaintext highlighter-rouge">abi3</code> indicates use of CPython’s Stable ABI over a supported version range. <code class="language-plaintext highlighter-rouge">py3-none-any</code> describes a pure Python wheel with no platform-specific ABI.</p>
+
+<h2 id="73-why-numpy-installs-without-compiling-on-most-machines">7.3 Why NumPy installs without compiling on most machines</h2>
+
+<p>Projects publish platform wheels containing compiled extension modules and native libraries. pip chooses a compatible wheel and unpacks it. If no compatible wheel exists, installation may fall back to building from source, exposing compilers, headers, build dependencies, and platform toolchains that the wheel normally hides.</p>
+
+<p>Useful inspection commands include:</p>
+
+<div class="language-powershell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">debug</span><span class="w"> </span><span class="nt">--verbose</span><span class="w">
+</span><span class="n">python</span><span class="w"> </span><span class="nt">-m</span><span class="w"> </span><span class="nx">pip</span><span class="w"> </span><span class="nx">show</span><span class="w"> </span><span class="nx">numpy</span><span class="w">
+</span><span class="n">python</span><span class="w"> </span><span class="nt">-c</span><span class="w"> </span><span class="s2">"import numpy; print(numpy.__file__)"</span><span class="w">
+</span></code></pre></div></div>
+
+<h2 id="74-a-wheel-can-carry-its-own-parallel-runtime">7.4 A wheel can carry its own parallel runtime</h2>
+
+<p>The important packaging detail is not merely that NumPy or scikit-learn contains compiled code. A platform wheel can also vendor shared libraries such as OpenBLAS or an OpenMP runtime. Consequently, one Python process can load more than one native runtime and more than one thread pool.</p>
+
+<figure>
+  <img src="/assets/images/python-performance-core/pypi-parallelism-landscape.jpg" alt="Diagram of NumPy, SciPy, and scikit-learn PyPI wheels vendoring OpenBLAS and OpenMP runtimes, with joblib and threadpoolctl as parallelism control layers" style="max-width:100%; height:auto;" />
+  <figcaption>PyPI numerical-library parallelism landscape from Thomas J. Fan's design document. This is a snapshot of a proposed/current architecture at the time of that document, not a permanent guarantee about every present wheel. Source: <a href="https://thomasjpfan.github.io/parallelism-python-libraries-design/">Parallelism in Numerical Python Libraries</a>.</figcaption>
+</figure>
+
+<p>The figure distinguishes three ideas that are easy to collapse into one:</p>
+
+<ul>
+  <li><strong>Vendored runtime:</strong> a wheel may bundle OpenBLAS or an OpenMP implementation.</li>
+  <li><strong>Task scheduler:</strong> joblib can create threads or processes for higher-level tasks.</li>
+  <li><strong>Runtime controller:</strong> <code class="language-plaintext highlighter-rouge">threadpoolctl</code> discovers and limits supported BLAS/OpenMP pools already loaded in the process.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">n_jobs</code> does not directly set the OpenBLAS or OpenMP thread count. Conversely, limiting BLAS to one thread does not force joblib to use one worker. The concrete libraries bundled by current wheels can change by release, platform, and installer, so inspect the running environment instead of treating this diagram as a lock file.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">importlib.metadata</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_info</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"NumPy:"</span><span class="p">,</span> <span class="n">importlib</span><span class="p">.</span><span class="n">metadata</span><span class="p">.</span><span class="n">version</span><span class="p">(</span><span class="s">"numpy"</span><span class="p">))</span>
+<span class="n">np</span><span class="p">.</span><span class="n">show_config</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">pool</span> <span class="ow">in</span> <span class="n">threadpool_info</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"user_api"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"internal_api"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"prefix"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"num_threads"</span><span class="p">),</span>
+        <span class="n">pool</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"filepath"</span><span class="p">),</span>
+    <span class="p">)</span>
+</code></pre></div></div>
+
+<h1 id="part-8-the-cpythonnative-extension-boundary">Part 8. The CPython–Native Extension Boundary</h1>
+
+<p>A compiled extension is a dynamic library that exposes CPython’s module initialization protocol. Linux and macOS commonly use <code class="language-plaintext highlighter-rouge">.so</code>; Windows uses <code class="language-plaintext highlighter-rouge">.pyd</code>, itself a DLL-compatible module.</p>
+
+<pre><code class="language-mermaid">sequenceDiagram
+    participant P as Python code
+    participant I as import machinery
+    participant L as OS dynamic loader
+    participant E as Extension module
+    participant N as Native library
+    P-&gt;&gt;I: import module
+    I-&gt;&gt;L: load .so/.pyd
+    L-&gt;&gt;E: initialize CPython module
+    P-&gt;&gt;E: call function
+    E-&gt;&gt;N: call C/C++/Fortran kernel
+    N--&gt;&gt;P: convert/return result
+</code></pre>
+
+<p>Crossing the boundary has costs: argument validation, dtype conversion, buffer acquisition, error translation, and result allocation. Native code is advantageous when enough useful work occurs per crossing.</p>
+
+<h1 id="part-9-cython-a-bridge-to-compiled-extensions">Part 9. Cython: A Bridge to Compiled Extensions</h1>
+
+<h2 id="91-build-pipeline">9.1 Build pipeline</h2>
+
+<p>Cython is not CPython and is not primarily a runtime JIT. It translates <code class="language-plaintext highlighter-rouge">.pyx</code> or compatible <code class="language-plaintext highlighter-rouge">.py</code> input into C or C++, which a system compiler turns into an importable extension.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>kernel.pyx → Cython → kernel.c → C compiler/linker → kernel.pyd or kernel.so
+</code></pre></div></div>
+
+<div class="language-cython highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># kernel.pyx
+</span><span class="kn">import</span> <span class="nn">cython</span>
+
+<span class="o">@</span><span class="n">cython</span><span class="p">.</span><span class="nf">boundscheck</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="o">@</span><span class="n">cython</span><span class="p">.</span><span class="nf">wraparound</span><span class="p">(</span><span class="bp">False</span><span class="p">)</span>
+<span class="k">cpdef</span> <span class="kt">double</span> <span class="nf">sum_squares</span><span class="p">(</span><span class="kt">double</span><span class="p">[::</span><span class="mi">1</span><span class="p">]</span> <span class="n">values</span><span class="p">):</span>
+    <span class="k">cdef</span> <span class="kt">Py_ssize_t</span> <span class="n">i</span>
+    <span class="k">cdef</span> <span class="kt">double</span> <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">values</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">total</span>
+</code></pre></div></div>
+
+<p>The typed memoryview permits compiled indexing over a contiguous <code class="language-plaintext highlighter-rouge">double</code> buffer. Turning off bounds checking is safe only after validating indexing logic.</p>
+
+<h2 id="92-def-cdef-and-cpdef">9.2 <code class="language-plaintext highlighter-rouge">def</code>, <code class="language-plaintext highlighter-rouge">cdef</code>, and <code class="language-plaintext highlighter-rouge">cpdef</code></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Declaration</th>
+      <th style="text-align: right">Python-callable</th>
+      <th style="text-align: right">Cython C-level call</th>
+      <th>Typical role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">def</code></td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">Through Python interface</td>
+      <td>Public Python API</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cdef</code></td>
+      <td style="text-align: right">No</td>
+      <td style="text-align: right">Yes</td>
+      <td>Internal native helper</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">cpdef</code></td>
+      <td style="text-align: right">Yes</td>
+      <td style="text-align: right">Yes</td>
+      <td>Mixed public/performance API</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="93-nogil-is-permission-not-acceleration">9.3 <code class="language-plaintext highlighter-rouge">nogil</code> is permission, not acceleration</h2>
+
+<p><code class="language-plaintext highlighter-rouge">nogil</code> states that a region can run without interacting with Python objects. Releasing the GIL allows other threads to run; it does not make a single thread’s arithmetic faster by itself.</p>
+
+<div class="language-cython highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">cython.parallel</span> <span class="kn">cimport</span> <span class="n">prange</span>
+
+<span class="k">cdef</span> <span class="kt">void</span> <span class="nf">scale</span><span class="p">(</span><span class="kt">double</span><span class="p">[::</span><span class="mi">1</span><span class="p">]</span> <span class="n">x</span><span class="p">,</span> <span class="kt">double</span> <span class="n">factor</span><span class="p">)</span> <span class="n">noexcept</span> <span class="k">nogil</span><span class="p">:</span>
+    <span class="k">cdef</span> <span class="kt">Py_ssize_t</span> <span class="n">i</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nf">prange</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">schedule</span><span class="o">=</span><span class="s">"static"</span><span class="p">):</span>
+        <span class="kt">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*=</span> <span class="n">factor</span>
+</code></pre></div></div>
+
+<p>Such extensions must be built into platform wheels if users should install them without local compilation.</p>
+
+<h1 id="part-10-why-numpy-beats-a-python-loop">Part 10. Why NumPy Beats a Python Loop</h1>
+
+<h2 id="101-ndarray-separates-metadata-from-a-typed-buffer">10.1 <code class="language-plaintext highlighter-rouge">ndarray</code> separates metadata from a typed buffer</h2>
+
+<p>An array describes a buffer using dtype, shape, and strides. A basic slice can create a view by changing metadata. Advanced indexing commonly creates a copy.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">).</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">view</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="p">::</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">copy</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
+
+<span class="k">print</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">strides</span><span class="p">,</span> <span class="n">view</span><span class="p">.</span><span class="n">strides</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">view</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">copy</span><span class="p">))</span>
+</code></pre></div></div>
+
+<h2 id="102-a-ufunc-is-a-native-loop-not-necessarily-blas">10.2 A ufunc is a native loop, not necessarily BLAS</h2>
+
+<p>For <code class="language-plaintext highlighter-rouge">np.add(a, b)</code>, NumPy resolves dtypes and broadcasting, then runs a specialized inner loop. Matrix multiplication may dispatch to BLAS. Elementwise addition usually does not. “Vectorized” therefore means at least that the explicit Python loop moved into native code; it does not prove BLAS or multithreading was used.</p>
+
+<h2 id="103-temporaries-and-memory-bandwidth">10.3 Temporaries and memory bandwidth</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">result</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span>          <span class="c1"># may allocate an intermediate a * b
+</span><span class="n">np</span><span class="p">.</span><span class="n">multiply</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">tmp</span><span class="p">)</span>
+<span class="n">np</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">tmp</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">tmp</span><span class="p">)</span>     <span class="c1"># explicit reusable buffer
+</span></code></pre></div></div>
+
+<p>Once arithmetic is cheap, reading, writing, and allocating arrays can dominate. In-place code also changes aliasing and semantics, so optimization requires correctness tests.</p>
+
+<h1 id="part-11-blas-and-openmp-live-below-python">Part 11. BLAS and OpenMP Live Below Python</h1>
+
+<p>BLAS standardizes dense linear-algebra kernels:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Core shape</th>
+      <th>Example</th>
+      <th>Reuse potential</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Vector–vector</td>
+      <td>dot/axpy</td>
+      <td>Low</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Matrix–vector</td>
+      <td>gemv</td>
+      <td>Moderate</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Matrix–matrix</td>
+      <td>gemm</td>
+      <td>High</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Level 3 kernels can reuse cache tiles and SIMD registers effectively. Implementations such as OpenBLAS, MKL, or BLIS may create native thread teams.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">np</span><span class="p">.</span><span class="n">show_config</span><span class="p">()</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">random</span><span class="p">((</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">1024</span><span class="p">))</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="n">random</span><span class="p">((</span><span class="mi">1024</span><span class="p">,</span> <span class="mi">1024</span><span class="p">))</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span>
+<span class="k">print</span><span class="p">(</span><span class="n">c</span><span class="p">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Inspect loaded thread pools with <code class="language-plaintext highlighter-rouge">threadpoolctl</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pprint</span> <span class="kn">import</span> <span class="n">pprint</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_info</span><span class="p">,</span> <span class="n">threadpool_limits</span>
+
+<span class="n">pprint</span><span class="p">(</span><span class="n">threadpool_info</span><span class="p">())</span>
+<span class="k">with</span> <span class="n">threadpool_limits</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">user_api</span><span class="o">=</span><span class="s">"blas"</span><span class="p">):</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span>
+</code></pre></div></div>
+
+<p>Small matrices may lose to thread setup and synchronization. The best thread count is workload- and machine-dependent.</p>
+
+<h1 id="part-12-scikit-learn-has-multiple-parallel-layers">Part 12. scikit-learn Has Multiple Parallel Layers</h1>
+
+<p>A scikit-learn call may combine:</p>
+
+<ol>
+  <li>joblib task parallelism controlled by <code class="language-plaintext highlighter-rouge">n_jobs</code>;</li>
+  <li>OpenMP threads inside compiled Cython code;</li>
+  <li>BLAS/LAPACK threads inside a linear-algebra routine.</li>
+</ol>
+
+<pre><code class="language-mermaid">flowchart TB
+    E["Estimator fit"] --&gt; J1["joblib worker 1"]
+    E --&gt; J2["joblib worker 2"]
+    J1 --&gt; O1["OpenMP threads"]
+    J2 --&gt; O2["OpenMP threads"]
+    J1 --&gt; B1["BLAS threads"]
+    J2 --&gt; B2["BLAS threads"]
+</code></pre>
+
+<p>If two joblib processes each create eight BLAS threads on an eight-core system, the machine may schedule sixteen compute threads plus coordination threads. <code class="language-plaintext highlighter-rouge">n_jobs=-1</code> is therefore an instruction to use available job workers, not a proof of optimal performance.</p>
+
+<p>There is an important mitigation: with joblib’s default <code class="language-plaintext highlighter-rouge">loky</code> process backend, modern joblib limits native threads in each child process using a heuristic close to <code class="language-plaintext highlighter-rouge">n_cpus // n_jobs</code>. scikit-learn also uses <code class="language-plaintext highlighter-rouge">threadpoolctl</code> internally around OpenMP-enabled estimators to reduce nested OpenMP/BLAS oversubscription. This protection is not universal. Explicit <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code>, <code class="language-plaintext highlighter-rouge">MKL_NUM_THREADS</code>, or <code class="language-plaintext highlighter-rouge">OPENBLAS_NUM_THREADS</code> settings take precedence, and joblib’s <code class="language-plaintext highlighter-rouge">threading</code> backend cannot apply the same child-process limit. Treat the multiplication above as a possible topology to inspect, not an assertion that default scikit-learn always creates it.</p>
+
+<p>The algorithm and solver matter. A PCA solver, tree ensemble, nearest-neighbor search, and linear model do not follow one universal native path. Inspect estimator documentation and runtime thread pools instead of inferring from the package name.</p>
+
+<h2 id="121-the-full-cpu-topology">12.1 The full CPU topology</h2>
+
+<p>The process pool, library thread pools, and Numba pool form independent axes. A realistic program can contain all of them:</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    U["User Python process"] --&gt; JL["joblib / concurrent.futures"]
+    JL --&gt; P1["worker process 1"]
+    JL --&gt; P2["worker process 2"]
+    P1 --&gt; SK1["scikit-learn Cython/OpenMP"]
+    P1 --&gt; NB1["Numba threading layer"]
+    P1 --&gt; LA1["NumPy/SciPy BLAS"]
+    P2 --&gt; SK2["scikit-learn Cython/OpenMP"]
+    P2 --&gt; NB2["Numba threading layer"]
+    P2 --&gt; LA2["NumPy/SciPy BLAS"]
+    SK1 --&gt; C["CPU cores"]
+    NB1 --&gt; C
+    LA1 --&gt; C
+    SK2 --&gt; C
+    NB2 --&gt; C
+    LA2 --&gt; C
+    TC["threadpoolctl"] -. "limits supported BLAS/OpenMP pools" .-&gt; SK1
+    TC -.-&gt; LA1
+    TC -.-&gt; SK2
+    TC -.-&gt; LA2
+</code></pre>
+
+<p><code class="language-plaintext highlighter-rouge">threadpoolctl</code> covers supported BLAS and OpenMP runtimes; it is not a universal controller for joblib, PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code>, or Numba. Numba has its own configuration API and threading layer.</p>
+
+<h1 id="part-13-pytorch-dataloader-multiprocessing">Part 13. PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code> Multiprocessing</h1>
+
+<h2 id="131-the-data-path">13.1 The data path</h2>
+
+<pre><code class="language-mermaid">flowchart LR
+    S["Storage"] --&gt; W1["DataLoader worker 1"]
+    S --&gt; W2["DataLoader worker 2"]
+    W1 --&gt;|"Dataset + transform + collate"| Q["Batch queue"]
+    W2 --&gt;|"Dataset + transform + collate"| Q
+    Q --&gt; PM["Pinned host memory"]
+    PM --&gt;|"non-blocking copy"| G["GPU training process"]
+</code></pre>
+
+<p>With <code class="language-plaintext highlighter-rouge">num_workers=0</code>, fetching, transformation, and collation happen in the main process. With a positive value, the <code class="language-plaintext highlighter-rouge">DataLoader</code> creates that many loader subprocesses. They prepare batches; they do not execute the model’s forward and backward passes.</p>
+
+<h2 id="132-map-style-versus-iterable-style-datasets">13.2 Map-style versus iterable-style datasets</h2>
+
+<p>For a map-style dataset, the main process’s sampler determines indices and sends them to workers. For an <code class="language-plaintext highlighter-rouge">IterableDataset</code>, each process receives a dataset replica. The replicas must be sharded or they may yield duplicate data.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">torch.utils.data</span> <span class="kn">import</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">get_worker_info</span>
+
+<span class="k">class</span> <span class="nc">WorkerProbe</span><span class="p">(</span><span class="n">Dataset</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">8</span>
+
+    <span class="k">def</span> <span class="nf">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="n">get_worker_info</span><span class="p">()</span>
+        <span class="n">worker_id</span> <span class="o">=</span> <span class="bp">None</span> <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="bp">None</span> <span class="k">else</span> <span class="n">info</span><span class="p">.</span><span class="nb">id</span>
+        <span class="k">return</span> <span class="n">index</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">getpid</span><span class="p">(),</span> <span class="n">worker_id</span>
+
+<span class="k">if</span> <span class="n">__name__</span> <span class="o">==</span> <span class="s">"__main__"</span><span class="p">:</span>
+    <span class="n">loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">WorkerProbe</span><span class="p">(),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">num_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">loader</span><span class="p">:</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="133-prefetch-persistence-and-pinned-memory">13.3 Prefetch, persistence, and pinned memory</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Purpose</th>
+      <th>Trade-off</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">prefetch_factor</code></td>
+      <td>Queue batches ahead per worker</td>
+      <td>More memory and speculative work</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">persistent_workers</code></td>
+      <td>Keep workers alive across epochs</td>
+      <td>Retains process and dataset state</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">pin_memory</code></td>
+      <td>Prepare page-locked host tensors</td>
+      <td>Consumes pinned host memory</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Pinned memory can accelerate host-to-CUDA transfer. Returning CUDA tensors directly from loader workers is generally discouraged because CUDA multiprocessing and ownership are subtle.</p>
+
+<h2 id="134-spawn-pickling-and-windows">13.4 Spawn, pickling, and Windows</h2>
+
+<p>Under spawn, worker processes import the module and receive serialized dataset/callable references. Put executable setup behind <code class="language-plaintext highlighter-rouge">if __name__ == "__main__"</code>; define datasets, <code class="language-plaintext highlighter-rouge">collate_fn</code>, and <code class="language-plaintext highlighter-rouge">worker_init_fn</code> at module top level. Lambdas and local functions are poor worker entry points.</p>
+
+<h2 id="135-seeds-and-memory-multiplication">13.5 Seeds and memory multiplication</h2>
+
+<p>PyTorch derives a seed for each loader worker, but libraries used inside the dataset may need explicit seeding in <code class="language-plaintext highlighter-rouge">worker_init_fn</code>. Workers can also approach the parent process’s memory footprint for Python objects they access. A huge Python list of filenames multiplied across workers can erase throughput gains.</p>
+
+<h1 id="part-14-pytorch-has-more-parallel-layers-than-data-workers">Part 14. PyTorch Has More Parallel Layers Than Data Workers</h1>
+
+<h2 id="141-cpu-operators">14.1 CPU operators</h2>
+
+<p><code class="language-plaintext highlighter-rouge">torch.set_num_threads(n)</code> controls intra-op CPU parallelism. <code class="language-plaintext highlighter-rouge">torch.set_num_interop_threads(n)</code> controls inter-op parallelism. MKL and OpenMP environment settings affect native libraries underneath. These counts are independent of <code class="language-plaintext highlighter-rouge">DataLoader.num_workers</code>.</p>
+
+<h2 id="142-training-processes">14.2 Training processes</h2>
+
+<p>DistributedDataParallel normally uses a training process per device. This is a different process population from the loader workers owned by each training process.</p>
+
+<pre><code class="language-mermaid">flowchart TB
+    L["Launcher"] --&gt; R0["DDP rank 0 / GPU 0"]
+    L --&gt; R1["DDP rank 1 / GPU 1"]
+    R0 --&gt; D00["loader worker"]
+    R0 --&gt; D01["loader worker"]
+    R1 --&gt; D10["loader worker"]
+    R1 --&gt; D11["loader worker"]
+    R0 --&gt; T0["CPU OpenMP/MKL threads"]
+    R1 --&gt; T1["CPU OpenMP/MKL threads"]
+</code></pre>
+
+<p>With 8 ranks and 8 loader workers per rank, the node may already contain 64 loader processes before counting training processes and native thread pools.</p>
+
+<h2 id="143-torchmultiprocessing">14.3 <code class="language-plaintext highlighter-rouge">torch.multiprocessing</code></h2>
+
+<p>PyTorch extends Python multiprocessing so tensor storage can be moved into shared memory and handles can be transferred. It does not make process ownership free. Queues, file descriptors, shared-memory limits, and abnormal worker exits remain operational concerns.</p>
+
+<h1 id="part-15-why-more-dataloader-workers-can-be-slower">Part 15. Why More DataLoader Workers Can Be Slower</h1>
+
+<p>More workers help only when data preparation is the bottleneck and can scale.</p>
+
+<ul>
+  <li>An in-memory dataset with trivial indexing may be cheaper in the main process.</li>
+  <li>Small samples can cost less to prepare than to serialize and queue.</li>
+  <li>One disk or network mount may already be saturated.</li>
+  <li>Image decoding can benefit until CPU cores or memory bandwidth saturate.</li>
+  <li>Large Python dataset state can be replicated across workers.</li>
+  <li>Each worker may invoke NumPy, OpenCV, or PyTorch operators that start more threads.</li>
+  <li>Containers may have insufficient shared memory.</li>
+</ul>
+
+<p>CUDA also has a “poison fork” hazard: forking after an accelerator runtime is initialized can leave child processes with invalid runtime state. Use supported start methods such as <code class="language-plaintext highlighter-rouge">spawn</code> or <code class="language-plaintext highlighter-rouge">forkserver</code> where CUDA subprocesses are required.</p>
+
+<p>Benchmark the pipeline rather than guessing:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+<span class="kn">from</span> <span class="nn">torch.utils.data</span> <span class="kn">import</span> <span class="n">DataLoader</span>
+
+<span class="k">def</span> <span class="nf">consume</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">batches</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span>
+        <span class="n">dataset</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+        <span class="n">num_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">,</span>
+        <span class="n">persistent_workers</span><span class="o">=</span><span class="n">workers</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">pin_memory</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">batch</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">loader</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&gt;=</span> <span class="n">batches</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+
+<span class="c1"># Run under __main__ and test 0, 1, 2, 4, 8 on the actual dataset.
+</span></code></pre></div></div>
+
+<h1 id="part-16-numba-njit-runtime-native-compilation">Part 16. Numba <code class="language-plaintext highlighter-rouge">@njit</code>: Runtime Native Compilation</h1>
+
+<p>Numba specializes a supported Python function for concrete input types, lowers it through its intermediate representations and LLVM, and emits machine code.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+    P["Python function"] --&gt; T["Type inference"]
+    T --&gt; N["Numba IR"]
+    N --&gt; L["LLVM IR"]
+    L --&gt; M["Machine code specialization"]
+</code></pre>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numba</span> <span class="k">as</span> <span class="n">nb</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="o">@</span><span class="n">nb</span><span class="p">.</span><span class="n">njit</span><span class="p">(</span><span class="n">cache</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">nogil</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">recurrence</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="n">state</span> <span class="o">+</span> <span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="k">return</span> <span class="n">out</span>
+</code></pre></div></div>
+
+<p>The first call includes compilation. Benchmark steady-state calls separately. <code class="language-plaintext highlighter-rouge">parallel=True</code> and <code class="language-plaintext highlighter-rouge">prange</code> request a Numba parallel transformation; <code class="language-plaintext highlighter-rouge">fastmath=True</code> permits floating-point reassociation and can change numerical behavior.</p>
+
+<h2 id="161-njit-does-not-mean-multithreaded">16.1 <code class="language-plaintext highlighter-rouge">@njit</code> does not mean multithreaded</h2>
+
+<p>Plain <code class="language-plaintext highlighter-rouge">@njit</code> compiles supported operations but normally executes one thread of control. To ask Numba’s CPU parallel target for parallel execution, use <code class="language-plaintext highlighter-rouge">parallel=True</code> with operations it can transform or use <code class="language-plaintext highlighter-rouge">prange</code> explicitly.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">numba</span> <span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">,</span> <span class="n">njit</span><span class="p">,</span> <span class="n">prange</span><span class="p">,</span> <span class="n">set_num_threads</span>
+
+<span class="o">@</span><span class="n">njit</span><span class="p">(</span><span class="n">parallel</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">row_energy</span><span class="p">(</span><span class="n">matrix</span><span class="p">):</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">empty</span><span class="p">(</span><span class="n">matrix</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">prange</span><span class="p">(</span><span class="n">matrix</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">matrix</span><span class="p">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">matrix</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span>
+        <span class="n">output</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">total</span>
+    <span class="k">return</span> <span class="n">output</span>
+
+<span class="n">set_num_threads</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">config</span><span class="p">.</span><span class="n">NUMBA_NUM_THREADS</span><span class="p">))</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">random</span><span class="p">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">).</span><span class="n">random</span><span class="p">((</span><span class="mi">20_000</span><span class="p">,</span> <span class="mi">256</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">row_energy</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># compilation, pool initialization, then execution
+</span><span class="k">print</span><span class="p">(</span><span class="s">"active Numba threads:"</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">())</span>
+<span class="n">row_energy</span><span class="p">.</span><span class="n">parallel_diagnostics</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">prange</code> behaves like <code class="language-plaintext highlighter-rouge">range</code> unless parallel compilation is enabled. Parallel execution also requires independent iterations or a supported reduction. Mutating a shared list or writing overlapping array locations creates races; Numba does not infer the intended lock.</p>
+
+<h2 id="162-thread-count-and-threading-layer">16.2 Thread count and threading layer</h2>
+
+<p>Numba’s CPU parallel target uses a selectable threading layer such as TBB, OpenMP, or its built-in workqueue, depending on platform and availability.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">numba</span> <span class="kn">import</span> <span class="n">config</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">,</span> <span class="n">threading_layer</span>
+
+<span class="c1"># Call threading_layer() only after a parallel function initialized the runtime.
+</span><span class="k">print</span><span class="p">(</span><span class="s">"layer:"</span><span class="p">,</span> <span class="n">threading_layer</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"active threads:"</span><span class="p">,</span> <span class="n">get_num_threads</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"maximum launched pool size:"</span><span class="p">,</span> <span class="n">config</span><span class="p">.</span><span class="n">NUMBA_NUM_THREADS</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">NUMBA_NUM_THREADS</code> establishes the maximum pool size read during initialization. <code class="language-plaintext highlighter-rouge">set_num_threads(n)</code> masks the active pool down to <code class="language-plaintext highlighter-rouge">n</code>; it cannot increase beyond that maximum. This setting is independent of <code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code> and <code class="language-plaintext highlighter-rouge">MKL_NUM_THREADS</code>, even when the selected Numba backend itself is named <code class="language-plaintext highlighter-rouge">omp</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Controls</th>
+      <th>Important timing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NUMBA_NUM_THREADS</code></td>
+      <td>Maximum Numba pool size</td>
+      <td>Set before Numba initializes parallel execution</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">numba.set_num_threads(n)</code></td>
+      <td>Active threads up to the maximum</td>
+      <td>Set before the region to be measured</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NUMBA_THREADING_LAYER</code></td>
+      <td>TBB/OpenMP/workqueue selection</td>
+      <td>Set before parallel-target compilation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">OMP_NUM_THREADS</code></td>
+      <td>OpenMP runtimes that honor it</td>
+      <td>Does not replace Numba’s thread mask</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MKL_NUM_THREADS</code></td>
+      <td>MKL operations</td>
+      <td>Independent nested pool</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>When a process pool calls <code class="language-plaintext highlighter-rouge">@njit(parallel=True)</code>, every process can initialize its own Numba pool. Four processes with eight active Numba threads each can therefore expose 32 runnable native threads. Select a fork-safe/thread-safe Numba layer appropriate for the surrounding executor, and benchmark the combined topology.</p>
+
+<h2 id="163-numba-is-not-a-replacement-for-blas">16.3 Numba is not a replacement for BLAS</h2>
+
+<p>Numba is especially attractive for custom scalar-heavy loops, recurrences, branches, and fused operations that are awkward to express as NumPy ufuncs. A well-tuned dense matrix multiplication should normally remain a BLAS call. Wrapping <code class="language-plaintext highlighter-rouge">a @ b</code> in <code class="language-plaintext highlighter-rouge">@njit</code> does not invent a faster GEMM.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Workload</th>
+      <th>First candidate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dense matrix multiplication</td>
+      <td>NumPy/PyTorch backed by BLAS</td>
+    </tr>
+    <tr>
+      <td>Simple elementwise operation</td>
+      <td>NumPy ufunc</td>
+    </tr>
+    <tr>
+      <td>Fused custom numeric loop</td>
+      <td>Numba or Cython</td>
+    </tr>
+    <tr>
+      <td>Reusable binary extension</td>
+      <td>Cython/C/C++ plus wheels</td>
+    </tr>
+    <tr>
+      <td>Pure Python independent CPU tasks</td>
+      <td>Process/interpreter executor</td>
+    </tr>
+    <tr>
+      <td>PyTorch input bottleneck</td>
+      <td>Tune <code class="language-plaintext highlighter-rouge">DataLoader</code>, storage, transforms</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-17-measure-the-whole-execution-topology">Part 17. Measure the Whole Execution Topology</h1>
+
+<h2 id="171-discover-the-cpu-budget-visible-to-the-process">17.1 Discover the CPU budget visible to the process</h2>
+
+<p>Do not begin with <code class="language-plaintext highlighter-rouge">n_jobs=-1</code> or an arbitrary worker count. First distinguish the machine’s physical cores, logical CPUs, and the CPUs actually available to the current process. SMT siblings are useful, but two logical CPUs on one physical core rarely provide twice the throughput of two physical cores. Containers, CPU affinity, and job schedulers may expose fewer CPUs than the host owns.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"host logical CPUs:"</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">())</span>
+
+<span class="c1"># Python 3.13+: respects the current process's usable CPU set where supported.
+</span><span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s">"process_cpu_count"</span><span class="p">):</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"process-usable CPUs:"</span><span class="p">,</span> <span class="n">os</span><span class="p">.</span><span class="n">process_cpu_count</span><span class="p">())</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span> <span class="nn">psutil</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"physical cores:"</span><span class="p">,</span> <span class="n">psutil</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">(</span><span class="n">logical</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"logical CPUs:"</span><span class="p">,</span> <span class="n">psutil</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">(</span><span class="n">logical</span><span class="o">=</span><span class="bp">True</span><span class="p">))</span>
+    <span class="k">print</span><span class="p">(</span><span class="s">"CPU affinity:"</span><span class="p">,</span> <span class="n">psutil</span><span class="p">.</span><span class="n">Process</span><span class="p">().</span><span class="n">cpu_affinity</span><span class="p">())</span>
+<span class="k">except</span> <span class="p">(</span><span class="nb">ImportError</span><span class="p">,</span> <span class="nb">AttributeError</span><span class="p">,</span> <span class="nb">NotImplementedError</span><span class="p">):</span>
+    <span class="k">pass</span>
+</code></pre></div></div>
+
+<p>Use the process-visible count as an affinity-aware starting ceiling, but compare it with container cgroup quotas and scheduler allocations, which it may not fully represent. Start CPU-bound experiments near the physical-core count and leave capacity for the operating system, monitoring, data input, and unrelated services on a shared machine.</p>
+
+<h2 id="172-convert-machine-capacity-into-a-parallelism-budget">17.2 Convert machine capacity into a parallelism budget</h2>
+
+<p>Let:</p>
+
+<ul>
+  <li>$C$ = CPUs available to the program;</li>
+  <li>$P$ = Python worker or training processes;</li>
+  <li>$T$ = compute threads active inside each process;</li>
+  <li>$W$ = DataLoader workers owned by each training process.</li>
+</ul>
+
+<p>For a CPU-bound process pool whose workers call BLAS, OpenMP, PyTorch CPU operators, or Numba parallel regions, a safe first estimate is:</p>
+
+\[T = \max\left(1, \left\lfloor\frac{C - R}{P}\right\rfloor\right)\]
+
+<p>$R$ is a small reserve for the OS and coordination. The first-order compute demand is then $P \times T$, which should remain near or below $C-R$. This is a starting configuration, not a performance law.</p>
+
+<p>If $P &gt; C-R$, the formula bottoms out at one thread but the process count itself is already oversubscribed; reduce $P$ unless the workers mostly wait for I/O.</p>
+
+<p>For example, on a process allowed 16 CPUs, reserve 2 and launch 4 process workers:</p>
+
+\[T = \left\lfloor\frac{16-2}{4}\right\rfloor = 3\]
+
+<p>Start with three native compute threads per worker rather than allowing every worker to start sixteen. Then benchmark nearby combinations such as <code class="language-plaintext highlighter-rouge">(P=2, T=7)</code>, <code class="language-plaintext highlighter-rouge">(P=4, T=3)</code>, and <code class="language-plaintext highlighter-rouge">(P=7, T=2)</code>.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_limits</span>
+
+<span class="n">available</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">os</span><span class="p">.</span><span class="n">process_cpu_count</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s">"process_cpu_count"</span><span class="p">)</span>
+    <span class="k">else</span> <span class="n">os</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">()</span>
+<span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span>
+<span class="n">processes</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">reserve</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">available</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="n">threads_per_process</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="n">available</span> <span class="o">-</span> <span class="n">reserve</span><span class="p">)</span> <span class="o">//</span> <span class="n">processes</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">worker</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
+    <span class="c1"># Limit BLAS/OpenMP pools inside this worker process.
+</span>    <span class="k">with</span> <span class="n">threadpool_limits</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">threads_per_process</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">compute</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Apply the same budget deliberately to each runtime that is actually used. In a process pool, initialize these limits inside every worker before its first parallel operation:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numba</span>
+<span class="kn">import</span> <span class="nn">torch</span>
+
+<span class="n">numba</span><span class="p">.</span><span class="n">set_num_threads</span><span class="p">(</span>
+    <span class="nb">min</span><span class="p">(</span><span class="n">threads_per_process</span><span class="p">,</span> <span class="n">numba</span><span class="p">.</span><span class="n">config</span><span class="p">.</span><span class="n">NUMBA_NUM_THREADS</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">torch</span><span class="p">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="n">threads_per_process</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Do not set a library merely because it is installed. Identify which backend the hot path invokes.</p>
+
+<h2 id="173-budget-pytorch-training-and-dataloader-separately">17.3 Budget PyTorch training and DataLoader separately</h2>
+
+<p>For PyTorch, distinguish training ranks from loader workers. With $G$ DDP training processes and $W$ loader workers per rank, the program creates approximately:</p>
+
+\[P_{Python} \approx G \times (1 + W)\]
+
+<p>This counts Python processes, not the OpenMP/MKL/PyTorch native threads inside each training or loader process. A more useful capacity check is therefore:</p>
+
+\[G \times T_{train} + G \times W \times T_{loader} \lesssim C - R\]
+
+<p>Most data pipelines should try to keep $T_{loader}$ small when transforms call NumPy, OpenCV, or PyTorch CPU kernels. Otherwise each loader process can create its own native thread team.</p>
+
+<p>Example: a host has 32 usable CPUs and 4 GPUs. Four DDP ranks with four DataLoader workers each create 20 Python processes. If every rank and loader worker independently starts 32 native threads, oversubscription is extreme. A sensible initial experiment is:</p>
+
+<ul>
+  <li>$G=4$ training ranks;</li>
+  <li>$W=2$ loader workers per rank, then test <code class="language-plaintext highlighter-rouge">0, 1, 2, 4</code>;</li>
+  <li>small per-process native thread limits;</li>
+  <li><code class="language-plaintext highlighter-rouge">pin_memory=True</code> for CUDA training when measurements support it;</li>
+  <li>enough reserve for communication and the operating system.</li>
+</ul>
+
+<p>Do not force the formula when loading is storage-bound. If one SSD, network filesystem, decompressor, or Python transform is saturated, more workers only increase contention. Measure batch wait time, GPU utilization, CPU utilization, memory, and storage throughput together.</p>
+
+<h2 id="174-inspect-every-active-runtime-before-timing">17.4 Inspect every active runtime before timing</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">torch</span>
+<span class="kn">from</span> <span class="nn">threadpoolctl</span> <span class="kn">import</span> <span class="n">threadpool_info</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"process CPUs:"</span><span class="p">,</span>
+      <span class="n">os</span><span class="p">.</span><span class="n">process_cpu_count</span><span class="p">()</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s">"process_cpu_count"</span><span class="p">)</span> <span class="k">else</span> <span class="n">os</span><span class="p">.</span><span class="n">cpu_count</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"PyTorch intra-op:"</span><span class="p">,</span> <span class="n">torch</span><span class="p">.</span><span class="n">get_num_threads</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"PyTorch inter-op:"</span><span class="p">,</span> <span class="n">torch</span><span class="p">.</span><span class="n">get_num_interop_threads</span><span class="p">())</span>
+
+<span class="k">for</span> <span class="n">pool</span> <span class="ow">in</span> <span class="n">threadpool_info</span><span class="p">():</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">pool</span><span class="p">[</span><span class="s">"user_api"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s">"internal_api"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s">"num_threads"</span><span class="p">])</span>
+
+<span class="c1"># After a Numba parallel function has initialized its runtime:
+# print(numba.threading_layer(), numba.get_num_threads())
+</span></code></pre></div></div>
+
+<p>On Linux, also compare affinity and cgroup limits; in a container, host CPU count alone can be misleading. On Windows, inspect Task Manager’s logical processor count and remember that spawn-based workers have a higher startup cost. On managed clusters, the scheduler allocation is the budget even if the host reports more CPUs.</p>
+
+<h2 id="175-a-benchmark-harness">17.5 A benchmark harness</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">statistics</span> <span class="kn">import</span> <span class="n">median</span>
+<span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="n">perf_counter</span>
+
+<span class="k">def</span> <span class="nf">benchmark</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">warmups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">repeats</span><span class="o">=</span><span class="mi">7</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">warmups</span><span class="p">):</span>
+        <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+
+    <span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">repeats</span><span class="p">):</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">fn</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
+        <span class="n">samples</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="p">{</span><span class="s">"min"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="s">"median"</span><span class="p">:</span> <span class="n">median</span><span class="p">(</span><span class="n">samples</span><span class="p">),</span> <span class="s">"raw"</span><span class="p">:</span> <span class="n">samples</span><span class="p">}</span>
+</code></pre></div></div>
+
+<p>Record at least:</p>
+
+<ul>
+  <li>Python implementation, version, and free-threaded status;</li>
+  <li>operating system, CPU model, physical/logical cores, and memory;</li>
+  <li>package versions and installed wheel tags;</li>
+  <li>NumPy/PyTorch build configuration and BLAS backend;</li>
+  <li>executor/process count, DataLoader worker count, and DDP world size;</li>
+  <li>OpenMP, MKL, BLAS, PyTorch, and Numba thread counts;</li>
+  <li>array shape, dtype, strides, batch size, storage, and transforms;</li>
+  <li>warm-up policy, raw samples, and output-correctness checks.</li>
+</ul>
+
+<h2 id="176-look-for-a-crossover-not-a-universal-winner">17.6 Look for a crossover, not a universal winner</h2>
+
+<p>Small work favors low overhead. Large regular linear algebra favors tuned native kernels. Irregular compiled loops favor Cython or Numba. Expensive independent Python tasks may amortize processes. The useful graph plots workload size against throughput and shows where one execution model overtakes another.</p>
+
+<p>The companion <a href="https://github.com/dukduk12/python-performance-experiment">python-performance-experiment</a> repository is the right place to keep raw CSV/JSON results, environment snapshots, and scripts. A blog post should explain the mechanism; the repository should preserve reproducibility.</p>
+
+<h1 id="closing">Closing</h1>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Python is the language; CPython is one runtime with a specific object model and GIL behavior.</li>
+  <li>A worker count is meaningless without its layer: executor worker, joblib job, DataLoader process, DDP rank, and native thread are different things.</li>
+  <li><code class="language-plaintext highlighter-rouge">DataLoader.num_workers</code> parallelizes data preparation, not model forward/backward computation.</li>
+  <li>Processes bypass one interpreter’s GIL but introduce startup, serialization, IPC, and memory costs.</li>
+  <li>PyPI indexes distributions; pip installs them; wheels hide much of the native build pipeline.</li>
+  <li>Cython builds importable extensions, while Numba specializes supported functions at runtime.</li>
+  <li>NumPy ufuncs are native loops, but only some operations dispatch to BLAS.</li>
+  <li>scikit-learn and PyTorch can nest Python processes with OpenMP, MKL, and BLAS threads, causing oversubscription.</li>
+  <li>Optimization begins by drawing the execution topology and measuring the real bottleneck.</li>
+</ul>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li><a href="https://docs.python.org/3/library/concurrent.futures.html">Python <code class="language-plaintext highlighter-rouge">concurrent.futures</code> documentation</a></li>
+  <li><a href="https://packaging.python.org/en/latest/flow/">Python Packaging User Guide: packaging flow</a></li>
+  <li><a href="https://packaging.python.org/en/latest/specifications/binary-distribution-format/">Python Packaging User Guide: binary distribution format</a></li>
+  <li><a href="https://cython.readthedocs.io/en/stable/src/userguide/source_files_and_compilation.html">Cython source files and compilation</a></li>
+  <li><a href="https://cython.readthedocs.io/en/stable/src/userguide/nogil.html">Cython and the GIL</a></li>
+  <li><a href="https://thomasjpfan.github.io/parallelism-python-libraries-design/">Thomas J. Fan: Parallelism in Numerical Python Libraries</a></li>
+  <li><a href="https://numba.readthedocs.io/en/stable/user/threading-layer.html">Numba threading layers</a></li>
+  <li><a href="https://numba.readthedocs.io/en/stable/user/parallel.html">Numba automatic parallelization</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/data.html">PyTorch <code class="language-plaintext highlighter-rouge">DataLoader</code> documentation</a></li>
+  <li><a href="https://docs.pytorch.org/docs/stable/notes/multiprocessing.html">PyTorch multiprocessing best practices</a></li>
+  <li><a href="https://numpy.org/doc/stable/reference/simd/">NumPy CPU/SIMD optimization documentation</a></li>
+  <li><a href="https://scikit-learn.org/stable/computing/parallelism.html">scikit-learn parallelism documentation</a></li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#blas" class="page__taxonomy-item p-category" rel="tag">blas</a><span class="sep">, </span>
+    
+      <a href="/tags/#concurrency" class="page__taxonomy-item p-category" rel="tag">concurrency</a><span class="sep">, </span>
+    
+      <a href="/tags/#cpython" class="page__taxonomy-item p-category" rel="tag">cpython</a><span class="sep">, </span>
+    
+      <a href="/tags/#cython" class="page__taxonomy-item p-category" rel="tag">cython</a><span class="sep">, </span>
+    
+      <a href="/tags/#gil" class="page__taxonomy-item p-category" rel="tag">gil</a><span class="sep">, </span>
+    
+      <a href="/tags/#numba" class="page__taxonomy-item p-category" rel="tag">numba</a><span class="sep">, </span>
+    
+      <a href="/tags/#numpy" class="page__taxonomy-item p-category" rel="tag">numpy</a><span class="sep">, </span>
+    
+      <a href="/tags/#python" class="page__taxonomy-item p-category" rel="tag">python</a><span class="sep">, </span>
+    
+      <a href="/tags/#pytorch" class="page__taxonomy-item p-category" rel="tag">pytorch</a><span class="sep">, </span>
+    
+      <a href="/tags/#wheel" class="page__taxonomy-item p-category" rel="tag">wheel</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#python" class="page__taxonomy-item p-category" rel="tag">python</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-02T20:00:00+09:00">August 2, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

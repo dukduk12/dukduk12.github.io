@@ -1,0 +1,1024 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="ko" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[AI Engineering] Whisper 모델 구조와 추론 - ChemDev.ai</title>
+<meta name="description" content="[AI Engineering] Whisper 모델 구조와 추론">
+<link rel="canonical" href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture-ko/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[AI Engineering] Whisper 모델 구조와 추론">
+<meta property="og:url" content="https://dukduk12.github.io/ai-engineering/whisper-model-architecture-ko/">
+<meta property="og:description" content="[AI Engineering] Whisper 모델 구조와 추론">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork" lang="ko">
+    <meta itemprop="headline" content="[AI Engineering] Whisper 모델 구조와 추론">
+    
+    <meta itemprop="datePublished" content="2026-12-30T23:40:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai-engineering/whisper-model-architecture-ko/" itemprop="url">[AI Engineering] Whisper 모델 구조와 추론
+</a>
+          </h1>
+          
+
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai-engineering/whisper-model-architecture-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link is-active"
+       aria-current="page">KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai-engineering/whisper-model-architecture/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link"
+       >English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai-engineering" data-analytics-language="ko">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> 목차</h4></header>
+              <ul class="toc__menu"><li><a href="#1-오디오-입력-표현">1. 오디오 입력 표현</a><ul><li><a href="#11-pcm-샘플과-시간-창">1.1 PCM 샘플과 시간 창</a></li><li><a href="#12-stft와-log-mel-스펙트로그램">1.2 STFT와 log-Mel 스펙트로그램</a></li></ul></li><li><a href="#2-인코더와-디코더">2. 인코더와 디코더</a><ul><li><a href="#21-합성곱과-오디오-인코더">2.1 합성곱과 오디오 인코더</a></li><li><a href="#22-디코더와-토큰-생성">2.2 디코더와 토큰 생성</a></li><li><a href="#23-학습-데이터와-다중-작업-학습">2.3 학습 데이터와 다중 작업 학습</a></li><li><a href="#24-체크포인트-구성">2.4 체크포인트 구성</a></li></ul></li><li><a href="#3-모델-계열과-실행-파라미터">3. 모델 계열과 실행 파라미터</a><ul><li><a href="#31-원-논문의-모델-규모">3.1 원 논문의 모델 규모</a></li><li><a href="#32-faster-whisper의-추론-옵션">3.2 faster-whisper의 추론 옵션</a></li><li><a href="#33-whisper의-음성-번역">3.3 Whisper의 음성 번역</a></li></ul></li><li><a href="#4-live-translation-적용">4. Live Translation 적용</a><ul><li><a href="#41-발화-분할vadasr번역">4.1 발화 분할·VAD·ASR·번역</a><ul><li><a href="#라이브-pcm과-평가용-wav">라이브 PCM과 평가용 WAV</a></li></ul></li><li><a href="#42-base와-small-비교">4.2 base와 small 비교</a></li><li><a href="#핵심-정리">핵심 정리</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“파형에서 단어로 넘어가는 사이에는 읽을 수 있는 여러 표현이 있다.”</em></p>
+</blockquote>
+
+<p>Whisper를 호출하면 음성에서 문장이 나오지만, 중간에도 관찰할 수 있는 값이 있다. 샘플을 시간–주파수 배열로 바꾸는 단계부터, 모델이 그 배열을 읽어 다음 토큰을 예측하는 단계까지 따라간다. 마지막에는 Live Translation에서 실제로 조정한 설정을 연결한다.</p>
+
+<p><img src="/assets/images/live-translation/whisper-process-ko.png" alt="2.43초 한국어 음성의 PCM 파형이 log-Mel 특징으로 바뀌고 인코더와 디코더를 지나, 한국어 받아쓰기와 영어 번역으로 갈라지는 구조도" /></p>
+
+<p class="figure-caption"><strong>그림 1. 다국어 Whisper small의 음성 추론.</strong> (A) 프로젝트의 2.43초 한국어 평가 WAV. (B) 같은 파형에서 계산한 log-Mel 특징 243프레임. (C) 30초 창에 맞춘 모델 입력과 인코더 출력 크기. (D) <code class="language-plaintext highlighter-rouge">language="ko"</code>와 <code class="language-plaintext highlighter-rouge">beam_size=5</code>를 고정하고 <code class="language-plaintext highlighter-rouge">task</code>만 바꿔 얻은 실제 결과. Whisper 패키지가 파형 전처리와 디코딩을 묶어 제공하며, 학습된 신경망은 그림의 인코더와 디코더다. <a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=3">Radford 외, ICML 2023, §2.2–2.3 및 그림 1</a></p>
+
+<h1 id="1-오디오-입력-표현">1. 오디오 입력 표현</h1>
+
+<h2 id="11-pcm-샘플과-시간-창">1.1 PCM 샘플과 시간 창</h2>
+
+<p>16 kHz PCM의 1초는 샘플 16,000개다. PCM16은 각 샘플의 크기를 정수로 담는다. 그러나 음성을 구분하려면 어떤 주파수가 어느 시점에 두드러지는지 보는 편이 편하다. Whisper 전처리는 25 ms, 즉 400개 샘플을 한 창으로 보고, 10 ms인 160샘플만큼 이동해 다음 창을 만든다. 인접 창이 겹치므로 변화가 창 경계에서 잘려 사라지는 것을 줄일 수 있다.</p>
+
+<p><strong>WAV는 파일 형식이고, PCM은 음파의 진폭을 숫자로 담는 방식이다.</strong> 이 프로젝트의 PCM WAV에서 <code class="language-plaintext highlighter-rouge">fmt </code> 청크는 샘플레이트, 채널 수, 샘플 크기를 기록하고 <code class="language-plaintext highlighter-rouge">data</code> 청크는 샘플을 담는다. 16 kHz 모노 PCM16에서 1초는 샘플 16,000개 × 2바이트로, 오디오 데이터만 32,000바이트다. 헤더 없이 PCM 바이트만 보내면 이 형식을 송신자와 수신자가 미리 합의해야 한다. 샘플레이트를 16 kHz로 낮추면 표현할 수 있는 최고 주파수는 8 kHz다. 높은 샘플레이트에서 내릴 때는 그 위의 성분이 낮은 대역으로 접혀 들어오지 않도록 먼저 걸러 주는 것이 원칙이다. <a href="https://docs.python.org/3/library/wave.html">Python <code class="language-plaintext highlighter-rouge">wave</code> 문서</a></p>
+
+<h2 id="12-stft와-log-mel-스펙트로그램">1.2 STFT와 log-Mel 스펙트로그램</h2>
+
+<p>Whisper는 400개 샘플마다 Hann 창을 곱해 구간 양끝을 부드럽게 만든 뒤 FFT를 한다. 실수 입력이므로 0~8 kHz의 주파수 칸 201개를 사용한다. Mel 필터는 인접한 칸의 파워를 가중합해 80개 대역으로 묶고, 로그를 취해 조용한 성분과 큰 성분의 값 차이를 압축한다. 구현에서는 로그 전에 바닥값을 두고, 로그를 취한 뒤에는 최댓값을 기준으로 낮은 값을 잘라 다시 스케일링한다. 이 처리와 PCM 정수를 32,768로 나누는 연산은 서로 다른 단계다. <a href="https://github.com/openai/whisper/blob/main/whisper/audio.py">OpenAI 오디오 전처리 코드</a></p>
+
+<pre><code class="language-mermaid">flowchart LR
+    W["Waveform samples"] --&gt; S["Windowed Fourier transform"]
+    S --&gt; P["Power at each frequency"]
+    P --&gt; M["Mel filter bank"]
+    M --&gt; L["Log scale + normalization"]
+    L --&gt; O["Mel bands by time"]
+</code></pre>
+
+<p><img src="/assets/images/live-translation/whisper-spectrogram.png" alt="앞 0.5초는 440 Hz, 뒤 0.5초는 880 Hz인 합성 파형과 그 스펙트로그램" /></p>
+
+<p>합성 예시에서는 0.5초에서 주파수가 440 Hz에서 880 Hz로 바뀐다. 위 파형에서 촘촘함이 달라지고, 아래 그림에서는 밝은 띠가 위로 이동한다. 이 그림은 Mel 필터를 적용하기 <strong>전</strong>의 STFT 파워를 보여준다. 실제 Whisper 입력에서는 이 주파수 축을 Mel 대역으로 다시 묶는다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>계산</th>
+      <th>결과를 읽는 법</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>STFT</td>
+      <td>짧은 창마다 푸리에 변환</td>
+      <td>한 창에 어떤 주파수 성분이 있는지 표시</td>
+    </tr>
+    <tr>
+      <td>파워</td>
+      <td>복소 스펙트럼의 크기를 제곱</td>
+      <td>각 성분의 강도</td>
+    </tr>
+    <tr>
+      <td>Mel 필터</td>
+      <td>주변 주파수의 파워를 대역별로 합침</td>
+      <td>저주파를 더 촘촘하게 보는 대역 배열</td>
+    </tr>
+    <tr>
+      <td>로그·스케일 조정</td>
+      <td>파워에 로그와 스케일 적용</td>
+      <td>강한 소리와 약한 소리의 큰 수치 범위를 줄임</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>원 논문의 모델과 <code class="language-plaintext highlighter-rouge">small</code>은 Mel 대역 80개를 사용한다. 후속 <code class="language-plaintext highlighter-rouge">large-v3</code>는 128개를 사용하므로 특징 배열의 첫 축이 다르다. 아래 코드는 원본 OpenAI Whisper 패키지에서 <strong>small에 대응하는 입력의 크기</strong>를 확인한다. 가중치를 내려받거나 전사를 실행할 필요는 없다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">whisper</span>
+
+<span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">16_000</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mi">16_000</span>
+<span class="n">tone</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mi">440</span> <span class="o">*</span> <span class="n">t</span><span class="p">)).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">audio</span> <span class="o">=</span> <span class="n">whisper</span><span class="p">.</span><span class="n">pad_or_trim</span><span class="p">(</span><span class="n">tone</span><span class="p">)</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">whisper</span><span class="p">.</span><span class="n">log_mel_spectrogram</span><span class="p">(</span><span class="n">audio</span><span class="p">,</span> <span class="n">n_mels</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">audio</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">features</span><span class="p">.</span><span class="n">shape</span><span class="p">))</span>  <span class="c1"># (480000,) (80, 3000)
+</span></code></pre></div></div>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a.html">Whisper 논문</a> · <a href="https://github.com/openai/whisper/blob/main/whisper/audio.py">공식 audio.py</a> · <a href="https://huggingface.co/openai/whisper-large-v3">large-v3 모델 카드</a></p>
+
+<h1 id="2-인코더와-디코더">2. 인코더와 디코더</h1>
+
+<p><img src="/assets/images/live-translation/whisper-encoder-block.png" alt="Whisper small 오디오 인코더 블록도" /></p>
+
+<p><img src="/assets/images/live-translation/whisper-decoder-block.png" alt="Whisper small 텍스트 디코더 블록도" /></p>
+
+<p class="figure-caption"><strong>그림 2. Whisper small의 인코더와 디코더 블록.</strong> Radford 외(ICML 2023)의 그림 1과 §2.2를 바탕으로 다시 그렸다. 텐서 크기는 다국어 Whisper small 기준이다. <a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=3">논문 원본 그림 1, PDF 3쪽</a></p>
+
+<h2 id="21-합성곱과-오디오-인코더">2.1 합성곱과 오디오 인코더</h2>
+
+<p>두 합성곱 모두 시간축으로 이웃한 세 프레임을 함께 보고 GELU를 적용한다. 첫 층은 Mel 대역 80개를 특징 768개로 바꾸면서 시간 위치 3,000개를 유지한다. 둘째 층은 두 칸씩 이동해 1,500개로 줄인다. 각 벡터에 사인·코사인 위치 정보를 더한 뒤 인코더 블록 12개를 통과한다. 각 블록에서 셀프 어텐션이 시점 간 맥락을 섞고, MLP가 각 시점의 벡터를 변환한다. 마지막 층 정규화를 거친 벡터들이 디코더가 참조할 오디오 표현이다.</p>
+
+<p>30초 입력은 480,000개 샘플이고 log-Mel은 3,000개 시간 프레임이다. Whisper의 두 번째 입력 합성곱은 stride 2라 시간 길이를 1,500으로 줄인다. 원본 small에서는 각 위치를 폭 768의 벡터로 다룬다. 인코더의 self-attention은 이 위치들을 서로 참고해 소리의 앞뒤 문맥을 반영한다.</p>
+
+<h2 id="22-디코더와-토큰-생성">2.2 디코더와 토큰 생성</h2>
+
+<p>디코더의 masked self-attention은 지금까지 만든 텍스트 토큰을 참고한다. Cross-attention은 텍스트 쪽 질의로 인코더의 오디오 특성을 읽는다. 다음 토큰을 고른 뒤 입력 뒤에 붙이고 같은 과정을 반복한다. 언어·작업 토큰으로 한국어 전사처럼 원하는 동작을 지정한다. 토큰은 단어 전체일 수도 있고 일부 조각일 수도 있다. 타임스탬프는 디코더가 출력할 수 있는 별도 토큰이다.</p>
+
+<p><a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf">Whisper 논문 §2.3</a> · <a href="https://github.com/openai/whisper/blob/main/whisper/model.py">공식 model.py</a></p>
+
+<p>디코더 블록도 12개다. 텍스트 위치 임베딩은 학습으로 얻는다. 교차 어텐션에서는 현재 텍스트 상태가 질의(Q)를 만들고, 인코더 출력이 키(K)와 값(V)을 제공한다. 덕분에 다음 토큰을 고를 때마다 녹음의 다른 부분을 참조할 수 있다. 한국어 받아쓰기의 시작 토큰은 <code class="language-plaintext highlighter-rouge">&lt;|startoftranscript|&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;|ko|&gt;</code>, <code class="language-plaintext highlighter-rouge">&lt;|transcribe|&gt;</code> 순이다. 시간 표시를 켜면 텍스트 앞뒤에 20 ms 간격의 타임스탬프 토큰을 생성할 수 있다. 20 ms는 토큰이 표현하는 시간 간격이며, 실제 발화 경계를 얼마나 정확히 맞히는지는 음성과 모델에 달려 있다.</p>
+
+<h2 id="23-학습-데이터와-다중-작업-학습">2.3 학습 데이터와 다중 작업 학습</h2>
+
+<p>논문은 인터넷에서 수집한 음성과 텍스트 쌍 68만 시간을 보고했다. 이 가운데 약 11.7만 시간은 비영어 받아쓰기, 약 12.5만 시간은 음성에 영어 번역이 붙은 데이터다. 연구진은 음성과 자막의 언어가 맞는지 확인하고, 자동 생성 자막을 거르는 규칙도 적용했다. <strong>약지도 학습</strong>이라고 부르는 이유는 이미 존재하던 자막을 정답으로 활용해 품질과 시간 정렬이 자료마다 달랐기 때문이다. 디코더는 작업을 지정하는 특수 토큰과 받아쓰기·번역 텍스트를 모두 다음 토큰 예측으로 학습했다. <a href="https://proceedings.mlr.press/v202/radford23a/radford23a.pdf#page=2">논문 §§2.1–2.4</a></p>
+
+<h2 id="24-체크포인트-구성">2.4 체크포인트 구성</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>구성</th>
+      <th>오디오 인코더</th>
+      <th>텍스트 디코더</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>입력 위치 수</td>
+      <td>합성곱 이후 1,500개</td>
+      <td>최대 448개 텍스트 위치. 프롬프트도 이 안에 포함</td>
+    </tr>
+    <tr>
+      <td>트랜스포머 블록</td>
+      <td>12개</td>
+      <td>12개</td>
+    </tr>
+    <tr>
+      <td>은닉 차원과 어텐션 헤드</td>
+      <td>768차원, 12헤드</td>
+      <td>768차원, 12헤드</td>
+    </tr>
+    <tr>
+      <td>MLP 중간 차원</td>
+      <td>3,072</td>
+      <td>3,072</td>
+    </tr>
+    <tr>
+      <td>위치 정보</td>
+      <td>사인·코사인 위치 벡터</td>
+      <td>학습된 위치 임베딩</td>
+    </tr>
+    <tr>
+      <td>어텐션</td>
+      <td>오디오 위치 간 셀프 어텐션</td>
+      <td>인과적 셀프 어텐션과 오디오 교차 어텐션</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 값들은 <strong><code class="language-plaintext highlighter-rouge">small</code> 체크포인트의 구조</strong>다. 예를 들어 768차원을 12헤드로 나누면 헤드 하나가 64차원을 사용한다. 층이나 폭을 바꾸려면 그 구조에 맞는 가중치가 필요하므로 보통 <code class="language-plaintext highlighter-rouge">base</code>, <code class="language-plaintext highlighter-rouge">small</code>처럼 체크포인트를 바꾼다. <code class="language-plaintext highlighter-rouge">beam_size</code>처럼 호출할 때 넣는 옵션과는 적용 지점이 다르다. <a href="https://huggingface.co/openai/whisper-small/blob/main/config.json">공개 small 체크포인트 설정</a></p>
+
+<h1 id="3-모델-계열과-실행-파라미터">3. 모델 계열과 실행 파라미터</h1>
+
+<h2 id="31-원-논문의-모델-규모">3.1 원 논문의 모델 규모</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>모델</th>
+      <th style="text-align: right">인코더·디코더 층 각각</th>
+      <th style="text-align: right">폭</th>
+      <th style="text-align: right">가중치 수</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>tiny</td>
+      <td style="text-align: right">4</td>
+      <td style="text-align: right">384</td>
+      <td style="text-align: right">39M</td>
+    </tr>
+    <tr>
+      <td>base</td>
+      <td style="text-align: right">6</td>
+      <td style="text-align: right">512</td>
+      <td style="text-align: right">74M</td>
+    </tr>
+    <tr>
+      <td>small</td>
+      <td style="text-align: right">12</td>
+      <td style="text-align: right">768</td>
+      <td style="text-align: right">244M</td>
+    </tr>
+    <tr>
+      <td>medium</td>
+      <td style="text-align: right">24</td>
+      <td style="text-align: right">1024</td>
+      <td style="text-align: right">769M</td>
+    </tr>
+    <tr>
+      <td>large</td>
+      <td style="text-align: right">32</td>
+      <td style="text-align: right">1280</td>
+      <td style="text-align: right">약 1.55B</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>파라미터 수는 학습된 값의 개수다. 큰 모델은 층을 더 거치고 한 층에서 더 넓은 벡터를 계산한다. 원본 구현은 짧은 입력도 한 인코더 창 크기로 패딩하므로 발화가 짧아진 만큼 인코더 계산이 줄지는 않는다. 창의 개수, 생성 토큰 수, 런타임과 하드웨어가 처리 시간에 영향을 준다. <code class="language-plaintext highlighter-rouge">large-v3</code>와 <code class="language-plaintext highlighter-rouge">turbo</code>는 후속 모델 목록에서 볼 수 있고, 이 프로젝트의 직접 비교는 base와 small이다.</p>
+
+<h2 id="32-faster-whisper의-추론-옵션">3.2 faster-whisper의 추론 옵션</h2>
+
+<p>아래 기본값은 프로젝트가 사용하는 <strong>faster-whisper 1.2.1의 <code class="language-plaintext highlighter-rouge">WhisperModel</code> 생성자와 <code class="language-plaintext highlighter-rouge">transcribe()</code></strong> 기준이다. 표의 ‘기본값 사용’은 프로젝트 코드가 그 옵션을 넘기지 않는다는 뜻이다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>옵션</th>
+      <th>라이브러리 기본값</th>
+      <th>프로젝트 값</th>
+      <th>조정하면 바뀌는 것</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">device</code> / <code class="language-plaintext highlighter-rouge">compute_type</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"auto"</code> / <code class="language-plaintext highlighter-rouge">"default"</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"cpu"</code> / <code class="language-plaintext highlighter-rouge">"int8"</code></td>
+      <td>실행 장치와 연산 정밀도</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">task</code> / <code class="language-plaintext highlighter-rouge">language</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"transcribe"</code> / <code class="language-plaintext highlighter-rouge">None</code></td>
+      <td><code class="language-plaintext highlighter-rouge">"transcribe"</code> / 방의 <code class="language-plaintext highlighter-rouge">ko</code> 또는 <code class="language-plaintext highlighter-rouge">en</code></td>
+      <td>작업과 발화 언어. <code class="language-plaintext highlighter-rouge">None</code>이면 언어를 감지</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">beam_size</code> / <code class="language-plaintext highlighter-rouge">best_of</code></td>
+      <td><code class="language-plaintext highlighter-rouge">5</code> / <code class="language-plaintext highlighter-rouge">5</code></td>
+      <td><code class="language-plaintext highlighter-rouge">beam_size=5</code>, <code class="language-plaintext highlighter-rouge">best_of</code> 기본값 사용</td>
+      <td>온도 0에서의 빔 탐색 폭과, 온도가 0보다 클 때 뽑는 샘플 후보 수</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">temperature</code></td>
+      <td><code class="language-plaintext highlighter-rouge">[0.0, 0.2, 0.4, 0.6, 0.8, 1.0]</code></td>
+      <td>기본값 사용</td>
+      <td>낮은 로그 확률이나 반복 텍스트가 감지되면 다음 온도로 다시 디코딩</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">condition_on_previous_text</code></td>
+      <td><code class="language-plaintext highlighter-rouge">True</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>긴 음성에서 앞 창의 전사를 다음 창의 프롬프트로 넣을지 결정</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">initial_prompt</code></td>
+      <td><code class="language-plaintext highlighter-rouge">None</code></td>
+      <td>기본값 사용</td>
+      <td>첫 창에 이름·용어 같은 텍스트 문맥을 추가</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">without_timestamps</code> / <code class="language-plaintext highlighter-rouge">word_timestamps</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code> / <code class="language-plaintext highlighter-rouge">False</code></td>
+      <td>기본값 사용</td>
+      <td>앞 옵션은 타임스탬프 토큰을 끄고, 뒤 옵션은 단어별 시간 추정을 요청</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">vad_filter</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code></td>
+      <td><code class="language-plaintext highlighter-rouge">False</code> 명시</td>
+      <td>faster-whisper 내부 VAD 사용 여부. 프로젝트의 Silero VAD는 워커에서 별도로 호출</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>온도가 0이면 같은 녹음의 후보 경로를 빔 탐색으로 비교한다. 결과의 압축 비율이 기본값 <code class="language-plaintext highlighter-rouge">2.4</code>를 넘거나 평균 토큰 로그 확률이 <code class="language-plaintext highlighter-rouge">-1.0</code>보다 낮으면 다음 온도를 시도할 수 있다. 압축 비율이 높으면 같은 표현을 반복하는 출력일 가능성이 있다. <code class="language-plaintext highlighter-rouge">no_speech_threshold=0.6</code>은 낮은 평균 로그 확률과 함께 창을 건너뛸지 판단하는 데 쓰인다. 이 값은 워커가 별도로 호출하는 Silero VAD의 임계값과 다르다. 추론 시간을 비교할 때는 반환된 세그먼트 반복자를 끝까지 소비한다.</p>
+
+<p><a href="https://github.com/openai/whisper#available-models-and-languages">공식 모델 목록</a> · <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/transcribe.py">faster-whisper v1.2.1 옵션과 디코딩 구현</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">프로젝트 어댑터</a></p>
+
+<h2 id="33-whisper의-음성-번역">3.3 Whisper의 음성 번역</h2>
+
+<p>다국어 Whisper에는 <strong>음성에서 영어 텍스트를 바로 생성하는 기능</strong>이 있다. 한국어 음성 하나에 <code class="language-plaintext highlighter-rouge">language="ko"</code>를 고정하고 <code class="language-plaintext highlighter-rouge">task</code>만 바꾸면, <code class="language-plaintext highlighter-rouge">transcribe</code>는 한국어 받아쓰기를, <code class="language-plaintext highlighter-rouge">translate</code>는 영어 결과를 만든다. <code class="language-plaintext highlighter-rouge">language</code>는 말한 언어를 가리킨다. 번역의 도착 언어는 영어로 정해져 있어 영어 음성을 넣고 한국어를 출력하는 옵션은 없다. OpenAI는 번역에는 <code class="language-plaintext highlighter-rouge">turbo</code> 대신 번역을 학습한 다국어 모델을 쓰도록 안내한다.</p>
+
+<p>다음은 같은 WAV에 두 작업을 실행하는 예제다. <code class="language-plaintext highlighter-rouge">ko-01.wav</code>는 한국어 음성 파일의 경로로 바꿔 실행하면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">faster_whisper</span> <span class="kn">import</span> <span class="n">WhisperModel</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">WhisperModel</span><span class="p">(</span><span class="s">"small"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s">"cpu"</span><span class="p">,</span> <span class="n">compute_type</span><span class="o">=</span><span class="s">"int8"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="p">(</span><span class="s">"transcribe"</span><span class="p">,</span> <span class="s">"translate"</span><span class="p">):</span>
+    <span class="n">segments</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">transcribe</span><span class="p">(</span><span class="s">"ko-01.wav"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s">"ko"</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">,</span> <span class="n">beam_size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="k">print</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="s">" "</span><span class="p">.</span><span class="n">join</span><span class="p">(</span><span class="n">segment</span><span class="p">.</span><span class="n">text</span><span class="p">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>Live Translation은 원문 자막과 한·영 양방향 번역이 필요해 Whisper에서 원문을 먼저 받아쓴다. 그 텍스트를 한국어→영어는 OPUS-MT, 영어→한국어는 HPLT에 넘긴다. Whisper의 <code class="language-plaintext highlighter-rouge">beam_size=5</code>는 받아쓰기용이고, 번역기 쪽 beam 폭 4는 별도의 설정이다. <a href="https://github.com/openai/whisper#command-line-usage">OpenAI Whisper 사용법</a> · <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/transcribe.py">faster-whisper v1.2.1 추론 옵션</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/model_adapter.py">프로젝트 모델 어댑터</a></p>
+
+<h1 id="4-live-translation-적용">4. Live Translation 적용</h1>
+
+<h2 id="41-발화-분할vadasr번역">4.1 발화 분할·VAD·ASR·번역</h2>
+
+<p>API가 PCM을 발화 단위로 나눈다. 워커의 Silero VAD는 발화가 존재하는지 확인한다. 라이브 경로는 음성이 있다고 판단했을 때 API에서 받은 원래 구간을 그대로 Whisper에 넣는다. 전사 결과는 한→영 OPUS-MT 또는 영→한 HPLT로 보낸다. Whisper는 원래 음성 번역 작업도 지원하지만 이 앱에서는 전사 단계로 사용한다.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>작업</th>
+      <th>입력 → 출력</th>
+      <th>이 프로젝트에서 쓰인 곳</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>STT / ASR(음성 인식)</td>
+      <td>한국어 음성 → 한국어 텍스트</td>
+      <td>Whisper가 원어 자막을 만든다.</td>
+    </tr>
+    <tr>
+      <td>음성 번역</td>
+      <td>한국어 음성 → 영어 텍스트</td>
+      <td>Whisper 자체의 별도 작업으로 <code class="language-plaintext highlighter-rouge">task="translate"</code>가 해당한다.</td>
+    </tr>
+    <tr>
+      <td>기계번역(MT)</td>
+      <td>한국어 텍스트 ↔ 영어 텍스트</td>
+      <td>프로젝트는 Whisper가 받아쓴 텍스트를 별도 번역 모델에 넘긴다.</td>
+    </tr>
+    <tr>
+      <td>TTS(음성 합성)</td>
+      <td>한국어 텍스트 → 한국어 음성</td>
+      <td>Windows SpeechSynthesizer로 합성 평가용 WAV를 만들었다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="라이브-pcm과-평가용-wav">라이브 PCM과 평가용 WAV</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>경로</th>
+      <th>추론에 오기 전</th>
+      <th>faster-whisper에 넘기는 값</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>라이브</td>
+      <td>브라우저가 마이크 입력을 16 kHz 모노 PCM16으로 바꾼 뒤 WebSocket으로 원시 바이트를 보낸다. API가 발화 단위로 모아 Base64로 감싸 워커에 JSON으로 보낸다.</td>
+      <td>워커가 Base64를 풀고 Silero VAD로 발화가 있는지 확인한 뒤, 구간을 자르기 전의 PCM을 float32 배열로 바꾼다.</td>
+    </tr>
+    <tr>
+      <td>평가</td>
+      <td>매니페스트가 WAV 파일을 가리킨다. <code class="language-plaintext highlighter-rouge">wave.open()</code>으로 열고 <code class="language-plaintext highlighter-rouge">readframes()</code>로 PCM만 꺼낸다. 합성 평가 파일은 Windows TTS가 16 kHz 모노 PCM16 WAV로 저장했다.</td>
+      <td>평가 어댑터가 VAD를 거쳐 얻은 PCM을 같은 float32 배열로 바꾼다.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>WAV를 가져가는 건 평가 파이프라인이다.</strong> 라이브와 평가 모두 실제 <code class="language-plaintext highlighter-rouge">transcribe()</code> 호출에는 샘플 배열이 들어간다. faster-whisper에 <code class="language-plaintext highlighter-rouge">"clip.wav"</code> 같은 경로를 직접 줄 수도 있다. 그 경우 라이브러리가 PyAV로 파일을 읽고 리샘플링한다. 배열을 주면 이 단계를 건너뛰므로 호출하는 쪽에서 이미 16 kHz로 맞춰 둬야 한다. Base64는 JSON으로 바이트를 전달하기 위한 포장이다.</p>
+
+<p><a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/generate_synthetic.ps1">WAV 생성 스크립트</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/pipeline.py">평가 WAV 읽기</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/live_worker.py">라이브 워커</a> · <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/audio.py">faster-whisper v1.2.1 파일 디코더</a></p>
+
+<p>평가 WAV를 열어 모델 직전의 배열을 확인하는 예제다. <code class="language-plaintext highlighter-rouge">&lt;i2</code>는 리틀엔디언 16비트 부호 있는 정수다. 32,768로 나누면 <code class="language-plaintext highlighter-rouge">-32768</code>, <code class="language-plaintext highlighter-rouge">0</code>, <code class="language-plaintext highlighter-rouge">16384</code>가 각각 <code class="language-plaintext highlighter-rouge">-1.0</code>, <code class="language-plaintext highlighter-rouge">0.0</code>, <code class="language-plaintext highlighter-rouge">0.5</code>가 된다. 라이브 입력을 볼 때는 WAV 읽기 부분을 빼고 워커에서 디코딩한 PCM 바이트를 넣으면 된다.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">wave</span>
+
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="k">with</span> <span class="n">wave</span><span class="p">.</span><span class="nb">open</span><span class="p">(</span><span class="s">"evaluation/fixtures/synthetic/ko-01.wav"</span><span class="p">,</span> <span class="s">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">wav</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="n">wav</span><span class="p">.</span><span class="n">getframerate</span><span class="p">(),</span> <span class="n">wav</span><span class="p">.</span><span class="n">getnchannels</span><span class="p">(),</span> <span class="n">wav</span><span class="p">.</span><span class="n">getsampwidth</span><span class="p">())</span> <span class="o">==</span> <span class="p">(</span><span class="mi">16000</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">pcm</span> <span class="o">=</span> <span class="n">wav</span><span class="p">.</span><span class="n">readframes</span><span class="p">(</span><span class="n">wav</span><span class="p">.</span><span class="n">getnframes</span><span class="p">())</span>
+
+<span class="n">audio</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s">"&lt;i2"</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="p">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">32768.0</span>
+<span class="k">print</span><span class="p">(</span><span class="n">audio</span><span class="p">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">audio</span><span class="p">.</span><span class="n">dtype</span><span class="p">,</span> <span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">audio</span><span class="p">.</span><span class="n">size</span> <span class="o">/</span> <span class="mi">16000</span><span class="si">:</span><span class="p">.</span><span class="mi">2</span><span class="n">f</span><span class="si">}</span><span class="s"> s"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>합성 WAV는 정답을 아는 동일한 입력으로 두 모델을 재실행하기 좋다. 실제 마이크에서 생기는 주변 소음, 사람마다 다른 발음, 즉흥 발화의 끊김을 확인하려면 실제 녹음도 따로 봐야 한다.</p>
+
+<p><img src="/assets/images/live-translation/whisper-fixture-logmel.png" alt="프로젝트의 평가용 WAV를 파형과 80대역 log-Mel 스펙트로그램으로 그린 그림" /></p>
+
+<p><em>두 그림 모두 같은 2.43초짜리 평가용 WAV다. 위에서는 시간에 따른 진폭을, 아래에서는 시간별로 어느 Mel 대역의 에너지가 강했는지 밝기로 읽는다. 여기서는 녹음 구간인 243프레임만 그렸다. 앞에서 본 3,000프레임은 인코더 입력 창 전체의 크기다.</em> <a href="https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/feature_extractor.py">faster-whisper v1.2.1 특징 추출 코드</a></p>
+
+<h2 id="42-base와-small-비교">4.2 base와 small 비교</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>기록된 평가</th>
+      <th style="text-align: right">base</th>
+      <th style="text-align: right">small</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>합성 음성 20개 · 전체 처리 p95</td>
+      <td style="text-align: right">2,137 ms</td>
+      <td style="text-align: right">3,282 ms</td>
+    </tr>
+    <tr>
+      <td>실제 한국어 한 문장 · CER</td>
+      <td style="text-align: right">0.2000</td>
+      <td style="text-align: right">0.1333</td>
+    </tr>
+    <tr>
+      <td>실제 한 문장 · 처리 시간 중앙값</td>
+      <td style="text-align: right">1,180 ms</td>
+      <td style="text-align: right">2,628 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>이 숫자는 <code class="language-plaintext highlighter-rouge">625246f</code>에 있는 이전 실행 결과다. 실제 음성은 한 파일을 세 번 실행해 중앙값을 냈다. small의 오류율이 더 낮았던 이 한 사례에서 처리 시간은 더 길었다. 화자와 소음 조건을 늘려야 일반적인 선택 근거로 확장할 수 있다.</p>
+
+<p><a href="/ai-engineering/live-translation-retrospective-ko/">Live Translation 회고</a> · <a href="https://github.com/dukduk12/live-translation/blob/625246f/evaluation/ASR_SMALL_RESULT.md">평가 결과</a></p>
+
+<h2 id="핵심-정리">핵심 정리</h2>
+
+<ul>
+  <li>PCM은 진폭 샘플, log-Mel은 시간과 주파수의 배열이다.</li>
+  <li>인코더는 오디오 문맥을 만들고 디코더는 그 특성을 읽으며 토큰을 생성한다.</li>
+  <li>모델 크기, int8, beam size는 각각 다른 선택이다.</li>
+  <li>발화 분할과 VAD, 전사와 번역을 단계별로 측정한다.</li>
+  <li>base·small 결과는 같은 입력과 실행 조건에서 비교한다.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#faster-whisper" class="page__taxonomy-item p-category" rel="tag">faster-whisper</a><span class="sep">, </span>
+    
+      <a href="/tags/#speech-recognition" class="page__taxonomy-item p-category" rel="tag">speech-recognition</a><span class="sep">, </span>
+    
+      <a href="/tags/#transformer" class="page__taxonomy-item p-category" rel="tag">transformer</a><span class="sep">, </span>
+    
+      <a href="/tags/#whisper" class="page__taxonomy-item p-category" rel="tag">whisper</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai-engineering" class="page__taxonomy-item p-category" rel="tag">ai-engineering</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-12-30T23:40:00+09:00">December 30, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

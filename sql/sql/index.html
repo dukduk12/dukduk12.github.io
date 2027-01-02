@@ -1,0 +1,2092 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Basic] SQL Cheat Sheet - ChemDev.ai</title>
+<meta name="description" content="“The real power of SQL comes from asking precise questions with clear table, filter, join, and grouping rules.”">
+<link rel="canonical" href="https://dukduk12.github.io/sql/sql/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/sql/sql/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/sql/sql-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Basic] SQL Cheat Sheet">
+<meta property="og:url" content="https://dukduk12.github.io/sql/sql/">
+<meta property="og:description" content="“The real power of SQL comes from asking precise questions with clear table, filter, join, and grouping rules.”">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Basic] SQL Cheat Sheet">
+    <meta itemprop="description" content="  “The real power of SQL comes from asking precise questions with clear table, filter, join, and grouping rules.”">
+    <meta itemprop="datePublished" content="2026-07-08T22:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/sql/sql/" itemprop="url">[Basic] SQL Cheat Sheet
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          10 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/sql/sql-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/sql/sql/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="sql" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#-top-20-most-useful-syntaxes">🚀 Top 20 Most Useful Syntaxes</a></li><li><a href="#-sql-command-types">📌 SQL Command Types</a></li><li><a href="#-select-basic-form">📖 SELECT Basic Form</a></li><li><a href="#-select-clause">🔎 SELECT Clause</a><ul><li><a href="#basic-columns">Basic Columns</a></li><li><a href="#alias">Alias</a></li><li><a href="#string-concatenation">String Concatenation</a></li><li><a href="#distinct">DISTINCT</a></li><li><a href="#rowid">ROWID</a></li><li><a href="#rownum">ROWNUM</a></li></ul></li><li><a href="#-where-clause">🧱 WHERE Clause</a><ul><li><a href="#comparison-operators">Comparison Operators</a></li><li><a href="#between">BETWEEN</a></li><li><a href="#in">IN</a></li><li><a href="#exists">EXISTS</a></li><li><a href="#like">LIKE</a></li><li><a href="#is-null">IS NULL</a></li><li><a href="#logical-operators">Logical Operators</a></li></ul></li><li><a href="#-dml">🧩 DML</a><ul><li><a href="#select">SELECT</a></li><li><a href="#insert">INSERT</a></li><li><a href="#update">UPDATE</a></li><li><a href="#delete">DELETE</a></li></ul></li><li><a href="#️-ddl">🏗️ DDL</a><ul><li><a href="#create-table">CREATE TABLE</a></li><li><a href="#alter-table">ALTER TABLE</a></li><li><a href="#rename-table">RENAME TABLE</a></li><li><a href="#drop-table">DROP TABLE</a></li><li><a href="#truncate-table">TRUNCATE TABLE</a></li></ul></li><li><a href="#-tcl--dcl">🔐 TCL &amp; DCL</a><ul><li><a href="#transaction-control">Transaction Control</a></li><li><a href="#permission-control">Permission Control</a></li></ul></li><li><a href="#-join">🔗 JOIN</a><ul><li><a href="#inner-join">INNER JOIN</a></li><li><a href="#left-join">LEFT JOIN</a></li><li><a href="#right-join">RIGHT JOIN</a></li><li><a href="#full-join">FULL JOIN</a></li><li><a href="#cross-join">CROSS JOIN</a></li><li><a href="#oracle-outer-join-operator">Oracle Outer Join Operator</a></li></ul></li><li><a href="#-functions">🧮 Functions</a><ul><li><a href="#single-row-functions">Single-Row Functions</a></li><li><a href="#character-functions">Character Functions</a></li><li><a href="#number-functions">Number Functions</a></li><li><a href="#date-functions">Date Functions</a></li><li><a href="#conversion-functions">Conversion Functions</a></li><li><a href="#null-functions">NULL Functions</a></li><li><a href="#case">CASE</a></li></ul></li><li><a href="#-group--aggregation">📊 GROUP &amp; Aggregation</a><ul><li><a href="#aggregate-functions">Aggregate Functions</a></li><li><a href="#having">HAVING</a></li><li><a href="#grouping-sets">GROUPING SETS</a></li><li><a href="#rollup">ROLLUP</a></li><li><a href="#cube">CUBE</a></li><li><a href="#grouping">GROUPING</a></li><li><a href="#grouping_id">GROUPING_ID</a></li></ul></li><li><a href="#-analytic-functions--window">🪟 Analytic Functions &amp; Window</a><ul><li><a href="#ranking">Ranking</a></li><li><a href="#top-n">Top N</a></li><li><a href="#cumulative-sum">Cumulative Sum</a></li><li><a href="#ratio--distribution">Ratio &amp; Distribution</a></li><li><a href="#ntile">NTILE</a></li><li><a href="#lag--lead">LAG &amp; LEAD</a></li><li><a href="#listagg">LISTAGG</a></li></ul></li><li><a href="#-pivot">🔄 PIVOT</a></li><li><a href="#-subquery">📦 Subquery</a><ul><li><a href="#single-row-subquery">Single-Row Subquery</a></li><li><a href="#multi-row-subquery">Multi-Row Subquery</a></li><li><a href="#inline-view">Inline View</a></li></ul></li><li><a href="#-constraints">🧷 Constraints</a><ul><li><a href="#column-level-constraints">Column-Level Constraints</a></li><li><a href="#table-level-constraints">Table-Level Constraints</a></li><li><a href="#ctas">CTAS</a></li></ul></li><li><a href="#️-view">👁️ View</a><ul><li><a href="#create-view">CREATE VIEW</a></li><li><a href="#select-from-view">SELECT FROM VIEW</a></li><li><a href="#drop-view">DROP VIEW</a></li></ul></li><li><a href="#-sequence--index">🔢 Sequence &amp; Index</a><ul><li><a href="#sequence">Sequence</a></li><li><a href="#identity-column">Identity Column</a></li><li><a href="#index">Index</a></li></ul></li><li><a href="#-query-performance-check">⚡ Query Performance Check</a><ul><li><a href="#explain-plan">EXPLAIN PLAN</a></li><li><a href="#runtime-statistics">Runtime Statistics</a></li><li><a href="#sqlplus-autotrace">SQL*Plus AUTOTRACE</a></li><li><a href="#update-optimizer-statistics">Update Optimizer Statistics</a></li></ul></li><li><a href="#-sql-formula">⭐ SQL Formula</a></li><li><a href="#-learn-more">📚 Learn More</a></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“The real power of SQL comes from asking precise questions with clear table, filter, join, and grouping rules.”</em></p>
+</blockquote>
+
+<hr />
+
+<h1 id="-top-20-most-useful-syntaxes">🚀 Top 20 Most Useful Syntaxes</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Syntax</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">SELECT * FROM table_name;</code></span></td>
+      <td>Read all columns</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">SELECT DISTINCT column_name</code></span></td>
+      <td>Remove duplicate rows</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">WHERE condition</code></span></td>
+      <td>Filter rows</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">BETWEEN a AND b</code></span></td>
+      <td>Match a range</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">IN (a, b, c)</code></span></td>
+      <td>Match one of many values</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">LIKE 'A%'</code></span></td>
+      <td>Pattern matching</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">IS NULL</code></span></td>
+      <td>Check for null values</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">ORDER BY column DESC</code></span></td>
+      <td>Sort results</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">GROUP BY column</code></span></td>
+      <td>Group rows</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">HAVING condition</code></span></td>
+      <td>Filter grouped results</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">INSERT INTO table VALUES (...)</code></span></td>
+      <td>Add rows</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">UPDATE table SET ... WHERE ...</code></span></td>
+      <td>Modify rows</td>
+    </tr>
+    <tr>
+      <td><span style="color:#d73a49"><code class="language-plaintext highlighter-rouge">DELETE FROM table WHERE ...</code></span></td>
+      <td>Delete rows</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">CREATE TABLE ...</code></span></td>
+      <td>Create a table</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">ALTER TABLE ...</code></span></td>
+      <td>Change table structure</td>
+    </tr>
+    <tr>
+      <td><span style="color:#f0883e"><code class="language-plaintext highlighter-rouge">DROP TABLE ...</code></span></td>
+      <td>Remove a table</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">JOIN ... ON ...</code></span></td>
+      <td>Combine tables</td>
+    </tr>
+    <tr>
+      <td><span style="color:#8250df"><code class="language-plaintext highlighter-rouge">EXISTS (...)</code></span></td>
+      <td>Check whether matching rows exist</td>
+    </tr>
+    <tr>
+      <td><span style="color:#2da44e"><code class="language-plaintext highlighter-rouge">OVER (...)</code></span></td>
+      <td>Use analytic/window functions</td>
+    </tr>
+    <tr>
+      <td><span style="color:#1f6feb"><code class="language-plaintext highlighter-rouge">COMMIT</code> / <code class="language-plaintext highlighter-rouge">ROLLBACK</code></span></td>
+      <td>Save or cancel changes</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-sql-command-types">📌 SQL Command Types</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Main Commands</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>DDL</td>
+      <td><code class="language-plaintext highlighter-rouge">CREATE</code>, <code class="language-plaintext highlighter-rouge">ALTER</code>, <code class="language-plaintext highlighter-rouge">RENAME</code>, <code class="language-plaintext highlighter-rouge">DROP</code>, <code class="language-plaintext highlighter-rouge">TRUNCATE</code></td>
+      <td>Define database objects</td>
+    </tr>
+    <tr>
+      <td>DML</td>
+      <td><code class="language-plaintext highlighter-rouge">SELECT</code>, <code class="language-plaintext highlighter-rouge">INSERT</code>, <code class="language-plaintext highlighter-rouge">UPDATE</code>, <code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td>Read and change data</td>
+    </tr>
+    <tr>
+      <td>TCL</td>
+      <td><code class="language-plaintext highlighter-rouge">COMMIT</code>, <code class="language-plaintext highlighter-rouge">ROLLBACK</code>, <code class="language-plaintext highlighter-rouge">SAVEPOINT</code></td>
+      <td>Control transactions</td>
+    </tr>
+    <tr>
+      <td>DCL</td>
+      <td><code class="language-plaintext highlighter-rouge">GRANT</code>, <code class="language-plaintext highlighter-rouge">REVOKE</code></td>
+      <td>Control permissions</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-select-basic-form">📖 SELECT Basic Form</h1>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="p">[</span><span class="k">DISTINCT</span><span class="p">]</span>
+       <span class="p">{</span> <span class="o">*</span> <span class="o">|</span> <span class="k">column_name</span> <span class="p">[[</span><span class="k">AS</span><span class="p">]</span> <span class="k">alias</span><span class="p">],</span> <span class="p">...</span> <span class="p">}</span>
+<span class="k">FROM</span> <span class="k">table_name</span>
+<span class="p">[</span><span class="k">JOIN</span> <span class="k">table_name</span> <span class="k">ON</span> <span class="n">join_condition</span><span class="p">]</span>
+<span class="p">[</span><span class="k">WHERE</span> <span class="n">condition</span><span class="p">]</span>
+<span class="p">[</span><span class="k">GROUP</span> <span class="k">BY</span> <span class="n">group_column</span><span class="p">,</span> <span class="p">...]</span>
+<span class="p">[</span><span class="k">HAVING</span> <span class="n">group_condition</span><span class="p">]</span>
+<span class="p">[</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">sort_column</span> <span class="p">[</span><span class="k">ASC</span> <span class="o">|</span> <span class="k">DESC</span><span class="p">],</span> <span class="p">...];</span>
+</code></pre></div></div>
+
+<p>Execution order is usually easier to remember like this:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>FROM -&gt; JOIN -&gt; WHERE -&gt; GROUP BY -&gt; HAVING -&gt; SELECT -&gt; ORDER BY
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-select-clause">🔎 SELECT Clause</h1>
+
+<h2 id="basic-columns">Basic Columns</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">user_name</span><span class="p">,</span> <span class="n">email</span>
+<span class="k">FROM</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="alias">Alias</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">user_id</span> <span class="k">AS</span> <span class="n">id</span><span class="p">,</span>
+       <span class="n">user_name</span> <span class="k">AS</span> <span class="n">name</span>
+<span class="k">FROM</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="string-concatenation">String Concatenation</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">user_id</span> <span class="o">||</span> <span class="s1">'-'</span> <span class="o">||</span> <span class="n">email</span> <span class="k">AS</span> <span class="n">user_email</span>
+<span class="k">FROM</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="distinct">DISTINCT</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="k">DISTINCT</span> <span class="n">dept_id</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="rowid">ROWID</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">ROWID</span><span class="p">,</span> <span class="n">user_id</span>
+<span class="k">FROM</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="rownum">ROWNUM</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">ROWNUM</span><span class="p">,</span> <span class="n">user_id</span>
+<span class="k">FROM</span> <span class="n">member</span>
+<span class="k">WHERE</span> <span class="n">ROWNUM</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>To filter rows after numbering, use a subquery.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="n">ROWNUM</span> <span class="k">AS</span> <span class="n">rn</span><span class="p">,</span>
+           <span class="n">user_id</span>
+    <span class="k">FROM</span> <span class="n">member</span>
+<span class="p">)</span>
+<span class="k">WHERE</span> <span class="n">rn</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> If you use <code class="language-plaintext highlighter-rouge">ROWNUM</code> before <code class="language-plaintext highlighter-rouge">ORDER BY</code>, Oracle picks rows first and sorts them afterward. Sort inside a subquery when you need “top N after sorting.”</p>
+</blockquote>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span> <span class="n">salary</span>
+    <span class="k">FROM</span> <span class="n">employees</span>
+    <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span>
+<span class="p">)</span>
+<span class="k">WHERE</span> <span class="n">ROWNUM</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-where-clause">🧱 WHERE Clause</h1>
+
+<h2 id="comparison-operators">Comparison Operators</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">3000</span>
+<span class="k">WHERE</span> <span class="n">dept_id</span> <span class="o">&lt;&gt;</span> <span class="mi">10</span>
+<span class="k">WHERE</span> <span class="n">job_id</span> <span class="o">!=</span> <span class="s1">'SA_REP'</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operator</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">=</code></td>
+      <td>Equal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">!=</code>, <code class="language-plaintext highlighter-rouge">&lt;&gt;</code></td>
+      <td>Not equal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&gt;</code></td>
+      <td>Greater than</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;</code></td>
+      <td>Less than</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&gt;=</code></td>
+      <td>Greater than or equal</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">&lt;=</code></td>
+      <td>Less than or equal</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="between">BETWEEN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">salary</span> <span class="k">BETWEEN</span> <span class="mi">1000</span> <span class="k">AND</span> <span class="mi">3000</span>
+</code></pre></div></div>
+
+<p>Same meaning:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">1000</span>
+  <span class="k">AND</span> <span class="n">salary</span> <span class="o">&lt;=</span> <span class="mi">3000</span>
+</code></pre></div></div>
+
+<h2 id="in">IN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">dept_id</span> <span class="k">IN</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h2 id="exists">EXISTS</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">member</span> <span class="n">m</span>
+<span class="k">WHERE</span> <span class="k">EXISTS</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="mi">1</span>
+    <span class="k">FROM</span> <span class="n">order_table</span> <span class="n">o</span>
+    <span class="k">WHERE</span> <span class="n">o</span><span class="p">.</span><span class="n">user_id</span> <span class="o">=</span> <span class="n">m</span><span class="p">.</span><span class="n">user_id</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="like">LIKE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">name</span> <span class="k">LIKE</span> <span class="s1">'Kim%'</span>
+<span class="k">WHERE</span> <span class="n">name</span> <span class="k">LIKE</span> <span class="s1">'_im'</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symbol</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">%</code></td>
+      <td>0 or more characters</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">_</code></td>
+      <td>Exactly 1 character</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="is-null">IS NULL</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">email</span> <span class="k">IS</span> <span class="k">NULL</span>
+<span class="k">WHERE</span> <span class="n">email</span> <span class="k">IS</span> <span class="k">NOT</span> <span class="k">NULL</span>
+</code></pre></div></div>
+
+<p>Do not compare null with <code class="language-plaintext highlighter-rouge">=</code>.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Wrong</span>
+<span class="k">WHERE</span> <span class="n">email</span> <span class="o">=</span> <span class="k">NULL</span>
+</code></pre></div></div>
+
+<h2 id="logical-operators">Logical Operators</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">OR</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">AND</span> <span class="k">c</span> <span class="o">=</span> <span class="mi">3</span>
+</code></pre></div></div>
+
+<p>This is interpreted as:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">WHERE</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">OR</span> <span class="p">(</span><span class="n">b</span> <span class="o">=</span> <span class="mi">2</span> <span class="k">AND</span> <span class="k">c</span> <span class="o">=</span> <span class="mi">3</span><span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Priority</th>
+      <th>Operator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><code class="language-plaintext highlighter-rouge">NOT</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code class="language-plaintext highlighter-rouge">AND</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><code class="language-plaintext highlighter-rouge">OR</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-dml">🧩 DML</h1>
+
+<h2 id="select">SELECT</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="insert">INSERT</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">member</span> <span class="p">(</span>
+    <span class="n">user_id</span><span class="p">,</span>
+    <span class="n">user_name</span><span class="p">,</span>
+    <span class="n">password</span><span class="p">,</span>
+    <span class="n">phone</span><span class="p">,</span>
+    <span class="n">email</span>
+<span class="p">)</span> <span class="k">VALUES</span> <span class="p">(</span>
+    <span class="s1">'user1'</span><span class="p">,</span>
+    <span class="s1">'Hong Gil Dong'</span><span class="p">,</span>
+    <span class="s1">'1234'</span><span class="p">,</span>
+    <span class="k">NULL</span><span class="p">,</span>
+    <span class="s1">'a@a.com'</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="update">UPDATE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">UPDATE</span> <span class="n">member</span>
+<span class="k">SET</span> <span class="n">user_name</span> <span class="o">=</span> <span class="s1">'Kim Cheol Su'</span>
+<span class="k">WHERE</span> <span class="n">user_id</span> <span class="o">=</span> <span class="s1">'user1'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="delete">DELETE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">DELETE</span> <span class="k">FROM</span> <span class="n">member</span>
+<span class="k">WHERE</span> <span class="n">user_id</span> <span class="o">=</span> <span class="s1">'user1'</span><span class="p">;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Remember:</strong> Always check the <code class="language-plaintext highlighter-rouge">WHERE</code> clause before running <code class="language-plaintext highlighter-rouge">UPDATE</code> or <code class="language-plaintext highlighter-rouge">DELETE</code>.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="️-ddl">🏗️ DDL</h1>
+
+<h2 id="create-table">CREATE TABLE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">member</span> <span class="p">(</span>
+    <span class="n">user_id</span>   <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">user_name</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">password</span>  <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">phone</span>     <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
+    <span class="n">email</span>     <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
+    <span class="n">created_at</span> <span class="nb">DATE</span> <span class="k">DEFAULT</span> <span class="n">SYSDATE</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="alter-table">ALTER TABLE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">ALTER</span> <span class="k">TABLE</span> <span class="n">member</span>
+<span class="k">ADD</span> <span class="n">birth_date</span> <span class="nb">DATE</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">ALTER</span> <span class="k">TABLE</span> <span class="n">member</span>
+<span class="k">MODIFY</span> <span class="n">email</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">200</span><span class="p">);</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">ALTER</span> <span class="k">TABLE</span> <span class="n">member</span>
+<span class="k">RENAME</span> <span class="k">COLUMN</span> <span class="n">user_name</span> <span class="k">TO</span> <span class="n">name</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="rename-table">RENAME TABLE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">RENAME</span> <span class="n">member</span> <span class="k">TO</span> <span class="n">member_old</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="drop-table">DROP TABLE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">DROP</span> <span class="k">TABLE</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="truncate-table">TRUNCATE TABLE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">TRUNCATE</span> <span class="k">TABLE</span> <span class="n">member</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Deletes Data</th>
+      <th>Deletes Structure</th>
+      <th>Rollback</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DELETE</code></td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Usually possible before commit</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TRUNCATE</code></td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>Usually not possible</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DROP</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Usually not possible</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-tcl--dcl">🔐 TCL &amp; DCL</h1>
+
+<h2 id="transaction-control">Transaction Control</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">SAVEPOINT</span> <span class="n">sp1</span><span class="p">;</span>
+
+<span class="k">ROLLBACK</span> <span class="k">TO</span> <span class="n">sp1</span><span class="p">;</span>
+
+<span class="k">COMMIT</span><span class="p">;</span>
+
+<span class="k">ROLLBACK</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="permission-control">Permission Control</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">GRANT</span> <span class="k">SELECT</span><span class="p">,</span> <span class="k">INSERT</span>
+<span class="k">ON</span> <span class="n">member</span>
+<span class="k">TO</span> <span class="n">user1</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">REVOKE</span> <span class="k">INSERT</span>
+<span class="k">ON</span> <span class="n">member</span>
+<span class="k">FROM</span> <span class="n">user1</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-join">🔗 JOIN</h1>
+
+<h2 id="inner-join">INNER JOIN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="left-join">LEFT JOIN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">LEFT</span> <span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="right-join">RIGHT JOIN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">RIGHT</span> <span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="full-join">FULL JOIN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">FULL</span> <span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="cross-join">CROSS JOIN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">a</span><span class="p">.</span><span class="n">color</span><span class="p">,</span>
+       <span class="n">b</span><span class="p">.</span><span class="n">size_name</span>
+<span class="k">FROM</span> <span class="n">colors</span> <span class="n">a</span>
+<span class="k">CROSS</span> <span class="k">JOIN</span> <span class="n">sizes</span> <span class="n">b</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Join</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">INNER JOIN</code></td>
+      <td>Matching rows only</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">LEFT JOIN</code></td>
+      <td>All left rows + matched right rows</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RIGHT JOIN</code></td>
+      <td>All right rows + matched left rows</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FULL JOIN</code></td>
+      <td>All rows from both sides</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CROSS JOIN</code></td>
+      <td>Every combination</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="oracle-outer-join-operator">Oracle Outer Join Operator</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span><span class="p">,</span>
+     <span class="n">departments</span> <span class="n">d</span>
+<span class="k">WHERE</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">(</span><span class="o">+</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Same idea as:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">LEFT</span> <span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-functions">🧮 Functions</h1>
+
+<h2 id="single-row-functions">Single-Row Functions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Examples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Character</td>
+      <td><code class="language-plaintext highlighter-rouge">UPPER</code>, <code class="language-plaintext highlighter-rouge">LOWER</code>, <code class="language-plaintext highlighter-rouge">SUBSTR</code>, <code class="language-plaintext highlighter-rouge">LENGTH</code>, <code class="language-plaintext highlighter-rouge">TRIM</code></td>
+    </tr>
+    <tr>
+      <td>Number</td>
+      <td><code class="language-plaintext highlighter-rouge">ROUND</code>, <code class="language-plaintext highlighter-rouge">TRUNC</code>, <code class="language-plaintext highlighter-rouge">MOD</code>, <code class="language-plaintext highlighter-rouge">CEIL</code>, <code class="language-plaintext highlighter-rouge">FLOOR</code></td>
+    </tr>
+    <tr>
+      <td>Date</td>
+      <td><code class="language-plaintext highlighter-rouge">SYSDATE</code>, <code class="language-plaintext highlighter-rouge">ADD_MONTHS</code>, <code class="language-plaintext highlighter-rouge">MONTHS_BETWEEN</code>, <code class="language-plaintext highlighter-rouge">LAST_DAY</code></td>
+    </tr>
+    <tr>
+      <td>Conversion</td>
+      <td><code class="language-plaintext highlighter-rouge">TO_CHAR</code>, <code class="language-plaintext highlighter-rouge">TO_DATE</code>, <code class="language-plaintext highlighter-rouge">TO_NUMBER</code></td>
+    </tr>
+    <tr>
+      <td>Null handling</td>
+      <td><code class="language-plaintext highlighter-rouge">NVL</code>, <code class="language-plaintext highlighter-rouge">NVL2</code>, <code class="language-plaintext highlighter-rouge">COALESCE</code>, <code class="language-plaintext highlighter-rouge">NULLIF</code></td>
+    </tr>
+    <tr>
+      <td>Conditional</td>
+      <td><code class="language-plaintext highlighter-rouge">DECODE</code>, <code class="language-plaintext highlighter-rouge">CASE</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="character-functions">Character Functions</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="k">UPPER</span><span class="p">(</span><span class="n">first_name</span><span class="p">),</span>
+       <span class="k">LOWER</span><span class="p">(</span><span class="n">email</span><span class="p">),</span>
+       <span class="n">SUBSTR</span><span class="p">(</span><span class="n">phone_number</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+       <span class="k">LENGTH</span><span class="p">(</span><span class="n">first_name</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="number-functions">Number Functions</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">ROUND</span><span class="p">(</span><span class="mi">123</span><span class="p">.</span><span class="mi">456</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+       <span class="n">TRUNC</span><span class="p">(</span><span class="mi">123</span><span class="p">.</span><span class="mi">456</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+       <span class="k">MOD</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="n">dual</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="date-functions">Date Functions</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">SYSDATE</span><span class="p">,</span>
+       <span class="n">ADD_MONTHS</span><span class="p">(</span><span class="n">SYSDATE</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+       <span class="n">LAST_DAY</span><span class="p">(</span><span class="n">SYSDATE</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="n">dual</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="conversion-functions">Conversion Functions</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'YYYY-MM-DD'</span><span class="p">)</span> <span class="k">AS</span> <span class="n">hire_day</span><span class="p">,</span>
+       <span class="n">TO_DATE</span><span class="p">(</span><span class="s1">'2026-07-08'</span><span class="p">,</span> <span class="s1">'YYYY-MM-DD'</span><span class="p">)</span> <span class="k">AS</span> <span class="n">target_day</span><span class="p">,</span>
+       <span class="n">TO_NUMBER</span><span class="p">(</span><span class="s1">'1000'</span><span class="p">)</span> <span class="k">AS</span> <span class="n">amount</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="null-functions">NULL Functions</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">NVL</span><span class="p">(</span><span class="n">commission_pct</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="k">AS</span> <span class="n">commission</span><span class="p">,</span>
+       <span class="n">COALESCE</span><span class="p">(</span><span class="n">phone_number</span><span class="p">,</span> <span class="n">email</span><span class="p">,</span> <span class="s1">'N/A'</span><span class="p">)</span> <span class="k">AS</span> <span class="n">contact</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="case">CASE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">salary</span><span class="p">,</span>
+       <span class="k">CASE</span>
+           <span class="k">WHEN</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">10000</span> <span class="k">THEN</span> <span class="s1">'HIGH'</span>
+           <span class="k">WHEN</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">5000</span> <span class="k">THEN</span> <span class="s1">'MID'</span>
+           <span class="k">ELSE</span> <span class="s1">'LOW'</span>
+       <span class="k">END</span> <span class="k">AS</span> <span class="n">salary_level</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-group--aggregation">📊 GROUP &amp; Aggregation</h1>
+
+<h2 id="aggregate-functions">Aggregate Functions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">COUNT</code></td>
+      <td>Count rows</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SUM</code></td>
+      <td>Total</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">AVG</code></td>
+      <td>Average</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MAX</code></td>
+      <td>Maximum</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">MIN</code></td>
+      <td>Minimum</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span><span class="p">,</span>
+       <span class="k">SUM</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">total_salary</span><span class="p">,</span>
+       <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">avg_salary</span><span class="p">,</span>
+       <span class="k">MAX</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">max_salary</span><span class="p">,</span>
+       <span class="k">MIN</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">min_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Remember:</strong> A column in the <code class="language-plaintext highlighter-rouge">SELECT</code> list must be inside an aggregate function or included in the <code class="language-plaintext highlighter-rouge">GROUP BY</code> clause.</p>
+</blockquote>
+
+<h2 id="having">HAVING</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">department_id</span>
+<span class="k">HAVING</span> <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="grouping-sets">GROUPING SETS</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="n">job_id</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">GROUPING</span> <span class="k">SETS</span> <span class="p">(</span>
+    <span class="p">(</span><span class="n">department_id</span><span class="p">),</span>
+    <span class="p">(</span><span class="n">job_id</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="rollup">ROLLUP</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="n">job_id</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ROLLUP</span> <span class="p">(</span><span class="n">department_id</span><span class="p">,</span> <span class="n">job_id</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Result levels:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(department_id, job_id) -&gt; detail
+(department_id, NULL)   -&gt; department subtotal
+(NULL, NULL)            -&gt; grand total
+</code></pre></div></div>
+
+<h2 id="cube">CUBE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="n">job_id</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">CUBE</span> <span class="p">(</span><span class="n">department_id</span><span class="p">,</span> <span class="n">job_id</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Result levels:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(department_id, job_id)
+(department_id, NULL)
+(NULL, job_id)
+(NULL, NULL)
+</code></pre></div></div>
+
+<h2 id="grouping">GROUPING</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="k">GROUPING</span><span class="p">(</span><span class="n">department_id</span><span class="p">)</span> <span class="k">AS</span> <span class="n">grouping_flag</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">ROLLUP</span><span class="p">(</span><span class="n">department_id</span><span class="p">);</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">0</code></td>
+      <td>Real value</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">1</code></td>
+      <td>NULL generated by aggregation</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="grouping_id">GROUPING_ID</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'YYYY'</span><span class="p">)</span> <span class="k">AS</span> <span class="n">hire_year</span><span class="p">,</span>
+       <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'MM'</span><span class="p">)</span> <span class="k">AS</span> <span class="n">hire_month</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span><span class="p">,</span>
+       <span class="n">GROUPING_ID</span><span class="p">(</span>
+           <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'YYYY'</span><span class="p">),</span>
+           <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'MM'</span><span class="p">)</span>
+       <span class="p">)</span> <span class="k">AS</span> <span class="n">gid</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="k">CUBE</span> <span class="p">(</span>
+    <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'YYYY'</span><span class="p">),</span>
+    <span class="n">TO_CHAR</span><span class="p">(</span><span class="n">hire_date</span><span class="p">,</span> <span class="s1">'MM'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">hire_year</span><span class="p">,</span> <span class="n">hire_month</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>0 0 = 0
+0 1 = 1
+1 0 = 2
+1 1 = 3
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-analytic-functions--window">🪟 Analytic Functions &amp; Window</h1>
+
+<p>Analytic functions keep rows visible while calculating values across related rows.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="k">column_name</span><span class="p">,</span>
+       <span class="n">function_name</span><span class="p">(...)</span> <span class="n">OVER</span> <span class="p">(</span>
+           <span class="k">PARTITION</span> <span class="k">BY</span> <span class="n">group_column</span>
+           <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">sort_column</span>
+           <span class="k">ROWS</span> <span class="k">BETWEEN</span> <span class="n">start_point</span> <span class="k">AND</span> <span class="n">end_point</span>
+       <span class="p">)</span> <span class="k">AS</span> <span class="k">alias</span>
+<span class="k">FROM</span> <span class="k">table_name</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PARTITION BY</code></td>
+      <td>Split rows into groups</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ORDER BY</code></td>
+      <td>Sort rows inside each partition</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ROWS</code></td>
+      <td>Physical row-based window</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RANGE</code></td>
+      <td>Value-based window</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="ranking">Ranking</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">first_name</span><span class="p">,</span>
+       <span class="n">salary</span><span class="p">,</span>
+       <span class="n">ROW_NUMBER</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">)</span> <span class="k">AS</span> <span class="n">row_no</span><span class="p">,</span>
+       <span class="n">RANK</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">)</span> <span class="k">AS</span> <span class="n">rank_no</span><span class="p">,</span>
+       <span class="n">DENSE_RANK</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">)</span> <span class="k">AS</span> <span class="n">dense_rank_no</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">ROW_NUMBER()</code></td>
+      <td>Always unique row number</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">RANK()</code></td>
+      <td>Same rank for ties, skips next rank</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DENSE_RANK()</code></td>
+      <td>Same rank for ties, does not skip</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="top-n">Top N</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="n">first_name</span><span class="p">,</span>
+           <span class="n">salary</span><span class="p">,</span>
+           <span class="n">ROW_NUMBER</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">)</span> <span class="k">AS</span> <span class="n">row_no</span>
+    <span class="k">FROM</span> <span class="n">employees</span>
+<span class="p">)</span>
+<span class="k">WHERE</span> <span class="n">row_no</span> <span class="k">BETWEEN</span> <span class="mi">1</span> <span class="k">AND</span> <span class="mi">10</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="cumulative-sum">Cumulative Sum</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="n">first_name</span><span class="p">,</span>
+       <span class="n">salary</span><span class="p">,</span>
+       <span class="k">SUM</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">(</span>
+           <span class="k">PARTITION</span> <span class="k">BY</span> <span class="n">department_id</span>
+           <span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span>
+           <span class="k">ROWS</span> <span class="k">BETWEEN</span> <span class="n">UNBOUNDED</span> <span class="k">PRECEDING</span> <span class="k">AND</span> <span class="k">CURRENT</span> <span class="k">ROW</span>
+       <span class="p">)</span> <span class="k">AS</span> <span class="n">running_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="ratio--distribution">Ratio &amp; Distribution</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">salary</span><span class="p">,</span>
+       <span class="n">CUME_DIST</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">cume_dist</span><span class="p">,</span>
+       <span class="n">PERCENT_RANK</span><span class="p">()</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">percent_rank</span><span class="p">,</span>
+       <span class="n">RATIO_TO_REPORT</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">()</span> <span class="k">AS</span> <span class="n">salary_ratio</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="ntile">NTILE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">first_name</span><span class="p">,</span>
+       <span class="n">salary</span><span class="p">,</span>
+       <span class="n">NTILE</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span> <span class="k">DESC</span><span class="p">)</span> <span class="k">AS</span> <span class="n">salary_group</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="lag--lead">LAG &amp; LEAD</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">first_name</span><span class="p">,</span>
+       <span class="n">salary</span><span class="p">,</span>
+       <span class="n">LAG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">previous_salary</span><span class="p">,</span>
+       <span class="n">LEAD</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="n">OVER</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">next_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="listagg">LISTAGG</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+       <span class="n">LISTAGG</span><span class="p">(</span><span class="n">first_name</span><span class="p">,</span> <span class="s1">', '</span><span class="p">)</span>
+           <span class="n">WITHIN</span> <span class="k">GROUP</span> <span class="p">(</span><span class="k">ORDER</span> <span class="k">BY</span> <span class="n">hire_date</span><span class="p">)</span> <span class="k">AS</span> <span class="k">names</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-pivot">🔄 PIVOT</h1>
+
+<p><code class="language-plaintext highlighter-rouge">PIVOT</code> changes long-format rows into wide-format columns.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">sales_log_view</span>
+<span class="n">PIVOT</span> <span class="p">(</span>
+    <span class="k">SUM</span><span class="p">(</span><span class="n">quantity</span><span class="p">)</span>
+    <span class="k">FOR</span> <span class="n">week_day</span> <span class="k">IN</span> <span class="p">(</span>
+        <span class="s1">'SALES_MON'</span> <span class="k">AS</span> <span class="n">sales_mon</span><span class="p">,</span>
+        <span class="s1">'SALES_TUE'</span> <span class="k">AS</span> <span class="n">sales_tue</span><span class="p">,</span>
+        <span class="s1">'SALES_WED'</span> <span class="k">AS</span> <span class="n">sales_wed</span><span class="p">,</span>
+        <span class="s1">'SALES_THU'</span> <span class="k">AS</span> <span class="n">sales_thu</span><span class="p">,</span>
+        <span class="s1">'SALES_FRI'</span> <span class="k">AS</span> <span class="n">sales_fri</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">employee_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<p>Basic pattern:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">source_table</span>
+<span class="n">PIVOT</span> <span class="p">(</span>
+    <span class="n">aggregate_function</span><span class="p">(</span><span class="n">value_column</span><span class="p">)</span>
+    <span class="k">FOR</span> <span class="n">pivot_column</span> <span class="k">IN</span> <span class="p">(</span><span class="n">pivot_value_1</span><span class="p">,</span> <span class="n">pivot_value_2</span><span class="p">,</span> <span class="n">pivot_value_3</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-subquery">📦 Subquery</h1>
+
+<h2 id="single-row-subquery">Single-Row Subquery</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">first_name</span><span class="p">,</span>
+       <span class="n">salary</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span>
+    <span class="k">FROM</span> <span class="n">employees</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="multi-row-subquery">Multi-Row Subquery</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">first_name</span><span class="p">,</span>
+       <span class="n">department_id</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">department_id</span> <span class="k">IN</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="n">department_id</span>
+    <span class="k">FROM</span> <span class="n">departments</span>
+    <span class="k">WHERE</span> <span class="n">location_id</span> <span class="o">=</span> <span class="mi">1700</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="inline-view">Inline View</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="n">department_id</span><span class="p">,</span>
+           <span class="k">AVG</span><span class="p">(</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">avg_salary</span>
+    <span class="k">FROM</span> <span class="n">employees</span>
+    <span class="k">GROUP</span> <span class="k">BY</span> <span class="n">department_id</span>
+<span class="p">)</span> <span class="n">dept_salary</span>
+<span class="k">WHERE</span> <span class="n">avg_salary</span> <span class="o">&gt;=</span> <span class="mi">5000</span><span class="p">;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Oracle Note:</strong> Do not use <code class="language-plaintext highlighter-rouge">AS</code> for a table alias or inline-view alias.</p>
+</blockquote>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">-- Good</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+
+<span class="c1">-- Good</span>
+<span class="k">FROM</span> <span class="p">(...)</span> <span class="n">dept_salary</span>
+
+<span class="c1">-- Avoid in Oracle</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="k">AS</span> <span class="n">e</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-constraints">🧷 Constraints</h1>
+
+<h2 id="column-level-constraints">Column-Level Constraints</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">member</span> <span class="p">(</span>
+    <span class="n">user_id</span>   <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="k">PRIMARY</span> <span class="k">KEY</span><span class="p">,</span>
+    <span class="n">user_name</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="n">email</span>     <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="k">UNIQUE</span><span class="p">,</span>
+    <span class="n">age</span>       <span class="n">NUMBER</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">age</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="table-level-constraints">Table-Level Constraints</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">orders</span> <span class="p">(</span>
+    <span class="n">order_id</span> <span class="n">NUMBER</span><span class="p">,</span>
+    <span class="n">user_id</span>  <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">20</span><span class="p">),</span>
+    <span class="n">amount</span>   <span class="n">NUMBER</span> <span class="k">NOT</span> <span class="k">NULL</span><span class="p">,</span>
+    <span class="k">CONSTRAINT</span> <span class="n">orders_pk</span> <span class="k">PRIMARY</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">order_id</span><span class="p">),</span>
+    <span class="k">CONSTRAINT</span> <span class="n">orders_member_fk</span> <span class="k">FOREIGN</span> <span class="k">KEY</span> <span class="p">(</span><span class="n">user_id</span><span class="p">)</span>
+        <span class="k">REFERENCES</span> <span class="n">member</span><span class="p">(</span><span class="n">user_id</span><span class="p">),</span>
+    <span class="k">CONSTRAINT</span> <span class="n">orders_amount_ck</span> <span class="k">CHECK</span> <span class="p">(</span><span class="n">amount</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Constraint</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">NOT NULL</code></td>
+      <td>Value is required</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UNIQUE</code></td>
+      <td>No duplicate values</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PRIMARY KEY</code></td>
+      <td>Unique identifier</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">FOREIGN KEY</code></td>
+      <td>References another table</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CHECK</code></td>
+      <td>Must satisfy condition</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DEFAULT</code></td>
+      <td>Uses default value when omitted</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="ctas">CTAS</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">emp_copy</span> <span class="k">AS</span>
+<span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">employees</span><span class="p">;</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p>💡 <strong>Remember:</strong> In Oracle CTAS, <code class="language-plaintext highlighter-rouge">NOT NULL</code> and data types are copied, but most constraints, indexes, and defaults are not copied.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="️-view">👁️ View</h1>
+
+<h2 id="create-view">CREATE VIEW</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">OR</span> <span class="k">REPLACE</span> <span class="k">VIEW</span> <span class="n">emp_dept_view</span> <span class="k">AS</span>
+<span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">salary</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="select-from-view">SELECT FROM VIEW</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">emp_dept_view</span>
+<span class="k">WHERE</span> <span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">5000</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="drop-view">DROP VIEW</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">DROP</span> <span class="k">VIEW</span> <span class="n">emp_dept_view</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-sequence--index">🔢 Sequence &amp; Index</h1>
+
+<h2 id="sequence">Sequence</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="n">SEQUENCE</span> <span class="n">member_seq</span>
+<span class="k">START</span> <span class="k">WITH</span> <span class="mi">1</span>
+<span class="k">INCREMENT</span> <span class="k">BY</span> <span class="mi">1</span>
+<span class="n">NOCACHE</span>
+<span class="n">NOCYCLE</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">INSERT</span> <span class="k">INTO</span> <span class="n">member</span> <span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">user_name</span><span class="p">)</span>
+<span class="k">VALUES</span> <span class="p">(</span><span class="n">member_seq</span><span class="p">.</span><span class="n">NEXTVAL</span><span class="p">,</span> <span class="s1">'Hong Gil Dong'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">member_seq</span><span class="p">.</span><span class="n">CURRVAL</span>
+<span class="k">FROM</span> <span class="n">dual</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="identity-column">Identity Column</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">member</span> <span class="p">(</span>
+    <span class="n">user_id</span> <span class="n">NUMBER</span> <span class="k">GENERATED</span> <span class="k">BY</span> <span class="k">DEFAULT</span> <span class="k">AS</span> <span class="k">IDENTITY</span><span class="p">,</span>
+    <span class="n">user_name</span> <span class="n">VARCHAR2</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="k">NOT</span> <span class="k">NULL</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="index">Index</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">INDEX</span> <span class="n">member_email_idx</span>
+<span class="k">ON</span> <span class="n">member</span><span class="p">(</span><span class="n">email</span><span class="p">);</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">DROP</span> <span class="k">INDEX</span> <span class="n">member_email_idx</span><span class="p">;</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Object</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SEQUENCE</code></td>
+      <td>Generates numbers</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IDENTITY</code></td>
+      <td>Auto-generates column values</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">INDEX</code></td>
+      <td>Helps search and join performance</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h1 id="-query-performance-check">⚡ Query Performance Check</h1>
+
+<p>Use an execution plan to check how the database reads tables, uses indexes, joins data, and sorts results.</p>
+
+<h2 id="explain-plan">EXPLAIN PLAN</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">EXPLAIN</span> <span class="n">PLAN</span> <span class="k">FOR</span>
+<span class="k">SELECT</span> <span class="n">e</span><span class="p">.</span><span class="n">employee_id</span><span class="p">,</span>
+       <span class="n">e</span><span class="p">.</span><span class="n">first_name</span><span class="p">,</span>
+       <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span>
+<span class="k">WHERE</span> <span class="n">e</span><span class="p">.</span><span class="n">salary</span> <span class="o">&gt;=</span> <span class="mi">5000</span><span class="p">;</span>
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="k">TABLE</span><span class="p">(</span><span class="n">DBMS_XPLAN</span><span class="p">.</span><span class="n">DISPLAY</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="runtime-statistics">Runtime Statistics</h2>
+
+<p>Use <code class="language-plaintext highlighter-rouge">DBMS_XPLAN.DISPLAY_CURSOR</code> after running the query when you want the actual execution plan and runtime statistics.</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="k">TABLE</span><span class="p">(</span><span class="n">DBMS_XPLAN</span><span class="p">.</span><span class="n">DISPLAY_CURSOR</span><span class="p">(</span><span class="k">NULL</span><span class="p">,</span> <span class="k">NULL</span><span class="p">,</span> <span class="s1">'ALLSTATS LAST'</span><span class="p">));</span>
+</code></pre></div></div>
+
+<h2 id="sqlplus-autotrace">SQL*Plus AUTOTRACE</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SET</span> <span class="n">AUTOTRACE</span> <span class="k">ON</span><span class="p">;</span>
+
+<span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="n">employees</span>
+<span class="k">WHERE</span> <span class="n">department_id</span> <span class="o">=</span> <span class="mi">10</span><span class="p">;</span>
+
+<span class="k">SET</span> <span class="n">AUTOTRACE</span> <span class="k">OFF</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h2 id="update-optimizer-statistics">Update Optimizer Statistics</h2>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">BEGIN</span>
+    <span class="n">DBMS_STATS</span><span class="p">.</span><span class="n">GATHER_TABLE_STATS</span><span class="p">(</span>
+        <span class="n">ownname</span> <span class="o">=&gt;</span> <span class="s1">'HR'</span><span class="p">,</span>
+        <span class="n">tabname</span> <span class="o">=&gt;</span> <span class="s1">'EMPLOYEES'</span>
+    <span class="p">);</span>
+<span class="k">END</span><span class="p">;</span>
+<span class="o">/</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>What to Look For</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Full table scan</td>
+      <td>Fine for small tables, risky for large filtered queries</td>
+    </tr>
+    <tr>
+      <td>Index scan</td>
+      <td>Useful when filtering or joining by indexed columns</td>
+    </tr>
+    <tr>
+      <td>Join method</td>
+      <td>Nested loop, hash join, or merge join depending on data size</td>
+    </tr>
+    <tr>
+      <td>Sort operation</td>
+      <td>Often appears with <code class="language-plaintext highlighter-rouge">ORDER BY</code>, <code class="language-plaintext highlighter-rouge">GROUP BY</code>, <code class="language-plaintext highlighter-rouge">DISTINCT</code></td>
+    </tr>
+    <tr>
+      <td>Estimated rows vs actual rows</td>
+      <td>Large gaps may mean stale statistics</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> Compare the execution plan before and after adding an index or rewriting a query. A faster-looking plan is not always faster, so confirm with runtime statistics when possible.</p>
+</blockquote>
+
+<hr />
+
+<h1 id="-sql-formula">⭐ SQL Formula</h1>
+
+<p>Most SQL queries can be built from this pattern.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>What columns?
+From which table?
+Connected to which table?
+Filtered by what condition?
+Grouped by what key?
+Sorted by what rule?
+</code></pre></div></div>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="n">d</span><span class="p">.</span><span class="n">department_name</span><span class="p">,</span>
+       <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">AS</span> <span class="n">employee_count</span><span class="p">,</span>
+       <span class="k">AVG</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">salary</span><span class="p">)</span> <span class="k">AS</span> <span class="n">avg_salary</span>
+<span class="k">FROM</span> <span class="n">employees</span> <span class="n">e</span>
+<span class="k">JOIN</span> <span class="n">departments</span> <span class="n">d</span>
+  <span class="k">ON</span> <span class="n">e</span><span class="p">.</span><span class="n">department_id</span> <span class="o">=</span> <span class="n">d</span><span class="p">.</span><span class="n">department_id</span>
+<span class="k">WHERE</span> <span class="n">e</span><span class="p">.</span><span class="n">hire_date</span> <span class="o">&gt;=</span> <span class="nb">DATE</span> <span class="s1">'2020-01-01'</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">HAVING</span> <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="n">avg_salary</span> <span class="k">DESC</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h1 id="-learn-more">📚 Learn More</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Resource</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://docs.oracle.com/en/database/oracle/oracle-database/">Oracle SQL Language Reference</a></td>
+      <td>Official Oracle SQL documentation.</td>
+    </tr>
+    <tr>
+      <td><a href="https://livesql.oracle.com/">Oracle Live SQL</a></td>
+      <td>Browser-based Oracle SQL practice environment.</td>
+    </tr>
+    <tr>
+      <td><a href="https://sqlbolt.com/">SQLBolt</a></td>
+      <td>Interactive SQL lessons for basic query practice.</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p>💡 <strong>Tip:</strong> For exams and interviews, memorize the core syntax first: <code class="language-plaintext highlighter-rouge">SELECT</code>, <code class="language-plaintext highlighter-rouge">WHERE</code>, <code class="language-plaintext highlighter-rouge">JOIN</code>, <code class="language-plaintext highlighter-rouge">GROUP BY</code>, <code class="language-plaintext highlighter-rouge">HAVING</code>, <code class="language-plaintext highlighter-rouge">ORDER BY</code>, and the difference between <code class="language-plaintext highlighter-rouge">WHERE</code> and <code class="language-plaintext highlighter-rouge">HAVING</code>.</p>
+</blockquote>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#basic" class="page__taxonomy-item p-category" rel="tag">basic</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#sql" class="page__taxonomy-item p-category" rel="tag">sql</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-08T22:00:00+09:00">July 8, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+    
+
+<div class="page__related">
+  
+  <h2 class="page__related-title">You May Also Enjoy</h2>
+  <div class="grid__wrapper">
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/drug-discovery/physicochemical-properties-admet/" rel="permalink">[Cheminformatics] Physicochemical Properties in Drug Discovery
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          16 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “Most aspirin molecules are neutral in gastric fluid (pH 2), but nearly all carry a negative charge in blood (pH 7.4).”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/general-chemistry/quantum-mechanics-history/" rel="permalink">[Physical Chemistry] Quantum Mechanics — Historical Development and Mathematical Foundations
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          25 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A single red line in the spectrum of hydrogen records a change in the electron’s energy.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/ai-engineering/whisper-model-architecture/" rel="permalink">[AI Engineering] Whisper Architecture and Inference
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          13 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “There are several inspectable representations between a waveform and a word.”
+
+
+</p>
+  </article>
+</div>
+
+    
+      
+      
+
+
+
+
+<div class="grid__item">
+  <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork">
+    
+    <h2 class="archive__item-title no_toc p-name" itemprop="headline">
+      
+        <a class="u-url" href="/network/websocket-connection-and-recovery/" rel="permalink">[Network] WebSocket: Handshake, Frames, and Heartbeat
+</a>
+      
+    </h2>
+    
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          12 minute read
+        
+      </span>
+    
+  </p>
+
+
+    <p class="archive__item-excerpt p-summary" itemprop="description">
+  “A browser message and a network packet are different units.”
+
+
+</p>
+  </article>
+</div>
+
+    
+  </div>
+</div>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

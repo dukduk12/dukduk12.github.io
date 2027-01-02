@@ -1,0 +1,1496 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Machine Learning] How Machine Learning Learns: Forward Pass, Loss, Optimization, and Backpropagation - ChemDev.ai</title>
+<meta name="description" content="A mathematical and practical guide to the machine-learning training loop, from weights, biases, activations, and losses to gradient descent, backpropagation,...">
+<link rel="canonical" href="https://dukduk12.github.io/ai/machine-learning-training-principles/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/machine-learning-training-principles/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/machine-learning-training-principles-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Machine Learning] How Machine Learning Learns: Forward Pass, Loss, Optimization, and Backpropagation">
+<meta property="og:url" content="https://dukduk12.github.io/ai/machine-learning-training-principles/">
+<meta property="og:description" content="A mathematical and practical guide to the machine-learning training loop, from weights, biases, activations, and losses to gradient descent, backpropagation,...">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Machine Learning] How Machine Learning Learns: Forward Pass, Loss, Optimization, and Backpropagation">
+    <meta itemprop="description" content="A mathematical and practical guide to the machine-learning training loop, from weights, biases, activations, and losses to gradient descent, backpropagation, epochs, and model-specific learning algorithms.">
+    <meta itemprop="datePublished" content="2026-08-24T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/machine-learning-training-principles/" itemprop="url">[Machine Learning] How Machine Learning Learns: Forward Pass, Loss, Optimization, and Backpropagation
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          14 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/machine-learning-training-principles-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/machine-learning-training-principles/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-what-does-it-mean-to-learn-a-pattern">Part 0. What Does It Mean to Learn a Pattern?</a></li><li><a href="#part-1-models-weights-biases-and-activations">Part 1. Models, Weights, Biases, and Activations</a><ul><li><a href="#11-parameters-versus-architecture">1.1 Parameters versus architecture</a></li><li><a href="#12-affine-transformation-weight-and-bias">1.2 Affine transformation: weight and bias</a></li><li><a href="#13-nonlinear-activation">1.3 Nonlinear activation</a></li><li><a href="#14-match-structure-to-purpose-and-data">1.4 Match structure to purpose and data</a></li></ul></li><li><a href="#part-2-forward-propagation">Part 2. Forward Propagation</a><ul><li><a href="#21-one-layer">2.1 One layer</a></li><li><a href="#22-a-two-layer-numerical-example">2.2 A two-layer numerical example</a></li><li><a href="#23-output-layers-by-problem-type">2.3 Output layers by problem type</a></li></ul></li><li><a href="#part-3-loss-functions">Part 3. Loss Functions</a><ul><li><a href="#31-from-sample-loss-to-objective">3.1 From sample loss to objective</a></li><li><a href="#32-regression-losses">3.2 Regression losses</a></li><li><a href="#33-classification-losses">3.3 Classification losses</a></li><li><a href="#34-objectives-without-labels">3.4 Objectives without labels</a></li></ul></li><li><a href="#part-4-gradients-and-optimizers">Part 4. Gradients and Optimizers</a><ul><li><a href="#41-the-gradient-is-a-local-slope-vector">4.1 The gradient is a local slope vector</a></li><li><a href="#42-batch-stochastic-and-mini-batch-gradients">4.2 Batch, stochastic, and mini-batch gradients</a></li><li><a href="#43-momentum-rmsprop-and-adam">4.3 Momentum, RMSProp, and Adam</a></li><li><a href="#44-visualizing-a-3d-loss-surface">4.4 Visualizing a 3D loss surface</a></li></ul></li><li><a href="#part-5-backpropagation">Part 5. Backpropagation</a><ul><li><a href="#51-backpropagation-is-not-the-update">5.1 Backpropagation is not the update</a></li><li><a href="#52-chain-rule-on-one-neuron">5.2 Chain rule on one neuron</a></li><li><a href="#53-matrix-derivation-for-a-multilayer-network">5.3 Matrix derivation for a multilayer network</a></li><li><a href="#54-complete-numerical-update">5.4 Complete numerical update</a></li><li><a href="#55-numpy-implementation-and-gradient-checking">5.5 NumPy implementation and gradient checking</a></li></ul></li><li><a href="#part-6-is-backpropagation-identical-in-every-neural-network">Part 6. Is Backpropagation Identical in Every Neural Network?</a></li><li><a href="#part-7-vanishing-and-exploding-gradients">Part 7. Vanishing and Exploding Gradients</a></li><li><a href="#part-8-batches-iterations-and-epochs">Part 8. Batches, Iterations, and Epochs</a></li><li><a href="#part-9-not-every-ml-model-learns-by-backpropagation">Part 9. Not Every ML Model Learns by Backpropagation</a><ul><li><a href="#91-linear-regression">9.1 Linear regression</a></li><li><a href="#92-decision-trees">9.2 Decision trees</a></li><li><a href="#93-k-means">9.3 K-means</a></li><li><a href="#94-pca">9.4 PCA</a></li></ul></li><li><a href="#closing-the-complete-learning-loop">Closing: The Complete Learning Loop</a><ul><li><a href="#references-and-free-resources">References and free resources</a></li><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Learning is the repeated conversion of error into a better set of parameters.”</em></p>
+</blockquote>
+
+<p>A machine-learning model learns a pattern by changing its internal parameters so that its output better satisfies a measurable objective. In a differentiable model, one training step has four distinct jobs: the <strong>forward pass</strong> produces a prediction, the <strong>loss function</strong> measures an error, <strong>backpropagation</strong> computes derivatives, and an <strong>optimizer</strong> uses those derivatives to update parameters.</p>
+
+<p>This chapter derives that loop rather than treating <code class="language-plaintext highlighter-rouge">loss.backward()</code> as magic. It also draws an important boundary: backpropagation is central to neural networks, but not every machine-learning model—and not even every trainable neural system—learns through exactly the same procedure.</p>
+
+<h1 id="part-0-what-does-it-mean-to-learn-a-pattern">Part 0. What Does It Mean to Learn a Pattern?</h1>
+
+<p>Let a dataset contain observations $x_i$, and, in supervised learning, targets $y_i$. A model is a parameterized function</p>
+
+\[\hat y_i=f(x_i;\theta),\]
+
+<p>where $\theta$ denotes everything learned from data. Training searches for parameter values that make a chosen objective small:</p>
+
+\[\theta^*=\arg\min_\theta J(\theta).\]
+
+<p>The objective defines what “better” means. Classification may reward assigning probability to the correct class; regression may penalize numerical error; clustering may minimize distances to cluster centers; dimensionality reduction may minimize reconstruction error or maximize retained variance.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  D["Training data"] --&gt; F["Model f(x, θ)"]
+  F --&gt; O[Prediction or representation]
+  O --&gt; J["Objective J(θ)"]
+  D --&gt; J
+  J --&gt; G[Learning signal]
+  G --&gt; U["Update θ"]
+  U --&gt; F
+</code></pre>
+
+<p>The phrase “learns patterns” therefore does not name one universal algorithm. It means that data changes model state according to an objective and a learning rule.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Model output</th>
+      <th>Typical objective</th>
+      <th>Typical result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Regression</td>
+      <td>continuous value</td>
+      <td>prediction error</td>
+      <td>price or concentration estimate</td>
+    </tr>
+    <tr>
+      <td>Classification</td>
+      <td>class score/probability</td>
+      <td>log loss or margin loss</td>
+      <td>spam/not spam</td>
+    </tr>
+    <tr>
+      <td>Clustering</td>
+      <td>cluster assignment/center</td>
+      <td>within-cluster distance</td>
+      <td>groups without labels</td>
+    </tr>
+    <tr>
+      <td>Dimensionality reduction</td>
+      <td>low-dimensional coordinates</td>
+      <td>reconstruction error or retained variance</td>
+      <td>compressed representation</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-1-models-weights-biases-and-activations">Part 1. Models, Weights, Biases, and Activations</h1>
+
+<h2 id="11-parameters-versus-architecture">1.1 Parameters versus architecture</h2>
+
+<p>The expression $f(x;\theta)$ separates two ideas:</p>
+
+<ul>
+  <li>The <strong>architecture</strong> specifies the family of functions: linear model, tree, multilayer perceptron, convolutional network, and so on.</li>
+  <li>The <strong>parameters</strong> select one function from that family. In neural networks these are mainly weights and biases.</li>
+</ul>
+
+<p>The researcher chooses the structure and learning objective; the algorithm estimates the parameters. A larger model family can express more complicated mappings, but only when its structural assumptions match the data and task.</p>
+
+<h2 id="12-affine-transformation-weight-and-bias">1.2 Affine transformation: weight and bias</h2>
+
+<p>A dense layer begins with</p>
+
+\[\mathbf z=W\mathbf x+\mathbf b.\]
+
+<p>Each weight determines how strongly an input contributes. The bias shifts the output independently of the input and allows a decision boundary or activation threshold to move away from the origin.</p>
+
+<p>For</p>
+
+\[\mathbf x=\begin{bmatrix}2\\-1\end{bmatrix},\quad
+W=\begin{bmatrix}0.5&amp;1.0\\-1.0&amp;0.25\end{bmatrix},\quad
+\mathbf b=\begin{bmatrix}0.1\\0.5\end{bmatrix},\]
+
+<p>the pre-activation is</p>
+
+\[\mathbf z=
+\begin{bmatrix}0.5(2)+1.0(-1)+0.1\\-1.0(2)+0.25(-1)+0.5\end{bmatrix}
+=\begin{bmatrix}0.1\\-1.75\end{bmatrix}.\]
+
+<h2 id="13-nonlinear-activation">1.3 Nonlinear activation</h2>
+
+<p>An activation produces</p>
+
+\[\mathbf a=\phi(\mathbf z).\]
+
+<p>Without a nonlinear activation, stacked affine layers collapse into one affine transformation:</p>
+
+\[W_2(W_1x+b_1)+b_2=(W_2W_1)x+(W_2b_1+b_2).\]
+
+<p>Depth alone would add no new functional form. Nonlinearity lets different regions of the input space follow different transformations.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Activation</th>
+      <th>Formula</th>
+      <th>Range</th>
+      <th>Common role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ReLU</td>
+      <td>$\max(0,z)$</td>
+      <td>$[0,\infty)$</td>
+      <td>hidden layers</td>
+    </tr>
+    <tr>
+      <td>Sigmoid</td>
+      <td>$1/(1+e^{-z})$</td>
+      <td>$(0,1)$</td>
+      <td>binary output</td>
+    </tr>
+    <tr>
+      <td>Tanh</td>
+      <td>$(e^z-e^{-z})/(e^z+e^{-z})$</td>
+      <td>$(-1,1)$</td>
+      <td>bounded hidden state</td>
+    </tr>
+    <tr>
+      <td>Softmax</td>
+      <td>$e^{z_k}/\sum_j e^{z_j}$</td>
+      <td>probabilities summing to 1</td>
+      <td>multiclass output</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For the previous $\mathbf z$, ReLU returns $[0.1,0]^\top$. The transformation does more than rescale: it removes the negative component and changes which linear regime is active.</p>
+
+<h2 id="14-match-structure-to-purpose-and-data">1.4 Match structure to purpose and data</h2>
+
+<p>Model choice should reflect the learning purpose, data structure, distribution, scale, and value range.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>Useful structural bias</th>
+      <th>Example family</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Approximately additive numeric effects</td>
+      <td>linear coefficients</td>
+      <td>linear/logistic regression</td>
+    </tr>
+    <tr>
+      <td>Thresholds and feature interactions in tabular data</td>
+      <td>recursive partitions</td>
+      <td>decision tree, boosted trees</td>
+    </tr>
+    <tr>
+      <td>Local spatial patterns</td>
+      <td>shared local filters</td>
+      <td>CNN</td>
+    </tr>
+    <tr>
+      <td>Ordered dependencies</td>
+      <td>recurrence or attention</td>
+      <td>RNN, Transformer</td>
+    </tr>
+    <tr>
+      <td>Relational data</td>
+      <td>neighbor aggregation</td>
+      <td>graph neural network</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Input and target ranges also affect the output design. Unbounded regression usually uses a linear output; a probability needs a bounded link such as sigmoid; mutually exclusive class probabilities use softmax. This is a mathematical compatibility decision, not decoration.</p>
+
+<h1 id="part-2-forward-propagation">Part 2. Forward Propagation</h1>
+
+<h2 id="21-one-layer">2.1 One layer</h2>
+
+<p>The forward pass evaluates the current function. For layer $l$,</p>
+
+\[\mathbf z^{(l)}=W^{(l)}\mathbf a^{(l-1)}+\mathbf b^{(l)},\qquad
+\mathbf a^{(l)}=\phi^{(l)}(\mathbf z^{(l)}),\]
+
+<p>with $\mathbf a^{(0)}=\mathbf x$. Values such as $\mathbf z^{(l)}$ are cached because their derivatives will be needed later.</p>
+
+<h2 id="22-a-two-layer-numerical-example">2.2 A two-layer numerical example</h2>
+
+<p>Consider one input, two hidden units, and one linear output:</p>
+
+\[x=2,
+\quad W^{(1)}=\begin{bmatrix}0.5\\-1.0\end{bmatrix},
+\quad \mathbf b^{(1)}=\begin{bmatrix}0\\0.5\end{bmatrix},\]
+
+\[W^{(2)}=\begin{bmatrix}1&amp;-2\end{bmatrix},\qquad b^{(2)}=0.1.\]
+
+<p>Using ReLU in the hidden layer:</p>
+
+\[\mathbf z^{(1)}=
+\begin{bmatrix}0.5(2)\\-1(2)+0.5\end{bmatrix}
+=\begin{bmatrix}1\\-1.5\end{bmatrix},
+\quad
+\mathbf a^{(1)}=\begin{bmatrix}1\\0\end{bmatrix}.\]
+
+<p>The prediction is</p>
+
+\[\hat y=W^{(2)}\mathbf a^{(1)}+b^{(2)}=1(1)-2(0)+0.1=1.1.\]
+
+<p>Nothing has learned yet. Forward propagation only answers: <strong>what does the current model predict?</strong> Training requires a criterion and a rule for changing parameters.</p>
+
+<h2 id="23-output-layers-by-problem-type">2.3 Output layers by problem type</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>Output</th>
+      <th>Activation</th>
+      <th>Typical loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Real-valued regression</td>
+      <td>one or more real numbers</td>
+      <td>linear</td>
+      <td>MSE, MAE, Huber</td>
+    </tr>
+    <tr>
+      <td>Binary classification</td>
+      <td>one logit or probability</td>
+      <td>sigmoid or logits directly</td>
+      <td>binary cross-entropy</td>
+    </tr>
+    <tr>
+      <td>Single-label multiclass</td>
+      <td>$K$ logits/probabilities</td>
+      <td>softmax or logits directly</td>
+      <td>categorical cross-entropy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Numerically stable libraries usually combine logits and cross-entropy. Applying sigmoid or softmax manually before a “with logits” loss duplicates the transformation and can produce an incorrect objective.</p>
+
+<h1 id="part-3-loss-functions">Part 3. Loss Functions</h1>
+
+<h2 id="31-from-sample-loss-to-objective">3.1 From sample loss to objective</h2>
+
+<p>A sample loss $\mathcal L(y_i,\hat y_i)$ measures one prediction. A mini-batch objective averages $B$ samples:</p>
+
+\[J_B(\theta)=\frac{1}{B}\sum_{i=1}^{B}\mathcal L\left(y_i,f(x_i;\theta)\right).\]
+
+<p>Changing the loss changes the statistical question being asked. Optimization can only solve the objective supplied to it.</p>
+
+<h2 id="32-regression-losses">3.2 Regression losses</h2>
+
+<p>For residual $r=y-\hat y$:</p>
+
+\[\operatorname{MSE}=\frac1N\sum_{i=1}^{N}(y_i-\hat y_i)^2,
+\qquad
+\frac{\partial\mathcal L}{\partial\hat y}=2(\hat y-y).\]
+
+<p>Squaring makes large errors influential and yields a smooth gradient. MAE is</p>
+
+\[\operatorname{MAE}=\frac1N\sum_{i=1}^{N}|y_i-\hat y_i|,\]
+
+<p>whose subgradient is $\operatorname{sign}(\hat y-y)$ away from zero. It is less dominated by a very large residual but does not smoothly shrink the gradient near zero.</p>
+
+<p>Huber loss combines both behaviors:</p>
+
+\[L_\delta(r)=
+\begin{cases}
+\frac12r^2,&amp;|r|\le\delta,\\
+\delta\left(|r|-\frac12\delta\right),&amp;|r|&gt;\delta.
+\end{cases}\]
+
+<h2 id="33-classification-losses">3.3 Classification losses</h2>
+
+<p>For binary target $y\in{0,1}$ and predicted probability $p$,</p>
+
+\[\mathcal L_{\mathrm{BCE}}=-\left[y\log p+(1-y)\log(1-p)\right].\]
+
+<p>If $p=\sigma(z)$, the derivative with respect to the logit simplifies to</p>
+
+\[\frac{\partial\mathcal L}{\partial z}=p-y.\]
+
+<p>For one-hot multiclass target $\mathbf y$ and softmax probability $\mathbf p$,</p>
+
+\[\mathcal L_{\mathrm{CE}}=-\sum_{k=1}^{K}y_k\log p_k,
+\qquad
+\frac{\partial\mathcal L}{\partial z_k}=p_k-y_k.\]
+
+<p>Cross-entropy is not simply “classification MSE.” It is the negative log-likelihood of the correct label under a Bernoulli or categorical model.</p>
+
+<h2 id="34-objectives-without-labels">3.4 Objectives without labels</h2>
+
+<p>K-means alternates assignments and centers to reduce</p>
+
+\[J=\sum_{i=1}^{N}\left\|x_i-\mu_{c_i}\right\|_2^2.\]
+
+<p>PCA can be described as finding an orthonormal projection $W$ that minimizes reconstruction error</p>
+
+\[\min_{W^TW=I}\sum_i\left\|x_i-WW^Tx_i\right\|_2^2,\]
+
+<p>or equivalently maximizes retained variance. An autoencoder can use a similar reconstruction loss but learns a nonlinear encoder and decoder through gradients.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task/property</th>
+      <th>Candidate objective</th>
+      <th>Important implication</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>continuous error, large misses costly</td>
+      <td>MSE</td>
+      <td>large residuals dominate</td>
+    </tr>
+    <tr>
+      <td>continuous error, robust emphasis</td>
+      <td>MAE/Huber</td>
+      <td>reduced influence of extremes</td>
+    </tr>
+    <tr>
+      <td>binary probability</td>
+      <td>BCE</td>
+      <td>output interpreted as Bernoulli probability</td>
+    </tr>
+    <tr>
+      <td>mutually exclusive classes</td>
+      <td>cross-entropy</td>
+      <td>class probabilities compete</td>
+    </tr>
+    <tr>
+      <td>centroid clustering</td>
+      <td>within-cluster sum of squares</td>
+      <td>Euclidean geometry defines similarity</td>
+    </tr>
+    <tr>
+      <td>linear compression</td>
+      <td>PCA reconstruction/variance</td>
+      <td>orthogonal linear subspace</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-4-gradients-and-optimizers">Part 4. Gradients and Optimizers</h1>
+
+<h2 id="41-the-gradient-is-a-local-slope-vector">4.1 The gradient is a local slope vector</h2>
+
+<p>For parameters $\theta=(\theta_1,\ldots,\theta_d)$,</p>
+
+\[\nabla_\theta J=
+\begin{bmatrix}
+\partial J/\partial\theta_1&amp;\cdots&amp;\partial J/\partial\theta_d
+\end{bmatrix}^T.\]
+
+<p>The directional derivative along unit vector $v$ is $v^T\nabla J$. The gradient points toward the steepest local increase, so gradient descent moves in the opposite direction:</p>
+
+\[\theta_{t+1}=\theta_t-\eta\nabla_\theta J(\theta_t).\]
+
+<p>For $J(w)=(w-3)^2$, $J’(w)=2(w-3)$. Starting at $w_0=0$ with $\eta=0.1$ gives $w_1=0.6$, $w_2=1.08$, and $w_3=1.464$: each update approaches $3$.</p>
+
+<h2 id="42-batch-stochastic-and-mini-batch-gradients">4.2 Batch, stochastic, and mini-batch gradients</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th style="text-align: right">Samples per gradient</th>
+      <th>Character</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Batch GD</td>
+      <td style="text-align: right">all $N$</td>
+      <td>exact dataset gradient, expensive update</td>
+    </tr>
+    <tr>
+      <td>Strict SGD</td>
+      <td style="text-align: right">1</td>
+      <td>cheap but noisy</td>
+    </tr>
+    <tr>
+      <td>Mini-batch SGD</td>
+      <td style="text-align: right">$1&lt;B&lt;N$</td>
+      <td>vectorizable compromise used in practice</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>“SGD” in library names commonly means mini-batch updates, not necessarily one sample at a time.</p>
+
+<h2 id="43-momentum-rmsprop-and-adam">4.3 Momentum, RMSProp, and Adam</h2>
+
+<p>Momentum accumulates a velocity:</p>
+
+\[v_t=\beta v_{t-1}+g_t,\qquad
+\theta_t=\theta_{t-1}-\eta v_t.\]
+
+<p>RMSProp scales coordinates using an exponential average of squared gradients:</p>
+
+\[s_t=\rho s_{t-1}+(1-\rho)g_t^2,
+\qquad
+\theta_t=\theta_{t-1}-\eta\frac{g_t}{\sqrt{s_t}+\epsilon}.\]
+
+<p>Adam combines first and second moments and corrects their initialization bias:</p>
+
+\[m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\]
+
+\[v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2,\]
+
+\[\hat m_t=\frac{m_t}{1-\beta_1^t},\qquad
+\hat v_t=\frac{v_t}{1-\beta_2^t},\]
+
+\[\theta_t=\theta_{t-1}-\eta\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}.\]
+
+<p>These optimizers transform an already-computed gradient. They do not replace backpropagation.</p>
+
+<h2 id="44-visualizing-a-3d-loss-surface">4.4 Visualizing a 3D loss surface</h2>
+
+<p>The following runnable example plots $J(w_1,w_2)=(w_1-2)^2+4(w_2+1)^2$ and a descent path.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="n">plt</span>
+
+<span class="k">def</span> <span class="nf">loss</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="k">def</span> <span class="nf">grad</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mf">2.0</span><span class="p">),</span> <span class="mf">8.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.0</span><span class="p">)])</span>
+
+<span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">])</span>
+<span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">w</span><span class="p">.</span><span class="n">copy</span><span class="p">()]</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">25</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">-=</span> <span class="mf">0.12</span> <span class="o">*</span> <span class="n">grad</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">.</span><span class="n">copy</span><span class="p">())</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
+<span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">Z</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="p">(</span><span class="n">Y</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="p">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">fig</span><span class="p">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">111</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="s">"3d"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot_surface</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">Y</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s">"viridis"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.65</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="n">plot</span><span class="p">(</span><span class="n">path</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">path</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">loss</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">path</span><span class="p">],</span> <span class="s">"o-r"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">.</span><span class="nb">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s">"w1"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s">"w2"</span><span class="p">,</span> <span class="n">zlabel</span><span class="o">=</span><span class="s">"loss"</span><span class="p">)</span>
+<span class="n">plt</span><span class="p">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>The surface is steeper in $w_2$ than $w_1$. One learning rate must navigate both curvatures, which explains zig-zagging in narrow valleys and motivates momentum or coordinate-wise scaling.</p>
+
+<h1 id="part-5-backpropagation">Part 5. Backpropagation</h1>
+
+<h2 id="51-backpropagation-is-not-the-update">5.1 Backpropagation is not the update</h2>
+
+<p>Backpropagation is reverse-mode differentiation on a computation graph. It computes $\nabla_\theta J$. Gradient descent, Momentum, or Adam then decides how that gradient changes $\theta$.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  X[x] --&gt; Z1[z1]
+  W1[W1, b1] --&gt; Z1
+  Z1 --&gt; A1[a1]
+  A1 --&gt; Z2[z2]
+  W2[W2, b2] --&gt; Z2
+  Z2 --&gt; L[loss]
+  L -. dL/dz2 .-&gt; Z2
+  Z2 -. dL/da1 .-&gt; A1
+  A1 -. dL/dz1 .-&gt; Z1
+  Z1 -. gradients .-&gt; W1
+  Z2 -. gradients .-&gt; W2
+</code></pre>
+
+<h2 id="52-chain-rule-on-one-neuron">5.2 Chain rule on one neuron</h2>
+
+<p>Let</p>
+
+\[z=wx+b,\qquad \hat y=\sigma(z),\qquad
+L=\frac12(\hat y-y)^2.\]
+
+<p>The local derivatives are</p>
+
+\[\frac{\partial L}{\partial\hat y}=\hat y-y,
+\qquad
+\frac{\partial\hat y}{\partial z}=\sigma(z)(1-\sigma(z)),\]
+
+\[\frac{\partial z}{\partial w}=x,
+\qquad
+\frac{\partial z}{\partial b}=1.\]
+
+<p>The chain rule gives</p>
+
+\[\frac{\partial L}{\partial w}
+=(\hat y-y)\sigma(z)(1-\sigma(z))x,\]
+
+\[\frac{\partial L}{\partial b}
+=(\hat y-y)\sigma(z)(1-\sigma(z)).\]
+
+<p>Backpropagation reuses the shared upstream factor instead of differentiating the full expression independently for every parameter.</p>
+
+<h2 id="53-matrix-derivation-for-a-multilayer-network">5.3 Matrix derivation for a multilayer network</h2>
+
+<p>Define the error signal</p>
+
+\[\boldsymbol\delta^{(l)}=\frac{\partial J}{\partial\mathbf z^{(l)}}.\]
+
+<p>At the output layer,</p>
+
+\[\boldsymbol\delta^{(L)}=
+\frac{\partial J}{\partial\mathbf a^{(L)}}
+\odot \phi'^{(L)}(\mathbf z^{(L)}).\]
+
+<p>For a hidden layer,</p>
+
+\[\boldsymbol\delta^{(l)}=
+\left(W^{(l+1)}\right)^T\boldsymbol\delta^{(l+1)}
+\odot\phi'^{(l)}(\mathbf z^{(l)}).\]
+
+<p>The parameter gradients are outer products and reductions over the batch:</p>
+
+\[\frac{\partial J}{\partial W^{(l)}}
+=\boldsymbol\delta^{(l)}\left(\mathbf a^{(l-1)}\right)^T,
+\qquad
+\frac{\partial J}{\partial\mathbf b^{(l)}}=\boldsymbol\delta^{(l)}.\]
+
+<p>For a batch, each example contributes an outer product; the implementation sums or averages them.</p>
+
+<h2 id="54-complete-numerical-update">5.4 Complete numerical update</h2>
+
+<p>Return to the two-layer example where $x=2$, $\mathbf a^{(1)}=[1,0]^T$, and $\hat y=1.1$. Let $y=2$ and</p>
+
+\[L=\frac12(\hat y-y)^2=\frac12(-0.9)^2=0.405.\]
+
+<p>The linear output gives</p>
+
+\[\delta^{(2)}=\frac{\partial L}{\partial\hat y}=\hat y-y=-0.9.\]
+
+<p>Therefore</p>
+
+\[\frac{\partial L}{\partial W^{(2)}}
+=\delta^{(2)}(\mathbf a^{(1)})^T
+=\begin{bmatrix}-0.9&amp;0\end{bmatrix},
+\qquad
+\frac{\partial L}{\partial b^{(2)}}=-0.9.\]
+
+<p>Backpropagating through $W^{(2)}=[1,-2]$ and ReLU:</p>
+
+\[\boldsymbol\delta^{(1)}
+=(W^{(2)})^T\delta^{(2)}\odot\operatorname{ReLU}'(\mathbf z^{(1)})
+=\begin{bmatrix}-0.9\\1.8\end{bmatrix}
+\odot\begin{bmatrix}1\\0\end{bmatrix}
+=\begin{bmatrix}-0.9\\0\end{bmatrix}.\]
+
+<p>Thus</p>
+
+\[\frac{\partial L}{\partial W^{(1)}}
+=\boldsymbol\delta^{(1)}x
+=\begin{bmatrix}-1.8\\0\end{bmatrix},
+\qquad
+\frac{\partial L}{\partial\mathbf b^{(1)}}
+=\begin{bmatrix}-0.9\\0\end{bmatrix}.\]
+
+<p>With $\eta=0.1$, $W^{(2)}$ becomes $[1.09,-2]$, $b^{(2)}$ becomes $0.19$, and the first hidden weight becomes $0.68$. The inactive ReLU unit receives zero gradient in this example.</p>
+
+<h2 id="55-numpy-implementation-and-gradient-checking">5.5 NumPy implementation and gradient checking</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">W1</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">]])</span>
+<span class="n">b1</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">]])</span>
+<span class="n">W2</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="n">b2</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">0.1</span><span class="p">]])</span>
+
+<span class="k">def</span> <span class="nf">forward</span><span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">):</span>
+    <span class="n">z1</span> <span class="o">=</span> <span class="n">W1</span> <span class="o">@</span> <span class="n">x</span> <span class="o">+</span> <span class="n">b1</span>
+    <span class="n">a1</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="p">)</span>
+    <span class="n">y_hat</span> <span class="o">=</span> <span class="n">W2</span> <span class="o">@</span> <span class="n">a1</span> <span class="o">+</span> <span class="n">b2</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="p">.</span><span class="nb">sum</span><span class="p">((</span><span class="n">y_hat</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="p">(</span><span class="n">z1</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span>
+
+<span class="n">loss</span><span class="p">,</span> <span class="p">(</span><span class="n">z1</span><span class="p">,</span> <span class="n">a1</span><span class="p">,</span> <span class="n">y_hat</span><span class="p">)</span> <span class="o">=</span> <span class="n">forward</span><span class="p">(</span><span class="n">W1</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)</span>
+<span class="n">d_y_hat</span> <span class="o">=</span> <span class="n">y_hat</span> <span class="o">-</span> <span class="n">y</span>
+<span class="n">dW2</span> <span class="o">=</span> <span class="n">d_y_hat</span> <span class="o">@</span> <span class="n">a1</span><span class="p">.</span><span class="n">T</span>
+<span class="n">db2</span> <span class="o">=</span> <span class="n">d_y_hat</span>
+<span class="n">dz1</span> <span class="o">=</span> <span class="p">(</span><span class="n">W2</span><span class="p">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">d_y_hat</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">dW1</span> <span class="o">=</span> <span class="n">dz1</span> <span class="o">@</span> <span class="n">x</span><span class="p">.</span><span class="n">T</span>
+<span class="n">db1</span> <span class="o">=</span> <span class="n">dz1</span>
+
+<span class="c1"># Finite-difference check for W1[0, 0]
+</span><span class="n">eps</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="n">W1_plus</span><span class="p">,</span> <span class="n">W1_minus</span> <span class="o">=</span> <span class="n">W1</span><span class="p">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">W1</span><span class="p">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">W1_plus</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">eps</span>
+<span class="n">W1_minus</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">eps</span>
+<span class="n">numeric</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">forward</span><span class="p">(</span><span class="n">W1_plus</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="o">-</span> <span class="n">forward</span><span class="p">(</span><span class="n">W1_minus</span><span class="p">,</span> <span class="n">b1</span><span class="p">,</span> <span class="n">W2</span><span class="p">,</span> <span class="n">b2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">eps</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"analytic:"</span><span class="p">,</span> <span class="n">dW1</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s">"numeric:"</span><span class="p">,</span> <span class="n">numeric</span><span class="p">)</span>
+
+<span class="n">lr</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">W1</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">dW1</span>
+<span class="n">b1</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">db1</span>
+<span class="n">W2</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">dW2</span>
+<span class="n">b2</span> <span class="o">-=</span> <span class="n">lr</span> <span class="o">*</span> <span class="n">db2</span>
+</code></pre></div></div>
+
+<p>Central finite differences approximate</p>
+
+\[\frac{\partial J}{\partial\theta_j}\approx
+\frac{J(\theta_j+\epsilon)-J(\theta_j-\epsilon)}{2\epsilon}.\]
+
+<p>They are too expensive for training but excellent for detecting a wrong hand-derived gradient on a small example.</p>
+
+<h1 id="part-6-is-backpropagation-identical-in-every-neural-network">Part 6. Is Backpropagation Identical in Every Neural Network?</h1>
+
+<p>No. The <strong>principle</strong>—apply the chain rule backward through a differentiable computation graph—is shared. The graph, local derivatives, parameter sharing, and even the way gradients are obtained can differ.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Architecture</th>
+      <th>What changes during backward computation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MLP</td>
+      <td>matrix multiplications and element-wise activations</td>
+    </tr>
+    <tr>
+      <td>CNN</td>
+      <td>convolution transpose-like input gradient; shared filter gradients summed across positions</td>
+    </tr>
+    <tr>
+      <td>RNN</td>
+      <td>recurrent graph is unrolled through time; shared recurrent weights receive contributions from every step</td>
+    </tr>
+    <tr>
+      <td>Transformer</td>
+      <td>gradients pass through projections, attention scores, softmax, value mixtures, residual paths, and normalization</td>
+    </tr>
+    <tr>
+      <td>Residual network</td>
+      <td>addition copies the upstream gradient into both branches; contributions add at the merge</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For a reused parameter $W$, the total derivative sums every path:</p>
+
+\[\frac{\partial J}{\partial W}
+=\sum_{p\in\text{uses of }W}
+\frac{\partial J}{\partial W}\bigg|_p.\]
+
+<p>In an RNN, this becomes <strong>backpropagation through time (BPTT)</strong>. The same recurrent matrix appears at several time steps, so its gradient aggregates those temporal paths. Truncated BPTT deliberately stops the graph after a limited window.</p>
+
+<p>Discrete decisions such as sampling a token or taking <code class="language-plaintext highlighter-rouge">argmax</code> have no ordinary useful derivative. Systems may use surrogate gradients, straight-through estimators, score-function estimators, differentiable relaxations, or gradient-free search. Spiking neural networks may use surrogate derivatives for nondifferentiable spike events. Equilibrium or implicit layers may compute gradients through implicit differentiation instead of storing a conventional stack of layer activations.</p>
+
+<p>Therefore, “all neural networks use the same backpropagation” is too strong. A better statement is: <strong>standard differentiable neural networks use reverse-mode chain-rule differentiation, specialized to their computation graph.</strong></p>
+
+<h1 id="part-7-vanishing-and-exploding-gradients">Part 7. Vanishing and Exploding Gradients</h1>
+
+<p>For a deep composition, an early-layer gradient contains a product of Jacobians:</p>
+
+\[\frac{\partial J}{\partial\mathbf a^{(l)}}
+=\frac{\partial J}{\partial\mathbf a^{(L)}}
+\prod_{k=l+1}^{L}
+\frac{\partial\mathbf a^{(k)}}{\partial\mathbf a^{(k-1)}}.\]
+
+<p>If typical singular values in these Jacobians are below $1$, repeated multiplication shrinks the signal; if above $1$, it can grow rapidly. Sigmoid illustrates the first case because</p>
+
+\[0&lt;\sigma'(z)=\sigma(z)(1-\sigma(z))\le\frac14.\]
+
+<p>Multiplying many such factors can make an early gradient nearly zero. Large recurrent weights can produce the opposite effect.</p>
+
+<p>The mechanisms commonly used to control this flow are:</p>
+
+<ul>
+  <li><strong>ReLU-family activations:</strong> their positive-region derivative does not shrink below $1$ merely because of saturation.</li>
+  <li><strong>Xavier initialization:</strong> scales variance for tanh-like activations, commonly $\operatorname{Var}(W)\approx2/(n_{in}+n_{out})$.</li>
+  <li><strong>He initialization:</strong> matches ReLU’s gating, commonly $\operatorname{Var}(W)\approx2/n_{in}$.</li>
+  <li><strong>Residual connections:</strong> $y=F(x)+x$ creates an identity gradient path, $\partial y/\partial x=\partial F/\partial x+I$.</li>
+  <li><strong>Gradient clipping:</strong> caps a value or norm before the update; it directly limits explosion but does not restore a vanished gradient.</li>
+</ul>
+
+<p>The optimizer cannot reconstruct information once a gradient has numerically vanished. This is why architecture, activation, and initialization affect whether optimization is possible.</p>
+
+<h1 id="part-8-batches-iterations-and-epochs">Part 8. Batches, Iterations, and Epochs</h1>
+
+<ul>
+  <li>A <strong>sample</strong> is one training example.</li>
+  <li>A <strong>batch</strong> is the set used for one gradient estimate.</li>
+  <li>An <strong>iteration</strong> or step is one parameter update.</li>
+  <li>An <strong>epoch</strong> is one pass through the training set.</li>
+</ul>
+
+<p>With $N=10{,}000$ samples and batch size $B=128$, an epoch contains $\lceil N/B\rceil=79$ updates when the last partial batch is retained. Ten epochs produce 790 updates, not ten.</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  E[Start epoch] --&gt; S[Shuffle sample order]
+  S --&gt; B[Load mini-batch]
+  B --&gt; F[Forward pass]
+  F --&gt; L[Compute loss]
+  L --&gt; Z[Clear old gradients]
+  Z --&gt; R[Backpropagate]
+  R --&gt; U[Optimizer update]
+  U --&gt; Q{More batches?}
+  Q -- yes --&gt; B
+  Q -- no --&gt; N{More epochs?}
+  N -- yes --&gt; E
+  N -- no --&gt; X[Finish]
+</code></pre>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_epochs</span><span class="p">):</span>
+    <span class="n">rng</span><span class="p">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">indices</span><span class="p">),</span> <span class="n">batch_size</span><span class="p">):</span>
+        <span class="n">batch_ids</span> <span class="o">=</span> <span class="n">indices</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">start</span> <span class="o">+</span> <span class="n">batch_size</span><span class="p">]</span>
+        <span class="n">x_batch</span><span class="p">,</span> <span class="n">y_batch</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">batch_ids</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">batch_ids</span><span class="p">]</span>
+
+        <span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">forward</span><span class="p">(</span><span class="n">x_batch</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">prediction</span><span class="p">,</span> <span class="n">y_batch</span><span class="p">)</span>
+        <span class="n">model</span><span class="p">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">loss</span><span class="p">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="n">optimizer</span><span class="p">.</span><span class="n">step</span><span class="p">()</span>
+</code></pre></div></div>
+
+<p>Old gradients must be cleared in libraries that accumulate them by default. Otherwise an update uses the unintended sum of several backward passes.</p>
+
+<h1 id="part-9-not-every-ml-model-learns-by-backpropagation">Part 9. Not Every ML Model Learns by Backpropagation</h1>
+
+<p>Backpropagation requires a differentiable computation graph and is a method for computing derivatives efficiently. Machine learning is broader.</p>
+
+<h2 id="91-linear-regression">9.1 Linear regression</h2>
+
+<p>Ordinary least squares can be solved, when conditions permit, by</p>
+
+\[\hat\beta=(X^TX)^{-1}X^Ty,\]
+
+<p>although numerical implementations prefer QR decomposition or SVD over forming the inverse. Large-scale linear models may instead use gradient methods.</p>
+
+<h2 id="92-decision-trees">9.2 Decision trees</h2>
+
+<p>A decision tree greedily tests candidate splits and selects the split with the greatest impurity reduction, such as</p>
+
+\[\Delta I=I(\text{parent})-
+\frac{n_L}{n}I(L)-\frac{n_R}{n}I(R).\]
+
+<p>The hard routing decision is not trained by ordinary backpropagation.</p>
+
+<h2 id="93-k-means">9.3 K-means</h2>
+
+<p>K-means performs alternating optimization:</p>
+
+\[c_i\leftarrow\arg\min_k\|x_i-\mu_k\|^2,
+\qquad
+\mu_k\leftarrow\frac{1}{|C_k|}\sum_{i:c_i=k}x_i.\]
+
+<p>Each assignment and center-update phase does not increase its objective, but the discrete assignment step is not neural-network backpropagation.</p>
+
+<h2 id="94-pca">9.4 PCA</h2>
+
+<p>PCA is obtained through an eigendecomposition of the covariance matrix or, commonly, an SVD of the centered data matrix. It solves a linear algebra problem directly rather than propagating a prediction loss through layers.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>What is learned</th>
+      <th>Main learning mechanism</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Neural network</td>
+      <td>weights and biases</td>
+      <td>backpropagation + optimizer</td>
+    </tr>
+    <tr>
+      <td>Linear least squares</td>
+      <td>coefficients</td>
+      <td>QR/SVD/closed-form relation or gradient method</td>
+    </tr>
+    <tr>
+      <td>Decision tree</td>
+      <td>split feature and threshold</td>
+      <td>greedy impurity reduction</td>
+    </tr>
+    <tr>
+      <td>K-means</td>
+      <td>assignments and centroids</td>
+      <td>alternating updates</td>
+    </tr>
+    <tr>
+      <td>PCA</td>
+      <td>orthogonal components</td>
+      <td>eigendecomposition/SVD</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="closing-the-complete-learning-loop">Closing: The Complete Learning Loop</h1>
+
+<p>For a differentiable model, the core loop is now precise:</p>
+
+\[x
+\xrightarrow{\text{forward}}
+\hat y
+\xrightarrow{\text{loss}}
+J
+\xrightarrow{\text{backprop}}
+\nabla_\theta J
+\xrightarrow{\text{optimizer}}
+\theta'.\]
+
+<p>Repeated over mini-batches and epochs, these local parameter changes form training. Other model families may solve a linear system, choose greedy splits, alternate between variables, or decompose a matrix, but they share the broader pattern: define a representation, define an objective, and apply a learning rule that improves that objective.</p>
+
+<h2 id="references-and-free-resources">References and free resources</h2>
+
+<ul>
+  <li>Rumelhart, Hinton, and Williams, <a href="https://doi.org/10.1038/323533a0">“Learning representations by back-propagating errors”</a> — the landmark 1986 backpropagation paper.</li>
+  <li>Kingma and Ba, <a href="https://arxiv.org/abs/1412.6980">“Adam: A Method for Stochastic Optimization”</a> — Adam and its moment estimates.</li>
+  <li>Glorot and Bengio, <a href="https://proceedings.mlr.press/v9/glorot10a.html">“Understanding the difficulty of training deep feedforward neural networks”</a> — initialization and gradient flow.</li>
+  <li>He et al., <a href="https://arxiv.org/abs/1502.01852">“Delving Deep into Rectifiers”</a> — rectifiers and He initialization.</li>
+  <li><a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">PyTorch autograd mechanics</a> — computation graphs and reverse-mode differentiation.</li>
+  <li><a href="https://scikit-learn.org/stable/user_guide.html">scikit-learn user guide</a> — objectives and algorithms for classical machine-learning models.</li>
+</ul>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Learning means changing model state according to data, an objective, and a learning rule.</li>
+  <li>A forward pass computes the current output; it does not update the model.</li>
+  <li>The loss must match the task, output interpretation, error cost, and data geometry.</li>
+  <li>Backpropagation applies the chain rule to compute gradients; the optimizer performs the update.</li>
+  <li>Momentum, RMSProp, and Adam transform gradients in different ways but do not generate them.</li>
+  <li>The chain-rule principle is shared across differentiable neural networks, while the backward graph differs for MLPs, CNNs, RNNs, Transformers, and specialized systems.</li>
+  <li>Decision trees, K-means, PCA, and some linear models learn without neural-network backpropagation.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#backpropagation" class="page__taxonomy-item p-category" rel="tag">backpropagation</a><span class="sep">, </span>
+    
+      <a href="/tags/#forward-pass" class="page__taxonomy-item p-category" rel="tag">forward-pass</a><span class="sep">, </span>
+    
+      <a href="/tags/#gradient-descent" class="page__taxonomy-item p-category" rel="tag">gradient-descent</a><span class="sep">, </span>
+    
+      <a href="/tags/#loss-function" class="page__taxonomy-item p-category" rel="tag">loss-function</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-24T20:00:00+09:00">August 24, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,1351 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[AI] ML and DL Data Preparation with CRISP-DM - ChemDev.ai</title>
+<meta name="description" content="A reproducible workflow for splitting, preprocessing, handling imbalance, evaluation, and deployment, centered on prediction time and data leakage.">
+<link rel="canonical" href="https://dukduk12.github.io/ai/data-preprocessing/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/ai/data-preprocessing/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/ai/data-preprocessing-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[AI] ML and DL Data Preparation with CRISP-DM">
+<meta property="og:url" content="https://dukduk12.github.io/ai/data-preprocessing/">
+<meta property="og:description" content="A reproducible workflow for splitting, preprocessing, handling imbalance, evaluation, and deployment, centered on prediction time and data leakage.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[AI] ML and DL Data Preparation with CRISP-DM">
+    <meta itemprop="description" content="A reproducible workflow for splitting, preprocessing, handling imbalance, evaluation, and deployment, centered on prediction time and data leakage.">
+    <meta itemprop="datePublished" content="2026-07-10T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/ai/data-preprocessing/" itemprop="url">[AI] ML and DL Data Preparation with CRISP-DM
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          11 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/ai/data-preprocessing-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/ai/data-preprocessing/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="ai" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#ml-and-dl-data-preparation-with-crisp-dm">ML and DL Data Preparation with CRISP-DM</a><ul><li><a href="#0-minimal-training-flow">0. Minimal Training Flow</a></li><li><a href="#1-business-understanding--objectives-error-costs-and-metrics">1. Business Understanding — Objectives, Error Costs, and Metrics</a><ul><li><a href="#define-the-decision-before-the-model">Define the Decision Before the Model</a></li><li><a href="#classification-confusion-matrix-error-costs-and-metrics">Classification: Confusion Matrix, Error Costs, and Metrics</a></li><li><a href="#regression-choose-an-error-scale-that-matches-the-decision">Regression: Choose an Error Scale That Matches the Decision</a></li></ul></li><li><a href="#2-data-understanding--structure-and-quality">2. Data Understanding — Structure and Quality</a><ul><li><a href="#understand-the-data-structure-before-analysis">Understand the Data Structure Before Analysis</a></li><li><a href="#profile-types-duplicates-missingness-and-ranges">Profile Types, Duplicates, Missingness, and Ranges</a></li><li><a href="#check-class-balance">Check Class Balance</a></li><li><a href="#inspect-distributions-and-unusual-patterns">Inspect Distributions and Unusual Patterns</a></li></ul></li><li><a href="#3-data-preparation--leakage-free-inputs">3. Data Preparation — Leakage-Free Inputs</a><ul><li><a href="#decisions-to-make-before-transformation">Decisions to Make Before Transformation</a></li><li><a href="#train-validation-and-test-splits">Train, Validation, and Test Splits</a></li><li><a href="#missing-values-encoding-scaling-and-feature-engineering">Missing Values, Encoding, Scaling, and Feature Engineering</a></li><li><a href="#feature-selection">Feature Selection</a></li></ul></li><li><a href="#4-modeling--pipelines-and-imbalance">4. Modeling — Pipelines and Imbalance</a><ul><li><a href="#reproducible-preprocessing-pipeline">Reproducible Preprocessing Pipeline</a></li><li><a href="#class-imbalance-strategies">Class Imbalance Strategies</a></li><li><a href="#stable-deep-learning-training">Stable Deep Learning Training</a></li></ul></li><li><a href="#5-evaluation--generalization-to-unseen-data">5. Evaluation — Generalization to Unseen Data</a><ul><li><a href="#compare-candidates-with-cross-validation">Compare Candidates with Cross-Validation</a></li><li><a href="#select-a-classification-threshold-on-validation-data">Select a Classification Threshold on Validation Data</a></li></ul></li><li><a href="#6-deployment--input-quality-and-drift">6. Deployment — Input Quality and Drift</a><ul><li><a href="#compare-reference-and-production-distributions">Compare Reference and Production Distributions</a></li><li><a href="#validate-the-inference-schema">Validate the Inference Schema</a></li></ul></li><li><a href="#end-to-end-workflow">End-to-End Workflow</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Model quality is determined long before model selection: by how data is understood, split, transformed, and evaluated.”</em></p>
+</blockquote>
+
+<h1 id="ml-and-dl-data-preparation-with-crisp-dm">ML and DL Data Preparation with CRISP-DM</h1>
+
+<p><img src="/assets/images/ai/crisp-dm.jpg" alt="CRISP-DM process" width="640" style="max-width:100%; height:auto;" /></p>
+
+<p>CRISP-DM provides a useful framework for organizing the entire machine learning lifecycle. Its most important principle is to <strong>use only information available at prediction time and learn every preprocessing rule from training data alone</strong>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Phase</th>
+      <th>Purpose</th>
+      <th>Key checks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Business Understanding</td>
+      <td>Define the problem and success criteria</td>
+      <td>Target, prediction point, error cost, metrics</td>
+    </tr>
+    <tr>
+      <td>2. Data Understanding</td>
+      <td>Understand structure and quality</td>
+      <td>Data types, missing values, duplicates, class ratio, distributions</td>
+    </tr>
+    <tr>
+      <td>3. Data Preparation</td>
+      <td>Build leakage-free inputs</td>
+      <td>Splitting, cleaning, encoding, scaling, features, pipelines</td>
+    </tr>
+    <tr>
+      <td>4. Modeling</td>
+      <td>Train and tune models</td>
+      <td>Cross-validation, imbalance strategies, reproducibility</td>
+    </tr>
+    <tr>
+      <td>5. Evaluation</td>
+      <td>Verify generalization</td>
+      <td>Classification and regression metrics, error analysis</td>
+    </tr>
+    <tr>
+      <td>6. Deployment</td>
+      <td>Maintain quality in production</td>
+      <td>Input schema, data drift, performance monitoring</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr />
+
+<h2 id="0-minimal-training-flow">0. Minimal Training Flow</h2>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="kn">from</span> <span class="nn">sklearn.linear_model</span> <span class="kn">import</span> <span class="n">LogisticRegression</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">df</span><span class="p">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s">"target"</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s">"target"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1_000</span><span class="p">)</span>
+<span class="n">model</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+</code></pre></div></div>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">f1_score</span><span class="p">,</span> <span class="n">roc_auc_score</span>
+
+<span class="n">proba</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"F1:"</span><span class="p">,</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">pred</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"ROC-AUC:"</span><span class="p">,</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">proba</span><span class="p">))</span>
+</code></pre></div></div>
+
+<blockquote>
+  <p><strong>Do not fit imputers, scalers, encoders, samplers, or feature selectors on the full dataset before splitting.</strong></p>
+</blockquote>
+
+<hr />
+
+<h2 id="1-business-understanding--objectives-error-costs-and-metrics">1. Business Understanding — Objectives, Error Costs, and Metrics</h2>
+
+<h3 id="define-the-decision-before-the-model">Define the Decision Before the Model</h3>
+
+<p>Clarify the following decisions before choosing a model.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Objective: What are you predicting, for whom, and at what point in time?
+Target: Which column represents the outcome?
+Prediction point: Which features are actually available at that moment?
+Error cost: Which is more expensive, a false positive or a false negative?
+Success criterion: Which metric must exceed what value?
+</code></pre></div></div>
+
+<p>For example, if fraud is predicted before payment approval, <code class="language-plaintext highlighter-rouge">refund_status</code> is future information that is not yet available and cannot be used. This is a typical case of target leakage.</p>
+
+<h3 id="classification-confusion-matrix-error-costs-and-metrics">Classification: Confusion Matrix, Error Costs, and Metrics</h3>
+
+<p><img src="/assets/images/ai/confusion-matrix.png" alt="Confusion matrix" width="500" style="max-width:100%; height:auto;" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Outcome</th>
+      <th>Plain-language description</th>
+      <th>Meaning</th>
+      <th>Example: disease screening</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TP (True Positive)</td>
+      <td>Correct detection</td>
+      <td>Correctly predicts an actual positive as positive</td>
+      <td>Identifies a patient as having the disease</td>
+    </tr>
+    <tr>
+      <td>TN (True Negative)</td>
+      <td>Correct rejection</td>
+      <td>Correctly predicts an actual negative as negative</td>
+      <td>Identifies a healthy person as healthy</td>
+    </tr>
+    <tr>
+      <td>FP (False Positive)</td>
+      <td>False alarm</td>
+      <td>Incorrectly predicts an actual negative as positive</td>
+      <td>Identifies a healthy person as having the disease</td>
+    </tr>
+    <tr>
+      <td>FN (False Negative)</td>
+      <td>Miss</td>
+      <td>Incorrectly predicts an actual positive as negative</td>
+      <td>Identifies a patient as healthy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>An FP is a <strong>false alarm that claims something exists when it does not</strong>, while an FN is a <strong>miss that fails to detect something that does exist</strong>. In problems such as disease, fraud, or fault detection, where misses are expensive, prioritize FN and Recall. When false alarms are expensive, prioritize FP and Precision.</p>
+
+<p>Binary classification metrics are defined from the four values in the confusion matrix.</p>
+
+\[\mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}\]
+
+\[\mathrm{Precision}=\frac{TP}{TP+FP}\]
+
+\[\mathrm{Recall}=\frac{TP}{TP+FN}\]
+
+\[\mathrm{Specificity}=\frac{TN}{TN+FP}\]
+
+\[F_1=2\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}}\]
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Meaning</th>
+      <th>Suitable when</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Accuracy</td>
+      <td>Proportion of all predictions that are correct</td>
+      <td>Classes are balanced and error costs are similar</td>
+      <td>Can be misleading on imbalanced data</td>
+    </tr>
+    <tr>
+      <td>Precision</td>
+      <td>Proportion of positive predictions that are actually positive</td>
+      <td>False positives are expensive</td>
+      <td>Can rise simply by predicting fewer positives</td>
+    </tr>
+    <tr>
+      <td>Recall</td>
+      <td>Proportion of actual positives that are found</td>
+      <td>False negatives are expensive</td>
+      <td>Can rise by predicting too many positives</td>
+    </tr>
+    <tr>
+      <td>Specificity</td>
+      <td>Proportion of actual negatives correctly identified as negative</td>
+      <td>Negative-class errors need separate control</td>
+      <td>Does not describe positive detection performance</td>
+    </tr>
+    <tr>
+      <td>F1</td>
+      <td>Harmonic mean of Precision and Recall</td>
+      <td>Both errors must be considered</td>
+      <td>Changes with the threshold</td>
+    </tr>
+    <tr>
+      <td>ROC-AUC</td>
+      <td>Ability to rank positives above negatives</td>
+      <td>Comparing probabilistic models</td>
+      <td>Can be optimistic under extreme imbalance</td>
+    </tr>
+    <tr>
+      <td>PR-AUC</td>
+      <td>Positive-class detection quality</td>
+      <td>The positive class is rare</td>
+      <td>Interpret alongside positive prevalence</td>
+    </tr>
+    <tr>
+      <td>Log Loss</td>
+      <td>Quality of predicted probabilities</td>
+      <td>Probabilities themselves drive decisions</td>
+      <td>Evaluate separately from accuracy</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For imbalanced classification, do not rely on accuracy alone. Review F1, ROC-AUC or PR-AUC, and the confusion matrix together.</p>
+
+<h3 id="regression-choose-an-error-scale-that-matches-the-decision">Regression: Choose an Error Scale That Matches the Decision</h3>
+
+<p>Given $n$ samples, actual values $y_i$, predictions $\hat y_i$, and the mean actual value $\bar y$, common metrics are defined as follows.</p>
+
+\[\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|\]
+
+\[\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}\]
+
+\[R^2=1-\frac{\sum_{i=1}^{n}(y_i-\hat y_i)^2}
+{\sum_{i=1}^{n}(y_i-\bar y)^2}\]
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Meaning</th>
+      <th>Suitable when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MAE</td>
+      <td>Mean absolute error</td>
+      <td>Explaining error in the target’s original units</td>
+    </tr>
+    <tr>
+      <td>RMSE</td>
+      <td>Average error that penalizes large misses more heavily</td>
+      <td>Large mistakes are especially dangerous</td>
+    </tr>
+    <tr>
+      <td>R²</td>
+      <td>Variation explained relative to a mean-prediction baseline</td>
+      <td>Comparing models on the same target and split</td>
+    </tr>
+    <tr>
+      <td>MAPE</td>
+      <td>Mean absolute percentage error</td>
+      <td>Actual values are positive and sufficiently far from zero</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>MAPE is undefined when $y_i=0$ and becomes unstable near zero. In those cases, use an alternative such as MAE, RMSE, or WAPE that fits the problem’s units and objective.</p>
+
+<hr />
+
+<h2 id="2-data-understanding--structure-and-quality">2. Data Understanding — Structure and Quality</h2>
+
+<h3 id="understand-the-data-structure-before-analysis">Understand the Data Structure Before Analysis</h3>
+
+<p>First define whether one row represents a user, order, session, or something else. If observation units are mixed, duplicate handling, splitting, and aggregation can all become incorrect.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Required check</th>
+      <th>Question</th>
+      <th>What goes wrong if missed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Observation unit and key</td>
+      <td>What does one row represent, and what is its unique key?</td>
+      <td>Deduplication and aggregation use the wrong unit</td>
+    </tr>
+    <tr>
+      <td>Target definition</td>
+      <td>When and by what rule is the label finalized?</td>
+      <td>Training uses unresolved or contaminated labels</td>
+    </tr>
+    <tr>
+      <td>Event time</td>
+      <td>When are features and targets created?</td>
+      <td>Future information enters the inputs</td>
+    </tr>
+    <tr>
+      <td>Data coverage</td>
+      <td>Are periods, regions, channels, and groups sufficiently represented?</td>
+      <td>The model works only for particular groups</td>
+    </tr>
+    <tr>
+      <td>Data types and units</td>
+      <td>Are dates, currencies, lengths, and categories represented consistently?</td>
+      <td>Comparisons and transformations are distorted</td>
+    </tr>
+    <tr>
+      <td>Missing values and duplicates</td>
+      <td>Do they come from errors or normal processes?</td>
+      <td>Valid events are removed or errors are preserved</td>
+    </tr>
+    <tr>
+      <td>Outliers and domain rules</td>
+      <td>Are there impossible values such as negative ages or future dates?</td>
+      <td>Extreme values distort statistics and models</td>
+    </tr>
+    <tr>
+      <td>Class and group distributions</td>
+      <td>Are rare classes and minority groups sufficiently represented?</td>
+      <td>Aggregate metrics hide failures in vulnerable groups</td>
+    </tr>
+    <tr>
+      <td>IDs and sensitive data</td>
+      <td>Are raw IDs or personal information included?</td>
+      <td>Memorization, privacy exposure, and regulatory risks arise</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Phase 2 deliverables:</strong> document the data dictionary, observation unit and key, target-generation rule, prediction point, quality issues, and suspected leakage columns.</p>
+</blockquote>
+
+<h3 id="profile-types-duplicates-missingness-and-ranges">Profile Types, Duplicates, Missingness, and Ranges</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">df</span><span class="p">.</span><span class="n">info</span><span class="p">()</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s">"all"</span><span class="p">).</span><span class="n">T</span><span class="p">)</span>
+
+<span class="n">df</span><span class="p">[</span><span class="s">"age"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"age"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s">"created_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"created_at"</span><span class="p">],</span> <span class="n">errors</span><span class="o">=</span><span class="s">"coerce"</span><span class="p">)</span>
+
+<span class="k">print</span><span class="p">(</span><span class="s">"Duplicate rows:"</span><span class="p">,</span> <span class="n">df</span><span class="p">.</span><span class="n">duplicated</span><span class="p">().</span><span class="nb">sum</span><span class="p">())</span>
+<span class="k">print</span><span class="p">(</span><span class="s">"Duplicate orders:"</span><span class="p">,</span> <span class="n">df</span><span class="p">.</span><span class="n">duplicated</span><span class="p">([</span><span class="s">"user_id"</span><span class="p">,</span> <span class="s">"order_id"</span><span class="p">]).</span><span class="nb">sum</span><span class="p">())</span>
+
+<span class="n">missing</span> <span class="o">=</span> <span class="n">pd</span><span class="p">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s">"count"</span><span class="p">:</span> <span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="nb">sum</span><span class="p">(),</span>
+    <span class="s">"ratio(%)"</span><span class="p">:</span> <span class="p">(</span><span class="n">df</span><span class="p">.</span><span class="n">isna</span><span class="p">().</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span><span class="p">).</span><span class="nb">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="p">}).</span><span class="n">sort_values</span><span class="p">(</span><span class="s">"ratio(%)"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="bp">False</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Do not delete duplicates before determining whether they are data errors or real events such as repeat purchases. Likewise, investigate the cause of missing values and their patterns across time and groups before immediately imputing them.</p>
+
+<h3 id="check-class-balance">Check Class Balance</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"target"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="bp">False</span><span class="p">))</span>
+<span class="k">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s">"target"</span><span class="p">].</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">dropna</span><span class="o">=</span><span class="bp">False</span><span class="p">).</span><span class="n">mul</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+</code></pre></div></div>
+
+<p>When positives make up 1% of the data, predicting every case as negative produces 99% accuracy but zero recall.</p>
+
+<h3 id="inspect-distributions-and-unusual-patterns">Inspect Distributions and Unusual Patterns</h3>
+
+<p>For numeric variables, use histograms, box plots, and quantiles to inspect skewness and outliers. For categorical variables, inspect frequency and rare categories. Recomputing the same statistics by time or group can expose collection errors and distribution shifts hidden by overall averages.</p>
+
+<hr />
+
+<h2 id="3-data-preparation--leakage-free-inputs">3. Data Preparation — Leakage-Free Inputs</h2>
+
+<h3 id="decisions-to-make-before-transformation">Decisions to Make Before Transformation</h3>
+
+<p>Fix the prediction point, split unit, potentially leaky columns, numeric and categorical columns, and missing-value policy first. Writing transformation code before making these decisions makes it easy for future information or test statistics to enter the pipeline.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Required decision</th>
+      <th>Recommended principle</th>
+      <th>Leakage or production risk</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data split</td>
+      <td>Split first according to temporal, group, and class structure</td>
+      <td>The same entity or future events enter the evaluation set</td>
+    </tr>
+    <tr>
+      <td>Missing-value handling</td>
+      <td>Learn imputation rules from training data</td>
+      <td>Full-dataset statistics contain test information</td>
+    </tr>
+    <tr>
+      <td>Outlier handling</td>
+      <td>Distinguish errors from rare but valid cases</td>
+      <td>Important minority cases are removed arbitrarily</td>
+    </tr>
+    <tr>
+      <td>Categorical encoding</td>
+      <td>Define how unknown categories are handled</td>
+      <td>Inference fails on new production categories</td>
+    </tr>
+    <tr>
+      <td>Scaling and transformation</td>
+      <td>Call <code class="language-plaintext highlighter-rouge">fit</code> on training data only</td>
+      <td>Validation and test distributions influence transformation rules</td>
+    </tr>
+    <tr>
+      <td>Feature engineering</td>
+      <td>Use only information available before prediction</td>
+      <td>Targets or future aggregates enter the inputs</td>
+    </tr>
+    <tr>
+      <td>Feature selection</td>
+      <td>Perform it inside the cross-validation pipeline</td>
+      <td>Columns selected on all data inflate performance</td>
+    </tr>
+    <tr>
+      <td>Imbalance handling</td>
+      <td>Apply sampling only to training folds</td>
+      <td>Validation and test distributions are altered artificially</td>
+    </tr>
+    <tr>
+      <td>Reproducibility</td>
+      <td>Record seeds, column order, and data and code versions</td>
+      <td>Training and production input transformations diverge</td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  <p><strong>Phase 3 deliverables:</strong> freeze the split datasets, trainable preprocessing pipeline, final input schema, feature-generation rules, and data version together.</p>
+</blockquote>
+
+<h3 id="train-validation-and-test-splits">Train, Validation, and Test Splits</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">X_train_valid</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train_valid</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_valid</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_valid</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X_train_valid</span><span class="p">,</span> <span class="n">y_train_valid</span><span class="p">,</span>
+    <span class="n">test_size</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y_train_valid</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Data structure</th>
+      <th>Recommended approach</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Independent classification samples</td>
+      <td>Stratified split, <code class="language-plaintext highlighter-rouge">StratifiedKFold</code></td>
+    </tr>
+    <tr>
+      <td>Time series</td>
+      <td>Chronological split, <code class="language-plaintext highlighter-rouge">TimeSeriesSplit</code></td>
+    </tr>
+    <tr>
+      <td>Repeated measurements from the same user, patient, or device</td>
+      <td>Group split, <code class="language-plaintext highlighter-rouge">GroupKFold</code></td>
+    </tr>
+    <tr>
+      <td>Regression</td>
+      <td>Random or chronological split depending on the data structure</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Leave the test set untouched until preprocessing, the model, and the threshold have all been finalized.</p>
+
+<h3 id="missing-values-encoding-scaling-and-feature-engineering">Missing Values, Encoding, Scaling, and Feature Engineering</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Common choice</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Numeric missing values</td>
+      <td>Median, missingness indicator</td>
+      <td>Use training-data statistics only</td>
+    </tr>
+    <tr>
+      <td>Categorical missing values</td>
+      <td>Mode or <code class="language-plaintext highlighter-rouge">Unknown</code></td>
+      <td>Missingness itself may be informative</td>
+    </tr>
+    <tr>
+      <td>Nominal categories</td>
+      <td>One-hot encoding</td>
+      <td>Unknown categories must be handled</td>
+    </tr>
+    <tr>
+      <td>High-cardinality categories</td>
+      <td>Frequency, OOF target encoding, embeddings</td>
+      <td>Beware of memorizing raw IDs</td>
+    </tr>
+    <tr>
+      <td>Scaling</td>
+      <td>Standard, Robust, MinMax</td>
+      <td>Important for linear, distance-based, and neural models</td>
+    </tr>
+    <tr>
+      <td>Feature engineering</td>
+      <td>Dates, counts, ratios, historical aggregates</td>
+      <td>Never use information after prediction time</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="feature-selection">Feature Selection</h3>
+
+<p>Feature selection also learns rules from data. Therefore, place the selector inside a <code class="language-plaintext highlighter-rouge">Pipeline</code> so it is fitted only on each training fold. If a list of columns chosen through correlations or importance scores is not determined within the validation process, test information can leak into selection.</p>
+
+<hr />
+
+<h2 id="4-modeling--pipelines-and-imbalance">4. Modeling — Pipelines and Imbalance</h2>
+
+<h3 id="reproducible-preprocessing-pipeline">Reproducible Preprocessing Pipeline</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.compose</span> <span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span> <span class="nn">sklearn.impute</span> <span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span> <span class="nn">sklearn.pipeline</span> <span class="kn">import</span> <span class="n">Pipeline</span>
+<span class="kn">from</span> <span class="nn">sklearn.preprocessing</span> <span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+
+<span class="n">preprocessor</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"num"</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">([</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"median"</span><span class="p">,</span> <span class="n">add_indicator</span><span class="o">=</span><span class="bp">True</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"scaler"</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">()),</span>
+    <span class="p">]),</span> <span class="p">[</span><span class="s">"age"</span><span class="p">,</span> <span class="s">"income"</span><span class="p">,</span> <span class="s">"visits"</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s">"cat"</span><span class="p">,</span> <span class="n">Pipeline</span><span class="p">([</span>
+        <span class="p">(</span><span class="s">"imputer"</span><span class="p">,</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s">"most_frequent"</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s">"onehot"</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s">"ignore"</span><span class="p">)),</span>
+    <span class="p">]),</span> <span class="p">[</span><span class="s">"city"</span><span class="p">,</span> <span class="s">"membership"</span><span class="p">]),</span>
+<span class="p">])</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">([</span>
+    <span class="p">(</span><span class="s">"preprocessor"</span><span class="p">,</span> <span class="n">preprocessor</span><span class="p">),</span>
+    <span class="p">(</span><span class="s">"classifier"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1_000</span><span class="p">,</span> <span class="n">class_weight</span><span class="o">=</span><span class="s">"balanced"</span><span class="p">)),</span>
+<span class="p">])</span>
+</code></pre></div></div>
+
+<p>A pipeline learns preprocessing within each training fold during cross-validation, helping prevent leakage and reproduce the same transformation in production.</p>
+
+<h3 id="class-imbalance-strategies">Class Imbalance Strategies</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Imbalance strategy</th>
+      <th>Advantage</th>
+      <th>Caveat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Class weights</td>
+      <td>Fast and preserves the original samples</td>
+      <td>Can increase false positives</td>
+    </tr>
+    <tr>
+      <td>Undersampling</td>
+      <td>Reduces cost on large datasets</td>
+      <td>Loses majority-class information</td>
+    </tr>
+    <tr>
+      <td>SMOTE</td>
+      <td>Produces more varied synthetic samples than simple duplication</td>
+      <td>Apply only within training folds</td>
+    </tr>
+    <tr>
+      <td>Focal loss</td>
+      <td>Focuses on difficult samples</td>
+      <td>Requires tuning <code class="language-plaintext highlighter-rouge">alpha</code> and <code class="language-plaintext highlighter-rouge">gamma</code></td>
+    </tr>
+    <tr>
+      <td>Threshold adjustment</td>
+      <td>Directly reflects error costs</td>
+      <td>Select only on validation data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>SMOTE interpolates between a minority-class sample $x_i$ and its neighbor $x_{nn}$.</p>
+
+\[x_{new}=x_i+\lambda(x_{nn}-x_i), \qquad \lambda\sim U(0,1)\]
+
+<p>This does not create new information; it fills the space between existing minority samples. Because it can amplify noise and class overlap as well, apply it only within training folds. If categorical and numeric features are mixed, consider <code class="language-plaintext highlighter-rouge">SMOTENC</code> instead of ordinary SMOTE.</p>
+
+<p>Focal loss reduces the contribution of easy samples for which the probability $p_t$ assigned to the true class is high.</p>
+
+\[\mathrm{FL}(p_t)=-\alpha_t(1-p_t)^\gamma\log(p_t)\]
+
+<p>When $\gamma=0$, it is equivalent to weighted cross-entropy; larger $\gamma$ values focus more heavily on difficult samples. Tune <code class="language-plaintext highlighter-rouge">alpha</code> and <code class="language-plaintext highlighter-rouge">gamma</code> with validation data. Focal loss does not replace threshold adjustment.</p>
+
+<h3 id="stable-deep-learning-training">Stable Deep Learning Training</h3>
+
+<p>For neural networks, compute normalization statistics from training data only and apply them unchanged to validation and test data. Use numerically stable losses that accept logits directly, and record the seed, batch size, optimizer, learning-rate schedule, and early-stopping criterion. In imbalanced classification, apply class weights or focal loss only to the training loss and select the threshold on the validation set.</p>
+
+<hr />
+
+<h2 id="5-evaluation--generalization-to-unseen-data">5. Evaluation — Generalization to Unseen Data</h2>
+
+<h3 id="compare-candidates-with-cross-validation">Compare Candidates with Cross-Validation</h3>
+
+<p>Use cross-validation to compare candidate pipelines within the training data. Cross-validate the entire <code class="language-plaintext highlighter-rouge">Pipeline</code>, including preprocessing, so that the validation portion of each fold never contributes to fitting preprocessing rules.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="kn">import</span> <span class="n">StratifiedKFold</span><span class="p">,</span> <span class="n">cross_validate</span>
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span><span class="n">n_splits</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">cross_validate</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="p">{</span><span class="s">"f1"</span><span class="p">:</span> <span class="s">"f1"</span><span class="p">,</span> <span class="s">"roc_auc"</span><span class="p">:</span> <span class="s">"roc_auc"</span><span class="p">},</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="select-a-classification-threshold-on-validation-data">Select a Classification Threshold on Validation Data</h3>
+
+<p>Ranking metrics such as ROC-AUC do not choose the threshold that converts probabilities into classes. Determine the threshold on the validation set based on operational FP and FN costs or a metric selected in advance.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="n">np</span>
+<span class="kn">from</span> <span class="nn">sklearn.metrics</span> <span class="kn">import</span> <span class="n">f1_score</span>
+
+<span class="n">model</span><span class="p">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">valid_proba</span> <span class="o">=</span> <span class="n">model</span><span class="p">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_valid</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">thresholds</span> <span class="o">=</span> <span class="n">np</span><span class="p">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.91</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">best_threshold</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+    <span class="n">thresholds</span><span class="p">,</span>
+    <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_valid</span><span class="p">,</span> <span class="p">(</span><span class="n">valid_proba</span> <span class="o">&gt;=</span> <span class="n">t</span><span class="p">).</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)),</span>
+<span class="p">)</span>
+</code></pre></div></div>
+
+<p>After selecting the threshold, combine the training and validation data and refit the pipeline if needed. Evaluate the final test set only once for the final report. If the test result is used to choose another model or threshold, the test set has effectively become a validation set.</p>
+
+<hr />
+
+<h2 id="6-deployment--input-quality-and-drift">6. Deployment — Input Quality and Drift</h2>
+
+<h3 id="compare-reference-and-production-distributions">Compare Reference and Production Distributions</h3>
+
+<p>Compare missing rates, category proportions, and numeric quantiles between production inputs and the training reference data over the same time windows. To distinguish population changes from pipeline failures, record feature-level changes together with data-collection status.</p>
+
+<h3 id="validate-the-inference-schema">Validate the Inference Schema</h3>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">expected_columns</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">X_train</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">missing_columns</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected_columns</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">inference_df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span>
+<span class="n">unexpected_columns</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">inference_df</span><span class="p">.</span><span class="n">columns</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected_columns</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">missing_columns</span> <span class="ow">or</span> <span class="n">unexpected_columns</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="nb">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s">"missing=</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">missing_columns</span><span class="p">)</span><span class="si">}</span><span class="s">, unexpected=</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unexpected_columns</span><span class="p">)</span><span class="si">}</span><span class="s">"</span>
+    <span class="p">)</span>
+
+<span class="n">inference_df</span> <span class="o">=</span> <span class="n">inference_df</span><span class="p">[</span><span class="n">expected_columns</span><span class="p">]</span>
+</code></pre></div></div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Monitoring target</th>
+      <th>Warning signal</th>
+      <th>Response</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Numeric distributions</td>
+      <td>Shifts in mean, variance, or quantiles</td>
+      <td>Inspect the data source and retrain if necessary</td>
+    </tr>
+    <tr>
+      <td>Categories</td>
+      <td>New categories or abrupt proportion changes</td>
+      <td>Support unknown categories and update the contract</td>
+    </tr>
+    <tr>
+      <td>Missingness</td>
+      <td>Sudden increase</td>
+      <td>Inspect ETL and use a safe fallback</td>
+    </tr>
+    <tr>
+      <td>Schema and data types</td>
+      <td>Missing or extra columns, parsing failures</td>
+      <td>Validate the input contract</td>
+    </tr>
+    <tr>
+      <td>Prediction and target rates</td>
+      <td>Shift in outcome proportions</td>
+      <td>Re-evaluate after collecting labels</td>
+    </tr>
+    <tr>
+      <td>Production performance</td>
+      <td>Declining F1/AUC or rising MAE/RMSE</td>
+      <td>Revisit data, model, and threshold</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Do not trigger automatic retraining from a single drift-test p-value. Consider the size and duration of the change, input quality, and delayed ground-truth performance labels together.</p>
+
+<hr />
+
+<h2 id="end-to-end-workflow">End-to-End Workflow</h2>
+
+<ol>
+  <li>Define the target, prediction point, error costs, and success metrics.</li>
+  <li>Inspect the schema, observation unit, time, missingness, duplicates, distributions, and class ratios.</li>
+  <li>Split training, validation, and test data according to the data structure.</li>
+  <li>Learn preprocessing and feature selection from training data only.</li>
+  <li>Compare baseline pipelines with cross-validation.</li>
+  <li>Compare imbalance strategies one at a time.</li>
+  <li>Select the model and threshold on validation data, then evaluate the test set at the end.</li>
+  <li>Deploy the same pipeline and monitor the schema, drift, and performance.</li>
+</ol>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#crisp-dm" class="page__taxonomy-item p-category" rel="tag">crisp-dm</a><span class="sep">, </span>
+    
+      <a href="/tags/#data-preprocessing" class="page__taxonomy-item p-category" rel="tag">data-preprocessing</a><span class="sep">, </span>
+    
+      <a href="/tags/#deep-learning" class="page__taxonomy-item p-category" rel="tag">deep-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#machine-learning" class="page__taxonomy-item p-category" rel="tag">machine-learning</a><span class="sep">, </span>
+    
+      <a href="/tags/#scikit-learn" class="page__taxonomy-item p-category" rel="tag">scikit-learn</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#ai" class="page__taxonomy-item p-category" rel="tag">ai</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-07-10T20:00:00+09:00">July 10, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>

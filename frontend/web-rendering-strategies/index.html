@@ -1,0 +1,1356 @@
+
+
+<!doctype html>
+<!--
+  Minimal Mistakes Jekyll Theme 4.28.1 by Michael Rose
+  Copyright 2013-2026 Michael Rose - mademistakes.com | @mmistakes
+  Copyright 2024-2026 iBug - ibugone.com | @iBug
+  Free for personal and commercial use under the MIT license
+  https://github.com/mmistakes/minimal-mistakes/blob/master/LICENSE
+-->
+
+<html lang="en" class="no-js" dir="ltr">
+  <head>
+    
+<meta charset="utf-8">
+
+
+
+
+
+
+
+<title>[Frontend] Web Rendering: CSR, SSR, SSG, Hydration, and Performance Measurement - ChemDev.ai</title>
+<meta name="description" content="A practical guide to traditional server templates, JavaScript rendering strategies, loading UI, Core Web Vitals, and repeatable browser performance measurement.">
+<link rel="canonical" href="https://dukduk12.github.io/frontend/web-rendering-strategies/">
+
+  <link rel="alternate" hreflang="en" href="https://dukduk12.github.io/frontend/web-rendering-strategies/">
+  <link rel="alternate" hreflang="ko" href="https://dukduk12.github.io/frontend/web-rendering-strategies-ko/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="ChemDev.ai">
+<meta property="og:title" content="[Frontend] Web Rendering: CSR, SSR, SSG, Hydration, and Performance Measurement">
+<meta property="og:url" content="https://dukduk12.github.io/frontend/web-rendering-strategies/">
+<meta property="og:description" content="A practical guide to traditional server templates, JavaScript rendering strategies, loading UI, Core Web Vitals, and repeatable browser performance measurement.">
+<meta name="twitter:card" content="summary">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@latest/css/all.min.css"></noscript>
+
+
+
+    <!-- MathJax 3: LaTeX support for $...$ (inline) and $$...$$ (display) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      tags: 'ams'
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="mathjax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+
+<style>
+  /* The theme limits the sticky TOC list as well as its container. Keep one scroller. */
+  #main.main--post .sidebar__right.sticky .toc .toc__menu {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Keep long display equations readable on narrow screens. */
+  mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  mjx-container[display="true"] > svg {
+    min-width: max-content;
+  }
+</style>
+
+<link rel="icon" href="/assets/images/favicon.svg?v=1" type="image/svg+xml">
+<style>
+  /* 텍스트 드래그 및 선택 방지 */
+  body {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* 이미지 드래그 및 저장 방지 */
+  img {
+    -webkit-user-drag: none !important;
+    user-drag: none !important;
+  }
+
+  /* 코드 실습 영역은 선택과 편집을 허용합니다. */
+  .web-playground,
+  .web-playground * {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+
+  /* 화면 인쇄(Print / PDF 저장) 방지 */
+  @media print {
+    body {
+      display: none !important;
+    }
+  }
+</style>
+
+  </head>
+
+  <body class="layout--single">
+    
+<nav class="skip-links" aria-label="Skip links">
+  <ul>
+    <li><a href="#site-nav" class="screen-reader-shortcut">Skip to primary navigation</a></li>
+    <li><a href="#main" class="screen-reader-shortcut">Skip to content</a></li>
+    <li><a href="#footer" class="screen-reader-shortcut">Skip to footer</a></li>
+  </ul>
+</nav>
+
+    
+
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
+        
+        <a class="site-title" href="/">
+          ChemDev.ai
+          
+        </a>
+        <ul class="visible-links"><li class="masthead__menu-item">
+              <a
+                href="/"
+                
+                
+              >About</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/categories/"
+                
+                
+              >Categories</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/posts/"
+                
+                
+              >Posts</a>
+            </li><li class="masthead__menu-item">
+              <a
+                href="/dashboard/"
+                
+                
+              >Dashboard</a>
+            </li></ul>
+        
+        <button class="greedy-nav__toggle hidden" type="button">
+          <span class="visually-hidden">Toggle menu</span>
+          <div class="navicon"></div>
+        </button>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+
+    <div class="initial-content">
+      
+
+
+
+
+
+
+<div id="main" class="main--post" role="main">
+  
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="https://schema.org/Person" class="h-card">
+
+  
+    <div class="author__avatar">
+      <a href="https://dukduk12.github.io/">
+        <img src="/assets/images/bio-photo.jpg" alt="dukduk12" itemprop="image" class="u-photo">
+      </a>
+    </div>
+  
+
+  <div class="author__content">
+    <h3 class="author__name p-name" itemprop="name">
+      <a class="u-url" rel="me" href="https://dukduk12.github.io/" itemprop="url">dukduk12</a>
+    </h3>
+    
+      <div class="author__bio p-note" itemprop="description">
+        <p>AI Drug Discovery, Machine Learning, Chemistry, Backend Development</p>
+
+      </div>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+
+      
+        
+          
+            <li><a href="mailto:sallyinner59@gmail.com" rel="nofollow noopener noreferrer me"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i><span class="label">Email</span></a></li>
+          
+        
+          
+            <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+          
+        
+          
+            <li><a href="https://app.notion.com/p/Archive-339e765f6fbd807b927ee8e3db9528fd?source=copy_link" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-book-open" aria-hidden="true"></i><span class="label">Notion</span></a></li>
+          
+        
+          
+            <li><a href="https://medium.com/@sallyinner59" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fab fa-fw fa-medium" aria-hidden="true"></i><span class="label">Medium</span></a></li>
+          
+        
+          
+            <li><a href="https://public.tableau.com/app/profile/.16152181/vizzes" rel="nofollow noopener noreferrer me" itemprop="sameAs"><i class="fas fa-fw fa-chart-bar" aria-hidden="true"></i><span class="label">Tableau</span></a></li>
+          
+        
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+    </ul>
+  </div>
+</div>
+
+  
+  
+  </div>
+
+
+
+  <article class="page h-entry" itemscope itemtype="https://schema.org/CreativeWork">
+    <meta itemprop="headline" content="[Frontend] Web Rendering: CSR, SSR, SSG, Hydration, and Performance Measurement">
+    <meta itemprop="description" content="A practical guide to traditional server templates, JavaScript rendering strategies, loading UI, Core Web Vitals, and repeatable browser performance measurement.">
+    <meta itemprop="datePublished" content="2026-08-27T20:00:00+09:00">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 id="page-title" class="page__title p-name" itemprop="headline">
+            <a href="https://dukduk12.github.io/frontend/web-rendering-strategies/" itemprop="url">[Frontend] Web Rendering: CSR, SSR, SSG, Hydration, and Performance Measurement
+</a>
+          </h1>
+          
+
+
+  <p class="page__meta">
+    
+
+    
+
+    
+      
+      
+
+      <span class="page__meta-readtime">
+        <i class="far fa-clock" aria-hidden="true"></i>
+        
+          14 minute read
+        
+      </span>
+    
+  </p>
+
+
+        </header>
+      
+
+      
+
+
+  
+  <nav class="language-switcher" aria-label="글 언어 선택">
+    <span class="language-switcher__label">Language</span>
+    <a href="/frontend/web-rendering-strategies-ko/"
+       lang="ko"
+       hreflang="ko"
+       class="language-switcher__link"
+       >KOR</a>
+    <span class="language-switcher__divider" aria-hidden="true">/</span>
+    <a href="/frontend/web-rendering-strategies/"
+       lang="en"
+       hreflang="en"
+       class="language-switcher__link is-active"
+       aria-current="page">English</a>
+  </nav>
+
+
+
+      <section class="page__content e-content" itemprop="text" data-analytics-article data-analytics-category="frontend" data-analytics-language="en">
+        
+          <aside class="sidebar__right sticky">
+            <nav class="toc" aria-label="Table of contents">
+              <header><h4 class="nav__title"><i class="fas fa-file-alt"></i> Contents</h4></header>
+              <ul class="toc__menu"><li><a href="#part-0-the-shortest-useful-map">Part 0. The shortest useful map</a></li><li><a href="#part-1-traditional-server-side-rendering">Part 1. Traditional server-side rendering</a><ul><li><a href="#11-what-a-template-engine-does">1.1 What a template engine does</a></li><li><a href="#12-spring-boot-and-thymeleaf">1.2 Spring Boot and Thymeleaf</a></li><li><a href="#13-django-templates">1.3 Django Templates</a></li><li><a href="#14-mpa-does-not-mean-obsolete">1.4 MPA does not mean obsolete</a></li></ul></li><li><a href="#part-2-client-side-rendering">Part 2. Client-side rendering</a></li><li><a href="#part-3-javascript-ssr-and-hydration">Part 3. JavaScript SSR and hydration</a><ul><li><a href="#31-hydration">3.1 Hydration</a></li><li><a href="#32-hydration-mismatches">3.2 Hydration mismatches</a></li><li><a href="#33-framework-map">3.3 Framework map</a></li></ul></li><li><a href="#part-4-ssg-revalidation-and-streaming">Part 4. SSG, revalidation, and streaming</a><ul><li><a href="#41-static-site-generation">4.1 Static site generation</a></li><li><a href="#42-revalidation">4.2 Revalidation</a></li><li><a href="#43-streaming-ssr">4.3 Streaming SSR</a></li></ul></li><li><a href="#part-5-skeletons-spinners-and-loading-states">Part 5. Skeletons, spinners, and loading states</a><ul><li><a href="#51-a-stable-skeleton">5.1 A stable skeleton</a></li></ul></li><li><a href="#part-6-what-users-actually-experience">Part 6. What users actually experience</a><ul><li><a href="#61-why-ssr-can-still-be-slow">6.1 Why SSR can still be slow</a></li><li><a href="#62-why-csr-can-still-be-appropriate">6.2 Why CSR can still be appropriate</a></li></ul></li><li><a href="#part-7-measure-a-page-with-common-tools">Part 7. Measure a page with common tools</a><ul><li><a href="#71-network-panel-find-the-dependency-chain">7.1 Network panel: find the dependency chain</a></li><li><a href="#72-performance-panel-find-browser-work">7.2 Performance panel: find browser work</a></li><li><a href="#73-lighthouse-repeatable-lab-audit">7.3 Lighthouse: repeatable lab audit</a></li><li><a href="#74-pagespeed-insights-lab-and-field-data">7.4 PageSpeed Insights: lab and field data</a></li><li><a href="#75-collect-web-vitals-in-the-app">7.5 Collect Web Vitals in the app</a></li><li><a href="#76-measure-the-server-boundary">7.6 Measure the server boundary</a></li></ul></li><li><a href="#part-8-a-fair-ordinary-comparison">Part 8. A fair, ordinary comparison</a><ul><li><a href="#81-control-the-important-variables">8.1 Control the important variables</a></li><li><a href="#82-a-small-measurement-sheet">8.2 A small measurement sheet</a></li><li><a href="#83-interpret-the-result">8.3 Interpret the result</a></li></ul></li><li><a href="#part-9-choose-by-page-not-by-slogan">Part 9. Choose by page, not by slogan</a><ul><li><a href="#key-takeaways">Key Takeaways</a></li></ul></li></ul>
+            </nav>
+          </aside>
+        
+        <blockquote>
+  <p><em>“Rendering strategy is the answer to two questions: where is the first useful HTML made, and what work remains before the page responds?”</em></p>
+</blockquote>
+
+<p>CSR and SSR are not competing brands. They describe where and when HTML is produced. Thymeleaf and Django templates are server-side rendering just as surely as Next.js or Nuxt can be, but the browser work that follows is different. A skeleton screen is different again: it is a temporary visual state, not a rendering architecture.</p>
+
+<p>This guide uses common, mainstream tools: Spring Boot with Thymeleaf, Django Templates, React and Next.js, Vue and Nuxt, Angular, and SvelteKit. The final sections show how to measure a real page with the browser tools developers already have.</p>
+
+<h1 id="part-0-the-shortest-useful-map">Part 0. The shortest useful map</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Where initial HTML is made</th>
+      <th>When</th>
+      <th>Typical examples</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>traditional SSR</td>
+      <td>application server + template</td>
+      <td>every request, unless cached</td>
+      <td>Thymeleaf, Django Templates, Rails ERB, Laravel Blade</td>
+    </tr>
+    <tr>
+      <td>CSR</td>
+      <td>browser</td>
+      <td>after JavaScript runs</td>
+      <td>React/Vue/Angular SPA built with Vite or a CLI</td>
+    </tr>
+    <tr>
+      <td>JavaScript SSR</td>
+      <td>JavaScript server</td>
+      <td>on request</td>
+      <td>Next.js, Nuxt, Angular SSR, SvelteKit</td>
+    </tr>
+    <tr>
+      <td>SSG/prerendering</td>
+      <td>build process</td>
+      <td>before deployment</td>
+      <td>static Next.js/Nuxt/SvelteKit routes</td>
+    </tr>
+    <tr>
+      <td>revalidation</td>
+      <td>build/server/CDN</td>
+      <td>after a freshness interval or invalidation</td>
+      <td>Next.js cache revalidation, Nuxt route rules</td>
+    </tr>
+    <tr>
+      <td>streaming SSR</td>
+      <td>server, in chunks</td>
+      <td>during a request</td>
+      <td>React/Next.js Suspense streaming</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These strategies can coexist. A marketing route may be static, a product route server-rendered, and an authenticated dashboard client-rendered inside one application.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  U["User requests /products"] --&gt; S{"Who creates useful HTML?"}
+  S --&gt;|Application server| T["Template SSR&lt;br/&gt;Thymeleaf / Django"]
+  S --&gt;|JS server| J["Framework SSR&lt;br/&gt;Next / Nuxt / Angular / SvelteKit"]
+  S --&gt;|Build process| G["SSG / prerender"]
+  S --&gt;|Browser| C["CSR"]
+  T --&gt; B["Browser paints HTML"]
+  G --&gt; B
+  J --&gt; B
+  J --&gt; H["Hydrate interactive regions"]
+  C --&gt; X["Download and run JS"]
+  X --&gt; B
+</code></pre>
+
+<h1 id="part-1-traditional-server-side-rendering">Part 1. Traditional server-side rendering</h1>
+
+<h2 id="11-what-a-template-engine-does">1.1 What a template engine does</h2>
+
+<p>The server receives a request, reads data, combines that data with an HTML template, and sends the resulting HTML document. The browser does not need to reconstruct the main content from JSON.</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /products/42
+  → route/controller
+  → database or service
+  → template + model
+  → complete HTML response
+  → browser parses and paints
+</code></pre></div></div>
+
+<p>This is SSR even when no React, Vue, or Node.js process exists. A normal link can request another HTML document; a normal form can submit a new request. JavaScript is optional unless the interface requires richer client behavior.</p>
+
+<h2 id="12-spring-boot-and-thymeleaf">1.2 Spring Boot and Thymeleaf</h2>
+
+<p>Spring MVC controllers commonly return a view name and put values in a model. Thymeleaf turns the template into HTML on the server.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Controller</span>
+<span class="kd">class</span> <span class="nc">ProductController</span> <span class="o">{</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/products/{id}"</span><span class="o">)</span>
+    <span class="nc">String</span> <span class="nf">product</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="kt">long</span> <span class="n">id</span><span class="o">,</span> <span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"product"</span><span class="o">,</span> <span class="n">productService</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="n">id</span><span class="o">));</span>
+        <span class="k">return</span> <span class="s">"product"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;h1</span> <span class="na">th:text=</span><span class="s">"${product.name}"</span><span class="nt">&gt;</span>Product name<span class="nt">&lt;/h1&gt;</span>
+<span class="nt">&lt;p</span> <span class="na">th:text=</span><span class="s">"${product.price}"</span><span class="nt">&gt;</span>0<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;form</span> <span class="na">th:action=</span><span class="s">"@{/cart}"</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"hidden"</span> <span class="na">name=</span><span class="s">"productId"</span> <span class="na">th:value=</span><span class="s">"${product.id}"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;button</span> <span class="na">type=</span><span class="s">"submit"</span><span class="nt">&gt;</span>Add to cart<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;/form&gt;</span>
+</code></pre></div></div>
+
+<p>Spring Boot supports Thymeleaf, FreeMarker, Groovy templates, and Mustache through auto-configuration; templates normally live under <code class="language-plaintext highlighter-rouge">src/main/resources/templates</code> (<a href="https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.template-engines">Spring Boot reference</a>).</p>
+
+<h2 id="13-django-templates">1.3 Django Templates</h2>
+
+<p>Django follows the same essential path. A view returns an <code class="language-plaintext highlighter-rouge">HttpResponse</code> produced by rendering a template with a context.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">django.shortcuts</span> <span class="kn">import</span> <span class="n">get_object_or_404</span><span class="p">,</span> <span class="n">render</span>
+<span class="kn">from</span> <span class="nn">.models</span> <span class="kn">import</span> <span class="n">Product</span>
+
+<span class="k">def</span> <span class="nf">product_detail</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">product_id</span><span class="p">):</span>
+    <span class="n">product</span> <span class="o">=</span> <span class="n">get_object_or_404</span><span class="p">(</span><span class="n">Product</span><span class="p">,</span> <span class="n">pk</span><span class="o">=</span><span class="n">product_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">render</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s">"shop/product_detail.html"</span><span class="p">,</span> <span class="p">{</span><span class="s">"product"</span><span class="p">:</span> <span class="n">product</span><span class="p">})</span>
+</code></pre></div></div>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;h1&gt;</span>{{ product.name }}<span class="nt">&lt;/h1&gt;</span>
+<span class="nt">&lt;p&gt;</span>{{ product.price }}<span class="nt">&lt;/p&gt;</span>
+<span class="nt">&lt;form</span> <span class="na">action=</span><span class="s">"{% url 'cart-add' %}"</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+  {% csrf_token %}
+  <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"hidden"</span> <span class="na">name=</span><span class="s">"product_id"</span> <span class="na">value=</span><span class="s">"{{ product.id }}"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;button</span> <span class="na">type=</span><span class="s">"submit"</span><span class="nt">&gt;</span>Add to cart<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;/form&gt;</span>
+</code></pre></div></div>
+
+<p>Django includes its own template backend and a Jinja2 backend (<a href="https://docs.djangoproject.com/en/5.2/topics/templates/">Django template documentation</a>).</p>
+
+<h2 id="14-mpa-does-not-mean-obsolete">1.4 MPA does not mean obsolete</h2>
+
+<p>A server-rendered multi-page application reloads a document when navigating. This is often a good fit for content, forms, account settings, CRUD administration, and sites where URL-level navigation dominates. It offers:</p>
+
+<ul>
+  <li>useful HTML without a large application bundle;</li>
+  <li>browser-native links, forms, history, and progressive enhancement;</li>
+  <li>a simple server request model.</li>
+</ul>
+
+<p>The trade-off is that full-document navigation can feel less fluid, server rendering happens for more navigations, and complex local interactions may become awkward. Small JavaScript modules, HTMX, or Turbo can enhance selected interactions without converting the entire product into an SPA.</p>
+
+<h1 id="part-2-client-side-rendering">Part 2. Client-side rendering</h1>
+
+<p>With CSR, the first document is often an application shell. JavaScript starts the app, requests data, and creates the page content in the browser.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">id=</span><span class="s">"root"</span><span class="nt">&gt;&lt;/div&gt;</span>
+<span class="nt">&lt;script </span><span class="na">type=</span><span class="s">"module"</span> <span class="na">src=</span><span class="s">"/src/main.tsx"</span><span class="nt">&gt;&lt;/script&gt;</span>
+</code></pre></div></div>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">function</span> <span class="nx">ProductPage</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">const</span> <span class="p">[</span><span class="nx">product</span><span class="p">,</span> <span class="nx">setProduct</span><span class="p">]</span> <span class="o">=</span> <span class="nx">useState</span><span class="o">&lt;</span><span class="nx">Product</span> <span class="o">|</span> <span class="kc">null</span><span class="o">&gt;</span><span class="p">(</span><span class="kc">null</span><span class="p">)</span>
+
+  <span class="nx">useEffect</span><span class="p">(()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+    <span class="nx">fetch</span><span class="p">(</span><span class="dl">'</span><span class="s1">/api/products/42</span><span class="dl">'</span><span class="p">).</span><span class="nx">then</span><span class="p">(</span><span class="nx">r</span> <span class="o">=&gt;</span> <span class="nx">r</span><span class="p">.</span><span class="nx">json</span><span class="p">()).</span><span class="nx">then</span><span class="p">(</span><span class="nx">setProduct</span><span class="p">)</span>
+  <span class="p">},</span> <span class="p">[])</span>
+
+  <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">product</span><span class="p">)</span> <span class="k">return</span> <span class="p">&lt;</span><span class="nc">ProductSkeleton</span> <span class="p">/&gt;</span>
+  <span class="k">return</span> <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span><span class="si">{</span><span class="nx">product</span><span class="p">.</span><span class="nx">name</span><span class="si">}</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>The browser may need to complete a chain before useful content appears:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>HTML → JavaScript download → parse/compile → execute → API request → render
+</code></pre></div></div>
+
+<p>CSR is common for authenticated dashboards, editors, internal tools, and highly interactive applications. It can be served from inexpensive static hosting and makes browser APIs straightforward. Its main risk is pushing too much startup work onto the user’s network and CPU.</p>
+
+<p>SPA and CSR are related but not identical. SPA describes navigation without full-document reloads. A framework can server-render the first route and then use SPA-style client navigation.</p>
+
+<h1 id="part-3-javascript-ssr-and-hydration">Part 3. JavaScript SSR and hydration</h1>
+
+<p>Next.js, Nuxt, Angular SSR, and SvelteKit can run component rendering on the server. The initial response contains HTML, but the application often sends JavaScript too.</p>
+
+<h2 id="31-hydration">3.1 Hydration</h2>
+
+<p>Hydration attaches framework state and event handlers to server-produced HTML. Before hydration, a heading and link may be visible, while a component button may not yet respond as intended.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Traditional template page</th>
+      <th>Hydrated framework SSR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>server produces HTML</td>
+      <td>server produces HTML/component payload</td>
+    </tr>
+    <tr>
+      <td>ordinary links/forms work natively</td>
+      <td>framework commonly takes over navigation and interactions</td>
+    </tr>
+    <tr>
+      <td>JS optional</td>
+      <td>client-component JS required for corresponding interactions</td>
+    </tr>
+    <tr>
+      <td>no component hydration by default</td>
+      <td>server and client output must agree</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Hydration is not synonymous with SSR. Thymeleaf can send an interactive HTML form without hydrating a component tree. Conversely, an SSG page can require hydration because static HTML includes React or Vue components.</p>
+
+<h2 id="32-hydration-mismatches">3.2 Hydration mismatches</h2>
+
+<p>Server output and the first client render should agree. Common mismatch sources include:</p>
+
+<ul>
+  <li>reading <code class="language-plaintext highlighter-rouge">window</code>, <code class="language-plaintext highlighter-rouge">localStorage</code>, or viewport size during server rendering;</li>
+  <li>rendering <code class="language-plaintext highlighter-rouge">new Date()</code> or <code class="language-plaintext highlighter-rouge">Math.random()</code> independently on both sides;</li>
+  <li>locale or timezone differences;</li>
+  <li>invalid HTML that the browser repairs;</li>
+  <li>fetching different data between server render and hydration.</li>
+</ul>
+
+<p>Move browser-only work into a client lifecycle hook, provide stable serialized data, and avoid suppressing warnings until the cause is understood.</p>
+
+<h2 id="33-framework-map">3.3 Framework map</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Ecosystem</th>
+      <th>Common entry point</th>
+      <th>Rendering capabilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>React</td>
+      <td>Vite</td>
+      <td>commonly CSR; React itself also exposes server APIs</td>
+    </tr>
+    <tr>
+      <td>Next.js</td>
+      <td>App Router</td>
+      <td>Server/Client Components, prerendering, dynamic rendering, streaming, client navigation</td>
+    </tr>
+    <tr>
+      <td>Vue</td>
+      <td>Vite</td>
+      <td>commonly CSR; Vue also supports SSR APIs</td>
+    </tr>
+    <tr>
+      <td>Nuxt</td>
+      <td>Nuxt application</td>
+      <td>universal SSR, CSR, prerendering, route-level hybrid rules</td>
+    </tr>
+    <tr>
+      <td>Angular</td>
+      <td>Angular CLI</td>
+      <td>CSR by default; SSR and prerendering through Angular SSR</td>
+    </tr>
+    <tr>
+      <td>SvelteKit</td>
+      <td>SvelteKit routes</td>
+      <td>SSR by default, prerendering and CSR/SSR route options</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In Next.js App Router, layouts and pages are Server Components by default. Client Components are used for state, event handlers, effects, and browser APIs; their JavaScript hydrates on the client (<a href="https://nextjs.org/docs/app/getting-started/server-and-client-components">Next.js documentation</a>). Nuxt calls its default server-first behavior universal rendering and supports route rules for hybrid rendering (<a href="https://nuxt.com/docs/4.x/guide/concepts/rendering">Nuxt documentation</a>). Angular exposes client, server, and prerender render modes (<a href="https://angular.dev/guide/prerendering">Angular documentation</a>).</p>
+
+<h1 id="part-4-ssg-revalidation-and-streaming">Part 4. SSG, revalidation, and streaming</h1>
+
+<h2 id="41-static-site-generation">4.1 Static site generation</h2>
+
+<p>SSG runs rendering during a build and deploys HTML files. It is a strong default for documentation, blogs, marketing pages, and content that changes only when published.</p>
+
+<p>Advantages include cheap serving, CDN caching, predictable responses, and no per-request rendering. The costs are rebuild time, delayed freshness, and difficulty with per-user HTML.</p>
+
+<h2 id="42-revalidation">4.2 Revalidation</h2>
+
+<p>Revalidation keeps a cached or generated response until a time limit or explicit invalidation causes a new version to be produced. Framework vocabulary differs, so verify exactly:</p>
+
+<ul>
+  <li>what is cached: data, component output, or complete HTML;</li>
+  <li>where it is cached: process, shared cache, or CDN;</li>
+  <li>whether the first request waits or receives stale content;</li>
+  <li>what triggers invalidation.</li>
+</ul>
+
+<p>Do not use “ISR” as a universal guarantee across every framework and host.</p>
+
+<h2 id="43-streaming-ssr">4.3 Streaming SSR</h2>
+
+<p>Streaming sends ready HTML chunks while slower sections are still being prepared. It can improve perceived progress, but it does not make slow database calls disappear and does not guarantee early interactivity.</p>
+
+<div class="language-tsx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">&lt;</span><span class="nc">Suspense</span> <span class="na">fallback</span><span class="p">=</span><span class="si">{</span><span class="p">&lt;</span><span class="nc">ReviewsSkeleton</span> <span class="p">/&gt;</span><span class="si">}</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nc">Reviews</span> <span class="na">productId</span><span class="p">=</span><span class="si">{</span><span class="nx">id</span><span class="si">}</span> <span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nc">Suspense</span><span class="p">&gt;</span>
+</code></pre></div></div>
+
+<p>The page shell can arrive before reviews. If the main product image or title waits behind a slow boundary, LCP may still be poor.</p>
+
+<h1 id="part-5-skeletons-spinners-and-loading-states">Part 5. Skeletons, spinners, and loading states</h1>
+
+<p>A skeleton is a placeholder shaped roughly like the content that will replace it. It is independent of CSR or SSR.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>Use when</th>
+      <th>Avoid when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>no indicator</td>
+      <td>result is effectively immediate</td>
+      <td>delay can appear frozen</td>
+    </tr>
+    <tr>
+      <td>spinner</td>
+      <td>operation has no predictable layout</td>
+      <td>large page structure will suddenly shift</td>
+    </tr>
+    <tr>
+      <td>skeleton</td>
+      <td>content layout is known and wait is noticeable</td>
+      <td>placeholder creates false detail or flashes briefly</td>
+    </tr>
+    <tr>
+      <td>progress bar</td>
+      <td>progress can be estimated</td>
+      <td>progress is invented or stalls near completion</td>
+    </tr>
+    <tr>
+      <td>optimistic UI</td>
+      <td>action is likely to succeed and reversible</td>
+      <td>failure would be costly or confusing</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="51-a-stable-skeleton">5.1 A stable skeleton</h2>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">.product-card__image</span><span class="o">,</span>
+<span class="nc">.product-card__image-skeleton</span> <span class="p">{</span>
+  <span class="py">aspect-ratio</span><span class="p">:</span> <span class="m">4</span> <span class="p">/</span> <span class="m">3</span><span class="p">;</span>
+  <span class="nl">width</span><span class="p">:</span> <span class="m">100%</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nc">.skeleton</span> <span class="p">{</span>
+  <span class="nl">background</span><span class="p">:</span> <span class="m">#e8e8e8</span><span class="p">;</span>
+  <span class="nl">border-radius</span><span class="p">:</span> <span class="m">0.5rem</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">@media</span> <span class="p">(</span><span class="n">prefers-reduced-motion</span><span class="p">:</span> <span class="n">no-preference</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nc">.skeleton</span> <span class="p">{</span> <span class="nl">animation</span><span class="p">:</span> <span class="n">pulse</span> <span class="m">1.2s</span> <span class="n">ease-in-out</span> <span class="n">infinite</span> <span class="n">alternate</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Reserve the final dimensions so replacement does not cause layout shift. A skeleton can improve perceived continuity but cannot improve server time, download time, or JavaScript execution by itself. Measure the real content, not the placeholder, as the success condition.</p>
+
+<h1 id="part-6-what-users-actually-experience">Part 6. What users actually experience</h1>
+
+<p>The useful question is not “Is this SSR?” It is “Which milestone is late, and why?”</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric/signal</th>
+      <th>What it describes</th>
+      <th>Typical cause of trouble</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>TTFB</td>
+      <td>time until first response byte</td>
+      <td>network, server queue, application, database, cache miss</td>
+    </tr>
+    <tr>
+      <td>FCP</td>
+      <td>first content painted</td>
+      <td>render-blocking resources, empty app shell</td>
+    </tr>
+    <tr>
+      <td>LCP</td>
+      <td>largest main content painted</td>
+      <td>slow HTML/data, image, font, or client render</td>
+    </tr>
+    <tr>
+      <td>CLS</td>
+      <td>unexpected visual movement</td>
+      <td>missing image dimensions, inserted UI, font swap</td>
+    </tr>
+    <tr>
+      <td>INP</td>
+      <td>responsiveness across interactions</td>
+      <td>long JavaScript tasks, expensive rendering, third parties</td>
+    </tr>
+    <tr>
+      <td>transferred JS</td>
+      <td>code downloaded</td>
+      <td>dependencies, duplicated or insufficiently split bundles</td>
+    </tr>
+    <tr>
+      <td>main-thread work</td>
+      <td>parsing, scripting, layout, paint</td>
+      <td>large bundle, hydration, repeated layouts</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The current Core Web Vitals are LCP, INP, and CLS. Google’s “good” thresholds are LCP within 2.5 seconds, INP at most 200 ms, and CLS at most 0.1, evaluated at the 75th percentile and separated for mobile and desktop (<a href="https://web.dev/articles/vitals">web.dev</a>). These are shared targets, not a complete diagnosis.</p>
+
+<h2 id="61-why-ssr-can-still-be-slow">6.1 Why SSR can still be slow</h2>
+
+<ul>
+  <li>The server waits for sequential API or database calls.</li>
+  <li>Every request renders without a useful cache.</li>
+  <li>The HTML is fast, but the LCP image is discovered or loaded late.</li>
+  <li>A large client bundle blocks hydration and interaction.</li>
+  <li>Third-party scripts occupy the main thread.</li>
+  <li>The server is geographically distant from the user.</li>
+</ul>
+
+<h2 id="62-why-csr-can-still-be-appropriate">6.2 Why CSR can still be appropriate</h2>
+
+<p>An authenticated application may have little indexable content, a long-lived session, cached bundles, and many interactions after startup. A well-split CSR application can be simpler and perform well. Rendering strategy is a workload decision, not a ranking.</p>
+
+<h1 id="part-7-measure-a-page-with-common-tools">Part 7. Measure a page with common tools</h1>
+
+<p>Measure a production build in a private window with extensions disabled. Development builds add warnings, source transforms, and framework work that users do not receive.</p>
+
+<h2 id="71-network-panel-find-the-dependency-chain">7.1 Network panel: find the dependency chain</h2>
+
+<ol>
+  <li>Open DevTools → <strong>Network</strong>.</li>
+  <li>Enable <strong>Disable cache</strong> while DevTools is open.</li>
+  <li>Reload the route.</li>
+  <li>Inspect the document, JavaScript, CSS, image, font, and fetch/XHR rows.</li>
+  <li>Repeat once with cache enabled to represent a return visit.</li>
+</ol>
+
+<p>Record:</p>
+
+<ul>
+  <li>document TTFB and total duration;</li>
+  <li>transferred bytes rather than only resource size;</li>
+  <li>number and size of JavaScript files;</li>
+  <li>when the LCP image begins downloading;</li>
+  <li>whether an API request starts only after JavaScript execution;</li>
+  <li>sequential requests that could run concurrently.</li>
+</ul>
+
+<p>The response preview answers the first architectural question: does the original HTML already contain the main heading and content? If yes, it was server-rendered or prerendered. If not, JavaScript probably creates it later.</p>
+
+<h2 id="72-performance-panel-find-browser-work">7.2 Performance panel: find browser work</h2>
+
+<ol>
+  <li>Open <strong>Performance</strong>.</li>
+  <li>Select a representative mobile CPU/network setting.</li>
+  <li>Start a recording and reload.</li>
+  <li>Inspect the <strong>Timings</strong>, <strong>Network</strong>, <strong>Main</strong>, and screenshot tracks.</li>
+  <li>Select long tasks and determine whether they are scripting, style/layout, or paint.</li>
+</ol>
+
+<p>A large yellow scripting region suggests JavaScript work; purple indicates rendering work such as style and layout. Look for long tasks around hydration and the first interaction. Chrome’s Performance panel provides insights for document latency, duplicated JavaScript, font behavior, layout shift, and LCP (<a href="https://developer.chrome.com/docs/performance/insights">Chrome documentation</a>).</p>
+
+<h2 id="73-lighthouse-repeatable-lab-audit">7.3 Lighthouse: repeatable lab audit</h2>
+
+<p>Run Lighthouse in DevTools or PageSpeed Insights. Use the same URL, device mode, build, login state, and cache assumptions. Run it at least three times and report the median rather than selecting the best score.</p>
+
+<p>Lighthouse is a lab diagnostic. Its score can vary with the machine, browser, background work, and network. Use its opportunities to investigate; do not treat a score of 100 as the product goal. Lighthouse can also be run from PageSpeed Insights, the CLI, or a Node module (<a href="https://developer.chrome.com/docs/lighthouse">Chrome Lighthouse documentation</a>).</p>
+
+<h2 id="74-pagespeed-insights-lab-and-field-data">7.4 PageSpeed Insights: lab and field data</h2>
+
+<p>PageSpeed Insights can show:</p>
+
+<ul>
+  <li>Lighthouse lab data from a controlled run;</li>
+  <li>Chrome UX Report field data when the URL or origin has enough real traffic.</li>
+</ul>
+
+<p>Field data describes real Chrome users across devices and networks. It covers a historical window, so it does not change immediately after a deployment. Lab data is immediate and reproducible enough for debugging, but it is one simulated environment.</p>
+
+<h2 id="75-collect-web-vitals-in-the-app">7.5 Collect Web Vitals in the app</h2>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>npm <span class="nb">install </span>web-vitals
+</code></pre></div></div>
+
+<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">import</span> <span class="p">{</span> <span class="nx">onCLS</span><span class="p">,</span> <span class="nx">onINP</span><span class="p">,</span> <span class="nx">onLCP</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">web-vitals</span><span class="dl">'</span>
+
+<span class="kd">function</span> <span class="nx">report</span><span class="p">(</span><span class="nx">metric</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nb">navigator</span><span class="p">.</span><span class="nx">sendBeacon</span><span class="p">(</span><span class="dl">'</span><span class="s1">/analytics/vitals</span><span class="dl">'</span><span class="p">,</span> <span class="nx">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span>
+    <span class="na">name</span><span class="p">:</span> <span class="nx">metric</span><span class="p">.</span><span class="nx">name</span><span class="p">,</span>
+    <span class="na">value</span><span class="p">:</span> <span class="nx">metric</span><span class="p">.</span><span class="nx">value</span><span class="p">,</span>
+    <span class="na">id</span><span class="p">:</span> <span class="nx">metric</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span>
+    <span class="na">path</span><span class="p">:</span> <span class="nx">location</span><span class="p">.</span><span class="nx">pathname</span><span class="p">,</span>
+  <span class="p">}))</span>
+<span class="p">}</span>
+
+<span class="nx">onCLS</span><span class="p">(</span><span class="nx">report</span><span class="p">)</span>
+<span class="nx">onINP</span><span class="p">(</span><span class="nx">report</span><span class="p">)</span>
+<span class="nx">onLCP</span><span class="p">(</span><span class="nx">report</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Do not send personal data in performance telemetry. Analyze at least the p50, p75, and p95 by route, device class, application version, and region. A fast median can hide a poor mobile tail.</p>
+
+<h2 id="76-measure-the-server-boundary">7.6 Measure the server boundary</h2>
+
+<p>Browser metrics cannot explain which server layer was slow. Add request tracing and expose safe aggregate durations with <code class="language-plaintext highlighter-rouge">Server-Timing</code>:</p>
+
+<div class="language-http highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="err">Server-Timing: app;dur=84, db;dur=31, template;dur=12
+</span></code></pre></div></div>
+
+<p>Do not expose SQL text, internal hostnames, identifiers, or secrets. Correlate browser navigation with a request/trace ID in protected server logs.</p>
+
+<h1 id="part-8-a-fair-ordinary-comparison">Part 8. A fair, ordinary comparison</h1>
+
+<p>Avoid an artificial “framework race.” Compare the implementation choices your team could actually maintain.</p>
+
+<h2 id="81-control-the-important-variables">8.1 Control the important variables</h2>
+
+<p>Use the same:</p>
+
+<ul>
+  <li>page content, images, fonts, and major interactions;</li>
+  <li>production mode and minification;</li>
+  <li>hosting region and CDN policy where possible;</li>
+  <li>backend data source and cache state;</li>
+  <li>browser profile, viewport, and throttling;</li>
+  <li>cold-load and warm-load definitions.</li>
+</ul>
+
+<h2 id="82-a-small-measurement-sheet">8.2 A small measurement sheet</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Variant</th>
+      <th>Cache</th>
+      <th style="text-align: right">TTFB</th>
+      <th style="text-align: right">LCP</th>
+      <th style="text-align: right">CLS</th>
+      <th style="text-align: right">INP test</th>
+      <th style="text-align: right">JS transferred</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1–3 median</td>
+      <td>Thymeleaf/Django SSR</td>
+      <td>cold</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>1–3 median</td>
+      <td>React/Vue CSR</td>
+      <td>cold</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>1–3 median</td>
+      <td>Next/Nuxt SSR</td>
+      <td>cold</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>1–3 median</td>
+      <td>chosen variant</td>
+      <td>warm</td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td style="text-align: right"> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Test one representative interaction, such as opening a menu, filtering a table, or adding an item. Initial rendering metrics alone do not evaluate an application used for several minutes.</p>
+
+<h2 id="83-interpret-the-result">8.3 Interpret the result</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Observation</th>
+      <th>First place to inspect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>high TTFB</td>
+      <td>server trace, database, API waterfall, cache</td>
+    </tr>
+    <tr>
+      <td>good TTFB but late LCP</td>
+      <td>resource discovery, image priority/size, CSS, client fetch</td>
+    </tr>
+    <tr>
+      <td>content appears but controls lag</td>
+      <td>JavaScript bundle, hydration, long tasks</td>
+    </tr>
+    <tr>
+      <td>high CLS</td>
+      <td>reserved dimensions, injected content, fonts, skeleton geometry</td>
+    </tr>
+    <tr>
+      <td>poor INP</td>
+      <td>event handler, repeated component render, layout, third-party JS</td>
+    </tr>
+    <tr>
+      <td>fast lab but slow field data</td>
+      <td>real devices, regions, cache misses, login states, traffic segments</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 id="part-9-choose-by-page-not-by-slogan">Part 9. Choose by page, not by slogan</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Page or product</th>
+      <th>Sensible starting point</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>blog/documentation</td>
+      <td>SSG</td>
+      <td>content changes on publication and caches well</td>
+    </tr>
+    <tr>
+      <td>marketing site</td>
+      <td>SSG or cached SSR</td>
+      <td>fast content delivery; forms can be enhanced separately</td>
+    </tr>
+    <tr>
+      <td>CRUD/admin app</td>
+      <td>template SSR or CSR</td>
+      <td>both are productive; choose by interaction complexity</td>
+    </tr>
+    <tr>
+      <td>authenticated SaaS dashboard</td>
+      <td>CSR or hybrid</td>
+      <td>indexing is minor; client interactions dominate</td>
+    </tr>
+    <tr>
+      <td>product detail</td>
+      <td>SSG with revalidation or SSR</td>
+      <td>indexable content with freshness requirements</td>
+    </tr>
+    <tr>
+      <td>personalized account page</td>
+      <td>SSR or CSR</td>
+      <td>depends on first-view value, cacheability, and API design</td>
+    </tr>
+    <tr>
+      <td>mixed large application</td>
+      <td>route-level hybrid</td>
+      <td>different routes have different constraints</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Use this order:</p>
+
+<ol>
+  <li>Does the initial content need to be indexable or useful before JavaScript?</li>
+  <li>Is the HTML the same for many users and stable enough to prebuild/cache?</li>
+  <li>Does the first response require fresh per-user data?</li>
+  <li>How much interaction happens after the first view?</li>
+  <li>Which server runtime and operational model can the team maintain?</li>
+  <li>What do production measurements identify as the actual bottleneck?</li>
+</ol>
+
+<p>The simplest adequate model is often best. A Spring/Django application does not need to become a JavaScript SSR application merely to be modern. A dashboard does not need request-time SSR merely because SSR can improve content delivery. Add complexity after a measured need appears.</p>
+
+<h2 id="key-takeaways">Key Takeaways</h2>
+
+<ul>
+  <li>Thymeleaf and Django Templates are traditional SSR: the server produces useful HTML before sending the response.</li>
+  <li>Framework SSR commonly adds hydration; hydration is browser work and can delay interactivity even after content is visible.</li>
+  <li>CSR, SSR, SSG, revalidation, and streaming can be mixed route by route rather than chosen once for an entire organization.</li>
+  <li>A skeleton is a loading-state design, not a rendering strategy, and it does not make the underlying operation faster.</li>
+  <li>Diagnose in sequence: Network for dependencies, Performance for main-thread work, Lighthouse for a repeatable lab audit, and field data for real users.</li>
+  <li>Compare production builds under controlled conditions and report distributions, not one score or the fastest run.</li>
+  <li>Choose the least complex strategy that satisfies content visibility, freshness, interaction, cache, and operational requirements.</li>
+</ul>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/tags/#csr" class="page__taxonomy-item p-category" rel="tag">csr</a><span class="sep">, </span>
+    
+      <a href="/tags/#django" class="page__taxonomy-item p-category" rel="tag">django</a><span class="sep">, </span>
+    
+      <a href="/tags/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a><span class="sep">, </span>
+    
+      <a href="/tags/#hydration" class="page__taxonomy-item p-category" rel="tag">hydration</a><span class="sep">, </span>
+    
+      <a href="/tags/#nextjs" class="page__taxonomy-item p-category" rel="tag">nextjs</a><span class="sep">, </span>
+    
+      <a href="/tags/#ssg" class="page__taxonomy-item p-category" rel="tag">ssg</a><span class="sep">, </span>
+    
+      <a href="/tags/#ssr" class="page__taxonomy-item p-category" rel="tag">ssr</a><span class="sep">, </span>
+    
+      <a href="/tags/#thymeleaf" class="page__taxonomy-item p-category" rel="tag">thymeleaf</a><span class="sep">, </span>
+    
+      <a href="/tags/#web-performance" class="page__taxonomy-item p-category" rel="tag">web-performance</a>
+    
+    </span>
+  </p>
+
+
+  
+
+  
+    
+
+
+
+  
+
+  <p class="page__taxonomy">
+    <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+    <span itemprop="keywords">
+    
+      <a href="/categories/#frontend" class="page__taxonomy-item p-category" rel="tag">frontend</a>
+    
+    </span>
+  </p>
+
+
+  
+
+
+        
+
+
+  <p class="page__date"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Updated:</strong> <time class="dt-published" datetime="2026-08-27T20:00:00+09:00">August 27, 2026</time></p>
+
+
+      </footer>
+
+      
+    </div>
+
+    
+  </article>
+
+  
+</div>
+
+      
+    </div>
+
+    
+
+    <div id="footer" class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+
+<script>
+  function renderPostMath(root) {
+    const typeset = () => {
+      if (window.MathJax?.typesetPromise) {
+        Promise.resolve(window.MathJax.startup?.promise)
+          .then(() => window.MathJax.typesetPromise([root]));
+      }
+    };
+
+    if (window.MathJax?.typesetPromise) {
+      typeset();
+    } else {
+      document.getElementById("mathjax-script")?.addEventListener("load", typeset, { once: true });
+    }
+  }
+
+  renderPostMath(document);
+</script>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    securityLevel: "strict",
+    themeVariables: {
+      background: "#fffdf7",
+      primaryColor: "#f4efe5",
+      primaryTextColor: "#28323d",
+      primaryBorderColor: "#a99b86",
+      lineColor: "#6f7b86",
+      secondaryColor: "#edf3f5",
+      tertiaryColor: "#fbf4e7",
+      fontFamily: "Georgia, Noto Serif KR, Batang, serif"
+    }
+  });
+
+  let mermaidSequence = 0;
+
+  async function renderMermaid(root = document) {
+    const blocks = root.querySelectorAll("pre > code.language-mermaid");
+    blocks.forEach((block) => {
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.id = `mermaid-${mermaidSequence++}`;
+      container.textContent = block.textContent;
+      block.parentElement.replaceWith(container);
+    });
+
+    if (blocks.length > 0) {
+      const pending = Array.from(root.querySelectorAll(".mermaid:not([data-processed='true'])"));
+      if (pending.length > 0) {
+        await mermaid.run({ nodes: pending });
+      }
+    }
+  }
+
+  window.renderPostMermaid = renderMermaid;
+  renderMermaid();
+</script>
+
+<!-- end custom footer snippets -->
+
+<script src="/assets/js/web-playground.js" defer></script>
+<script src="/assets/js/toc-navigation.js" defer></script>
+<script src="/assets/js/site-analytics.js?v=1798919853" defer></script>
+
+<script>
+  // 마우스 우클릭 방지
+  document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 드래그 시작 방지
+  document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+  });
+
+  // 복사(Copy) 이벤트 차단
+  document.addEventListener('copy', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    e.preventDefault();
+  });
+
+  // 키보드 단축키 차단 (Ctrl+C, Ctrl+A, Ctrl+S, Ctrl+U, Ctrl+P, F12, 개발자도구 등)
+  document.addEventListener('keydown', function(e) {
+    if (e.target.closest('.web-playground')) return;
+    // F12 키 차단
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl+P (인쇄), Ctrl+C (복사), Ctrl+A (전체선택), Ctrl+U (소스보기), Ctrl+S (저장) 차단
+      if (['c', 'C', 'a', 'A', 'u', 'U', 's', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+      // 개발자 도구 단축키 (Ctrl+Shift+I / J / C) 차단
+      if (e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+</script>
+
+
+
+        
+
+
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+
+    
+      
+        
+          <li><a href="https://github.com/dukduk12" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+        
+      
+    
+
+    
+  </ul>
+</div>
+
+
+<div class="page__footer-copyright">&copy; 2027 <a href="https://dukduk12.github.io">ChemDev.ai</a>. Powered by <a href="https://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://mademistakes.com/work/jekyll-themes/minimal-mistakes/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    
+
+  <script src="/assets/js/main.min.js"></script>
+
+
+
+
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT5J9Z4V47"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT5J9Z4V47', { 'anonymize_ip': false});
+</script>
+
+
+
+
+
+
+
+
+
+  </body>
+</html>
